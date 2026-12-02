@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { homedir } from "node:os";
 import { isAbsolute, join } from "node:path";
+import { smsGatewayEnvironment, smsGatewaySettings } from './smsgatewayhub.config';
 
 export const envSchema = z
   .object({
@@ -19,7 +20,8 @@ export const envSchema = z
         return z.NEVER;
       }
     }),
-    OTP_DELIVERY_MODE: z.enum(["disabled", "console"]).default("disabled"),
+    OTP_DELIVERY_MODE: z.enum(["disabled", "console", "development", "smsgatewayhub"]).default("disabled"),
+    ...smsGatewayEnvironment,
     FCM_ENABLED: z.enum(["true", "false"]).default("false").transform(value => value === "true"),
     FCM_SERVICE_ACCOUNT_JSON: z.string().min(16).max(20000).optional(),
     OTP_HMAC_PEPPER: z.string().min(32).optional(),
@@ -38,6 +40,17 @@ export const envSchema = z
 
   })
   .superRefine((value, context) => {
+    if (value.OTP_DELIVERY_MODE === 'development' && value.NODE_ENV !== 'development') {
+      context.addIssue({ code: z.ZodIssueCode.custom, path: ['OTP_DELIVERY_MODE'], message: 'Fixed OTP mode is development-only.' });
+    }
+    if (['development', 'smsgatewayhub'].includes(value.OTP_DELIVERY_MODE) && !value.OTP_HMAC_PEPPER) {
+      context.addIssue({ code: z.ZodIssueCode.custom, path: ['OTP_HMAC_PEPPER'], message: 'Required when OTP delivery is enabled.' });
+    }
+    if (value.OTP_DELIVERY_MODE === 'smsgatewayhub' &&
+        (!['staging', 'production'].includes(value.NODE_ENV) || !smsGatewaySettings.safeParse(value).success)) {
+      context.addIssue({ code: z.ZodIssueCode.custom, path: ['OTP_DELIVERY_MODE'],
+        message: 'SMS delivery requires staging/production and a valid API key, approved sender, DLT IDs and OTP template.' });
+    }
     if (value.FCM_ENABLED && !value.FCM_SERVICE_ACCOUNT_JSON) {
       context.addIssue({ code: z.ZodIssueCode.custom, path: ['FCM_SERVICE_ACCOUNT_JSON'], message: 'Required when FCM is enabled.' });
     }

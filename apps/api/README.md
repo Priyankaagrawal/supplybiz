@@ -1,5 +1,91 @@
 # Supply Biz API
 
+## T-014 SMSGatewayHub and fixed development OTP (2026-12-02)
+
+The local ignored `.env` now uses `NODE_ENV=development` and
+`OTP_DELIVERY_MODE=development`: request an OTP normally, then enter **123456**.
+No SMS is sent in this mode. The request still creates a purpose-bound HMAC
+challenge in PostgreSQL with the existing expiry, cooldown, rate/attempt limits
+and single-use consumption. Login and account deletion still require six digits;
+no mobile validation change or code returned in the API response.
+
+| Mode | Environment | Behavior |
+|---|---|---|
+| `disabled` | Any | Unavailable; default example setting |
+| `console` | Development/test only | Random code simulation, no SMS or OTP logs |
+| `development` | Development only | Fixed `123456`, no SMS |
+| `smsgatewayhub` | Staging/production only | Random six-digit code sent through SMSGatewayHub |
+
+To configure production, set `NODE_ENV=production`,
+`OTP_DELIVERY_MODE=smsgatewayhub`, and the required existing production signing,
+storage/database and persistent private `OTP_HMAC_PEPPER` settings. Fill these
+private environment fields (never commit their values):
+
+```dotenv
+SMSGATEWAYHUB_API_URL=https://www.smsgatewayhub.com/api/mt/SendSMS
+SMSGATEWAYHUB_API_KEY=
+SMSGATEWAYHUB_SENDER_ID=
+SMSGATEWAYHUB_ENTITY_ID=
+SMSGATEWAYHUB_DLT_TEMPLATE_ID=
+SMSGATEWAYHUB_OTP_TEMPLATE=""
+SMSGATEWAYHUB_CHANNEL=2
+SMSGATEWAYHUB_DCS=0
+SMSGATEWAYHUB_FLASH_SMS=0
+SMSGATEWAYHUB_ROUTE=1
+```
+
+Use the account's approved six-letter sender/header, numeric DLT IDs and assigned
+route. Template text must exactly match DLT approval, replacing its OTP variable
+position with `{otp}`. Optional `{appHash}` is inserted only when explicitly in
+that registered template and supplied by the request; otherwise no hash is
+appended. A registered hash placeholder without a valid request hash fails closed.
+Panel login/password are not used by the API. Provider documentation:
+[SMS API with API Key](https://www.smsgatewayhub.com/http-api-key).
+
+The adapter uses a ten-second, no-redirect HTTPS form POST to the fixed official
+endpoint, never a URL containing credentials/message/recipient. It bounds response
+size to 64 KiB, accepts only a successful job and matching single-recipient message
+acknowledgement, and does not automatically retry sends. Provider acceptance does
+not prove handset delivery. HTTP/network/timeout/malformed/rejected responses use
+the existing generic 503 and discard the pending challenge before verification;
+no fallback to the dev code or raw provider errors. WhatsApp remains unavailable.
+
+Executed checks from `apps/api`:
+
+```powershell
+.\node_modules\.bin\jest.cmd --runInBand --runTestsByPath src/modules/auth/otp.providers.spec.ts src/modules/auth/otp.service.spec.ts src/modules/auth/otp.http.spec.ts src/modules/auth/sessions.http.spec.ts
+.\node_modules\.bin\jest.cmd --runInBand --runTestsByPath src/modules/auth/otp.postgres.spec.ts -t 'T-014 fixed development'
+.\node_modules\.bin\tsc.cmd --noEmit
+.\node_modules\.bin\tsc.cmd -p tsconfig.build.json
+```
+
+The second command ran with `ABUSE_TEST_DATABASE_URL` derived privately from the
+local URL with its database changed to the existing `supplybiz_service_area_test`,
+`NODE_ENV=test` and `OTP_DELIVERY_MODE=console`; only the named case ran. It removes
+its own synthetic challenge/budget keys and closes both clients. Thirty-three
+focused checks plus one native PostgreSQL case PASS. Focused ESLint for changed
+config/auth files PASS. OpenAPI generation, installed openapi-typescript and Dart
+generator 7.26.0 followed by project normalization/formatting PASS; only the OTP
+operation summary changed, no request/response schema. Standalone generated TS
+typecheck and regenerated Dart auth-client analysis PASS. No dependency, migration,
+application database or iOS change. No mobile business code remains changed.
+
+Manual verification:
+
+1. Start the dev API normally; request an OTP, enter `123456`, then confirm a new
+   verification attempt with a fresh idempotency key cannot reuse the challenge.
+2. Confirm wrong codes, cooldown and expiry retain the documented errors and that
+   deletion requires its separate OTP request. No OTP/recipient/key appears in logs.
+3. On the agreed staging/production host, fill approved provider values and use
+   `smsgatewayhub` mode. Request SMS for an authorized test handset, confirm actual
+   delivery and login with the received random code. Do not use the fixed dev code.
+4. Confirm invalid credentials/template/provider outage returns generic unavailable
+   errors and never activates a challenge; reject `development` mode outside dev.
+
+Live SMS/handset acceptance is NOT_RUN: configuration is awaiting the private
+approved account/DLT values. Manual PASS, G0 and WhatsApp provider/template remain
+pending; T-014 stays IN_PROGRESS. This is not a completed OTP-provider gate.
+
 ## T-173 security (2026-11-27): READY_FOR_VERIFY
 
 Patch Node dependency advisories, migrate Zod record schemas and constrain API

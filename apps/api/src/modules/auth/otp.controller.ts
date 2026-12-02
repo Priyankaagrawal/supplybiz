@@ -41,7 +41,7 @@ export class OtpController {
 
   @Post("send")
   @HttpCode(200)
-  @ApiOperation({ summary: "Send OTP (development simulation until Q-09 is resolved)" })
+  @ApiOperation({ summary: "Request OTP using the configured environment delivery mode" })
   @ApiHeader({ name: "Idempotency-Key", required: true })
   @ApiHeader({
     name: "X-Device-Id",

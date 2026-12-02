@@ -165,4 +165,23 @@ describe("T-014 OTP service", () => {
     expect(() => validateEnv({ OTP_DELIVERY_MODE: "console" })).toThrow();
     expect(validateEnv({}).OTP_DELIVERY_MODE).toBe("disabled");
   });
+  it('development fixed OTP still requires a request and remains hashed and single-use', async () => {
+    policy.environment = 'development'; policy.deliveryMode = 'development';
+    await expect(service.verify(mobile, '123456')).rejects.toMatchObject({ status: 410 });
+    await service.send({ mobile }, context);
+    expect(delivered[0].code).toBe('123456');
+    expect(store.reserve.mock.calls[0][1].digest).toMatch(/^[a-f0-9]{64}$/);
+    await expect(service.verify(mobile, '000000')).rejects.toMatchObject({ status: 422 });
+    await expect(service.verify(mobile, '123456')).resolves.toBeUndefined();
+    await expect(service.verify(mobile, '123456')).rejects.toMatchObject({ status: 410 });
+  });
+  it.each(['test', 'staging', 'production'])('uses random OTP verification, not a fixed-code bypass, in %s', async environment => {
+    policy.environment = environment; policy.deliveryMode = 'smsgatewayhub';
+    await service.send({ mobile }, context);
+    expect(delivered[0].code).toMatch(/^\d{6}$/);
+    const wrong = delivered[0].code === '123456' ? '654321' : '123456';
+    await expect(service.verify(mobile, wrong)).rejects.toMatchObject({ status: 422 });
+    expect(store.consume.mock.calls.at(-1)?.[2]).toBe(false);
+    await expect(service.verify(mobile, delivered[0].code)).resolves.toBeUndefined();
+  });
 });

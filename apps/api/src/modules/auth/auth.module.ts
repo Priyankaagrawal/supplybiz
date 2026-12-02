@@ -33,6 +33,8 @@ import {
       provide: OTP_POLICY,
       inject: [ConfigService],
       useFactory: (config: ConfigService): OtpPolicy => ({
+        environment: config.getOrThrow<string>('NODE_ENV'),
+        deliveryMode: config.getOrThrow<string>('OTP_DELIVERY_MODE'),
         pepper: config.get<string>("OTP_HMAC_PEPPER", ""),
         deviceSendsPerHour: config.getOrThrow<number>("OTP_DEVICE_SENDS_PER_HOUR"),
         lockoutBaseSeconds: config.getOrThrow<number>("OTP_LOCKOUT_BASE_SECONDS"),
@@ -43,11 +45,15 @@ import {
       provide: OTP_PROVIDERS,
       inject: [ConfigService],
       useFactory: (config: ConfigService): Record<OtpChannel, OtpProvider> => {
-        if (config.get<string>("OTP_DELIVERY_MODE") === "console") {
+        const mode = config.get<string>('OTP_DELIVERY_MODE');
+        if (mode === 'development' && config.get<string>('NODE_ENV') !== 'development') {
+          throw new Error('Fixed OTP mode is development-only');
+        }
+        if (mode === "console" || mode === 'development') {
           const consoleProvider = new ConsoleOtpProvider(config.getOrThrow<string>("NODE_ENV"));
           return { SMS: consoleProvider, WHATSAPP: consoleProvider };
         }
-        return { SMS: new SmsOtpProvider(), WHATSAPP: new WhatsAppOtpProvider() };
+        return { SMS: new SmsOtpProvider(config), WHATSAPP: new WhatsAppOtpProvider() };
       },
     },
   ],

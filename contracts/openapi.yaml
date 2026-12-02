@@ -6357,7 +6357,7 @@ paths:
   /api/v1/auth/otp/send:
     post:
       operationId: OtpController_send
-      summary: Send OTP (development simulation until Q-09 is resolved)
+      summary: Request OTP using the configured environment delivery mode
       parameters:
         - name: X-Device-Id
           in: header

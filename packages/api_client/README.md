@@ -108,7 +108,7 @@ Class | Method | HTTP request | Description
 [*AdminPrivacyApi*](doc/AdminPrivacyApi.md) | [**adminPrivacyControllerHold**](doc/AdminPrivacyApi.md#adminprivacycontrollerhold) | **POST** /api/v1/admin/data-requests/{id}/hold |
 [*AdminPrivacyApi*](doc/AdminPrivacyApi.md) | [**adminPrivacyControllerList**](doc/AdminPrivacyApi.md#adminprivacycontrollerlist) | **GET** /api/v1/admin/data-requests |
 [*AuditApi*](doc/AuditApi.md) | [**auditControllerList**](doc/AuditApi.md#auditcontrollerlist) | **GET** /api/v1/admin/audit-logs |
-[*AuthApi*](doc/AuthApi.md) | [**otpControllerSend**](doc/AuthApi.md#otpcontrollersend) | **POST** /api/v1/auth/otp/send | Send OTP (development simulation until Q-09 is resolved)
+[*AuthApi*](doc/AuthApi.md) | [**otpControllerSend**](doc/AuthApi.md#otpcontrollersend) | **POST** /api/v1/auth/otp/send | Request OTP using the configured environment delivery mode
 [*AuthApi*](doc/AuthApi.md) | [**sessionsControllerJwks**](doc/AuthApi.md#sessionscontrollerjwks) | **GET** /api/v1/auth/.well-known/jwks.json |
 [*AuthApi*](doc/AuthApi.md) | [**sessionsControllerLogout**](doc/AuthApi.md#sessionscontrollerlogout) | **POST** /api/v1/auth/logout |
 [*AuthApi*](doc/AuthApi.md) | [**sessionsControllerRefresh**](doc/AuthApi.md#sessionscontrollerrefresh) | **POST** /api/v1/auth/refresh |

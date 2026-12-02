@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Supply Biz – Vendor App Wireframes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--co:#E86848;--nv:#263746;--cr:#F8F0E8;--wh:#fff;--sw:#F8F8F8;--pe:#F8E0C8;--be:#F0E8D8;--ct:#F8E8E0;--gr:#2FA84F;--lg:#D8F0D8;--pg:#F3ECE3;--pt:#263746;--pm:#66717B;--pl:#DDD3C6;--ps:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pg:#1b2630;--pt:#F8F0E8;--pm:#A9B3BC;--pl:#3a4855;--ps:#263746;color-scheme:dark}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--pg);color:var(--pt);font:14px/1.45 Manrope,Inter,system-ui,sans-serif}
+header.top{position:sticky;top:0;z-index:5;background:var(--pg);padding:10px 14px;border-bottom:1px solid var(--pl)}
+header.top h1{font-size:17px;margin:0 0 8px;font-weight:800}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.row button{font:inherit;font-size:13px;font-weight:600;padding:5px 12px;border:1px solid var(--pl);background:var(--ps);color:var(--pt);border-radius:16px;cursor:pointer;transition:.2s}
+.row button.on,.row button:hover{background:var(--co);border-color:var(--co);color:#fff}
+button:focus-visible,a:focus-visible{outline:2px solid var(--co);outline-offset:2px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(312px,1fr));gap:26px 16px;padding:16px 14px 40px;justify-items:center}
+.cell{width:312px}.cap{font-size:13px;margin-bottom:4px;display:flex;justify-content:space-between;gap:6px}.cap b{font-weight:700}.cap span{color:var(--pm);font-size:11px}
+.st{display:flex;gap:3px;margin-bottom:6px}.st button{font:inherit;font-size:11px;padding:1px 7px;border:1px solid var(--pl);background:var(--ps);color:var(--pt);border-radius:8px;cursor:pointer}.st button.on{background:var(--nv);color:#fff;border-color:var(--nv)}
+.w{width:312px;height:675px;overflow:hidden;border-radius:30px;box-shadow:0 14px 34px rgba(38,55,70,.22),0 0 0 6px #263746}
+.cell.fl .w{animation:ring 1.4s}@keyframes ring{0%{box-shadow:0 0 0 6px #263746,0 0 0 6px #E86848}60%{box-shadow:0 0 0 6px #263746,0 0 0 18px rgba(232,104,72,.35)}100%{box-shadow:0 14px 34px rgba(38,55,70,.22),0 0 0 6px #263746}}
+.fr{width:390px;height:844px;transform:scale(.8);transform-origin:0 0;background:var(--cr);color:var(--nv);display:flex;flex-direction:column;position:relative;font-size:14px;overflow:hidden;animation:fin .4s}
+@keyframes fin{from{opacity:.4;transform:scale(.78) translateY(8px)}to{opacity:1;transform:scale(.8)}}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hd,.dh{background:linear-gradient(135deg,#EE7A57,#E86848 55%,#D8573A);color:#fff;border-radius:0 0 30px 30px;padding:14px 18px 46px;position:relative;overflow:hidden;flex:none}
+.hd:before,.dh:before{content:"";position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.13)}
+.hd:after,.dh:after{content:"";position:absolute;left:-30px;bottom:-60px;width:120px;height:120px;border-radius:50%;background:rgba(248,224,200,.18)}
+.hd{padding-bottom:30px}.sb{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:14px;position:relative;z-index:1}
+.ht{display:flex;align-items:center;gap:10px;position:relative;z-index:1}.ht h2{margin:0;font-size:21px;font-weight:800}
+.bk{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;font-size:24px;line-height:1;cursor:pointer;transition:.2s}.bk:hover{background:rgba(255,255,255,.4);transform:translateX(-2px)}
+.bd{flex:1;overflow:auto;padding:16px 18px 18px;display:flex;flex-direction:column;gap:12px;margin-top:-16px;position:relative;scrollbar-width:none}.bd>*{animation:up .5s cubic-bezier(.2,.7,.2,1) both;flex:none}
+.nv{display:flex;justify-content:space-around;align-items:center;background:var(--wh);margin:0 14px 14px;border-radius:26px;padding:8px 6px;box-shadow:0 8px 24px rgba(38,55,70,.16);flex:none}
+.nv a{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;font-weight:600;color:#7B8791;cursor:pointer;padding:5px 9px;border-radius:16px;transition:.25s}.nv a span{font-size:18px;transition:.25s}
+.nv a.on{color:var(--co);background:var(--ct)}.nv a.on span{transform:translateY(-2px) scale(1.15)}.nv a.fab{background:linear-gradient(135deg,#F08A5D,#E86848);color:#fff;margin-top:-26px;padding:10px 12px;border-radius:50%;box-shadow:0 8px 16px rgba(232,104,72,.45);width:56px;height:56px;justify-content:center}.nv a.fab.on{background:linear-gradient(135deg,#F08A5D,#E86848)}
+.nv a:active{transform:scale(.92)}
+.f label{font-size:12px;font-weight:700;margin-left:2px}.inp{background:var(--wh);border:1.5px solid var(--be);border-radius:14px;padding:12px 14px;color:#8A949D;margin-top:4px;display:flex;justify-content:space-between;box-shadow:0 2px 6px rgba(38,55,70,.04);transition:.2s}.inp:hover{border-color:var(--co)}.f small{color:#8A949D;font-size:11px;margin-left:2px}
+.ch{display:flex;gap:7px;flex-wrap:wrap}.ch span,.ch a{background:var(--wh);border:1.5px solid var(--be);border-radius:20px;padding:6px 13px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}.ch .on{background:var(--co);border-color:var(--co);color:#fff;box-shadow:0 4px 10px rgba(232,104,72,.35)}
+.tb{display:flex;background:var(--be);border-radius:16px;padding:4px;gap:2px}.tb a{flex:1;text-align:center;padding:8px 2px;color:#5E6B76;cursor:pointer;font-size:12.5px;font-weight:600;border-radius:12px;transition:.25s}.tb a.on{background:var(--wh);color:var(--co);box-shadow:0 2px 8px rgba(38,55,70,.12)}
+.rw,.oc,.pc,.card{background:var(--wh);border-radius:18px;box-shadow:0 4px 14px rgba(38,55,70,.08);transition:.2s}
+.rw{display:flex;align-items:center;gap:11px;padding:11px 13px}.rw[data-go],.oc[data-go],.pc[data-go]{cursor:pointer}.rw[data-go]:hover,.oc[data-go]:hover,.pc[data-go]:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(38,55,70,.14)}.rw>div{flex:1;min-width:0}.rw small{display:block;color:var(--pm);font-size:12px}.rw>b{color:var(--co)}
+.ic{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-weight:800;flex:none;color:var(--nv)}.pe{background:var(--pe)}.lg{background:var(--lg)}.ct{background:var(--ct)}.be{background:var(--be)}.av{border-radius:50%;color:var(--co)}
+.bg{border-radius:10px;padding:2px 9px;font-size:11.5px;font-weight:700;white-space:nowrap}.bg.a{background:var(--lg);color:#1E7A39}.bg.b{background:var(--pe);color:#B4492E}.bg.c{background:#E9E4DB;color:#5E6B76}.bg.x{background:var(--ct);color:#C2412A}
+.kg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kg>div{border-radius:18px;padding:13px}.kg small{color:#5E6B76;font-weight:600}.kg b{display:block;font-size:20px;font-weight:800;margin-top:2px}.kg>div:nth-child(4n+1){background:var(--pe)}.kg>div:nth-child(4n+2){background:var(--lg)}.kg>div:nth-child(4n+3){background:var(--ct)}.kg>div:nth-child(4n){background:var(--be)}
+.qg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px}.qg a{text-align:center;font-size:11.5px;font-weight:600;cursor:pointer;transition:.2s}.qg a:hover{transform:translateY(-3px)}.qg a span{display:grid;place-items:center;width:52px;height:52px;border-radius:17px;margin:0 auto 4px;font-size:22px;box-shadow:0 4px 10px rgba(38,55,70,.1)}
+.bt{text-align:center;padding:14px;border-radius:16px;background:linear-gradient(135deg,#F08A5D,#E86848);color:#fff;font-weight:800;cursor:pointer;box-shadow:0 8px 18px rgba(232,104,72,.38);transition:.2s}.bt:hover{transform:translateY(-1px)}.bt:active{transform:scale(.97)}.bt.o{background:var(--wh);color:var(--co);border:1.5px solid var(--co);box-shadow:none}
+.up{border:2px dashed #E9A58F;background:var(--ct);border-radius:18px;padding:22px;text-align:center;color:#8A5A4B;font-weight:600}.up small{display:block;color:#8A949D;font-weight:500}
+.sw{display:flex;justify-content:space-between;align-items:center;background:var(--wh);border-radius:14px;padding:11px 14px;font-weight:600}.sw i{width:44px;height:25px;border-radius:13px;background:var(--gr);position:relative;cursor:pointer;transition:.25s}.sw i:after{content:"";position:absolute;right:3px;top:3px;width:19px;height:19px;border-radius:50%;background:#fff;transition:.25s;box-shadow:0 1px 4px rgba(0,0,0,.25)}.sw i.off{background:#CFC7BB}.sw i.off:after{right:22px}
+.stp{display:flex;background:var(--wh);border-radius:18px;padding:14px 8px;box-shadow:0 4px 14px rgba(38,55,70,.08)}.stp div{flex:1;text-align:center;font-size:11px;font-weight:600;color:#8A949D;position:relative}.stp i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--be);margin:0 auto 5px;font-style:normal;position:relative;z-index:1}.stp .dn{color:var(--nv)}.stp .dn i{background:var(--gr);color:#fff;animation:pop .5s both}.stp div:not(:last-child):after{content:"";position:absolute;top:12px;left:50%;width:100%;height:3px;background:var(--be)}.stp .dn:not(:last-child):after{background:var(--gr);transform-origin:left;animation:grow .8s both}
+@keyframes grow{from{transform:scaleX(0)}}@keyframes pop{from{transform:scale(0)}60%{transform:scale(1.25)}}
+.ct2{display:flex;align-items:flex-end;gap:9px;height:150px;background:var(--wh);border-radius:18px;padding:16px 14px 8px}.ct2 i{flex:1;height:var(--h);border-radius:8px 8px 3px 3px;background:linear-gradient(#F08A5D,#E86848);position:relative;transform-origin:bottom;animation:bar .9s cubic-bezier(.2,.8,.2,1) both}.ct2 i:nth-child(odd){background:linear-gradient(#F8C7A8,#F8E0C8)}@keyframes bar{from{transform:scaleY(0)}}.ct2 em{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:10px;font-style:normal;color:#8A949D}
+.oc{padding:30px 14px 12px;position:relative}.oc .tag{position:absolute;left:0;top:0;border-radius:18px 0 16px 0;padding:4px 14px;font-size:12px;font-weight:800}.oc .cr{position:absolute;right:12px;top:6px;font-size:24px}.oc b{font-size:15px;font-weight:800}.oc small{display:block;color:var(--pm);margin:1px 0 8px}
+.pb{height:8px;background:var(--be);border-radius:6px;overflow:hidden}.pb i{display:block;height:100%;width:var(--w);border-radius:6px;background:linear-gradient(90deg,#F08A5D,#E86848);animation:wid 1s cubic-bezier(.2,.8,.2,1) both}.pb.g i{background:var(--gr)}@keyframes wid{from{width:0}}
+.of{display:flex;align-items:center;gap:8px;margin-top:10px}.of .ic{width:30px;height:30px;border-radius:50%;font-size:11px}.of span:nth-child(2){flex:1;font-size:12px;color:var(--pm)}.cl{background:var(--ct);color:var(--co);font-weight:800;border-radius:16px;padding:5px 14px;font-size:12px}
+.tag.a{background:var(--lg);color:#1E7A39}.tag.b{background:var(--pe);color:#B4492E}.tag.c{background:#E9E4DB;color:#5E6B76}.tag.x{background:var(--ct);color:#C2412A}
+.pc{display:flex;align-items:center;gap:12px;padding:11px}.pt{width:58px;height:58px;border-radius:16px;background:linear-gradient(135deg,var(--pe),#F8D0B0);display:grid;place-items:center;font-size:30px}.pi{flex:1;min-width:0}.pi b{display:block;font-weight:800}.pi small{color:var(--pm);display:block;margin-bottom:4px}.ac{display:flex;flex-direction:column;gap:6px}.ac a{width:28px;height:28px;border-radius:9px;background:var(--be);display:grid;place-items:center;font-size:13px;cursor:pointer}
+.ok{text-align:center;padding:44px 16px;font-weight:800;font-size:18px}.ok svg{width:96px;height:96px;display:block;margin:0 auto 14px}.ok circle{fill:var(--lg);stroke:var(--gr);stroke-width:2;stroke-dasharray:160;animation:dr .9s both}.ok path{fill:none;stroke:var(--gr);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:50;animation:dr .6s .5s both}@keyframes dr{from{stroke-dashoffset:160}to{stroke-dashoffset:0}}
+.mini.ok{padding:11px 14px;font-size:13px;background:var(--lg);border-radius:14px;color:#1E7A39;display:flex;gap:8px}.mini.ok svg{display:none}
+.tx{background:var(--wh);border-radius:14px;padding:11px 14px;font-weight:500;line-height:1.5;box-shadow:0 2px 8px rgba(38,55,70,.05)}.al{background:var(--ct);border-left:4px solid var(--co);border-radius:12px;padding:11px 14px;font-weight:600}
+.sk{height:74px;border-radius:18px;background:linear-gradient(90deg,#EDE3D6 25%,#F8F0E8 50%,#EDE3D6 75%);background-size:200% 100%;animation:sh 1.3s infinite}@keyframes sh{to{background-position:-200% 0}}
+.em{text-align:center;padding:34px 10px;color:var(--pm);font-weight:600}.em span{display:grid;place-items:center;width:88px;height:88px;border-radius:50%;background:var(--pe);font-size:40px;margin:0 auto 12px}
+.dh{padding:14px 18px 62px;display:block}.dh .r{display:flex;align-items:center;gap:12px;position:relative;z-index:1}.dh .av2{width:50px;height:50px;border-radius:50%;background:var(--pe);color:var(--co);font-weight:800;display:grid;place-items:center;position:relative;border:3px solid rgba(255,255,255,.7)}.dh .av2 em{position:absolute;right:-3px;bottom:-3px;width:19px;height:19px;border-radius:50%;background:var(--gr);color:#fff;font-size:11px;display:grid;place-items:center;font-style:normal;border:2px solid #fff}.dh .r div{flex:1}.dh b{font-size:17px;font-weight:800;display:block}.dh small{opacity:.9;font-weight:500;display:block}.bl{width:40px;height:40px;border-radius:14px;background:rgba(255,255,255,.22);display:grid;place-items:center;position:relative;cursor:pointer;font-size:18px}.bl u{position:absolute;top:8px;right:9px;width:9px;height:9px;border-radius:50%;background:#F8E0C8;border:2px solid #E86848;animation:pl 1.6s infinite}@keyframes pl{50%{transform:scale(1.35)}}
+.hero{background:linear-gradient(135deg,#263746,#38505F);color:#F8F0E8;border-radius:22px;padding:16px;box-shadow:0 14px 28px rgba(38,55,70,.3);margin-top:-12px;position:relative;overflow:hidden}.hero:before{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(232,104,72,.25)}.hero .hr{display:flex;justify-content:space-between;align-items:center;position:relative}.hero small{opacity:.8;font-weight:600}.dp{background:rgba(248,240,232,.16);border-radius:14px;padding:4px 11px;font-size:12px;font-weight:700;cursor:pointer}.hero .big{font-size:32px;font-weight:800;display:block;margin:2px 0}.pos{background:var(--lg);color:#1E7A39;border-radius:10px;padding:2px 9px;font-size:12px;font-weight:800}.hero .ct2{background:none;height:84px;padding:12px 0 14px}.hero .ct2 i:nth-child(odd){background:linear-gradient(#F8E0C8,#E9C3A5)}
+.m3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.mc{border-radius:18px;padding:11px;text-align:left}.mc span{font-size:19px}.mc b{display:block;font-size:22px;font-weight:800}.mc small{font-weight:600;color:#4F5E6A;font-size:11.5px}.m3.s .mc{background:var(--wh);box-shadow:0 4px 12px rgba(38,55,70,.07)}.m3.s b{font-size:15px}
+.h3{font-weight:800;font-size:16px;display:flex;justify-content:space-between;align-items:baseline}.h3 a{font-size:12px;color:var(--co);cursor:pointer;font-weight:700}
+.xc{padding:14px}.xc .ex{display:flex;justify-content:space-between;align-items:center;cursor:pointer;margin-bottom:10px}.xc small{color:var(--pm);display:block}.xc .ex>span{transition:.3s;font-size:18px}.xc.open .ex>span{transform:rotate(180deg)}.xb{display:grid;gap:8px;max-height:0;overflow:hidden;transition:max-height .45s ease,margin .3s}.xc.open .xb{max-height:240px;margin-top:12px}.xb .m3 div{background:var(--be);border-radius:12px;padding:8px;text-align:center;font-weight:600;font-size:12px}.xb .m3 b{font-size:16px;display:block}
+.ov{position:absolute;inset:0;background:rgba(38,55,70,.55);display:flex;align-items:flex-start;justify-content:center;padding-top:80px;color:#F8F0E8;cursor:pointer;font-weight:600;animation:fi .3s;backdrop-filter:blur(2px)}@keyframes fi{from{opacity:0}}
+.sh,.dl{position:absolute;background:var(--cr);display:flex;flex-direction:column;gap:11px;padding:16px 18px;max-height:82%;overflow:auto}.sh{left:0;right:0;bottom:0;border-radius:28px 28px 0 0;padding-bottom:30px;animation:su .45s cubic-bezier(.2,.8,.2,1)}@keyframes su{from{transform:translateY(100%)}}.sh:before{content:"";width:44px;height:5px;border-radius:3px;background:#D9CDBD;align-self:center}
+.dl{left:24px;right:24px;top:30%;border-radius:24px;background:var(--wh);box-shadow:0 20px 50px rgba(0,0,0,.35);animation:dp .4s cubic-bezier(.2,1.2,.3,1)}@keyframes dp{from{opacity:0;transform:scale(.85)}}.ttl{font-weight:800;font-size:18px}
+.tg{font-size:10px;background:var(--pe);border-radius:4px;padding:0 4px;margin-left:4px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header class="top"><h1>Supply Biz – Vendor App (116 screens · 390 × 844 · tap any button to navigate)</h1>
+<div class="row" id="mods"></div><div class="row" id="flows" style="margin-top:6px"></div></header>
+<div id="grid"></div>
+<script>
+const M={A:"Onboarding",B:"Dashboard",C:"Products",D:"Orders",E:"Quick sale",F:"Customers",G:"Subscriptions",H:"Delivery",I:"Reports",J:"Khata & payments",K:"Notifications",L:"Settings",M:"Plans",N:"More"};
+const S=String.raw`A01 Mobile number entry|h|x:Secure registration · Quick and easy setup;i:Mobile number  +91^Enter 10 digits;b:Send OTP>A02;o:Continue with WhatsApp>A02
+A02 OTP verification|h,A01|x:Enter the 6-digit OTP sent to +91 98765 43210;i:OTP^6 digits;x:Resend OTP in 00:30;o:Change mobile number>A10;o:See wrong-OTP state>A11;b:Verify>A03
+A03 Business category|h,A02|r:Dairy / Milk Supplier/Primary focus>A04;r:Water Supplier>A04;r:Tiffin & Restaurant>A04;r:Flower Supplier>A04;r:Grocery Supplier>A04;r:Fruit & Vegetable Supplier>A04;r:Laundry Supplier>A04;r:Others>A04
+A04 Business information|h,A03|i:Shop / business name *^Required;i:GST number (optional)^15 characters;i:Address;i:City;i:State;i:Pincode^6 digits;b:Next>A05
+A05 Shop photo upload|h,A04|u:Upload shop photo^JPG, PNG or PDF · max 5 MB;x:Error state: file larger than 5 MB;b:Continue>A06
+A06 KYC document upload|h,A05|u:Aadhaar card^JPG, PNG or PDF · max 5 MB;u:PAN card^JPG, PNG or PDF · max 5 MB;x:Used only for verification;b:Next>A07
+A07 Bank details|h,A06|i:Account holder name;i:Bank name;i:Account number;i:IFSC code^11 characters;b:Submit for verification>A08
+A08 Verification status|h|r:Aadhaar card//Not verified;r:PAN card//Not verified;r:Bank details//Not verified;x:Pending / rejected states are placeholders;b:Continue>A09
+A09 Registration success|h|x:✓ Registration complete. Verification in progress.;b:Go to dashboard>B01
+A10 Change mobile number~D|s,A02|i:New mobile number  +91^10 digits;b:Send OTP>A02;o:Cancel>A02
+A11 Wrong OTP / resend~D|h,A02|i:OTP^Incorrect OTP. 2 attempts left;o:Resend OTP>A02;b:Verify>A03
+B01 Home dashboard|n,Home|x:Rohit Milk Center · Bhopal · ✓ Verified;o:🔔 Notifications>B05;o:Today ▾>B02;k:Orders=24~Pending=6~Completed=18~Sales=₹4,850;k:Earnings=₹52,300~Milk stock=120 L~Customers=85;q:Add Product>C03,Orders>D01,Customers>F01,Earnings>I05,Reports>I01,Quick Sale>E01,Delivery>H01,Khata>J01
+B02 Date filter|s,B01|c:Today,Yesterday,Custom;i:From date;i:To date;b:Apply>B01
+B03 Business metrics|h,B01|k:Today's orders=24~Pending=6~Completed=18~Today's sales=₹4,850;k:Total earnings=₹52,300~Milk stock=120 L~Active customers=85;r:Low stock: Toned Milk/12 L left/Low>C08;b:View reports>I01
+B04 Quick actions|h,B01|q:Add Milk Product>C03,Orders>D01,Customers>F01,Earnings>I05,Reports>I01,Quick Sale>E01,Deliveries>H01,Khata>J01
+B05 Notifications preview|s,B01|r:New order received/2 min ago/New>K03;r:Payment received ₹500/1 hr ago>K03;r:Low milk stock/3 hr ago>C08;b:View all>K01
+C01 Product listing|n,Products|s:Search products;c:All,Milk,Paneer,Curd,Other;o:Category filters>C02;r:Cow Milk 1 L/₹50 · Stock 40/Active>C05;r:Buffalo Milk 1 L/₹60 · Stock 25/Active>C05;r:Paneer 200 g/₹80 · Stock 8/Inactive>C05;x:Empty state: No products yet. Add your first product.;b:+ Add product>C03
+C02 Category filters|s,C01|c:All,Milk,Paneer,Curd,Other;c:Active,Inactive;b:Apply>C01;o:Reset>C01
+C03 Add product|h,C01|u:Product image;i:Product name *;c:Milk,Paneer,Curd,Other;i:Milk type (Cow, Buffalo, Toned, Full cream);c:250 ml,500 ml,1 Litre,Other;i:Selling price ₹;i:Subscription price ₹;i:Stock quantity;i:Minimum order quantity;i:Description;y:Active;b:Save product>C01
+C04 Edit product|h,C05|u:Product image;i:Product name: Cow Milk;i:Selling price: ₹50;i:Subscription price: ₹46;i:Stock quantity: 40;y:Active;b:Save changes>C05;o:Delete product>C07
+C05 Product details|h,C01|x:Cow Milk 1 L · ₹50 · Subscription ₹46;x:Stock 40 L · Minimum order 1 · Active;o:Edit>C04;o:Manage stock>C06;o:Delete>C07
+C06 Stock management|h,C05|k:In stock=40 L~Low-stock alert=10 L;i:Add stock quantity;i:Reduce stock quantity^Cannot go below 0;b:Update stock>C05
+C07 Delete confirmation|d,C05|x:Delete Cow Milk 1 L? Subscriptions using it will need a new product.;o:Cancel>C05;b:Delete>C01
+C08 Low-stock alert~D|h,C01|x:⚠ Toned Milk: 12 L left (alert at 20 L);b:Add stock>C06;o:Dismiss>C01
+D01 Order listing|n,Orders|s:Search customer or order ID;o:Filters>D02;c:All,New,Accepted,Out for Delivery,Delivered,Cancelled;r:#ORD12346 · Anita Verma/12 Vijay Nagar · Cow Milk ×2 · ₹100/New>D03;r:#ORD12345 · Ravi Jain/4 MP Nagar · Buffalo Milk ×1 · ₹60/Accepted>D03;r:#ORD12344 · Sita Rao/9 Arera Colony · Curd ×2 · ₹60/Delivered>D03;r:#ORD12343 · Mohan Lal/7 TT Nagar · Paneer ×1 · ₹80/Cancelled>D03
+D02 Order filters|s,D01|c:All,New,Accepted,Out for Delivery,Delivered,Cancelled;i:Date;b:Apply>D01
+D03 Order details|h,D01|x:Anita Verma · +91 98123 45678;o:📞 Call customer>H07;r:Cow Milk 1 L × 2/₹50 each/₹100;x:Subtotal ₹100 · Delivery ₹0 · Total ₹100;x:Payment: Cash · Unpaid;p:New,Accepted,Out for Delivery,Delivered;o:Track status>D06;o:Reject>D05;b:Accept>D04
+D04 Accept confirmation|d,D03|x:Accept order #ORD12346?;o:Cancel>D03;b:Accept order>D06
+D05 Reject reason|s,D03|r:Customer not available>D01;r:Product out of stock>D01;r:Area not serviceable>D01;r:Customer requested to cancel>D01;r:Other>D01;i:Reason (required if Other);b:Confirm reject>D01
+D06 Order status tracking|h,D03|p:New,Accepted,Out for Delivery,Delivered;x:Accepted · 19 Nov, 6:42 AM;b:Start delivery>H04
+E01 Sale mode selection|h,B01|r:Sale on POS/Walk-in, no customer>E02;r:Customer sale/Search and select customer>E03
+E02 Walk-in sale|h,E01|x:Walk-in customer;r:Cow Milk 1 L/₹50 × 2/₹100;o:+ Add product>E05;x:Total items 2 · Total ₹100;b:Continue to payment>E07
+E03 Customer sale|h,E01|o:Select customer>E04;x:Customer: Anita Verma;b:Add products>E05
+E04 Customer selection|h,E03|s:Search name or mobile;r:Anita Verma/98123 45678>E03;r:Ravi Jain/98260 11223>E03;r:Sita Rao/97520 33445>E03
+E05 Product selection|h,E02|s:Search products;r:Cow Milk 1 L/₹50 · Stock 40/Add>E06;r:Buffalo Milk 1 L/₹60 · Stock 25/Add>E06;r:Curd 500 g/₹30 · Stock 12/Add>E06;b:Done>E06
+E06 Quantity management|h,E05|r:Cow Milk 1 L/Rate ₹50 · Qty  −  2  +/₹100;o:🗑 Remove item>E05;x:Total items 2 · Total ₹100;b:Continue to payment>E07
+E07 Payment details|h,E06|c:Paid,Not paid;c:Cash,UPI,Other;i:Paid amount ₹;i:Balance amount ₹^Auto-calculated;b:Complete sale>E08
+E08 Sale confirmation|d,E07|x:Complete sale of ₹100 (Cash, Paid)?;o:Back>E07;b:Confirm sale>E09
+E09 Sale success|h|x:✓ Sale recorded · ₹100;b:New sale>E01;o:Go to dashboard>B01
+F01 Customer listing|n,Customers|s:Search name or mobile;o:Search and filters>F02;c:All,Active,Subscription,Inactive;r:Anita Verma/98123 45678 · 12 Vijay Nagar · 24 orders · ₹5,200 · Daily 1 L/Active>F03;r:Ravi Jain/98260 11223 · 4 MP Nagar · 9 orders · ₹1,800/Inactive>F03;b:+ Add customer>F07
+F02 Customer search and filters|s,F01|s:Name or mobile;c:All,Active,Subscription,Inactive;b:Apply>F01
+F03 Customer profile|h,F01|o:📞 Call>H07;o:Edit>F08;o:Add order>E03;k:Orders=24~Purchase=₹5,200~Pending=₹300;t:Order history>F04,Current subscription>F05,Payments>F06;x:Anita Verma · anita@email.com · Prefers UPI
+F04 Order history|h,F03|t:Order history>F04,Current subscription>F05,Payments>F06;r:#ORD12346/19 Nov · ₹100/New>D03;r:#ORD12320/12 Nov · ₹100/Delivered>D03
+F05 Customer subscription|h,F03|t:Order history>F04,Current subscription>F05,Payments>F06;x:Active · Cow Milk 1 L daily · Next delivery tomorrow · ₹1,380 per month;o:Open subscription>G08
+F06 Customer payments|h,F03|t:Order history>F04,Current subscription>F05,Payments>F06;r:₹500/UPI · 12 Nov/Paid;r:₹300/Cash · 02 Nov/Paid;b:Collect payment>J08
+F07 Add customer|h,F01|u:Photo;i:Name *;i:Mobile *^10 digits;i:Email;i:Address;c:Cash,UPI,Bank;b:Save customer>F01
+F08 Edit customer|h,F03|i:Name: Anita Verma;i:Mobile: 98123 45678;i:Email;i:Address: 12 Vijay Nagar;c:Cash,UPI,Bank;b:Save changes>F03
+G01 Subscription listing|h,N01|s:Search customer;c:All,Active,Paused,Cancelled;r:Anita Verma/Cow Milk 1 L · Daily · ₹1,380 per month/Active>G08;r:Ravi Jain/Buffalo Milk 500 ml · Mon–Sat/Paused>G08;b:+ Create subscription>G02
+G02 Select customer|h,G01|s:Search customer;r:Anita Verma/98123 45678>G03;r:Sita Rao/97520 33445>G03;o:+ New customer>F07
+G03 Select products|h,G02|r:Cow Milk 1 L/₹46 per day/Select>G04;r:Buffalo Milk 1 L/₹55 per day/Select>G04
+G04 Quantity and unit|h,G03|i:Quantity per day;c:500 ml,1 Litre;b:Next>G05
+G05 Delivery days|h,G04|c:Mon,Tue,Wed,Thu,Fri,Sat,Sun;x:Select at least one day;b:Next>G06
+G06 Start and end dates|h,G05|i:Start date;i:End date^Must be after start date;x:Daily ₹46 · Monthly ₹1,380 (auto);b:Next>G07
+G07 Payment details|h,G06|c:Cash,UPI,Wallet;c:Paid,Unpaid;b:Create subscription>G08
+G08 Subscription details|h,G01|x:Anita Verma · Cow Milk 1 L · Mon–Sun · Active;x:Next delivery tomorrow, 7:00 AM;o:Pause>G09;o:Resume (when paused)>G10;o:Cancel subscription>G11
+G09 Pause subscription|s,G08|i:Pause from date;i:Resume on (optional);b:Pause subscription>G10
+G10 Resume subscription|s,G08|x:Paused since 12 Nov;i:Resume date;b:Resume now>G08;o:Back>G08
+G11 Cancel subscription|d,G08|x:Cancel this subscription? Future deliveries will stop.;i:Reason;o:Keep>G08;b:Cancel subscription>G01
+H01 Delivery dashboard|h,B01|i:Date: 19 Nov 2026;k:Pending=8~Out for delivery=3~Delivered=12~Failed=1;b:View deliveries>H02
+H02 Delivery listing|h,H01|c:All,Pending,Preparing,Out for Delivery,Delivered,Failed;r:#ORD12346 · 7:00–8:00 AM/Anita Verma · Cow Milk ×2 · ₹100/Pending>H03;r:#ORD12345 · 8:00–9:00 AM/Ravi Jain · Buffalo Milk ×1 · ₹60/Preparing>H03;o:📞 Call customer>H07
+H03 Delivery details|h,H02|x:Anita Verma · 12 Vijay Nagar, Bhopal;x:Cow Milk 1 L × 2 · ₹100 · 7:00–8:00 AM;o:📞 Call>H07;b:Start delivery>H04;o:Mark delivered>H05;o:Delivery failed>H06
+H04 Start delivery|d,H03|x:Start delivery for #ORD12346? The customer is notified.;o:Cancel>H03;b:Start>H05
+H05 Mark delivered|s,H03|c:Cash collected,UPI,Not paid;i:Amount collected ₹;b:Confirm delivered>H02
+H06 Failed delivery~Q|s,H03|r:Customer not available>H02;r:Wrong address>H02;r:Customer refused>H02;r:Other>H02;b:Mark as failed>H02
+H07 Customer contact|s,H03|x:Anita Verma · +91 98123 45678;b:Call now>H03;o:Copy number>H03
+I01 Reports dashboard|h,B01|c:Today,Weekly,Monthly,Custom>I02;k:Sales=₹4,850~Orders=24~Delivered=18~Cancelled=2;k:Milk sold=96 L~Earnings=₹52,300~Pending=₹3,200~Active customers=85;r:Sales overview>I03;r:Product-wise sales>I04;r:Earnings summary>I05;r:Payment summary>I06;b:Download report>I07
+I02 Date range|s,I01|c:Today,Weekly,Monthly,Custom;i:From date;i:To date;b:Apply>I01
+I03 Sales overview|h,I01|g:;x:Daily sales · 13–19 Nov;o:Back to reports>I01
+I04 Product-wise sales|h,I01|r:Cow Milk 1 L/60 L sold/₹3,000;r:Buffalo Milk 1 L/25 L sold/₹1,500;r:Paneer 200 g/10 sold/₹800
+I05 Earnings summary|h,I01|k:Total earnings=₹52,300~This month=₹14,200;r:Milk sales/₹11,000;r:Dairy products/₹3,200
+I06 Payment summary|h,I01|k:Receivable=₹3,200~Received=₹14,200;r:Cash/₹6,000;r:UPI/₹8,200
+I07 Download report|s,I01|c:PDF,Excel;c:Today,Weekly,Monthly;x:File format is a placeholder;b:Download>I01
+J01 Khata dashboard|h,N01|k:Total=₹12,000~Paid=₹8,800~Due=₹3,200;r:Customer ledger>J02;r:Payments>J06;b:+ Add Khata entry>J05
+J02 Customer ledger|h,J01|s:Search customer;o:Receivable / Paid filter>J03;r:Anita Verma/Total ₹5,200 · Paid ₹4,900/Due ₹300>J04;r:Ravi Jain/Total ₹1,800 · Paid ₹1,800/Paid>J04
+J03 Receivable / Paid filter|s,J02|c:All,Receivable,Paid;b:Apply>J02
+J04 Ledger details|h,J02|x:Anita Verma · Due ₹300;r:12 Nov · Cow Milk ×2/Debit ₹100;r:10 Nov · Cash received/Credit ₹500;o:Collect payment>J08;b:Add entry>J05
+J05 Add Khata entry|h,J04|i:Customer;c:Sale (debit),Payment (credit);i:Amount ₹;i:Date;i:Note;b:Save entry>J04
+J06 Payments dashboard|h,J01|k:Receivable=₹3,200~Received this month=₹14,200;r:Recent payments>J07;b:Collect payment>J08;o:Settle to bank>J09
+J07 Payment history|h,J06|r:Anita Verma/UPI · 2 min ago/₹500;r:Sita Rao/Cash · 1 hr ago/₹200
+J08 Collect payment|h,J06|i:Customer;c:UPI,Bank,Cash,Wallet;i:Amount ₹;b:Record payment>J07
+J09 Bank settlement~Q|h,J06|x:Available ₹14,200 → HDFC ••4821;i:Amount ₹;b:Settle to bank>J06
+K01 Notification listing|h,B01|t:All>K02,Orders>K02,Payments>K02,Delivery>K02,System>K02;r:New order received/2 min ago/New>K03;r:Payment received ₹500/1 hr ago>K03;r:Low milk stock/3 hr ago>K03;x:Empty state: No notifications;o:Clear all>K04
+K02 Notification categories|s,K01|c:All,Orders,Payments,Delivery,System;b:Apply>K01
+K03 Notification details|h,K01|x:New order #ORD12346 from Anita Verma · ₹100 · 2 min ago;b:View order>D03
+K04 Clear all confirmation|d,K01|x:Clear all notifications?;o:Cancel>K01;b:Clear all>K01
+L01 Settings menu|h,N01|r:Profile>L02;r:Business information>L03;r:KYC & bank details>L04;r:Delivery settings>L05;r:Subscription settings>L06;r:Delivery availability>L07;r:Notification settings>L10;r:Payment settings>L11;r:Security>L12;r:Language>L13;r:Help & support>L14;r:Privacy policy / Terms>L18;r:Logout>L19
+L02 Vendor profile|h,L01|u:Photo;i:Name: Rohit Sharma;i:Mobile: 98765 43210 (verified);i:Email;b:Save>L01
+L03 Business information|h,L01|i:Shop name: Rohit Milk Center;i:GST number;i:Address;i:City, state, pincode;b:Save>L01
+L04 KYC & bank details|h,L01|r:Aadhaar card//Verified;r:PAN card//Verified;r:HDFC ••4821//Verified;o:Edit bank details>A07
+L05 Delivery settings|h,L01|i:Delivery charge ₹;i:Delivery time slots;b:Save>L01
+L06 Subscription settings~D|h,L01|y:Auto-accept daily subscription orders;y:Pause subscription;i:Maximum daily orders;i:Daily milk capacity (L);r:Subscription customers/12 active>G01;b:Save>L01
+L07 Delivery availability|h,L01|y:Today's delivery availability;i:Start time;i:End time;c:Pause delivery,Resume delivery;o:Mark holiday>L08;o:Upcoming holidays>L09
+L08 Mark holiday|s,L07|i:Date;i:Reason;b:Save holiday>L09
+L09 Upcoming holidays|h,L07|r:25 Dec 2026/Christmas/Delete;r:14 Jan 2027/Makar Sankranti/Delete;b:+ Mark holiday>L08
+L10 Notification settings|h,L01|y:New orders;y:Payments;y:Delivery;y:Low stock;y:System;b:Save>L01
+L11 Payment settings|h,L01|y:Accept cash;y:Accept UPI;i:UPI ID^name@bank;y:Wallet;b:Save>L01
+L12 Security~D|h,L01|i:Current password;i:New password^Minimum 8 characters;i:Confirm password;b:Change password>L01
+L13 Language~Q|h,L01|r:English/Selected;r:हिन्दी/Not available yet
+L14 Help & support|h,L01|r:FAQs>L17;r:Order support>L17;r:Payment support>L17;r:Delivery support>L17;r:Account / KYC>L17;o:My support tickets>L15;b:Raise ticket>L16
+L15 Support tickets|h,L14|c:All,Open,In progress,Resolved;r:#T104 Payment not received/12 Nov/Open;r:#T098 KYC query/02 Nov/Resolved;b:Raise ticket>L16
+L16 Raise support ticket|h,L14|i:Category;i:Subject;i:Description;u:Attachment (optional);b:Submit ticket>L15
+L17 FAQs + call / chat~D|h,L14|r:How do I add a product?;r:How do I verify KYC?;b:Call support>L14;o:Chat support>L14
+L18 Privacy policy / Terms~D|h,L01|r:Privacy policy;r:Terms & conditions
+L19 Logout confirmation~D|d,L01|x:Log out of Supply Biz?;o:Cancel>L01;b:Log out>A01
+M01 Current plan~D|h,N01|x:BUSINESS ★ · Valid till 31 Mar 2027 · 500 customers (assigned by admin);b:View plans>M02
+M02 Available plans|h,M01|r:BASIC/₹99 per month · 100 customers>M04;r:STANDARD/₹199 per month · 250 customers>M04;r:BUSINESS ★/₹299 per month · 500 customers>M04;r:PREMIUM/₹499 per month · 1,000 customers>M04;o:Compare plans>M03
+M03 Plan comparison|h,M02|r:Customer limit/100 · 250 · 500 · 1,000;r:Subscriptions + delivery/– · ✓ · ✓ · ✓;r:Auto-accept + stock + reports/– · – · ✓ · ✓;r:Wallet + priority support/– · – · – · ✓
+M04 Plan details|h,M02|x:BUSINESS ★ · up to 500 customers;x:Auto-accept, stock, advanced reports;b:Choose billing duration>M05
+M05 Billing duration~A|h,M04|c:Monthly ₹299,Half-yearly ₹1499,Yearly ₹1999;b:Continue>M06
+M06 Purchase / upgrade~A|h,M05|x:BUSINESS ★ · Yearly · ₹1,999;x:Payment method is a placeholder;b:Pay ₹1,999>M07
+M07 Payment confirmation~A|h|x:✓ Plan activated;b:Done>M01
+N01 More menu|n,More|r:Customers>F01;r:Orders>D01;r:Products>C01;r:Khata>J01;r:Reports>I01;r:Staff>N02;r:Service area>N03;r:Subscription>G01;r:Payments>J06;r:Quick sale>E01;r:Deliveries>H01;r:Notifications>K01;r:Settings>L01;r:Vendor plans>M01;r:Delivery boys>N04;r:Help & support>L14
+N02 Staff management|h,N01|r:Suresh Yadav/Counter staff/Active;x:Add / edit staff has no defined fields (placeholder);b:+ Add staff>N02
+N03 Service area|h,N01|i:Pincode;c:462001,462002,462003;i:Delivery radius (km);b:Save>N01
+N04 Delivery boys|h,N01|r:Ramesh Kumar/98765 43210/Active;r:Dinesh Patel/97520 88112/Inactive;b:+ Add delivery boy>N05
+N05 Add delivery boy~D|h,N04|i:Name *;i:Mobile *^10 digits;y:Active;b:Save>N04`;
+const NAV=[["Home","🏠","B01"],["Orders","📋","D01"],["Products","🥛","C01"],["Customers","👥","F01"],["More","☰","N01"]];
+const E=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const go=t=>t?` data-go="${t}"`:"";
+const TN=["pe","lg","ct","be"],PR={New:12,Pending:12,Accepted:40,Preparing:40,Delivered:100,Cancelled:0,Failed:0},PEOPLE="F01 E04 G01 G02 J02 J07 N02 N04".split(" ");
+const bc=b=>/^(Active|Delivered|Verified|Paid|Selected|Resolved)$/.test(b)?"a":/^(Cancelled|Failed|Low)$/.test(b)?"x":/^(Inactive|Not verified|Not available yet)$/.test(b)?"c":"b";
+const ini=n=>n.split(" ").slice(0,2).map(w=>w[0]).join("");
+const QI=[[/Add/,"➕","pe"],[/Order/,"📋","lg"],[/Customer/,"👥","ct"],[/Earn/,"💰","be"],[/Report/,"📊","pe"],[/Quick/,"⚡","ct"],[/Deliver/,"🚚","lg"],[/Khata/,"📒","be"]];
+let cur="",sid="",rc=0;
+function item(c,v){const[txt,t]=v.split(">");const L=txt.split(",");
+ switch(c){
+ case"i":{const[l,h]=txt.split("^");const ic=/date/i.test(l)?"📅":/time/i.test(l)?"🕒":/^(Category|Customer|Bank name|Milk type|State)/.test(l)?"▾":"";return`<div class="f"><label>${E(l.split(":")[0])}</label><div class="inp"><span>${E(l.includes(":")?l.split(":")[1].trim():"Enter here")}</span><span>${ic}</span></div>${h?`<small>${E(h)}</small>`:""}</div>`}
+ case"s":return`<div class="inp"><span>🔍 ${E(txt)}</span><span>⚙</span></div>`;
+ case"c":return`<div class="ch">${v.split(",").map((x,i)=>{const[a,g]=x.split(">");return`<${g?"a":"span"}${go(g)} class="${i?"":"on"}">${E(a)}</${g?"a":"span"}>`}).join("")}</div>`;
+ case"t":return`<div class="tb">${v.split(",").map((x,i)=>{const[a,g]=x.split(">");return`<a${go(g)} class="${(g&&g===cur)||(!g&&!i)?"on":""}">${E(a)}</a>`}).join("")}</div>`;
+ case"r":{const[a,b,d]=txt.split("/");const oc=/^#ORD/.test(a)&&d in PR,pc=sid[0]==="C"&&/^(Active|Inactive)$/.test(d||"")&&/Milk|Paneer|Curd/.test(a);
+  if(oc){const nm=(a.split(" · ")[1]||"");return`<div class="oc"${go(t)}><span class="tag ${bc(d)}">${d}</span><span class="cr">🛵</span><b>${E(a)}</b><small>${E(b||"")}</small><div class="pb ${d==="Delivered"?"g":""}"><i style="--w:${PR[d]}%"></i></div><div class="of"><span class="ic av pe">${E(ini(nm||"Order"))}</span><span>${d==="Delivered"?"Completed":d==="Cancelled"||d==="Failed"?"Not delivered":"Will arrive in your slot"}</span><a class="cl" data-go="H07">📞 Call</a></div></div>`}
+  if(pc)return`<div class="pc"${go(t)}><div class="pt">${/Paneer/.test(a)?"🧀":/Curd/.test(a)?"🥣":"🥛"}</div><div class="pi"><b>${E(a)}</b><small>${E(b)}</small><span class="bg ${bc(d)}">${d}</span></div><div class="ac"><a data-go="C04">✏️</a><a data-go="C07">🗑</a></div></div>`;
+  const pp=PEOPLE.includes(sid);const lead=pp?`<span class="ic av ${TN[rc++%4]}">${E(ini(a))}</span>`:`<span class="ic ${TN[rc++%4]}">${E(a[0])}</span>`;
+  return`<div class="rw"${go(t)}>${lead}<div><b>${E(a)}</b>${b?`<small>${E(b)}</small>`:""}</div>${d?`<span class="bg ${bc(d)}">${E(d)}</span>`:t?"<b>›</b>":""}</div>`}
+ case"k":return`<div class="kg">${v.split("~").map(x=>{const[a,b]=x.split("=");return`<div><small>${E(a)}</small><b class="cu">${E(b)}</b></div>`}).join("")}</div>`;
+ case"q":return qg(v);
+ case"b":return`<div class="bt"${go(t)}>${E(txt)}</div>`;
+ case"o":return`<div class="bt o"${go(t)}>${E(txt)}</div>`;
+ case"y":return`<div class="sw"><span>${E(txt)}</span><i></i></div>`;
+ case"u":{const[a,h]=txt.split("^");return`<div class="up">☁️<br>${E(a)}<small>${E(h||"")}</small></div>`}
+ case"p":return`<div class="stp">${L.map((x,i)=>`<div class="${i<2?"dn":""}"><i>${i<2?"✓":i+1}</i>${E(x)}</div>`).join("")}</div>`;
+ case"g":return`<div class="ct2">${[40,65,50,80,55,92,70].map((h,i)=>`<i style="--h:${h}%;animation-delay:${i*70}ms"><em>${"MTWTFSS"[i]}</em></i>`).join("")}</div>`;
+ default:if(/^✓/.test(txt))return`<div class="ok"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M14 27l8 8 16-17"/></svg>${E(txt.slice(1).trim())}</div>`;
+  return/^⚠/.test(txt)?`<div class="al">${E(txt)}</div>`:`<div class="tx">${E(txt)}</div>`}}
+function qg(v){return`<div class="qg">${v.split(",").map(x=>{const[a,g]=x.split(">");const q=QI.find(z=>z[0].test(a))||QI[0];return`<a${go(g)}><span class="${q[2]}">${q[1]}</span>${E(a)}</a>`}).join("")}</div>`}
+function body(b,st){if(st==="loading")return`<div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div>`;
+ if(st==="empty")return`<div class="em"><span>🥛</span>Nothing here yet<br><small>Add an item to get started</small></div>`;
+ if(st==="error")return`<div class="al">⚠ Couldn't load. Check your connection.</div><div class="bt o">Retry</div>`;
+ return(st==="success"?`<div class="ok mini">✓ Saved successfully</div>`:"")+b.split(";").map(x=>{const i=x.indexOf(":");return item(x.slice(0,i),x.slice(i+1))}).join("")}
+const hdr=(ti,pa)=>`<div class="hd"><div class="sb"><span>9:41</span><span>5G ▮▮▮</span></div><div class="ht">${pa?`<a class="bk"${go(pa)}>‹</a>`:""}<h2>${E(ti)}</h2></div></div>`;
+const nav=a=>`<div class="nv">${NAV.map(([n,i,g],k)=>`<a${go(g)} class="${n===a?"on":""} ${k===2?"fab":""}"><span>${i}</span>${k===2?"":n}</a>`).join("")}</div>`;
+function dash(b){const q=(b.match(/q:([^;]+)/)||[])[1]||"";
+ const M3=[["📋","Today's orders","24","pe"],["⏳","Pending","6","ct"],["✅","Completed","18","lg"]].map(([i,l,v,t])=>`<div class="mc ${t}"><span>${i}</span><b class="cu">${v}</b><small>${l}</small></div>`).join("");
+ const M2=[["💰","Total earnings","₹52,300"],["🥛","Milk stock","120 L"],["👥","Active customers","85"]].map(([i,l,v])=>`<div class="mc"><span>${i}</span><b class="cu">${v}</b><small>${l}</small></div>`).join("");
+ return`<div class="dh"><div class="sb"><span>9:41</span><span>5G ▮▮▮</span></div><div class="r"><div class="av2">RS<em>✓</em></div><div><small>Good morning 👋</small><b>Rohit Milk Center</b><small>📍 Bhopal · Verified vendor</small></div><a class="bl" data-go="B05">🔔<u></u></a></div></div>
+<div class="bd"><div class="hero"><div class="hr"><small>Business overview · Today's sales</small><a class="dp" data-go="B02">Today ▾</a></div><b class="big cu">₹4,850</b><span class="pos">▲ 12% vs yesterday</span>${item("g","")}</div>
+<div class="m3">${M3}</div><div class="m3 s">${M2}</div>
+<div class="h3">Quick actions<a data-go="B04">See all</a></div>${qg(q)}
+<div class="h3">Recent orders<a data-go="D01">View all</a></div>${item("r","#ORD12346 · Anita Verma/12 Vijay Nagar · Cow Milk ×2 · ₹100/New>D03")}${item("r","#ORD12345 · Ravi Jain/4 MP Nagar · Buffalo Milk ×1 · ₹60/Accepted>D03")}
+<div class="card xc"><div class="ex"><div><b>Today's delivery overview</b><small>12 of 24 delivered</small></div><span>⌄</span></div><div class="pb g"><i style="--w:50%"></i></div><div class="xb"><div class="m3"><div><b>8</b>Pending</div><div><b>3</b>On the way</div><div><b>12</b>Delivered</div></div><div class="bt o" data-go="H01">Open deliveries</div></div></div></div>${nav("Home")}`}
+function frame(d,st){const[a,ch="h",b]=d.split("|");const[ck,pa]=ch.split(",");const sp=a.indexOf(" "),id=a.slice(0,sp),ti=a.slice(sp+1).split("~")[0];sid=id;cur=id;rc=0;
+ if(id==="B01"&&st==="default")return`<div class="fr">${dash(b)}</div>`;
+ const inner=body(b,st);let h;
+ if(ck==="h")h=`${hdr(ti,pa)}<div class="bd">${inner}</div>`;
+ else if(ck==="n")h=`${hdr(ti,"")}<div class="bd">${inner}</div>${nav(pa)}`;
+ else h=`<div class="ov"${go(pa)}>Screen ${pa} · tap to close</div><div class="${ck==="s"?"sh":"dl"}"><div class="ttl">${E(ti)}</div>${inner}</div>`;
+ return`<div class="fr">${h}</div>`}
+function countUp(el){const t=el.textContent,m=t.match(/[\d,]+/);if(!m||matchMedia("(prefers-reduced-motion:reduce)").matches)return;const n=+m[0].replace(/,/g,""),t0=performance.now();(function f(now){const p=Math.min((now-t0)/900,1),e=1-Math.pow(1-p,3);el.textContent=t.replace(m[0],Math.round(n*e).toLocaleString("en-IN"));if(p<1)requestAnimationFrame(f)})(t0)}
+function hook(c){c.querySelectorAll("[data-go]").forEach(e=>e.onclick=ev=>{ev.stopPropagation();jump(e.dataset.go)});
+ c.querySelectorAll(".bd>*").forEach((e,i)=>e.style.animationDelay=Math.min(i,10)*55+"ms");
+ c.querySelectorAll(".cu").forEach(countUp);
+ c.querySelectorAll(".sw i").forEach(i=>i.onclick=()=>i.classList.toggle("off"));
+ c.querySelectorAll(".ch span,.tb a:not([data-go])").forEach(s=>s.onclick=()=>{[...s.parentNode.children].forEach(x=>x.classList.remove("on"));s.classList.add("on")});
+ c.querySelectorAll(".ex").forEach(e=>e.onclick=()=>e.parentNode.classList.toggle("open"))}
+const mods=document.getElementById("mods"),grid=document.getElementById("grid");let fm="All";
+const cells=S.split("\n").map(d=>{const a=d.split("|")[0],sp=a.indexOf(" "),id=a.slice(0,sp),t=a.slice(sp+1).split("~"),m=id[0];
+ const c=document.createElement("div");c.className="cell";c.id="V-"+id;c.dataset.m=m;
+ const draw=st=>{c.innerHTML=`<div class="cap"><b>V-${id} ${E(t[0])}</b><span>${t[1]?"tag "+t[1]:""}</span></div><div class="st">${["default","loading","empty","error","success"].map(s=>`<button data-s="${s}" class="${s===st?"on":""}">${s}</button>`).join("")}</div><div class="w">${frame(d,st)}</div>`;c.querySelectorAll(".st button").forEach(b=>b.onclick=()=>draw(b.dataset.s));hook(c)};
+ draw("default");grid.appendChild(c);return c});
+function filt(m){fm=m;[...mods.children].forEach(b=>b.classList.toggle("on",b.dataset.m===m));cells.forEach(c=>c.style.display=m==="All"||c.dataset.m===m?"":"none")}
+function jump(id){const c=document.getElementById("V-"+id);if(!c)return;if(fm!=="All"&&c.dataset.m!==fm)filt("All");c.scrollIntoView({behavior:"smooth",block:"center"});c.classList.remove("fl");void c.offsetWidth;c.classList.add("fl");setTimeout(()=>c.classList.remove("fl"),1500);try{history.replaceState(null,"","#"+id)}catch(e){}}
+["All",...Object.keys(M)].forEach(m=>{const b=document.createElement("button");b.dataset.m=m;b.textContent=m==="All"?"All":m+" "+M[m];b.onclick=()=>filt(m);mods.appendChild(b)});
+[["Onboarding flow","A01"],["Add product flow","C03"],["Order → delivery flow","D01"],["Quick sale flow","E01"],["Subscription flow","G02"]].forEach(([n,t])=>{const b=document.createElement("button");b.textContent="▶ "+n;b.onclick=()=>jump(t);document.getElementById("flows").appendChild(b)});
+filt("All");
+</script></body></html>

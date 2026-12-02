@@ -1,10 +1,12 @@
 import { ConfigService } from "@nestjs/config";
-import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
 import { PrismaService } from "../../prisma/prisma.service";
 import { PostgresAbuseState } from "../../common/abuse/postgres-abuse-state";
 import { PostgresThrottlerStorage } from "../../common/abuse/postgres-throttler.storage";
 import { PostgresOtpStore } from "./postgres-otp.store";
 import { OtpChallenge } from "./otp.types";
+import { OtpService } from './otp.service';
+import { ConsoleOtpProvider } from './otp.providers';
 
 // Opt-in to a dedicated, already migrated native PostgreSQL test database.
 // Only keys created by this suite are removed; never resets identity/session data.
@@ -47,6 +49,26 @@ databaseTests("T-180 PostgreSQL atomic OTP/shared abuse policy", () => {
       await tx.write(key("mobile", mobile), values?.map((_, index) => tx.now - 60000 - index) ?? [], tx.now + 3600000);
     });
   }
+  it('T-014 fixed development OTP persists across clients and remains purpose-bound and single-use', async () => {
+    const pepper = randomBytes(32).toString('hex');
+    const mobile = '+919000000000', ip = '192.0.2.14', deviceId = randomUUID();
+    const hash = (kind: string, value: string) => createHmac('sha256', pepper).update(`${kind}:${value}`).digest('hex');
+    const subject = { mobile: hash('mobile', mobile), ip: hash('ip', ip), device: hash('device', deviceId) };
+    track(subject);
+    const development = { ...policy, pepper, environment: 'development', deliveryMode: 'development' };
+    const provider = new ConsoleOtpProvider('development');
+    const first = new OtpService(store, { SMS: provider, WHATSAPP: provider }, development);
+    const peer = new OtpService(secondStore, { SMS: provider, WHATSAPP: provider }, development);
+    await expect(first.verify(mobile, '123456')).rejects.toMatchObject({ status: 410 });
+    await first.send({ mobile }, { ip, deviceId });
+    const saved = await secondStore.read(subject.mobile);
+    expect(saved?.digest).toMatch(/^[a-f0-9]{64}$/);
+    expect(Object.keys(saved!).sort()).toEqual(['digest', 'revision', 'salt']);
+    await expect(peer.verify(mobile, '123456', 'deletion:synthetic')).rejects.toMatchObject({ status: 410 });
+    await expect(peer.verify(mobile, '000000')).rejects.toMatchObject({ status: 422 });
+    await expect(peer.verify(mobile, '123456')).resolves.toBeUndefined();
+    await expect(first.verify(mobile, '123456')).rejects.toMatchObject({ status: 410 });
+  });
   it("TC-006 reserves exactly one concurrent send and enforces 30-second resend cooldown", async () => {
     const subject = keys();
     const decisions = await Promise.all(

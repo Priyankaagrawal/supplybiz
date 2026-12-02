@@ -2369,7 +2369,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Send OTP (development simulation until Q-09 is resolved) */
+        /** Request OTP using the configured environment delivery mode */
         post: operations["OtpController_send"];
         delete?: never;
         options?: never;

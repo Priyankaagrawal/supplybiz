@@ -111,7 +111,7 @@ See [README](../../README.md#document-dependencies).
 | Q-06 | Coupons: who creates and funds them (vendor or platform)? Rules? | POST-DELIVERY SR-02; coupon policy deferred | PO |
 | Q-07 | Bill payments: BBPS partner, payment method, commission, licensing? | POST-DELIVERY SR-02; BBPS deferred | PO + Legal |
 | Q-08 | KYC API provider; Aadhaar method (DigiLocker vs offline XML vs image only)? | Automated-provider choice POST-DELIVERY SR-03; audited manual KYC approved | PO + Legal |
-| Q-09 | SMS and WhatsApp OTP providers; DLT entity & sender ID? | FR-002 | PO |
+| Q-09 | Partially resolved 2026-12-02: user selected SMSGatewayHub for production SMS and fixed 123456 for development only (ADR-036). Approved sender, DLT entity/template, API key and exact text are supplied privately through API environment configuration; live delivery acceptance remains pending. WhatsApp provider/template remains TBD. | FR-002 | PO |
 | Q-10 | Customer bottom navigation (mockup vs document conflict) — accept A-17? | UX | PO + UX |
 | Q-11 | Support loose/fractional quantities (e.g., 1.5 L)? | Data model | PO |
 | Q-12 | Category-specific flows for tiffin, laundry, flowers, newspaper, home services? | Customer services | PO |

@@ -20,7 +20,7 @@ class AuthApi {
 
   const AuthApi(this._dio);
 
-  /// Send OTP (development simulation until Q-09 is resolved)
+  /// Request OTP using the configured environment delivery mode
   ///
   ///
   /// Parameters:

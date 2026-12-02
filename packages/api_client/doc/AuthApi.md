@@ -9,7 +9,7 @@ All URIs are relative to *http://localhost:3000*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**otpControllerSend**](AuthApi.md#otpcontrollersend) | **POST** /api/v1/auth/otp/send | Send OTP (development simulation until Q-09 is resolved)
+[**otpControllerSend**](AuthApi.md#otpcontrollersend) | **POST** /api/v1/auth/otp/send | Request OTP using the configured environment delivery mode
 [**sessionsControllerJwks**](AuthApi.md#sessionscontrollerjwks) | **GET** /api/v1/auth/.well-known/jwks.json |
 [**sessionsControllerLogout**](AuthApi.md#sessionscontrollerlogout) | **POST** /api/v1/auth/logout |
 [**sessionsControllerRefresh**](AuthApi.md#sessionscontrollerrefresh) | **POST** /api/v1/auth/refresh |
@@ -19,7 +19,7 @@ Method | HTTP request | Description
 # **otpControllerSend**
 > SendOtpResponse otpControllerSend(xDeviceId, idempotencyKey, sendOtpDto)
 
-Send OTP (development simulation until Q-09 is resolved)
+Request OTP using the configured environment delivery mode
 
 ### Example
 ```dart

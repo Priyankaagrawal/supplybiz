@@ -47,7 +47,7 @@ export class OtpService {
     provider.assertAvailable();
     const budgetKey = this.key("mobile", mobile);
     const key = purpose ? this.key("purpose", `${purpose}:${mobile}`) : budgetKey;
-    const code = randomInt(0, 1_000_000).toString().padStart(6, "0");
+    const code = this.fixedDevelopment ? '123456' : randomInt(0, 1_000_000).toString().padStart(6, "0");
     const salt = randomBytes(16).toString("hex");
     const revision = randomUUID();
     const challenge = { revision, salt, digest: this.digest(key, salt, code).toString("hex") };
@@ -104,6 +104,9 @@ export class OtpService {
     );
   }
 
+  private get fixedDevelopment(): boolean {
+    return this.policy.environment === 'development' && this.policy.deliveryMode === 'development';
+  }
   private mobile(value: string): string {
     if (typeof value !== "string" || !/^(?:\+91)?[6-9]\d{9}$/.test(value)) {
       throw new BadRequestException({

@@ -10,6 +10,8 @@ export interface OtpProvider {
   deliver(delivery: OtpDelivery): Promise<void>;
 }
 export type OtpPolicy = {
+  environment?: string;
+  deliveryMode?: string;
   pepper: string;
   deviceSendsPerHour: number;
   lockoutBaseSeconds: number;
