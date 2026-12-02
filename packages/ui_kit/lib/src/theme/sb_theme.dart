@@ -38,7 +38,7 @@ class SbTheme extends ThemeExtension<SbTheme> {
         );
 }
 
-/// Light-only v1 theme. Body text uses the accessible strong brand blue.
+/// Light-only mockup palette, with stronger coral for readable white labels.
 ThemeData sbLightTheme(Locale locale) => ThemeData(
       useMaterial3: true,
       fontFamily: 'NotoSans',
@@ -48,8 +48,11 @@ ThemeData sbLightTheme(Locale locale) => ThemeData(
         primary: SbColors.primaryStrong,
         onPrimary: SbColors.surface,
         primaryContainer: SbColors.primaryContainer,
+        onPrimaryContainer: SbColors.onSurface,
         secondary: SbColors.accent,
         onSecondary: SbColors.surface,
+        secondaryContainer: SbColors.neutralContainer,
+        onSecondaryContainer: SbColors.onSurface,
         surface: SbColors.surface,
         onSurface: SbColors.onSurface,
         onSurfaceVariant: SbColors.onSurfaceVariant,
@@ -64,7 +67,37 @@ ThemeData sbLightTheme(Locale locale) => ThemeData(
       materialTapTargetSize: MaterialTapTargetSize.padded,
       visualDensity: VisualDensity.standard,
       extensions: const [SbTheme.light],
+      appBarTheme: AppBarTheme(
+        backgroundColor: SbColors.primaryStrong,
+        foregroundColor: SbColors.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
+        ),
+        titleTextStyle: SbTypography.textTheme(locale)
+            .titleMedium
+            ?.copyWith(color: SbColors.surface, fontWeight: FontWeight.w700),
+      ),
+      cardTheme: CardThemeData(
+        color: SbColors.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 1,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(SbRadius.card),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(SbRadius.button),
+          ),
+        ),
+      ),
       inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: SbColors.surface,
         helperStyle: SbTypography.textTheme(locale)
             .bodyMedium
             ?.copyWith(color: SbColors.onSurface, fontWeight: FontWeight.w600),

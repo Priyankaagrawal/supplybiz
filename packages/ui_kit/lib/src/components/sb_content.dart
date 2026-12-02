@@ -148,7 +148,7 @@ class SbStatusBadge extends StatelessWidget {
   }
 }
 
-/// Flat reusable outlined surface for products, orders and ledger cards.
+/// Rounded white mockup surface for products, orders and ledger cards.
 class SbCard extends StatelessWidget {
   const SbCard({required this.child, this.onTap, this.semanticLabel, super.key})
       : assert(onTap == null || semanticLabel != null);
@@ -158,6 +158,8 @@ class SbCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
         color: SbColors.surface,
+        elevation: 1,
+        shadowColor: SbColors.onSurface.withValues(alpha: 0.16),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(SbRadius.card),
           side: const BorderSide(color: SbColors.outline),

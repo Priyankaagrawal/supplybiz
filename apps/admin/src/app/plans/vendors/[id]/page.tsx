@@ -39,12 +39,12 @@ export default async function VendorPlan({ params, searchParams }: { params: Pro
  <label htmlFor="assign-start">Start (IST)</label><input id="assign-start" name="startsAt" type="datetime-local" required defaultValue={istInput(new Date().toISOString())} className={field} />
  <label htmlFor="assign-end">End (IST)</label><input id="assign-end" name="endsAt" type="datetime-local" required className={field} />
  <label htmlFor="assign-reason">Reason for assignment</label><textarea id="assign-reason" name="reason" required maxLength={500} className="min-h-24 rounded border p-2" />
- <button className="min-h-12 rounded bg-slate-800 px-6 text-white">Assign plan</button></form>}
+ <button className="min-h-12 rounded bg-brand-strong px-6 text-white">Assign plan</button></form>}
  {assignment && <><h2 className="text-xl font-semibold">Extend current assignment</h2><form action="/plans/save" method="post" className="my-4 grid gap-3 rounded border bg-white p-4"><PlanFields token={token} scope={`extend:${id}:${assignment.id}`} />
  <input type="hidden" name="action" value="extend" /><input type="hidden" name="vendorId" value={id} /><input type="hidden" name="assignmentId" value={assignment.id} />
  <label htmlFor="extend-end">New end (IST), later than the current end</label><input id="extend-end" name="endsAt" type="datetime-local" required className={field} />
  <label htmlFor="extend-reason">Reason for extension</label><textarea id="extend-reason" name="reason" required maxLength={500} className="min-h-24 rounded border p-2" />
- <button className="min-h-12 rounded bg-slate-800 px-6 text-white">Extend plan</button></form></>}
+ <button className="min-h-12 rounded bg-brand-strong px-6 text-white">Extend plan</button></form></>}
  <h2 className="text-xl font-semibold">Assignment history and audit</h2>
  {history.data.items.length === 0 ? <p className="my-4">No assignment history.</p> : <ol className="my-4 grid gap-3">{history.data.items.map(item => <li key={item.id} className="break-words rounded border p-4">
  <h3 className="font-semibold">{item.code} · {item.supersededAt ? 'Superseded' : 'Current record'}</h3><p>{showDate(item.startsAt)} – {showDate(item.endsAt)} IST</p><p>Reason: {item.reason}</p>

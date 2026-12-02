@@ -45,7 +45,7 @@ function ChangeForm({ kind, id, version, action, token, name, badges }: { kind: 
  {badges && <label className="grid gap-2">Admin display badges (one per line, up to 10 labels of 40 characters)<textarea name="badges" maxLength={409} defaultValue={badges.join('\n')} className="min-h-24 rounded border p-2" /></label>}
  <label className="grid gap-2">Reason<textarea name="reason" required maxLength={500} className="min-h-24 rounded border p-2" /></label>
  {['suspend', 'block'].includes(action) && <label className="flex min-h-12 items-center gap-3"><input type="checkbox" name="confirm" required />Confirm {action} for {name}.</label>}
- <button className="min-h-12 rounded bg-slate-800 px-6 text-white">{label}</button></form>;
+ <button className="min-h-12 rounded bg-brand-strong px-6 text-white">{label}</button></form>;
 }
 export async function ManagementDetail({ kind, id, result }: { kind: Kind; id: string; result?: string }) {
  const auth = await access(kind);

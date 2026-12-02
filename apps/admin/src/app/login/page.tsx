@@ -16,5 +16,5 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
  <input type="hidden" name="csrf" value={csrf('login')} />
  <label className="block">Email<input name="email" type="email" autoComplete="username" required maxLength={254} className="mt-1 min-h-12 w-full rounded border p-3" /></label>
  <label className="block">Password<input name="password" type="password" autoComplete="current-password" required minLength={12} maxLength={128} className="mt-1 min-h-12 w-full rounded border p-3" /></label>
- <button className="min-h-12 rounded bg-blue-800 px-6 text-white">Continue</button></form></section>;
+ <button className="min-h-12 rounded bg-brand-strong px-6 text-white">Continue</button></form></section>;
 }

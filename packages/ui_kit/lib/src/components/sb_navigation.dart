@@ -13,9 +13,13 @@ class SbBottomNav extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onSelected;
   @override
-  Widget build(BuildContext context) => Material(
-        elevation: 2,
+  Widget build(BuildContext context) => Padding(
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+      child: Material(
+        elevation: 3,
         color: SbColors.surface,
+        borderRadius: BorderRadius.circular(26),
+        clipBehavior: Clip.antiAlias,
         child: SafeArea(
           top: false,
           child: Row(
@@ -28,6 +32,7 @@ class SbBottomNav extends StatelessWidget {
                     button: true,
                     child: InkWell(
                       onTap: () => onSelected(index),
+                      borderRadius: BorderRadius.circular(SbRadius.chip),
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(minHeight: 48),
                         child: Padding(
@@ -35,17 +40,42 @@ class SbBottomNav extends StatelessWidget {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              index == selectedIndex
-                                  ? (items[index].selectedIcon ??
-                                      items[index].icon)
-                                  : items[index].icon,
+                              IconTheme(
+                                data: IconThemeData(
+                                  color: index == selectedIndex
+                                      ? SbColors.primaryStrong
+                                      : SbColors.onSurfaceVariant,
+                                ),
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: index == selectedIndex
+                                        ? SbColors.primaryContainer
+                                        : Colors.transparent,
+                                    borderRadius:
+                                        BorderRadius.circular(SbRadius.chip),
+                                  ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8, vertical: 4),
+                                    child: index == selectedIndex
+                                        ? (items[index].selectedIcon ??
+                                            items[index].icon)
+                                        : items[index].icon,
+                                  ),
+                                ),
+                              ),
                               Text(
                                 items[index].label,
                                 textAlign: TextAlign.center,
                                 style: Theme.of(context)
                                     .textTheme
                                     .bodyMedium
-                                    ?.copyWith(fontWeight: FontWeight.w600),
+                                    ?.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                      color: index == selectedIndex
+                                          ? SbColors.primaryStrong
+                                          : SbColors.onSurfaceVariant,
+                                    ),
                               ),
                             ],
                           ),
@@ -57,7 +87,7 @@ class SbBottomNav extends StatelessWidget {
             ],
           ),
         ),
-      );
+      ));
 }
 
 /// Ordered steps; vertical layout allows labels to wrap at large text scales.

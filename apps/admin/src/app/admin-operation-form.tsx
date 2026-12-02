@@ -21,7 +21,7 @@ export default function AdminOperationForm({children,report=false}:{children:Rea
  return <form onSubmit={e=>{void submit(e);}} className="my-4 grid gap-3 rounded border bg-white p-4">
   <fieldset disabled={locked} className="grid min-w-0 gap-3">{children}</fieldset>
   <p role="status" aria-live="polite">{message}</p>
-  <button disabled={busy||!retry} className="min-h-12 rounded bg-slate-800 px-6 text-white disabled:opacity-50">{busy?'Processing...':locked?'Retry same request':report?'Download CSV':'Save account'}</button>
+  <button disabled={busy||!retry} className="min-h-12 rounded bg-brand-strong px-6 text-white disabled:opacity-50">{busy?'Processing...':locked?'Retry same request':report?'Download CSV':'Save account'}</button>
   {locked&&<a className="inline-flex min-h-12 items-center underline" href={report?'/reports':'/admins'}>Reload and review before starting a different request</a>}
  </form>;
 }

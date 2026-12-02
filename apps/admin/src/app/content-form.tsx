@@ -24,7 +24,7 @@ export default function ContentForm({ children, back, label }: { children: React
  return <form onSubmit={event => { void submit(event); }} className="my-4 grid gap-3 rounded border bg-white p-4">
   <fieldset disabled={busy || uncertain} className="grid min-w-0 gap-3">{children}</fieldset>
   <p role="status" aria-live="polite" className="break-words">{message}</p>
-  <button disabled={busy || !retry} className="min-h-12 rounded bg-slate-800 px-6 text-white disabled:opacity-50">{busy ? 'Saving...' : uncertain ? 'Retry same request' : label}</button>
+  <button disabled={busy || !retry} className="min-h-12 rounded bg-brand-strong px-6 text-white disabled:opacity-50">{busy ? 'Saving...' : uncertain ? 'Retry same request' : label}</button>
   {uncertain && <a className="inline-flex min-h-12 items-center underline" href={back}>Reload and review saved records before starting a different request</a>}
  </form>;
 }

@@ -50,7 +50,7 @@ export default async function KycCase({ params, searchParams }: {
  <label className="flex flex-col gap-2">Decision<select className="min-h-12 rounded border p-2" name="decision" required defaultValue=""><option value="" disabled>Select a decision</option><option value="VERIFIED">Approve manual KYC</option><option value="REJECTED">Reject KYC</option></select></label>
  <label className="flex flex-col gap-2">Reason (required for approval or rejection)<textarea className="min-h-24 rounded border p-2" name="reason" required minLength={3} maxLength={500} /></label>
  <p>The decision is final for this submission. Rejection allows a fresh vendor submission. An in-app notice will be recorded; push delivery is not confirmed.</p>
- <button className="min-h-12 rounded bg-slate-800 px-6 text-white">Record decision and notify vendor</button>
+ <button className="min-h-12 rounded bg-brand-strong px-6 text-white">Record decision and notify vendor</button>
  </form> : <p>This submission has been reviewed. No further decision can be recorded.</p>}
  </>;
 }

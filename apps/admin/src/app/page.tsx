@@ -11,18 +11,19 @@ export default async function Home() {
  try { data = (await api(token).GET('/api/v1/admin/auth/me')).data; } catch { return <p role="alert">Service unavailable. Reload to try again.</p>; }
  if (!data) redirect('/login?error=expired');
  return <><h1 className="text-2xl font-semibold">Admin workspace</h1><p className="my-4">Signed in as {data.role}. Sessions end after 30 minutes of inactivity or eight hours.</p>
- {data.permissions.includes('dashboard.read') && <a className="mx-4 inline-flex min-h-12 items-center underline" href="/dashboard">Open dashboard</a>}
- {data.permissions.includes('audit.read') && <a className="inline-flex min-h-12 items-center underline" href="/audit-logs">Open audit log</a>}
- {data.permissions.includes('kyc.review') && <a className="mx-4 inline-flex min-h-12 items-center underline" href="/kyc">Open manual KYC queue</a>}
- {data.permissions.includes('categories.manage') && <a className="inline-flex min-h-12 items-center underline" href="/categories">Manage categories</a>}
- {data.permissions.includes('plans.manage') && <a className="mx-4 inline-flex min-h-12 items-center underline" href="/plans">Manage plans and assignments</a>}
- {data.permissions.includes('vendors.read') && <a className="mx-4 inline-flex min-h-12 items-center underline" href="/vendors">View vendors</a>}
- {data.permissions.includes('customers.read') && <a className="mx-4 inline-flex min-h-12 items-center underline" href="/customers">View customers</a>}
- {data.permissions.includes('cms.manage') && <a className="mx-4 inline-flex min-h-12 items-center underline" href="/cms">Manage help and legal content</a>}
- {data.permissions.includes('config.manage') && <a className="mx-4 inline-flex min-h-12 items-center underline" href="/config">Manage app configuration</a>}
- {data.permissions.includes('admins.manage') && <a className="mx-4 inline-flex min-h-12 items-center underline" href="/admins">Manage admin accounts</a>}
- {data.permissions.includes('reports.export') && <a className="mx-4 inline-flex min-h-12 items-center underline" href="/reports">Export platform CSV</a>}
- {data.permissions.includes('privacy.manage') && <a className="mx-4 inline-flex min-h-12 items-center underline" href="/privacy">Manage privacy requests</a>}
- <h2 className="text-xl font-semibold">Your account permissions</h2><ul className="my-4 list-inside list-disc">{data.permissions.map(permission => <li key={permission}>{labels[permission]}</li>)}</ul>
- <form action="/auth/logout" method="post"><input type="hidden" name="csrf" value={csrf(token)} /><button className="min-h-12 rounded bg-slate-800 px-6 text-white">Sign out</button></form></>;
+ <div className="grid items-start gap-6 lg:grid-cols-[252px_minmax(0,1fr)]"><nav aria-label="Admin workspace" className="workspace-nav rounded-xl bg-brand-navy p-3">
+ {data.permissions.includes('dashboard.read') && <a className="workspace-link" href="/dashboard">Open dashboard</a>}
+ {data.permissions.includes('audit.read') && <a className="workspace-link" href="/audit-logs">Open audit log</a>}
+ {data.permissions.includes('kyc.review') && <a className="workspace-link" href="/kyc">Open manual KYC queue</a>}
+ {data.permissions.includes('categories.manage') && <a className="workspace-link" href="/categories">Manage categories</a>}
+ {data.permissions.includes('plans.manage') && <a className="workspace-link" href="/plans">Manage plans and assignments</a>}
+ {data.permissions.includes('vendors.read') && <a className="workspace-link" href="/vendors">View vendors</a>}
+ {data.permissions.includes('customers.read') && <a className="workspace-link" href="/customers">View customers</a>}
+ {data.permissions.includes('cms.manage') && <a className="workspace-link" href="/cms">Manage help and legal content</a>}
+ {data.permissions.includes('config.manage') && <a className="workspace-link" href="/config">Manage app configuration</a>}
+ {data.permissions.includes('admins.manage') && <a className="workspace-link" href="/admins">Manage admin accounts</a>}
+ {data.permissions.includes('reports.export') && <a className="workspace-link" href="/reports">Export platform CSV</a>}
+ {data.permissions.includes('privacy.manage') && <a className="workspace-link" href="/privacy">Manage privacy requests</a>}
+ </nav><section><h2 className="text-xl font-semibold">Your account permissions</h2><ul className="my-4 list-inside list-disc">{data.permissions.map(permission => <li key={permission}>{labels[permission]}</li>)}</ul>
+ <form action="/auth/logout" method="post"><input type="hidden" name="csrf" value={csrf(token)} /><button className="min-h-12 rounded bg-brand-strong px-6 text-white">Sign out</button></form></section></div></>;
 }

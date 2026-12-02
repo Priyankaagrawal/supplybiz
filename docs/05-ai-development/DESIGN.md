@@ -25,7 +25,7 @@ How to turn the design system and screen specs into Flutter code consistently. T
 // packages/ui_kit/lib/src/theme/sb_theme.dart (illustrative)
 ThemeData sbLightTheme(Locale locale) => ThemeData(
   useMaterial3: true,
-  colorScheme: SbColors.lightScheme,          // primary #1E88E5, etc.
+  colorScheme: SbColors.lightScheme,          // T-186 coral/cream/navy palette
   textTheme: SbTypography.textTheme(locale),  // Noto Sans
   extensions: const [SbTheme.light],          // status colors, metric tile tints, CTA accent
 );
@@ -46,6 +46,8 @@ Scaffold
 - Use slivers for long screens to avoid nested scroll views.
 
 ## 5. Mapping Mockups to Components
+
+T-186 uses the three HTML mockups in `docs/mockups/` as presentation references across existing active screens. Preserve destinations, step order and data/action behavior where mockup navigation or sample content differs. Keep bundled Noto Sans, 48dp targets and scalable text. Dark mode, decorative animations and deferred features shown in mockups do not expand scope. Admin uses shared Tailwind tokens and scoped component utilities, preserving Server Components and existing BFF forms. See [coverage and verification](T186_DESIGN_REFRESH.md).
 | Mockup element | Component |
 |---|---|
 | Metric tiles (dashboard) | `SbMetricTile` in `SbGrid(columns: 2)` |

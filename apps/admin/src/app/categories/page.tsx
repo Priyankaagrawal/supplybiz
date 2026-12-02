@@ -20,7 +20,7 @@ function CategoryForm({ row, token }: { row?: Category; token: string }) {
  <label htmlFor={`${prefix}-status`}>Availability</label><select className="min-h-12 rounded border p-2" id={`${prefix}-status`} name="status" defaultValue={row?.status ?? 'COMING_SOON'}><option>ENABLED</option><option>COMING_SOON</option><option>HIDDEN</option></select>
  <label htmlFor={`${prefix}-order`}>Display order</label><input className="min-h-12 rounded border p-2" id={`${prefix}-order`} name="sortOrder" type="number" required min={0} max={2147483647} step={1} defaultValue={row?.sortOrder ?? 0} />
  <label htmlFor={`${prefix}-products`}>Product types (one per line, up to 50)</label><textarea className="min-h-24 rounded border p-2" id={`${prefix}-products`} name="productTypes" maxLength={4050} defaultValue={row?.productTypes.join('\n')} />
- <button className="min-h-12 rounded bg-slate-800 px-6 text-white">{row ? 'Save category' : 'Create category'}</button>
+ <button className="min-h-12 rounded bg-brand-strong px-6 text-white">{row ? 'Save category' : 'Create category'}</button>
  </form>;
 }
 export default async function Categories({ searchParams }: { searchParams: Promise<{ result?: string }> }) {

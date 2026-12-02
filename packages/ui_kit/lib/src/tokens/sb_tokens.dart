@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 
 /// Design-system colours from UI_UX_GUIDELINES §3.1.
 abstract final class SbColors {
-  static const primary = Color(0xFF1E88E5);
-  static const primaryStrong = Color(0xFF1565C0);
-  static const primaryContainer = Color(0xFFE3F2FD);
-  static const accent = Color(0xFF2E7D32);
-  static const accentContainer = Color(0xFFE8F5E9);
+  static const primary = Color(0xFFE86848);
+  static const primaryStrong = Color(0xFFB4492E);
+  static const primaryContainer = Color(0xFFF8E8E0);
+  static const accent = primaryStrong;
+  static const accentContainer = primaryContainer;
   static const success = Color(0xFF067647);
   static const successContainer = Color(0xFFDCFAE6);
   static const warning = Color(0xFFB54708);
@@ -16,16 +16,16 @@ abstract final class SbColors {
   static const info = Color(0xFF175CD3);
   static const infoContainer = Color(0xFFD1E9FF);
   static const surface = Color(0xFFFFFFFF);
-  static const background = Color(0xFFF5F8FC);
-  static const onSurface = Color(0xFF101828);
-  static const onSurfaceVariant = Color(0xFF475467);
-  static const outline = Color(0xFFD0D5DD);
-  static const neutralContainer = Color(0xFFF2F4F7);
+  static const background = Color(0xFFF8F0E8);
+  static const onSurface = Color(0xFF263746);
+  static const onSurfaceVariant = Color(0xFF56636E);
+  static const outline = Color(0xFFDDD3C6);
+  static const neutralContainer = Color(0xFFF0E8D8);
   static const metricTints = [
+    Color(0xFFF8E0C8),
+    Color(0xFFD8F0D8),
     primaryContainer,
-    accentContainer,
-    Color(0xFFFFF4E5),
-    Color(0xFFF3E8FF),
+    neutralContainer,
   ];
 }
 
@@ -38,7 +38,7 @@ abstract final class SbSpacing {
 
 /// Shared component radii.
 abstract final class SbRadius {
-  static const card = 16.0, button = 12.0, input = 12.0;
+  static const card = 18.0, button = 16.0, input = 14.0;
   static const chip = 20.0, sheet = 24.0;
 }
 

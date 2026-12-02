@@ -16,5 +16,5 @@ export default async function Totp({ searchParams }: { searchParams: Promise<{ e
  {(await searchParams).error && <p role="alert" className="my-4 text-red-800">Code rejected. Try a fresh code. After five failures, sign in is locked for 30 minutes.</p>}
  <form action="/auth/verify" method="post" className="mt-4 space-y-4"><input type="hidden" name="csrf" value={csrf(token)} />
  <label className="block">Six-digit code<input name="code" inputMode="numeric" pattern="[0-9]{6}" autoComplete="one-time-code" required minLength={6} maxLength={6} className="mt-1 min-h-12 w-full rounded border p-3" /></label>
- <button className="min-h-12 rounded bg-blue-800 px-6 text-white">Verify and sign in</button></form><a href="/login" className="mt-4 inline-block min-h-12 py-3 underline">Start again</a></section>;
+ <button className="min-h-12 rounded bg-brand-strong px-6 text-white">Verify and sign in</button></form><a href="/login" className="mt-4 inline-block min-h-12 py-3 underline">Start again</a></section>;
 }

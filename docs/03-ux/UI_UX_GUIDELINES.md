@@ -6,7 +6,7 @@
 |---|---|
 | Status | Draft v0.1 |
 | Owner | UX/UI Designer |
-| Last updated | 2026-10-29 |
+| Last updated | 2026-12-02 |
 | Related | [DESIGN](../05-ai-development/DESIGN.md) (implementation guidance), [SCREEN_SPECIFICATIONS](SCREEN_SPECIFICATIONS.md) |
 
 ## 1. Purpose
@@ -24,23 +24,23 @@ Source of truth for design tokens, components, accessibility and platform conven
 ### 3.1 Colour
 | Token | Hex | Usage | Contrast note |
 |---|---|---|---|
-| `primary` | #1E88E5 | Brand blue: app bar accents, selected tab, icons, large text | 3.7:1 on white → **only for ≥ 18 pt text/icons** |
-| `primaryStrong` | #1565C0 | Body-size text/links on white, filled buttons with white text | 5.8:1 ✓ |
-| `primaryContainer` | #E3F2FD | Hero/background tints | — |
-| `accent` (CTA) | #2E7D32 | Primary CTAs ("Order Now", "Add to Cart", "Continue") | White text 5.1:1 ✓ |
-| `accentContainer` | #E8F5E9 | Add buttons, success tints | — |
+| `primary` | #E86848 | Decorative coral from the HTML mockups | Use strong coral for text and controls |
+| `primaryStrong` | #B4492E | Accessible coral: text/links, filled buttons and app bars with white labels | ≥ 4.5:1 on white and cream |
+| `primaryContainer` | #F8E8E0 | Coral selection/background tints | — |
+| `accent` (CTA) | #B4492E | Primary CTAs ("Order Now", "Add to Cart", "Continue") | White text ≥ 4.5:1 |
+| `accentContainer` | #F8E8E0 | Add buttons and CTA tints; success retains its semantic green | — |
 | `success` / `successContainer` | #067647 / #DCFAE6 | Delivered, Active, Verified, Paid | ✓ |
 | `warning` / `warningContainer` | #B54708 / #FEF0C7 | Pending, New, Low stock | ✓ |
 | `error` / `errorContainer` | #B42318 / #FEE4E2 | Cancelled, Rejected, Failed, Inactive, Payable | ✓ |
 | `info` / `infoContainer` | #175CD3 / #D1E9FF | Out for delivery, Scheduled | ✓ |
 | `surface` | #FFFFFF | Cards | — |
-| `background` | #F5F8FC | Screen background | — |
-| `onSurface` | #101828 | Primary text | 17:1 ✓ |
-| `onSurfaceVariant` | #475467 | Secondary text | 7.5:1 ✓ |
-| `outline` | #D0D5DD | Dividers, input borders | — |
-| Metric tile pastels | #E3F2FD, #E8F5E9, #FFF4E5, #F3E8FF | Dashboard tiles (text uses `onSurface`) | — |
+| `background` | #F8F0E8 | Warm cream screen background | — |
+| `onSurface` | #263746 | Navy primary text and admin header | ≥ 4.5:1 on light surfaces |
+| `onSurfaceVariant` | #56636E | Muted text; darkened from mockup grey for contrast on beige/cream | ≥ 4.5:1 on light surfaces |
+| `outline` | #DDD3C6 | Decorative dividers/card borders; input boundaries use onSurfaceVariant | — |
+| Metric tile pastels | #F8E0C8, #D8F0D8, #F8E8E0, #F0E8D8 | Dashboard tiles (text uses `onSurface`); neutralContainer is #F0E8D8 | — |
 
-Header gradient: `primary` → `accent` at 20% opacity overlay (DOC §6). Dark mode: **not in v1** (TBD).
+T-186 uses the existing [vendor](../mockups/vendor-app.html), [customer](../mockups/customer-app.html) and [admin](../mockups/admin-panel.html) mockup patterns for presentation. Mobile headers use solid strong coral with white labels and rounded lower corners; the admin header uses navy. Strong coral replaces decorative gradients behind small white text for contrast. Existing routes, actions, state handling and approved scope remain authoritative. Dark mode: **not in v1** (TBD); mockup theme controls do not add a new setting.
 
 ### 3.2 Status badge mapping
 | Status | Colour | Icon |
@@ -50,7 +50,7 @@ Header gradient: `primary` → `accent` at 20% opacity overlay (DOC §6). Dark m
 | OUT_FOR_DELIVERY, Scheduled | info | truck |
 | DELIVERED, ACTIVE, VERIFIED, PAID, Settled | success | check |
 | CANCELLED, REJECTED, FAILED, INACTIVE, Payable | error | x-circle |
-| PAUSED | onSurfaceVariant on #F2F4F7 | pause |
+| PAUSED | onSurfaceVariant on #F0E8D8 | pause |
 
 ### 3.3 Typography
 Font: **Noto Sans** (bundled, subset). Respect OS text scaling up to 200%.
@@ -73,8 +73,8 @@ including field helper/error styles, inherit the bundled locale font and fallbac
 
 ### 3.4 Spacing, shape, elevation
 - 4-pt grid: 4, 8, 12, 16, 20, 24, 32. Screen padding 16; card padding 12–16; list gap 12.
-- Radius: cards 16, buttons 12, inputs 12, chips 20 (pill), bottom sheets 24 (top).
-- Elevation: cards 0 with 1 px outline or 1 dp shadow; bottom nav 2 dp; sheets 4 dp.
+- Radius: cards 18, buttons 16, inputs 14, chips 20 (pill), bottom sheets 24 (top). Mobile bottom navigation uses a rounded 26dp white surface with outer spacing and a tinted selected icon.
+- Elevation: cards 1 dp with subtle shadow/outline; bottom nav 3 dp; sheets 4 dp.
 - Iconography: rounded line icons (Material Symbols Rounded), filled when selected; colour-coded by function.
 
 ## 4. Components (Flutter package `ui_kit`, prefix `Sb`)

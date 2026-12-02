@@ -27,7 +27,7 @@ export default async function AuditLogs({ searchParams }: { searchParams: Promis
  <form className="my-4 flex flex-wrap items-end gap-3" method="get">
  <label className="flex flex-col">Action<input className="min-h-12 rounded border p-2" name="action" maxLength={64} defaultValue={query.action} placeholder="LOGIN_SUCCEEDED" /></label>
  <label className="flex flex-col">Actor ID<input className="min-h-12 rounded border p-2" name="actorId" defaultValue={query.actorId} /></label>
- <button className="min-h-12 rounded bg-slate-800 px-4 text-white">Filter</button>
+ <button className="min-h-12 rounded bg-brand-strong px-4 text-white">Filter</button>
  <Link className="inline-flex min-h-12 items-center underline" href="/audit-logs">Clear filters</Link></form>
  {!page ? <p role="alert">{result.response.status === 400 ? 'Invalid filter. Use an uppercase action and a valid actor UUID.' : 'Could not load audit logs. Reload to try again.'}</p> : page.items.length === 0 ? <p>No audit records match these filters.</p> :
  <ol className="space-y-4">{page.items.map(row => <li key={row.id} className="rounded border bg-white p-4">

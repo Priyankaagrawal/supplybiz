@@ -1,3 +1,52 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer components {
+  .admin-content {
+    @apply space-y-5 break-words;
+  }
+  .admin-content h1 {
+    @apply text-3xl font-bold tracking-tight text-brand-navy;
+  }
+  .admin-content h2 {
+    @apply mt-6 text-xl font-bold text-brand-navy;
+  }
+  .admin-content section, .admin-content fieldset {
+    @apply rounded-lg border border-brand-line bg-white p-4 shadow-sm sm:p-6;
+  }
+  .admin-content label {
+    @apply font-semibold;
+  }
+  .admin-content input:not([type='hidden']):not([type='checkbox']):not([type='radio']),
+  .admin-content select, .admin-content textarea {
+    @apply min-h-12 max-w-full rounded border border-brand-muted bg-white px-3 py-2 text-brand-navy;
+  }
+  .admin-content button {
+    @apply min-h-12 rounded bg-brand-strong px-5 py-3 font-semibold text-white shadow-sm disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .admin-content a {
+    @apply text-brand-strong underline decoration-brand-strong underline-offset-4 hover:text-brand-navy;
+  }
+  .admin-content :is(a, button, input, select, textarea):focus-visible {
+    @apply outline outline-2 outline-offset-4 outline-brand-strong;
+  }
+  .admin-content table {
+    @apply block max-w-full overflow-x-auto rounded-lg border border-brand-line bg-white text-left;
+  }
+  .admin-content th {
+    @apply border-b border-brand-line bg-brand-tint px-4 py-3 text-sm font-bold text-brand-navy;
+  }
+  .admin-content td {
+    @apply border-b border-brand-line px-4 py-3 align-top;
+  }
+  .admin-content tbody tr:hover {
+    @apply bg-brand-cream;
+  }
+  .admin-content .workspace-link {
+    @apply flex min-h-12 items-center rounded px-3 py-3 font-semibold text-white no-underline hover:bg-brand-strong hover:text-white;
+  }
+  .admin-content .workspace-link:focus-visible {
+    @apply outline-white;
+  }
+}

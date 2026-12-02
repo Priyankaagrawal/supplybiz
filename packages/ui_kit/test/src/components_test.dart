@@ -50,6 +50,48 @@ void main() {
     expect(calls, 0);
   });
 
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('T-186 five navigation destinations at 320dp / $scale scale',
+        (tester) async {
+      await tester.binding.setSurfaceSize(const Size(320, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final semantics = tester.ensureSemantics();
+      var selected = 0;
+      await tester.pumpWidget(testApp(
+        StatefulBuilder(
+            builder: (context, update) => SbBottomNav(
+                  selectedIndex: selected,
+                  onSelected: (index) => update(() => selected = index),
+                  items: const [
+                    NavigationDestination(
+                        icon: Icon(Icons.home), label: 'Home'),
+                    NavigationDestination(
+                        icon: Icon(Icons.receipt), label: 'Orders'),
+                    NavigationDestination(
+                        icon: Icon(Icons.inventory), label: 'Products'),
+                    NavigationDestination(
+                        icon: Icon(Icons.people), label: 'Customers'),
+                    NavigationDestination(
+                        icon: Icon(Icons.more_horiz), label: 'More'),
+                  ],
+                )),
+        scale: scale,
+      ));
+      await tester.pumpAndSettle();
+      for (final label in ['Home', 'Orders', 'Products', 'Customers', 'More']) {
+        expect(find.text(label), findsOneWidget);
+      }
+      await tester.tap(find.text('Customers'));
+      await tester.pumpAndSettle();
+      expect(selected, 3);
+      expect(tester.takeException(), isNull);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      semantics.dispose();
+    });
+  }
+
   testWidgets('TC-508 search debounce and cancellation', (tester) async {
     final values = <String>[];
     await tester.pumpWidget(testApp(SbSearchBar(onChanged: values.add)));

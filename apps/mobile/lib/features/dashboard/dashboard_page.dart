@@ -319,7 +319,18 @@ class _Metric extends StatelessWidget {
       onTap: onTap,
       child: ExcludeSemantics(
           child: Card(
-              color: Theme.of(context).colorScheme.secondaryContainer,
+              color: switch (icon) {
+                Icons.receipt_long_outlined ||
+                Icons.bar_chart =>
+                  SbColors.metricTints[0],
+                Icons.check_circle_outline ||
+                Icons.people_outline =>
+                  SbColors.metricTints[1],
+                Icons.pending_actions ||
+                Icons.point_of_sale =>
+                  SbColors.metricTints[2],
+                _ => SbColors.metricTints[3],
+              },
               child: InkWell(
                   onTap: onTap,
                   borderRadius: BorderRadius.circular(12),
