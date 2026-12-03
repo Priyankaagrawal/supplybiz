@@ -26,7 +26,7 @@ How to turn the design system and screen specs into Flutter code consistently. T
 ThemeData sbLightTheme(Locale locale) => ThemeData(
   useMaterial3: true,
   colorScheme: SbColors.lightScheme,          // T-186 coral/cream/navy palette
-  textTheme: SbTypography.textTheme(locale),  // Noto Sans
+  textTheme: SbTypography.textTheme(locale),  // Manrope 400-800
   extensions: const [SbTheme.light],          // status colors, metric tile tints, CTA accent
 );
 ```
@@ -47,7 +47,7 @@ Scaffold
 
 ## 5. Mapping Mockups to Components
 
-T-186 uses the three HTML mockups in `docs/mockups/` for actual screen composition. Use SbAppBar for decorated gradient headers, SbPanel/SbSummaryRow for white summary/product rows, SbOrderCard for lazy order lists, SbStepper.horizontal for connected status steps, SbHeroMetric and SbQuickAction for overview/navigation tiles, and SbListView for consistent content spacing. Preserve destinations, business steps and actions where mockup sample behavior differs. Bundle Manrope locally with its OFL notice; retain Noto Sans fallback, 48dp targets and scalable text. Admin uses a server-owned, permission-filtered sidebar, white toolbar, split auth layout and shared Tailwind surfaces, preserving Server Components and BFF forms. Its small client navigation component receives only links/labels, never tokens. No deferred mockup features or decorative animation are added. See [coverage and verification](T186_DESIGN_REFRESH.md).
+T-186 uses the three HTML mockups in `docs/mockups/` for actual screen composition. Use SbAppBar for decorated gradient headers, SbPanel/SbSummaryRow for white summary/product rows, SbOrderCard for lazy order lists, SbStepper.horizontal for connected status steps, SbHeroMetric and SbQuickAction for overview/navigation tiles, and SbListView for consistent content spacing. Preserve destinations, business steps and actions where mockup sample behavior differs. Use bundled Manrope 400-800 per the latest user reference: headings 700-800, body 400-500 and labels/badges 600-700, with the specified Inter/system fallback stack. This supersedes the Noto Sans trial; retain the OFL notice and the inventory reference system-font exception. Retain 48dp targets and scalable text. Customer-order history uses a full-width, start-aligned status dropdown with centered text/arrow geometry and unchanged filter requests. Admin uses a server-owned, permission-filtered sidebar, white toolbar, split auth layout and shared Tailwind surfaces, preserving Server Components and BFF forms. Its small client navigation component receives only links/labels, never tokens. No deferred mockup features or decorative animation are added. See [coverage and verification](T186_DESIGN_REFRESH.md).
 | Mockup element | Component |
 |---|---|
 | Metric tiles (dashboard) | `SbMetricTile` in `SbGrid(columns: 2)` |

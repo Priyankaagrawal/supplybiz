@@ -41,9 +41,9 @@ class SbTheme extends ThemeExtension<SbTheme> {
 /// Light-only mockup palette, with stronger coral for readable white labels.
 ThemeData sbLightTheme(Locale locale) => ThemeData(
       useMaterial3: true,
-      fontFamily: 'Manrope',
+      fontFamily: SbTypography.family,
       package: 'ui_kit',
-      fontFamilyFallback: const ['packages/ui_kit/NotoSans'],
+      fontFamilyFallback: SbTypography.fallbacks,
       colorScheme: const ColorScheme.light(
         primary: SbColors.primaryStrong,
         onPrimary: SbColors.surface,
@@ -65,6 +65,7 @@ ThemeData sbLightTheme(Locale locale) => ThemeData(
       scaffoldBackgroundColor: SbColors.background,
       textTheme: SbTypography.textTheme(locale),
       materialTapTargetSize: MaterialTapTargetSize.padded,
+      buttonTheme: const ButtonThemeData(alignedDropdown: true),
       visualDensity: VisualDensity.standard,
       extensions: const [SbTheme.light],
       appBarTheme: AppBarTheme(

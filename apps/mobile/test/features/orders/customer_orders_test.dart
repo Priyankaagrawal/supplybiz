@@ -317,4 +317,51 @@ void main() {
     expect(find.textContaining('Synthetic milk × 2'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets(
+        'T-186 customer filter alignment and selection at 320dp / $scale',
+        (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 844);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      final fixture = CustomerOrdersFixture();
+      fixture.rows[1]['status'] = 'DELIVERED';
+      final http = ordersClient(fixture);
+      addTearDown(http.close);
+      final model = CustomerOrdersController(
+          CustomerOrdersApi(http.dio), MemoryDrafts(), 'filter-preview');
+      await tester.pumpWidget(customerOrdersApp(model,
+          child: const CustomerOrdersPage(), scale: scale));
+      await tester.pumpAndSettle();
+      final filter = find.byType(DropdownButtonFormField<String>);
+      await reveal(tester, filter);
+      final label = find.descendant(of: filter, matching: find.text('All'));
+      final arrow = find.descendant(
+          of: filter, matching: find.byIcon(Icons.expand_more_rounded));
+      final fieldRect = tester.getRect(filter);
+      expect(tester.getRect(label).left, greaterThan(fieldRect.left));
+      expect(tester.getRect(arrow).right, lessThan(fieldRect.right));
+      expect((tester.getCenter(label).dy - tester.getCenter(arrow).dy).abs(),
+          lessThanOrEqualTo(2));
+      expect(fieldRect.height, greaterThanOrEqualTo(48));
+      await tester.tap(filter);
+      await tester.pumpAndSettle();
+      final popup = find
+          .ancestor(
+              of: find.text('Delivered').last, matching: find.byType(Material))
+          .first;
+      final popupRect = tester.getRect(popup);
+      expect(popupRect.left, greaterThanOrEqualTo(fieldRect.left - 1));
+      expect(popupRect.right, lessThanOrEqualTo(fieldRect.right + 1));
+      await tester.tap(find.text('Delivered').last);
+      await tester.pumpAndSettle();
+      expect(model.tab, 'DELIVERED');
+      expect(model.items.map((item) => item.id), [fixture.rows[1]['id']]);
+      expect(fixture.requests.last.queryParameters['tab'], 'DELIVERED');
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
 }

@@ -156,7 +156,7 @@ class SbHeroMetric extends StatelessWidget {
                             ?.copyWith(
                                 color: SbColors.surface,
                                 fontSize: 32,
-                                fontWeight: FontWeight.w800)),
+                                fontWeight: FontWeight.w700)),
                     if (caption != null)
                       Text(caption!,
                           style: Theme.of(context)
@@ -312,7 +312,24 @@ class SbOrderCard extends StatelessWidget {
                   .textTheme
                   .bodyMedium
                   ?.copyWith(color: SbColors.onSurfaceVariant)),
-          Text(amount, style: Theme.of(context).textTheme.titleMedium),
+          Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: DecoratedBox(
+                  decoration: BoxDecoration(
+                      color: SbColors.primaryContainer,
+                      borderRadius: BorderRadius.circular(10)),
+                  child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 6),
+                      child: Text(amount,
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleMedium
+                              ?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  fontFeatures: const [
+                                FontFeature.tabularFigures()
+                              ]))))),
           ExcludeSemantics(
               child: ClipRRect(
                   borderRadius: BorderRadius.circular(6),

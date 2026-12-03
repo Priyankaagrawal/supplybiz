@@ -29,7 +29,10 @@ class CustomerOrderFeedback extends StatelessWidget {
             Semantics(
                 liveRegion: true, child: Text(orderFailure(model.failure!, l))),
           if (model.stale && (model.ready || model.details.isNotEmpty))
-            Text(l.ordersCached),
+            Text(l.ordersCached,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: SbColors.onSurfaceVariant,
+                    fontStyle: FontStyle.italic)),
           if (model.pending != null) ...[
             Text(l.ordersPending),
             SbButton(
@@ -74,28 +77,47 @@ class _CustomerOrdersPageState extends ConsumerState<CustomerOrdersPage> {
                         SbButton(
                             label: l.authRetry,
                             onPressed: m.busy ? null : m.load),
-                      SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(children: [
+                      DropdownButtonFormField<String>(
+                          key: ValueKey('customer-order-filter:${m.tab}'),
+                          initialValue: m.tab,
+                          isExpanded: true,
+                          isDense: false,
+                          itemHeight: null,
+                          borderRadius: BorderRadius.circular(SbRadius.input),
+                          alignment: AlignmentDirectional.centerStart,
+                          icon: const Icon(Icons.expand_more_rounded),
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodyLarge
+                              ?.copyWith(fontWeight: FontWeight.w600),
+                          decoration: InputDecoration(
+                              labelText: l.ordersFilter,
+                              contentPadding:
+                                  const EdgeInsetsDirectional.fromSTEB(
+                                      14, 12, 12, 12)),
+                          items: [
                             for (final status in [
                               'ALL',
                               'ONGOING',
                               'DELIVERED',
                               'CANCELLED'
                             ])
-                              Padding(
-                                  padding: const EdgeInsets.only(right: 8),
-                                  child: FilterChip(
-                                      label: Text(status == 'ALL'
+                              DropdownMenuItem(
+                                  value: status,
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: Text(
+                                      status == 'ALL'
                                           ? l.customersAll
                                           : status == 'ONGOING'
                                               ? l.customerOrdersOngoing
-                                              : homeStatus(l, status)),
-                                      selected: m.tab == status,
-                                      onSelected: m.busy
-                                          ? null
-                                          : (_) => m.load(filter: status))),
-                          ])),
+                                              : homeStatus(l, status),
+                                      textAlign: TextAlign.start))
+                          ],
+                          onChanged: m.busy
+                              ? null
+                              : (status) {
+                                  if (status != null) m.load(filter: status);
+                                }),
                       if (m.ready && m.items.isEmpty)
                         SbEmpty(message: l.ordersEmpty),
                       for (final o in m.items)
@@ -279,8 +301,20 @@ class _CustomerOrderPageState extends ConsumerState<CustomerOrderPage> {
                               formatInr(int.parse(d.deliveryChargePaise)))),
                           Text(l.ordersDiscount(
                               formatInr(int.parse(d.discountPaise)))),
-                          Text(l.checkoutTotal(
-                              formatInr(int.parse(d.totalPaise)))),
+                          DecoratedBox(
+                              decoration: BoxDecoration(
+                                  color: SbColors.primaryContainer,
+                                  borderRadius: BorderRadius.circular(10)),
+                              child: Padding(
+                                  padding: const EdgeInsets.all(10),
+                                  child: Text(
+                                      l.checkoutTotal(
+                                          formatInr(int.parse(d.totalPaise))),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleMedium
+                                          ?.copyWith(
+                                              fontWeight: FontWeight.w700)))),
                           Text(d.paymentStatus == 'PAID'
                               ? l.ordersPaid
                               : l.ordersUnpaid),
@@ -358,6 +392,12 @@ class _TimelineStep extends StatelessWidget {
     return Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Text(
-            '${status == 'ACCEPTED' ? l.customerOrdersConfirmed : status == 'PREPARING' ? l.customerOrdersPacked : homeStatus(l, status)} · $text'));
+            '${status == 'ACCEPTED' ? l.customerOrdersConfirmed : status == 'PREPARING' ? l.customerOrdersPacked : homeStatus(l, status)} · $text',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: events.isEmpty
+                    ? SbColors.onSurfaceVariant
+                    : SbColors.onSurface,
+                fontStyle:
+                    events.isEmpty ? FontStyle.italic : FontStyle.normal)));
   }
 }

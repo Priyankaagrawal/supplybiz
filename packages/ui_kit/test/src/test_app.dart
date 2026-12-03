@@ -12,14 +12,6 @@ Future<void> loadTestLocalizations() async {
   final icons = FontLoader('MaterialIcons')
     ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
   await icons.load();
-  for (final family in ['NotoSans']) {
-    final loader = FontLoader('packages/ui_kit/$family');
-    for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
-      loader.addFont(
-          rootBundle.load('packages/ui_kit/assets/fonts/$family-$weight.ttf'));
-    }
-    await loader.load();
-  }
   for (final locale in SbLocalizations.supportedLocales) {
     for (final delegate in SbLocalizations.delegates) {
       await delegate.load(locale);

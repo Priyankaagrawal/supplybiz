@@ -101,7 +101,7 @@ class SbButton extends StatelessWidget {
             textStyle: WidgetStatePropertyAll(Theme.of(context)
                 .textTheme
                 .labelLarge
-                ?.copyWith(fontSize: 19, fontWeight: FontWeight.w800)),
+                ?.copyWith(fontSize: 19, fontWeight: FontWeight.w700)),
           ),
           onPressed: action,
           child: child,

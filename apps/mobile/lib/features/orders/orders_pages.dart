@@ -55,7 +55,10 @@ class OrderFeedback extends StatelessWidget {
             Semantics(
                 liveRegion: true, child: Text(orderFailure(model.failure!, l))),
           if (model.stale && (model.ready || model.details.isNotEmpty))
-            Text(l.ordersCached),
+            Text(l.ordersCached,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: SbColors.onSurfaceVariant,
+                    fontStyle: FontStyle.italic)),
           if (model.pending != null) ...[
             Text(l.ordersPending),
             SbButton(
@@ -322,7 +325,10 @@ class _VendorOrderPageState extends ConsumerState<VendorOrderPage> {
                         .ordersDiscount(formatInr(int.parse(d.discountPaise)))),
                   ]),
                   Text(l.checkoutTotal(formatInr(int.parse(d.totalPaise))),
-                      style: Theme.of(context).textTheme.titleLarge),
+                      style: Theme.of(context)
+                          .textTheme
+                          .titleLarge
+                          ?.copyWith(fontWeight: FontWeight.w700)),
                 ]),
                 const SizedBox(height: 12),
                 SbPanel(padding: 12, gap: 4, children: [
@@ -427,7 +433,10 @@ class _RejectOrderSheetState extends State<RejectOrderSheet> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                   Text(l.ordersReject,
-                      style: Theme.of(context).textTheme.titleLarge),
+                      style: Theme.of(context)
+                          .textTheme
+                          .titleLarge
+                          ?.copyWith(fontWeight: FontWeight.w700)),
                   DropdownButtonFormField<String>(
                       isExpanded: true,
                       decoration: InputDecoration(labelText: l.ordersReason),

@@ -1,5 +1,8 @@
 # Admin — T-150 handoff
 
+T-186 (2026-12-03 latest reference confirmation): Manrope 400-800 is active, using headings 700-800, body 400-500 and labels/badges 600-700 with the specified Inter/system fallback stack. This supersedes the intermediate Noto Sans trial. Existing dropdown alignment and all business flows remain intact. Final mobile/component checks, analysis, Android/admin builds and production browser font-loading checks pass. [Current commands, artifacts and manual review steps](../../docs/05-ai-development/T186_DESIGN_REFRESH.md); native/manual PASS remains pending.
+
+
 T-186 (2026-12-02 visual correction): mockup composition now includes a persistent navy permission-filtered sidebar, white toolbar, split coral sign-in layout, locally bundled Manrope, four-column pastel metrics and native management/KYC tables. Identity is server-owned and request-scoped; existing CSRF/BFF forms and business authorization remain intact. Typecheck/lint/production build, 9 focused checks and desktop/390px/restricted-navigation browser smoke with synthetic API data pass. See [coverage, previews, commands and manual checks](../../docs/05-ai-development/T186_DESIGN_REFRESH.md). Real browser/API/DB/manual PASS remains pending.
 
 T-173 (2026-11-27): reject FTP/WebSocket admin origins while preserving HTTPS/local HTTP, strict cookies and session-bound CSRF. Seven focused admin cases and typecheck/lint/production build pass. See [security findings and manual checks](../../docs/07-testing/T173_SECURITY_REVIEW.md) for dependency advisories and pending release verification.

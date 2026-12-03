@@ -6,7 +6,7 @@
 |---|---|
 | Status | Draft v0.1 |
 | Owner | UX/UI Designer |
-| Last updated | 2026-12-02 |
+| Last updated | 2026-12-03 |
 | Related | [DESIGN](../05-ai-development/DESIGN.md) (implementation guidance), [SCREEN_SPECIFICATIONS](SCREEN_SPECIFICATIONS.md) |
 
 ## 1. Purpose
@@ -53,18 +53,18 @@ T-186 uses the existing [vendor](../mockups/vendor-app.html), [customer](../mock
 | PAUSED | onSurfaceVariant on #F0E8D8 | pause |
 
 ### 3.3 Typography
-Font: **Manrope**, bundled locally with its SIL OFL notice; Noto Sans remains the fallback. Flutter uses static weights 400–800 and admin uses next/font/local. Respect OS text scaling up to 200%; compact labels use stronger weights to preserve rendered contrast.
+Font: **Manrope** from the Google Fonts source, bundled locally in weights 400-800. The latest user reference (2026-12-03) supersedes the intermediate Noto Sans trial. Headings use 700-800, body text 400-500, and labels/badges 600-700. Browser stack: Manrope, Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; mobile uses equivalent native fallbacks. Retain the system-only stack on the earliest Phase 1 inventory reference. Respect OS text scaling up to 200%.
 
 | Style | Size/Line (sp) | Weight | Usage |
 |---|---|---|---|
-| displaySmall | 28/36 | 700 | Hero headlines |
-| headlineSmall | 22/30 | 700 | Screen titles (large) |
-| titleMedium | 17/24 | 600 | App bar, card titles |
-| bodyLarge | 16/24 | 500 | Primary body |
-| bodyMedium | 14/20 | 700 | Compact body/labels with readable rendered contrast |
-| labelLarge | 15/20 | 700 | Buttons; gradient primary buttons use 19sp/800 |
+| displaySmall | 28/36 | 800 | Hero headlines |
+| headlineSmall | 22/30 | 800 | Screen titles (large) |
+| titleMedium | 15/22 | 700 | Card/section titles (app-bar override: 21sp/800) |
+| bodyLarge | 16/24 | 400 | Primary body |
+| bodyMedium | 14/20 | 500 | Secondary body |
+| labelLarge | 15/20 | 700 | Buttons; gradient primary buttons use 19sp/700 |
 | labelSmall | 12/16 | 600 | Captions (timeline labels use 14sp/700) |
-| amountLarge | 24/32 | 700, tabular figures | Totals, metric values |
+| amountLarge | 24/32 | 800, tabular figures | Totals, metric values |
 
 Implementation note (T-009): status badges, bottom navigation labels, and field
 helper/error/counter text use 14 sp / 20 sp at weight 600 for legibility.

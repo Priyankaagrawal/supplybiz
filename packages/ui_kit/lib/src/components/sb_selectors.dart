@@ -210,7 +210,7 @@ class SbDialog {
       contentTextStyle: Theme.of(context)
           .textTheme
           .bodyLarge
-          ?.copyWith(color: SbColors.onSurface),
+          ?.copyWith(color: SbColors.onSurface, fontWeight: FontWeight.w500),
       scrollable: true,
       actions: [
         SbButton(

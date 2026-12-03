@@ -210,7 +210,11 @@ class SbStepper extends StatelessWidget {
                       : Icons.radio_button_checked_rounded,
                   color: SbColors.primaryStrong,
                 ),
-                Text(steps[i], style: Theme.of(context).textTheme.bodyLarge),
+                Text(steps[i],
+                    style: Theme.of(context)
+                        .textTheme
+                        .bodyLarge
+                        ?.copyWith(fontWeight: FontWeight.w600)),
               ],
             ),
           ),

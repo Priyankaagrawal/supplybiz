@@ -139,7 +139,7 @@ class SbStatusBadge extends StatelessWidget {
               )
                   .textTheme
                   .bodyMedium
-                  ?.copyWith(color: foreground, fontWeight: FontWeight.w800),
+                  ?.copyWith(color: foreground, fontWeight: FontWeight.w700),
             ),
           ],
         ),
@@ -252,7 +252,11 @@ class SbMetricTile extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label),
+            Text(label,
+                style: Theme.of(context)
+                    .textTheme
+                    .bodyMedium
+                    ?.copyWith(fontWeight: FontWeight.w600)),
             Text(
               value,
               style: SbTypography.amountLarge(Localizations.localeOf(context)),

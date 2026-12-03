@@ -1,5 +1,8 @@
 # Supply Biz Mobile
 
+T-186 (2026-12-03 latest reference confirmation): Manrope 400-800 is active, using headings 700-800, body 400-500 and labels/badges 600-700 with the specified Inter/system fallback stack. This supersedes the intermediate Noto Sans trial. Existing dropdown alignment and all business flows remain intact. Final mobile/component checks, analysis, Android/admin builds and production browser font-loading checks pass. [Current commands, artifacts and manual review steps](../../docs/05-ai-development/T186_DESIGN_REFRESH.md); native/manual PASS remains pending.
+
+
 T-186 (2026-12-02 visual correction): rebuilt actual mockup composition with decorated gradient headers, bundled Manrope, single-field six-digit OTP, white order/product/summary panels, readable connected status rails, navy overview and action/category tiles. Existing flows/controllers/mutations remain intact. 99 focused mobile checks, 10 UI-kit checks, final targeted rail rerun, analysis and Android APK pass. See [coverage, actual-screen previews, exact commands and four manual steps](../../docs/05-ai-development/T186_DESIGN_REFRESH.md). Native Android/TalkBack/live API/DB and manual visual PASS remain pending; iOS deferred.
 
 ## T-172 Android accessibility (2026-11-27): READY_FOR_VERIFY

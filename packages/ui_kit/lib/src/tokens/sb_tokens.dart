@@ -52,26 +52,38 @@ abstract final class SbRadius {
 
 /// Bundled English fonts and scalable type ramp.
 abstract final class SbTypography {
+  static const family = 'Manrope';
+  static const fallbacks = [
+    'Inter',
+    'system-ui',
+    '-apple-system',
+    'Segoe UI',
+    'Roboto',
+    'sans-serif'
+  ];
   static TextTheme textTheme(Locale locale) {
-    final family = 'Manrope';
     TextStyle style(double size, double line, FontWeight weight) => TextStyle(
           fontFamily: family,
           package: 'ui_kit',
-          fontFamilyFallback: const [
-            'packages/ui_kit/NotoSans',
-          ],
+          fontFamilyFallback: fallbacks,
           fontSize: size,
           height: line / size,
           fontWeight: weight,
           color: SbColors.onSurface,
         );
     return TextTheme(
-      displaySmall: style(28, 36, FontWeight.w700),
-      headlineSmall: style(22, 30, FontWeight.w700),
-      titleMedium: style(17, 24, FontWeight.w600),
-      bodyLarge: style(16, 24, FontWeight.w500),
-      bodyMedium: style(14, 20, FontWeight.w700),
+      displaySmall: style(28, 36, FontWeight.w800),
+      headlineSmall: style(22, 30, FontWeight.w800),
+      headlineMedium: style(26, 34, FontWeight.w800),
+      headlineLarge: style(30, 38, FontWeight.w800),
+      titleLarge: style(20, 28, FontWeight.w700),
+      titleMedium: style(15, 22, FontWeight.w700),
+      titleSmall: style(14, 20, FontWeight.w700),
+      bodyLarge: style(16, 24, FontWeight.w400),
+      bodyMedium: style(14, 20, FontWeight.w500),
+      bodySmall: style(12, 18, FontWeight.w500),
       labelLarge: style(15, 20, FontWeight.w700),
+      labelMedium: style(13, 18, FontWeight.w600),
       labelSmall: style(12, 16, FontWeight.w600),
     );
   }

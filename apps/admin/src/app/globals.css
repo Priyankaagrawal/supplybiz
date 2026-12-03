@@ -7,7 +7,7 @@
     @apply space-y-5 break-words;
   }
   .admin-content h1 {
-    @apply text-3xl font-bold tracking-tight text-brand-navy;
+    @apply text-[25px] font-extrabold tracking-tight text-brand-navy;
   }
   .admin-content h2 {
     @apply mt-6 text-xl font-bold text-brand-navy;
@@ -29,7 +29,7 @@
     @apply min-h-12 rounded bg-brand-strong px-5 py-3 font-semibold text-white shadow-sm disabled:cursor-not-allowed disabled:opacity-60;
   }
   .admin-content button:not(:disabled) {
-    @apply bg-gradient-to-br from-brand-coral to-[#D8573A] text-lg font-extrabold text-brand-navy shadow-md;
+    @apply bg-gradient-to-br from-[#F08A5D] to-brand-coral text-sm font-bold text-[#17232D] shadow-md;
   }
   .admin-content a {
     @apply text-brand-strong underline decoration-brand-strong underline-offset-4 hover:text-brand-navy;

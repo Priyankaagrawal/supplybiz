@@ -22,6 +22,7 @@ flutter:
   uses-material-design: true
   assets:
     - lib/l10n/
+    - assets/fonts/OFL.txt
     - assets/fonts/Manrope-OFL.txt
   fonts:
     - family: Manrope
@@ -36,13 +37,3 @@ flutter:
           weight: 700
         - asset: assets/fonts/Manrope-ExtraBold.ttf
           weight: 800
-    - family: NotoSans
-      fonts:
-        - asset: assets/fonts/NotoSans-Regular.ttf
-          weight: 400
-        - asset: assets/fonts/NotoSans-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/NotoSans-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/NotoSans-Bold.ttf
-          weight: 700
