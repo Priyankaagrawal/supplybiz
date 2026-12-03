@@ -112,9 +112,9 @@ class _SalesState extends ConsumerState<SalesPage> with WidgetsBindingObserver {
       _ => m.failure?.toMessage(l)
     };
     return Scaffold(
-        appBar: AppBar(title: Text(l.salesTitle)),
+        appBar: SbAppBar(title: Text(l.salesTitle)),
         body: SafeArea(
-            child: ListView(padding: const EdgeInsets.all(16), children: [
+            child: SbListView(padding: const EdgeInsets.all(16), children: [
           if (m.busy) const SbSkeleton(lines: 2),
           if (error != null) Semantics(liveRegion: true, child: Text(error)),
           if (m.stale) Text(l.salesCached),
@@ -200,6 +200,7 @@ class _SalesState extends ConsumerState<SalesPage> with WidgetsBindingObserver {
                       padding: const EdgeInsets.all(12),
                       child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: 8,
                           children: [
                             Text(p.name),
                             Text('${p.unitValue} ${p.unitType.value}'),
@@ -324,6 +325,7 @@ class _SalesState extends ConsumerState<SalesPage> with WidgetsBindingObserver {
                     padding: const EdgeInsets.all(12),
                     child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 8,
                         children: [
                           Text(a.rejected
                               ? l.salesRejected

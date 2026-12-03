@@ -40,20 +40,29 @@ class OrderFeedback extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (model.busy) const SbSkeleton(),
-      if (model.failure != null)
-        Semantics(
-            liveRegion: true, child: Text(orderFailure(model.failure!, l))),
-      if (model.stale && (model.ready || model.details.isNotEmpty))
-        Text(l.ordersCached),
-      if (model.pending != null) ...[
-        Text(l.ordersPending),
-        SbButton(
-            label: l.ordersRetrySaved,
-            onPressed: model.busy ? null : model.retry)
-      ],
-    ]);
+    if (!model.busy &&
+        model.failure == null &&
+        model.pending == null &&
+        !(model.stale && (model.ready || model.details.isNotEmpty))) {
+      return const SizedBox.shrink();
+    }
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          if (model.busy) const SbSkeleton(),
+          if (model.failure != null)
+            Semantics(
+                liveRegion: true, child: Text(orderFailure(model.failure!, l))),
+          if (model.stale && (model.ready || model.details.isNotEmpty))
+            Text(l.ordersCached),
+          if (model.pending != null) ...[
+            Text(l.ordersPending),
+            SbButton(
+                label: l.ordersRetrySaved,
+                onPressed: model.busy ? null : model.retry)
+          ],
+        ]);
   }
 }
 
@@ -76,136 +85,147 @@ class _VendorOrdersPageState extends ConsumerState<VendorOrdersPage> {
           () => m.load(filter: widget.initialFilter, day: widget.initialDate));
     }
     return Scaffold(
-        appBar: AppBar(title: Text(l.navOrders)),
+        appBar: SbAppBar(title: Text(l.navOrders), actions: [
+          SbIconButton(
+              icon: Icons.local_shipping_outlined,
+              semanticLabel: l.deliveryTitle,
+              onPressed: () => context.push('/vendor/deliveries'))
+        ]),
         body: SafeArea(
             child: RefreshIndicator(
                 onRefresh: m.load,
-                child: ListView.builder(
+                child: CustomScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(16),
-                    itemCount:
-                        1 + m.items.length + (m.offset < m.total ? 1 : 0),
-                    itemBuilder: (context, index) {
-                      if (index == 0) {
-                        return Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              OrderFeedback(m),
-                              SbButton(
-                                  label: l.deliveryTitle,
-                                  onPressed: () =>
-                                      context.push('/vendor/deliveries')),
-                              if (m.failure != null)
-                                SbButton(
-                                    label: l.authRetry,
-                                    variant: SbButtonVariant.secondary,
-                                    onPressed: m.busy ? null : m.load),
-                              DropdownButtonFormField<String>(
-                                  key: ValueKey('filter:${m.status}'),
-                                  initialValue: m.status,
-                                  isExpanded: true,
-                                  decoration: InputDecoration(
-                                      labelText: l.ordersFilter),
-                                  items: [
-                                    'ALL',
-                                    'PENDING',
-                                    'NEW',
-                                    'ACCEPTED',
-                                    'PREPARING',
-                                    'OUT_FOR_DELIVERY',
-                                    'DELIVERED',
-                                    'CANCELLED',
-                                    'FAILED'
-                                  ]
-                                      .map((s) => DropdownMenuItem(
-                                          value: s,
-                                          child: Text(
-                                              s == 'ALL'
-                                                  ? l.customersAll
-                                                  : s == 'PENDING'
-                                                      ? l.dashPending
-                                                      : homeStatus(l, s),
-                                              overflow: TextOverflow.ellipsis)))
-                                      .toList(),
-                                  onChanged: m.busy
-                                      ? null
-                                      : (s) {
-                                          if (s != null) m.load(filter: s);
-                                        }),
-                              TextFormField(
-                                  key: ValueKey('search:${m.search}'),
-                                  initialValue: m.search,
-                                  enabled: !m.busy,
-                                  maxLength: 120,
-                                  textInputAction: TextInputAction.search,
-                                  decoration: InputDecoration(
-                                      labelText: l.ordersSearch),
-                                  onFieldSubmitted: (q) => m.load(query: q)),
-                              TextFormField(
-                                  key: ValueKey('day:${m.date}'),
-                                  initialValue: m.date == null
-                                      ? ''
-                                      : DateFormat('yyyy-MM-dd')
-                                          .format(m.date!),
-                                  enabled: !m.busy,
-                                  decoration:
-                                      InputDecoration(labelText: l.ordersDate),
-                                  autovalidateMode:
-                                      AutovalidateMode.onUserInteraction,
-                                  validator: (v) => v == null ||
-                                          v.isEmpty ||
-                                          orderFilterDate(v) != null
-                                      ? null
-                                      : l.ordersInvalidDate,
-                                  onFieldSubmitted: (v) {
-                                    if (v.isEmpty) {
-                                      m.load(clearDate: true);
-                                    } else if (orderFilterDate(v) != null) {
-                                      m.load(day: orderFilterDate(v));
-                                    }
-                                  }),
-                              if (m.date != null)
-                                SbButton(
-                                    label: l.ordersAllDates,
-                                    variant: SbButtonVariant.secondary,
-                                    onPressed: m.busy
-                                        ? null
-                                        : () => m.load(clearDate: true)),
-                              if (m.ready && m.items.isEmpty)
-                                SbEmpty(message: l.ordersEmpty),
-                            ]);
-                      }
-                      if (index > m.items.length) {
-                        return SbButton(
-                            label: l.ordersMore,
-                            onPressed:
-                                m.busy ? null : () => m.load(more: true));
-                      }
-                      final row = m.items[index - 1];
-                      return Card(
-                          key: ValueKey('order:${row.id}'),
-                          child: Padding(
-                              padding: const EdgeInsets.all(12),
-                              child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    Text(row.orderNo,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .titleMedium),
-                                    Text(homeStatus(l, row.status)),
-                                    Text(
-                                        '${DateFormat('yyyy-MM-dd').format(row.deliveryDate)} · ${row.timeSlot}'),
-                                    Text(formatInr(int.parse(row.totalPaise))),
+                    slivers: [
+                      SliverPadding(
+                          padding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
+                          sliver: SliverMainAxisGroup(slivers: [
+                            SliverToBoxAdapter(
+                                child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    spacing: 12,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                  OrderFeedback(m),
+                                  if (m.failure != null)
                                     SbButton(
-                                        label: l.ordersOpen,
-                                        onPressed: () =>
-                                            VendorOrderRoute(row.id)
-                                                .push<void>(context)),
-                                  ])));
-                    }))));
+                                        label: l.authRetry,
+                                        variant: SbButtonVariant.secondary,
+                                        onPressed: m.busy ? null : m.load),
+                                  TextFormField(
+                                      key: ValueKey('search:${m.search}'),
+                                      initialValue: m.search,
+                                      enabled: !m.busy,
+                                      maxLength: 120,
+                                      textInputAction: TextInputAction.search,
+                                      decoration: InputDecoration(
+                                          labelText: l.ordersSearch,
+                                          counterText: '',
+                                          prefixIcon:
+                                              const Icon(Icons.search_rounded)),
+                                      onFieldSubmitted: (q) =>
+                                          m.load(query: q)),
+                                  ExpansionTile(
+                                      title: Text(l.ordersFilters),
+                                      tilePadding: EdgeInsets.zero,
+                                      childrenPadding:
+                                          const EdgeInsets.only(bottom: 12),
+                                      children: [
+                                        TextFormField(
+                                            key: ValueKey('day:${m.date}'),
+                                            initialValue: m.date == null
+                                                ? ''
+                                                : DateFormat('yyyy-MM-dd')
+                                                    .format(m.date!),
+                                            enabled: !m.busy,
+                                            decoration: InputDecoration(
+                                                labelText: l.ordersDate),
+                                            autovalidateMode: AutovalidateMode
+                                                .onUserInteraction,
+                                            validator: (v) => v == null ||
+                                                    v.isEmpty ||
+                                                    orderFilterDate(v) != null
+                                                ? null
+                                                : l.ordersInvalidDate,
+                                            onFieldSubmitted: (v) {
+                                              if (v.isEmpty) {
+                                                m.load(clearDate: true);
+                                              } else if (orderFilterDate(v) !=
+                                                  null) {
+                                                m.load(day: orderFilterDate(v));
+                                              }
+                                            }),
+                                        if (m.date != null)
+                                          SbButton(
+                                              label: l.ordersAllDates,
+                                              variant:
+                                                  SbButtonVariant.secondary,
+                                              onPressed: m.busy
+                                                  ? null
+                                                  : () =>
+                                                      m.load(clearDate: true)),
+                                      ]),
+                                  SingleChildScrollView(
+                                      scrollDirection: Axis.horizontal,
+                                      child: Row(children: [
+                                        for (final status in [
+                                          'ALL',
+                                          'PENDING',
+                                          'NEW',
+                                          'ACCEPTED',
+                                          'PREPARING',
+                                          'OUT_FOR_DELIVERY',
+                                          'DELIVERED',
+                                          'CANCELLED',
+                                          'FAILED'
+                                        ])
+                                          Padding(
+                                              padding: const EdgeInsets.only(
+                                                  right: 8),
+                                              child: FilterChip(
+                                                  label: Text(status == 'ALL'
+                                                      ? l.customersAll
+                                                      : status == 'PENDING'
+                                                          ? l.dashPending
+                                                          : homeStatus(
+                                                              l, status)),
+                                                  selected: m.status == status,
+                                                  onSelected: m.busy
+                                                      ? null
+                                                      : (_) => m.load(
+                                                          filter: status))),
+                                      ])),
+                                  if (m.ready && m.items.isEmpty)
+                                    SbEmpty(message: l.ordersEmpty),
+                                ])),
+                            SliverList.builder(
+                                itemCount: m.items.length +
+                                    (m.offset < m.total ? 1 : 0),
+                                itemBuilder: (context, index) {
+                                  if (index >= m.items.length) {
+                                    return SbButton(
+                                        label: l.ordersMore,
+                                        onPressed: m.busy
+                                            ? null
+                                            : () => m.load(more: true));
+                                  }
+                                  final row = m.items[index];
+                                  return SbOrderCard(
+                                      key: ValueKey('order:${row.id}'),
+                                      number: row.orderNo,
+                                      status: row.status,
+                                      statusLabel: homeStatus(l, row.status),
+                                      date:
+                                          '${DateFormat('yyyy-MM-dd').format(row.deliveryDate)} - ${row.timeSlot}',
+                                      amount:
+                                          formatInr(int.parse(row.totalPaise)),
+                                      openLabel: l.ordersOpen,
+                                      onOpen: () => VendorOrderRoute(row.id)
+                                          .push<void>(context));
+                                }),
+                          ])),
+                    ]))));
   }
 }
 
@@ -228,99 +248,158 @@ class _VendorOrderPageState extends ConsumerState<VendorOrderPage> {
     }
     final d = m.details[widget.id], can = m.canActOn(widget.id);
     return Scaffold(
-        appBar: AppBar(title: Text(d?.orderNo ?? l.ordersDetails)),
+        appBar: SbAppBar(title: Text(l.ordersDetails)),
         body: SafeArea(
-            child: ListView(padding: const EdgeInsets.all(16), children: [
-          OrderFeedback(m),
-          if (m.failure != null)
-            SbButton(
-                label: l.authRetry,
-                variant: SbButtonVariant.secondary,
-                onPressed: m.busy ? null : () => m.open(widget.id)),
-          if (d == null && !m.busy && m.failure == null)
-            SbEmpty(message: l.ordersEmpty),
-          if (d != null) ...[
-            Semantics(
-                liveRegion: true,
-                child: Text(homeStatus(l, d.status),
-                    style: Theme.of(context).textTheme.titleLarge)),
-            Text(
-                '${DateFormat('yyyy-MM-dd').format(d.deliveryDate)} · ${d.timeSlot}'),
-            Text(d.customerName),
-            Text(d.customerMobile),
-            Text([
-              d.address.line1,
-              d.address.line2,
-              d.address.landmark,
-              d.address.city,
-              d.address.state,
-              d.address.pincode
-            ].where((v) => v.isNotEmpty).join(', ')),
-            SbButton(
-                label: l.customersCall,
-                onPressed: () async {
-                  final ok =
-                      await const CustomerDevice().dial(d.customerMobile);
-                  if (!ok && context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(l.customersDialUnavailable)));
-                  }
-                }),
-            Text(l.ordersItems, style: Theme.of(context).textTheme.titleMedium),
-            for (final i in d.items)
-              Text(
-                  '${i.name} (${i.unitValue} ${i.unitType})\n${formatInr(int.parse(i.unitPricePaise))} × ${i.qty} = ${formatInr(int.parse(i.lineTotalPaise))}'),
-            Text(l.checkoutSubtotal(formatInr(int.parse(d.subtotalPaise)))),
-            Text(l.checkoutDelivery(d.deliveryChargePaise == '0'
-                ? l.checkoutFree
-                : formatInr(int.parse(d.deliveryChargePaise)))),
-            Text(l.ordersDiscount(formatInr(int.parse(d.discountPaise)))),
-            Text(l.checkoutTotal(formatInr(int.parse(d.totalPaise))),
-                style: Theme.of(context).textTheme.titleLarge),
-            Text(d.paymentMode == 'POD_CASH'
-                ? l.checkoutCash
-                : d.paymentMode == 'POD_UPI'
-                    ? l.checkoutUpi
-                    : l.navKhata),
-            Text(d.paymentStatus == 'PAID' ? l.ordersPaid : l.ordersUnpaid),
-            Text(d.source_ == 'APP'
-                ? l.ordersApp
-                : d.source_ == 'SUBSCRIPTION'
-                    ? l.discoverySubscription
-                    : l.ordersVendor),
-            for (final reason in [d.rejectReason, d.cancelReason, d.failReason]
-                .whereType<String>())
-              Text(orderReason(l, reason)),
-            Text(l.ordersTimeline,
-                style: Theme.of(context).textTheme.titleMedium),
-            for (final e in d.timeline)
-              Text(
-                  '${homeStatus(l, e.status)} · ${DateFormat('dd MMM yyyy, HH:mm').format(DateTime.parse(e.at).toUtc().add(const Duration(hours: 5, minutes: 30)))} ${l.ordersIst}${e.reason == null ? '' : '\n${orderReason(l, e.reason!)}'}'),
-            if (d.status == 'NEW') ...[
-              SbButton(
-                  label: l.ordersAccept,
-                  onPressed: can ? () => m.act(d.id, 'ACCEPTED') : null),
-              SbButton(
-                  label: l.ordersReject,
-                  variant: SbButtonVariant.destructive,
-                  onPressed: can
-                      ? () => showModalBottomSheet<void>(
-                          context: context,
-                          isScrollControlled: true,
-                          builder: (_) => RejectOrderSheet(model: m, id: d.id))
-                      : null)
-            ],
-            if (d.status == 'ACCEPTED')
-              SbButton(
-                  label: l.ordersPacked,
-                  onPressed: can ? () => m.act(d.id, 'PREPARING') : null),
-            if (['ACCEPTED', 'PREPARING'].contains(d.status))
-              SbButton(
-                  label: l.ordersStartDelivery,
-                  onPressed:
-                      can ? () => m.act(d.id, 'OUT_FOR_DELIVERY') : null),
-          ],
-        ])));
+            child: SbListView(
+                padding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
+                children: [
+              OrderFeedback(m),
+              if (m.failure != null)
+                SbButton(
+                    label: l.authRetry,
+                    variant: SbButtonVariant.secondary,
+                    onPressed: m.busy ? null : () => m.open(widget.id)),
+              if (d == null && !m.busy && m.failure == null)
+                SbEmpty(message: l.ordersEmpty),
+              if (d != null) ...[
+                SbPanel(children: [
+                  Text(d.orderNo,
+                      style: Theme.of(context).textTheme.titleMedium),
+                  Semantics(
+                      liveRegion: true,
+                      child: SbStatusPill(
+                          label: homeStatus(l, d.status), status: d.status)),
+                  Text(
+                      '${DateFormat('yyyy-MM-dd').format(d.deliveryDate)} - ${d.timeSlot}'),
+                  SbSummaryRow(
+                      title: d.customerName,
+                      subtitle: [
+                        d.customerMobile,
+                        d.address.line1,
+                        d.address.line2,
+                        d.address.landmark,
+                        d.address.city,
+                        d.address.state,
+                        d.address.pincode
+                      ].where((v) => v.isNotEmpty).join(', '),
+                      icon: Icons.person_outline,
+                      tint: SbColors.metricTints[0])
+                ]),
+                const SizedBox(height: 12),
+                SbButton(
+                    label: l.customersCall,
+                    variant: SbButtonVariant.secondary,
+                    onPressed: () async {
+                      final ok =
+                          await const CustomerDevice().dial(d.customerMobile);
+                      if (!ok && context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                            content: Text(l.customersDialUnavailable)));
+                      }
+                    }),
+                const SizedBox(height: 12),
+                for (final i in d.items) ...[
+                  SbPanel(children: [
+                    SbSummaryRow(
+                        title: '${i.name} (${i.unitValue} ${i.unitType})',
+                        subtitle:
+                            '${formatInr(int.parse(i.unitPricePaise))} \u00d7 ${i.qty}',
+                        trailing: Text(formatInr(int.parse(i.lineTotalPaise)),
+                            style: Theme.of(context).textTheme.titleMedium),
+                        icon: Icons.inventory_2_outlined,
+                        tint: SbColors.metricTints[0])
+                  ]),
+                  const SizedBox(height: 12),
+                ],
+                SbPanel(padding: 12, gap: 4, children: [
+                  Wrap(spacing: 8, runSpacing: 4, children: [
+                    Text(l.checkoutSubtotal(
+                        formatInr(int.parse(d.subtotalPaise)))),
+                    Text(l.checkoutDelivery(d.deliveryChargePaise == '0'
+                        ? l.checkoutFree
+                        : formatInr(int.parse(d.deliveryChargePaise)))),
+                    Text(l
+                        .ordersDiscount(formatInr(int.parse(d.discountPaise)))),
+                  ]),
+                  Text(l.checkoutTotal(formatInr(int.parse(d.totalPaise))),
+                      style: Theme.of(context).textTheme.titleLarge),
+                ]),
+                const SizedBox(height: 12),
+                SbPanel(padding: 12, gap: 4, children: [
+                  Wrap(spacing: 12, runSpacing: 4, children: [
+                    Text(d.paymentMode == 'POD_CASH'
+                        ? l.checkoutCash
+                        : d.paymentMode == 'POD_UPI'
+                            ? l.checkoutUpi
+                            : l.navKhata),
+                    Text(d.paymentStatus == 'PAID'
+                        ? l.ordersPaid
+                        : l.ordersUnpaid),
+                    Text(d.source_ == 'APP'
+                        ? l.ordersApp
+                        : d.source_ == 'SUBSCRIPTION'
+                            ? l.discoverySubscription
+                            : l.ordersVendor),
+                  ]),
+                  for (final reason in [
+                    d.rejectReason,
+                    d.cancelReason,
+                    d.failReason
+                  ].whereType<String>())
+                    Text(orderReason(l, reason)),
+                ]),
+                const SizedBox(height: 12),
+                SbPanel(title: l.ordersTimeline, children: [
+                  if (!['CANCELLED', 'FAILED', 'REJECTED'].contains(d.status))
+                    SbStepper.horizontal(
+                        steps: [
+                          for (final status in [
+                            'NEW',
+                            'ACCEPTED',
+                            'PREPARING',
+                            'OUT_FOR_DELIVERY',
+                            'DELIVERED'
+                          ])
+                            homeStatus(l, status)
+                        ],
+                        currentStep: [
+                          'NEW',
+                          'ACCEPTED',
+                          'PREPARING',
+                          'OUT_FOR_DELIVERY',
+                          'DELIVERED'
+                        ].indexOf(d.status).clamp(0, 4)),
+                  for (final e in d.timeline)
+                    Text(
+                        '${homeStatus(l, e.status)} · ${DateFormat('dd MMM yyyy, HH:mm').format(DateTime.parse(e.at).toUtc().add(const Duration(hours: 5, minutes: 30)))} ${l.ordersIst}${e.reason == null ? '' : '\n${orderReason(l, e.reason!)}'}'),
+                ]),
+                const SizedBox(height: 12),
+                if (d.status == 'NEW') ...[
+                  SbButton(
+                      label: l.ordersAccept,
+                      onPressed: can ? () => m.act(d.id, 'ACCEPTED') : null),
+                  SbButton(
+                      label: l.ordersReject,
+                      variant: SbButtonVariant.destructive,
+                      onPressed: can
+                          ? () => showModalBottomSheet<void>(
+                              context: context,
+                              isScrollControlled: true,
+                              builder: (_) =>
+                                  RejectOrderSheet(model: m, id: d.id))
+                          : null)
+                ],
+                if (d.status == 'ACCEPTED')
+                  SbButton(
+                      label: l.ordersPacked,
+                      onPressed: can ? () => m.act(d.id, 'PREPARING') : null),
+                if (['ACCEPTED', 'PREPARING'].contains(d.status))
+                  SbButton(
+                      label: l.ordersStartDelivery,
+                      onPressed:
+                          can ? () => m.act(d.id, 'OUT_FOR_DELIVERY') : null),
+              ],
+            ])));
   }
 }
 

@@ -64,11 +64,11 @@ class _CustomerKhataState extends ConsumerState<CustomerKhataPage>
       _ => m.failure?.toMessage(l)
     };
     return Scaffold(
-      appBar: AppBar(title: Text(l.khataTitle)),
+      appBar: SbAppBar(title: Text(l.khataTitle)),
       body: SafeArea(
           child: RefreshIndicator(
               onRefresh: m.load,
-              child: ListView(
+              child: SbListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.all(16),
                   children: [
@@ -204,6 +204,7 @@ class _CustomerKhataState extends ConsumerState<CustomerKhataPage>
                                   child: Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.stretch,
+                                      spacing: 8,
                                       children: [
                                         Text(subscriptionDate(e.entryDate)),
                                         Text(e.type.value == 'DEBIT'
@@ -272,6 +273,7 @@ class _CustomerKhataState extends ConsumerState<CustomerKhataPage>
                                   child: Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.stretch,
+                                      spacing: 8,
                                       children: [
                                         Text(subscriptionDate(e.date)),
                                         Text(e.direction.value == 'GAVE'

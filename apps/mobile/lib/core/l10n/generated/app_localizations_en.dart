@@ -9,6 +9,9 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get ordersFilters => 'Filters';
+
+  @override
   String get khataTitle => 'Customer Khata';
 
   @override

@@ -18,9 +18,9 @@ class CustomerEditorPage extends ConsumerWidget {
     final customer = id == null ? null : model.find(id!);
     if (!model.ready || (id != null && customer == null)) {
       return Scaffold(
-          appBar: AppBar(title: Text(l.customersEdit)),
+          appBar: SbAppBar(title: Text(l.customersEdit)),
           body: SafeArea(
-              child: ListView(padding: const EdgeInsets.all(16), children: [
+              child: SbListView(padding: const EdgeInsets.all(16), children: [
             CustomerFeedback(model: model),
             if (!model.ready && model.failure == null) const SbSkeleton(),
             if (model.ready) Text(l.customersNotFound),
@@ -124,11 +124,11 @@ class _CustomerFormState extends ConsumerState<CustomerForm> {
     final model = ref.watch(customersProvider), l = context.l10n;
     final enabled = model.canEdit && model.owner == widget.owner;
     return Scaffold(
-        appBar: AppBar(
+        appBar: SbAppBar(
             title: Text(
                 widget.customer == null ? l.customersAdd : l.customersEdit)),
         body: SafeArea(
-            child: ListView(padding: const EdgeInsets.all(16), children: [
+            child: SbListView(padding: const EdgeInsets.all(16), children: [
           CustomerFeedback(
               model: model,
               onRetrySaved: () async {
@@ -140,6 +140,7 @@ class _CustomerFormState extends ConsumerState<CustomerForm> {
               key: form,
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 8,
                   children: [
                     for (final field in fields.keys)
                       Padding(

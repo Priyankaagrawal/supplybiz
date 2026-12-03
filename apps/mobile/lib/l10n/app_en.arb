@@ -1,4 +1,5 @@
 {
+  "ordersFilters": "Filters",
   "khataTitle": "Customer Khata",
   "khataPayments": "Payments & collection",
   "khataReceivable": "Total receivable",

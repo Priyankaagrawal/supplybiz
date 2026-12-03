@@ -17,11 +17,11 @@ class ServicesPage extends ConsumerWidget {
     final model = ref.watch(homeProvider), l = context.l10n;
     final categories = model.home?.categories;
     return Scaffold(
-        appBar: AppBar(title: Text(l.navServices)),
+        appBar: SbAppBar(title: Text(l.navServices)),
         body: SafeArea(
             child: RefreshIndicator(
                 onRefresh: model.load,
-                child: ListView(
+                child: SbListView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(16),
                     children: [
@@ -41,25 +41,35 @@ class ServicesPage extends ConsumerWidget {
                           categories != null &&
                           categories.isEmpty)
                         SbEmpty(message: l.homeNoCategories),
-                      for (final category in categories ?? <HomeCategory>[])
-                        Padding(
-                            padding: const EdgeInsets.only(top: 8),
-                            child: SbButton(
-                                label: category.available &&
-                                        category.status ==
-                                            HomeCategoryStatusEnum.ENABLED
-                                    ? category.name
-                                    : l.homeComingSoon(category.name),
-                                variant: SbButtonVariant.secondary,
-                                onPressed: category.available &&
-                                        category.status ==
-                                            HomeCategoryStatusEnum.ENABLED &&
-                                        !model.stale &&
-                                        !model.busy
-                                    ? () => CustomerDiscoveryRoute(
-                                            category: category.id)
-                                        .push<void>(context)
-                                    : null)),
+                      LayoutBuilder(
+                          builder: (context, constraints) =>
+                              Wrap(spacing: 12, runSpacing: 12, children: [
+                                for (final category
+                                    in categories ?? <HomeCategory>[])
+                                  SizedBox(
+                                      width: (constraints.maxWidth - 12) / 2,
+                                      child: SbPanel(children: [
+                                        SbQuickAction(
+                                            icon: Icons.storefront_outlined,
+                                            label: category.available &&
+                                                    category.status ==
+                                                        HomeCategoryStatusEnum
+                                                            .ENABLED
+                                                ? category.name
+                                                : l.homeComingSoon(
+                                                    category.name),
+                                            onPressed: category.available &&
+                                                    category.status ==
+                                                        HomeCategoryStatusEnum
+                                                            .ENABLED &&
+                                                    !model.stale &&
+                                                    !model.busy
+                                                ? () => CustomerDiscoveryRoute(
+                                                        category: category.id)
+                                                    .push<void>(context)
+                                                : null)
+                                      ])),
+                              ])),
                     ]))));
   }
 }

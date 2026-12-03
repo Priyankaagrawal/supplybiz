@@ -119,26 +119,27 @@ class _AuthPageState extends ConsumerState<AuthPage> {
       _ => failure?.toMessage(l10n),
     };
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.appName)),
+      appBar: SbAppBar(
+          title: Text(routeLabel(context, widget.title)),
+          leading: otp && state.challenge
+              ? SbIconButton(
+                  icon: Icons.arrow_back_ios_new_rounded,
+                  semanticLabel: l10n.authChangeNumber,
+                  onPressed: state.busy
+                      ? null
+                      : () {
+                          controller.changeNumber();
+                          const LoginRoute().go(context);
+                        })
+              : null),
       body: SafeArea(
           child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
               child: AutofillGroup(
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 12,
                     children: [
-                      Semantics(
-                          header: true,
-                          child: Text(routeLabel(context, widget.title),
-                              style:
-                                  Theme.of(context).textTheme.headlineSmall)),
-                      const SizedBox(height: 16),
-                      Text(switch (
-                          AppRoutingScope.of(context).environment.name) {
-                        'dev' => l10n.developmentEnvironment,
-                        'staging' => l10n.stagingEnvironment,
-                        _ => l10n.productionEnvironment,
-                      }),
                       if (error != null)
                         Semantics(
                             liveRegion: true,
@@ -198,11 +199,10 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                             onPressed: () => controller.logout(all: true),
                             variant: SbButtonVariant.secondary),
                       ] else if (otp && state.challenge) ...[
-                        Text(state.channel == 'SMS'
-                            ? l10n.authSms
-                            : l10n.authWhatsapp),
-                        Text('+91 ${state.mobile}'),
-                        const SizedBox(height: 16),
+                        SbPanel(children: [
+                          Text(
+                              '${state.channel == 'SMS' ? l10n.authSms : l10n.authWhatsapp} · +91 ${state.mobile}')
+                        ]),
                         SbOtpField(
                             controller: _otp,
                             enabled: !state.busy,
@@ -211,11 +211,6 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                                 unawaited(controller.verify(code));
                               }
                             }),
-                        SbButton(
-                            label: l10n.authVerify,
-                            loading: state.busy,
-                            onPressed: () => controller.verify(_otp.text)),
-                        const SizedBox(height: 12),
                         SbButton(
                             label: wait > 0
                                 ? l10n.authResendWait(wait + 1)
@@ -232,7 +227,11 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                                     controller.changeNumber();
                                     const LoginRoute().go(context);
                                   },
-                            variant: SbButtonVariant.tertiary),
+                            variant: SbButtonVariant.secondary),
+                        SbButton(
+                            label: l10n.authVerify,
+                            loading: state.busy,
+                            onPressed: () => controller.verify(_otp.text)),
                       ] else ...[
                         const SizedBox(height: 16),
                         TextField(
@@ -301,6 +300,18 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                         const SizedBox(height: 16),
                         Text(l10n.authTrust),
                       ],
+                      Text(
+                          switch (
+                              AppRoutingScope.of(context).environment.name) {
+                            'dev' => l10n.developmentEnvironment,
+                            'staging' => l10n.stagingEnvironment,
+                            _ => l10n.productionEnvironment,
+                          },
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context)
+                              .textTheme
+                              .labelSmall
+                              ?.copyWith(color: SbColors.onSurfaceVariant)),
                     ]),
               ))),
     );

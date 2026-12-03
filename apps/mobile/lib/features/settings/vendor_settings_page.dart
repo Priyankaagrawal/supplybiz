@@ -197,7 +197,7 @@ class _SettingsState extends ConsumerState<VendorSettingsPage> {
     }
 
     return Scaffold(
-        appBar: AppBar(
+        appBar: SbAppBar(
             title: Text(section == 'business'
                 ? l.settingsBusiness
                 : section == 'delivery'
@@ -206,7 +206,7 @@ class _SettingsState extends ConsumerState<VendorSettingsPage> {
         body: SafeArea(
             child: RefreshIndicator(
                 onRefresh: m.load,
-                child: ListView(
+                child: SbListView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(16),
                     children: [
@@ -283,6 +283,7 @@ class _SettingsState extends ConsumerState<VendorSettingsPage> {
                             key: form,
                             child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
+                                spacing: 8,
                                 children: [
                                   if (section == 'business') ...[
                                     Text(l.settingsReverifyWarning),

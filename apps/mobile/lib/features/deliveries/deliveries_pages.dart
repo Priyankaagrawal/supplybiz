@@ -81,12 +81,12 @@ class _DeliveriesPageState extends ConsumerState<DeliveriesPage> {
       });
     }
     return Scaffold(
-        appBar: AppBar(
+        appBar: SbAppBar(
             title: Text(widget.queueOnly ? l.deliveryQueue : l.deliveryTitle)),
         body: SafeArea(
             child: RefreshIndicator(
                 onRefresh: m.load,
-                child: ListView(
+                child: SbListView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(16),
                     children: [
@@ -158,6 +158,7 @@ class _DeliveriesPageState extends ConsumerState<DeliveriesPage> {
                                   child: Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.stretch,
+                                      spacing: 8,
                                       children: [
                                         Text(a.orderNo),
                                         Text(homeStatus(
@@ -214,6 +215,7 @@ class _DeliveriesPageState extends ConsumerState<DeliveriesPage> {
             padding: const EdgeInsets.all(12),
             child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 8,
                 children: [
                   Text(row.orderNo,
                       style: Theme.of(context).textTheme.titleMedium),

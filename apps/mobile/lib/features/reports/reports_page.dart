@@ -47,13 +47,14 @@ class _ReportsState extends ConsumerState<ReportsPage> {
     }
     final disabled = m.busy || m.exporting;
     String money(String value) => subscriptionMoney(l, BigInt.parse(value));
-    Widget metric(String label, String value) => Padding(
-        key: ValueKey('reports-metric-$label'),
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label),
-          SelectableText(value, style: Theme.of(context).textTheme.titleLarge)
-        ]));
+    Widget metric(String label, String value) => SbPanel(
+            key: ValueKey('reports-metric-$label'),
+            color: SbColors.metricTints[0],
+            children: [
+              Text(label, style: Theme.of(context).textTheme.bodyMedium),
+              SelectableText(value,
+                  style: Theme.of(context).textTheme.headlineSmall)
+            ]);
     void preset(int kind) {
       final date = s!.businessDate;
       final day = DateTime.utc(date.year, date.month, date.day);
@@ -64,11 +65,11 @@ class _ReportsState extends ConsumerState<ReportsPage> {
     }
 
     return Scaffold(
-        appBar: AppBar(title: Text(l.dashReports)),
+        appBar: SbAppBar(title: Text(l.dashReports)),
         body: SafeArea(
             child: RefreshIndicator(
                 onRefresh: m.load,
-                child: ListView(
+                child: SbListView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(16),
                     children: [

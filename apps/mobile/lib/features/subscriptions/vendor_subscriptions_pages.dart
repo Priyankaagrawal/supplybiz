@@ -58,34 +58,38 @@ class SubscriptionFeedback extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (model.busy) const SbSkeleton(lines: 2),
-      if (model.failure != null)
-        Semantics(liveRegion: true, child: Text(model.failure!.toMessage(l))),
-      if (model.cached) Text(l.subOffline),
-      if (model.settings != null && !model.settings!.canEditSubscriptions)
-        Text(l.subPlanLocked),
-      if (model.result != null)
-        Semantics(
-            liveRegion: true,
-            child: Text(
-                l.subEffective(subscriptionDate(model.result!.effectiveFrom)))),
-      if (model.pending != null) ...[
-        Text(l.subSaved),
-        SbButton(
-            label: model.retryExpired ? l.subReviewExpired : l.subRetry,
-            onPressed: model.busy
-                ? null
-                : model.retryExpired
-                    ? model.discardExpired
-                    : model.retry)
-      ],
-      if (model.failure != null)
-        SbButton(
-            label: l.authRetry,
-            variant: SbButtonVariant.secondary,
-            onPressed: model.busy ? null : model.load),
-    ]);
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          if (model.busy) const SbSkeleton(lines: 2),
+          if (model.failure != null)
+            Semantics(
+                liveRegion: true, child: Text(model.failure!.toMessage(l))),
+          if (model.cached) Text(l.subOffline),
+          if (model.settings != null && !model.settings!.canEditSubscriptions)
+            Text(l.subPlanLocked),
+          if (model.result != null)
+            Semantics(
+                liveRegion: true,
+                child: Text(l.subEffective(
+                    subscriptionDate(model.result!.effectiveFrom)))),
+          if (model.pending != null) ...[
+            Text(l.subSaved),
+            SbButton(
+                label: model.retryExpired ? l.subReviewExpired : l.subRetry,
+                onPressed: model.busy
+                    ? null
+                    : model.retryExpired
+                        ? model.discardExpired
+                        : model.retry)
+          ],
+          if (model.failure != null)
+            SbButton(
+                label: l.authRetry,
+                variant: SbButtonVariant.secondary,
+                onPressed: model.busy ? null : model.load),
+        ]);
   }
 }
 
@@ -125,12 +129,12 @@ class _VendorSubscriptionsState extends ConsumerState<VendorSubscriptionsPage>
         l = context.l10n,
         row = widget.id == null ? null : m.find(widget.id!);
     return Scaffold(
-        appBar: AppBar(
+        appBar: SbAppBar(
             title: Text(widget.id == null ? l.subTitle : l.routeSubscription)),
         body: SafeArea(
             child: RefreshIndicator(
                 onRefresh: m.load,
-                child: ListView(
+                child: SbListView(
                     padding: const EdgeInsets.all(16),
                     physics: const AlwaysScrollableScrollPhysics(),
                     children: [
@@ -179,6 +183,7 @@ class _VendorSubscriptionsState extends ConsumerState<VendorSubscriptionsPage>
                                   child: Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.stretch,
+                                      spacing: 8,
                                       children: [
                                         Text(s.productName,
                                             style: Theme.of(context)
@@ -404,221 +409,232 @@ class _SubscriptionEditorState extends State<VendorSubscriptionEditor> {
                 : null;
         return Scaffold(
             appBar:
-                AppBar(title: Text(editing ? l.customersEdit : l.subCreate)),
+                SbAppBar(title: Text(editing ? l.customersEdit : l.subCreate)),
             body: SafeArea(
                 child: Form(
                     key: form,
-                    child:
-                        ListView(padding: const EdgeInsets.all(16), children: [
-                      SubscriptionFeedback(m),
-                      if (!editing) ...[
-                        TextField(
-                            decoration:
-                                InputDecoration(labelText: l.customersSearch),
-                            onChanged: (v) => setState(
-                                () => customerQuery = v.toLowerCase())),
-                        DropdownButtonFormField<String>(
-                            initialValue: customer,
-                            isExpanded: true,
-                            decoration:
-                                InputDecoration(labelText: l.subCustomer),
-                            items: [
-                              for (final c in m.customers.where((c) =>
-                                  c.status.value == 'ACTIVE' &&
-                                  (c.id == customer ||
-                                      '${c.name} ${c.mobile}'
-                                          .toLowerCase()
-                                          .contains(customerQuery))))
-                                DropdownMenuItem(
-                                    value: c.id, child: Text(c.name))
-                            ],
-                            onChanged: (v) => setState(() => customer = v),
-                            validator: (v) => v == null ? l.subInvalid : null),
-                        SbButton(
-                            label: l.customersAdd,
-                            onPressed: m.canEdit
-                                ? () async {
-                                    await const VendorCustomerNewRoute()
-                                        .push<void>(context);
-                                    await m.load();
-                                    if (mounted) setState(() {});
-                                  }
-                                : null),
-                        DropdownButtonFormField<String>(
-                            initialValue: product,
-                            isExpanded: true,
-                            decoration:
-                                InputDecoration(labelText: l.subProduct),
-                            items: [
-                              for (final p
-                                  in m.products.where((p) => p.isActive))
-                                DropdownMenuItem(
-                                    value: p.id,
-                                    child: Text(
-                                        '${p.name} (${p.unitValue} ${p.unitType.value}) — ${subscriptionMoney(l, BigInt.from(p.subscriptionPricePaise ?? p.sellingPricePaise))}',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis))
-                            ],
-                            onChanged: (v) => setState(() => product = v),
-                            validator: (v) => v == null ? l.subInvalid : null),
-                      ] else
-                        Text(widget.row!.productName),
-                      TextFormField(
-                          controller: qty,
-                          keyboardType: TextInputType.number,
-                          decoration: InputDecoration(labelText: l.subQty),
-                          onChanged: (_) => setState(() {}),
-                          validator: (v) {
-                            final n = int.tryParse(v ?? '');
-                            return n == null || n < 1 || n > 2147483647
-                                ? l.subInvalid
-                                : null;
-                          }),
-                      Row(children: [
-                        IconButton(
-                            tooltip: l.subLess,
-                            constraints: const BoxConstraints(
-                                minWidth: 48, minHeight: 48),
-                            onPressed:
-                                m.canEdit && (int.tryParse(qty.text) ?? 0) > 1
+                    child: SbListView(
+                        padding: const EdgeInsets.all(16),
+                        children: [
+                          SubscriptionFeedback(m),
+                          if (!editing) ...[
+                            TextField(
+                                decoration: InputDecoration(
+                                    labelText: l.customersSearch),
+                                onChanged: (v) => setState(
+                                    () => customerQuery = v.toLowerCase())),
+                            DropdownButtonFormField<String>(
+                                initialValue: customer,
+                                isExpanded: true,
+                                decoration:
+                                    InputDecoration(labelText: l.subCustomer),
+                                items: [
+                                  for (final c in m.customers.where((c) =>
+                                      c.status.value == 'ACTIVE' &&
+                                      (c.id == customer ||
+                                          '${c.name} ${c.mobile}'
+                                              .toLowerCase()
+                                              .contains(customerQuery))))
+                                    DropdownMenuItem(
+                                        value: c.id, child: Text(c.name))
+                                ],
+                                onChanged: (v) => setState(() => customer = v),
+                                validator: (v) =>
+                                    v == null ? l.subInvalid : null),
+                            SbButton(
+                                label: l.customersAdd,
+                                onPressed: m.canEdit
+                                    ? () async {
+                                        await const VendorCustomerNewRoute()
+                                            .push<void>(context);
+                                        await m.load();
+                                        if (mounted) setState(() {});
+                                      }
+                                    : null),
+                            DropdownButtonFormField<String>(
+                                initialValue: product,
+                                isExpanded: true,
+                                decoration:
+                                    InputDecoration(labelText: l.subProduct),
+                                items: [
+                                  for (final p
+                                      in m.products.where((p) => p.isActive))
+                                    DropdownMenuItem(
+                                        value: p.id,
+                                        child: Text(
+                                            '${p.name} (${p.unitValue} ${p.unitType.value}) — ${subscriptionMoney(l, BigInt.from(p.subscriptionPricePaise ?? p.sellingPricePaise))}',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis))
+                                ],
+                                onChanged: (v) => setState(() => product = v),
+                                validator: (v) =>
+                                    v == null ? l.subInvalid : null),
+                          ] else
+                            Text(widget.row!.productName),
+                          TextFormField(
+                              controller: qty,
+                              keyboardType: TextInputType.number,
+                              decoration: InputDecoration(labelText: l.subQty),
+                              onChanged: (_) => setState(() {}),
+                              validator: (v) {
+                                final n = int.tryParse(v ?? '');
+                                return n == null || n < 1 || n > 2147483647
+                                    ? l.subInvalid
+                                    : null;
+                              }),
+                          Row(children: [
+                            IconButton(
+                                tooltip: l.subLess,
+                                constraints: const BoxConstraints(
+                                    minWidth: 48, minHeight: 48),
+                                onPressed: m.canEdit &&
+                                        (int.tryParse(qty.text) ?? 0) > 1
                                     ? () => setState(() =>
                                         qty.text = '${int.parse(qty.text) - 1}')
                                     : null,
-                            icon: const Icon(Icons.remove)),
-                        IconButton(
-                            tooltip: l.subMore,
-                            constraints: const BoxConstraints(
-                                minWidth: 48, minHeight: 48),
-                            onPressed: m.canEdit &&
-                                    (int.tryParse(qty.text) ?? 2147483647) <
-                                        2147483647
-                                ? () => setState(() =>
-                                    qty.text = '${int.parse(qty.text) + 1}')
-                                : null,
-                            icon: const Icon(Icons.add)),
-                      ]),
-                      if (sku != null)
-                        Text('${sku.unitValue} ${sku.unitType.value}'),
-                      Wrap(spacing: 8, children: [
-                        for (var d = 1; d <= 7; d++)
-                          ConstrainedBox(
-                              constraints: const BoxConstraints(
-                                  minHeight: 48, minWidth: 48),
-                              child: FilterChip(
-                                  label: Text(subscriptionDays(l)[d - 1]),
-                                  selected: days.contains(d),
-                                  onSelected: (v) => setState(() {
-                                        v ? days.add(d) : days.remove(d);
-                                      })))
-                      ]),
-                      SbButton(
-                          label: l.subDailyDays,
-                          variant: SbButtonVariant.secondary,
-                          onPressed: () =>
-                              setState(() => days = {1, 2, 3, 4, 5, 6, 7})),
-                      if (!editing) ...[
-                        TextFormField(
-                            controller: start,
-                            decoration: InputDecoration(labelText: l.subStart),
-                            onChanged: (_) => setState(() {}),
-                            validator: (v) {
-                              final d = subscriptionParseDate(v ?? '');
-                              return d == null || d.isBefore(m.tomorrow!)
-                                  ? l.subInvalid
-                                  : null;
-                            }),
-                        TextFormField(
-                            controller: end,
-                            decoration: InputDecoration(labelText: l.subEnd),
-                            onChanged: (_) => setState(() {}),
-                            validator: (v) {
-                              if (v == null || v.isEmpty) return null;
-                              final d = subscriptionParseDate(v),
-                                  s = subscriptionParseDate(start.text);
-                              return d == null || s == null || d.isBefore(s)
-                                  ? l.subInvalid
-                                  : null;
-                            }),
-                      ],
-                      DropdownButtonFormField<String>(
-                          initialValue: m.slots.contains(slot) ? slot : null,
-                          isExpanded: true,
-                          decoration: InputDecoration(labelText: l.subSlot),
-                          items: [
-                            for (final value in m.slots)
-                              DropdownMenuItem(value: value, child: Text(value))
+                                icon: const Icon(Icons.remove)),
+                            IconButton(
+                                tooltip: l.subMore,
+                                constraints: const BoxConstraints(
+                                    minWidth: 48, minHeight: 48),
+                                onPressed: m.canEdit &&
+                                        (int.tryParse(qty.text) ?? 2147483647) <
+                                            2147483647
+                                    ? () => setState(() =>
+                                        qty.text = '${int.parse(qty.text) + 1}')
+                                    : null,
+                                icon: const Icon(Icons.add)),
+                          ]),
+                          if (sku != null)
+                            Text('${sku.unitValue} ${sku.unitType.value}'),
+                          Wrap(spacing: 8, children: [
+                            for (var d = 1; d <= 7; d++)
+                              ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                      minHeight: 48, minWidth: 48),
+                                  child: FilterChip(
+                                      label: Text(subscriptionDays(l)[d - 1]),
+                                      selected: days.contains(d),
+                                      onSelected: (v) => setState(() {
+                                            v ? days.add(d) : days.remove(d);
+                                          })))
+                          ]),
+                          SbButton(
+                              label: l.subDailyDays,
+                              variant: SbButtonVariant.secondary,
+                              onPressed: () =>
+                                  setState(() => days = {1, 2, 3, 4, 5, 6, 7})),
+                          if (!editing) ...[
+                            TextFormField(
+                                controller: start,
+                                decoration:
+                                    InputDecoration(labelText: l.subStart),
+                                onChanged: (_) => setState(() {}),
+                                validator: (v) {
+                                  final d = subscriptionParseDate(v ?? '');
+                                  return d == null || d.isBefore(m.tomorrow!)
+                                      ? l.subInvalid
+                                      : null;
+                                }),
+                            TextFormField(
+                                controller: end,
+                                decoration:
+                                    InputDecoration(labelText: l.subEnd),
+                                onChanged: (_) => setState(() {}),
+                                validator: (v) {
+                                  if (v == null || v.isEmpty) return null;
+                                  final d = subscriptionParseDate(v),
+                                      s = subscriptionParseDate(start.text);
+                                  return d == null || s == null || d.isBefore(s)
+                                      ? l.subInvalid
+                                      : null;
+                                }),
                           ],
-                          onChanged: (v) => setState(() => slot = v),
-                          validator: (v) => v == null ? l.subInvalid : null),
-                      if (!editing)
-                        DropdownButtonFormField<String>(
-                            initialValue: payment,
-                            isExpanded: true,
-                            decoration:
-                                InputDecoration(labelText: l.subPayment),
-                            items: [
-                              for (final value in [
-                                'CASH',
-                                'UPI',
-                                'BANK',
-                                'WALLET'
-                              ])
-                                DropdownMenuItem(
-                                    value: value,
-                                    child: Text(switch (value) {
-                                      'UPI' => l.customersUpi,
-                                      'BANK' => l.customersBank,
-                                      'WALLET' => l.customersWallet,
-                                      _ => l.customersCash
-                                    }))
-                            ],
-                            onChanged: (v) => setState(() => payment = v!)),
-                      if (estimate != null) ...[
-                        Text(l.subDaily(subscriptionMoney(l, estimate.daily))),
-                        Text(l.subMonthly(
-                            subscriptionMoney(l, estimate.monthly),
-                            subscriptionDate(s!).substring(0, 7)))
-                      ],
-                      Text(l.subCutoff),
-                      Text(l.subPostpaid),
-                      if (submitted && (days.isEmpty || invalid))
-                        Semantics(liveRegion: true, child: Text(l.subInvalid)),
-                      SbButton(
-                          label: l.subSave,
-                          onPressed: m.canEdit
-                              ? () async {
-                                  setState(() => submitted = true);
-                                  if (!form.currentState!.validate() ||
-                                      days.isEmpty) {
-                                    setState(() => invalid = true);
-                                    return;
-                                  }
-                                  setState(() => invalid = false);
-                                  final body = <String, dynamic>{
-                                    'qty': int.parse(qty.text),
-                                    'weekdays': days.toList()..sort(),
-                                    'timeSlot': slot,
-                                    if (editing) 'version': widget.row!.version,
-                                    if (!editing) ...{
-                                      'vendorCustomerId': customer,
-                                      'productId': product,
-                                      'startDate': start.text,
-                                      if (end.text.isNotEmpty)
-                                        'endDate': end.text,
-                                      'paymentMethod': payment
+                          DropdownButtonFormField<String>(
+                              initialValue:
+                                  m.slots.contains(slot) ? slot : null,
+                              isExpanded: true,
+                              decoration: InputDecoration(labelText: l.subSlot),
+                              items: [
+                                for (final value in m.slots)
+                                  DropdownMenuItem(
+                                      value: value, child: Text(value))
+                              ],
+                              onChanged: (v) => setState(() => slot = v),
+                              validator: (v) =>
+                                  v == null ? l.subInvalid : null),
+                          if (!editing)
+                            DropdownButtonFormField<String>(
+                                initialValue: payment,
+                                isExpanded: true,
+                                decoration:
+                                    InputDecoration(labelText: l.subPayment),
+                                items: [
+                                  for (final value in [
+                                    'CASH',
+                                    'UPI',
+                                    'BANK',
+                                    'WALLET'
+                                  ])
+                                    DropdownMenuItem(
+                                        value: value,
+                                        child: Text(switch (value) {
+                                          'UPI' => l.customersUpi,
+                                          'BANK' => l.customersBank,
+                                          'WALLET' => l.customersWallet,
+                                          _ => l.customersCash
+                                        }))
+                                ],
+                                onChanged: (v) => setState(() => payment = v!)),
+                          if (estimate != null) ...[
+                            Text(l.subDaily(
+                                subscriptionMoney(l, estimate.daily))),
+                            Text(l.subMonthly(
+                                subscriptionMoney(l, estimate.monthly),
+                                subscriptionDate(s!).substring(0, 7)))
+                          ],
+                          Text(l.subCutoff),
+                          Text(l.subPostpaid),
+                          if (submitted && (days.isEmpty || invalid))
+                            Semantics(
+                                liveRegion: true, child: Text(l.subInvalid)),
+                          SbButton(
+                              label: l.subSave,
+                              onPressed: m.canEdit
+                                  ? () async {
+                                      setState(() => submitted = true);
+                                      if (!form.currentState!.validate() ||
+                                          days.isEmpty) {
+                                        setState(() => invalid = true);
+                                        return;
+                                      }
+                                      setState(() => invalid = false);
+                                      final body = <String, dynamic>{
+                                        'qty': int.parse(qty.text),
+                                        'weekdays': days.toList()..sort(),
+                                        'timeSlot': slot,
+                                        if (editing)
+                                          'version': widget.row!.version,
+                                        if (!editing) ...{
+                                          'vendorCustomerId': customer,
+                                          'productId': product,
+                                          'startDate': start.text,
+                                          if (end.text.isNotEmpty)
+                                            'endDate': end.text,
+                                          'paymentMethod': payment
+                                        }
+                                      };
+                                      await m.submit(
+                                          editing ? 'EDIT' : 'CREATE', body,
+                                          id: widget.row?.id);
+                                      if (context.mounted &&
+                                          m.result != null &&
+                                          m.pending == null) {
+                                        Navigator.pop(context);
+                                      }
                                     }
-                                  };
-                                  await m.submit(
-                                      editing ? 'EDIT' : 'CREATE', body,
-                                      id: widget.row?.id);
-                                  if (context.mounted &&
-                                      m.result != null &&
-                                      m.pending == null) {
-                                    Navigator.pop(context);
-                                  }
-                                }
-                              : null),
-                    ]))));
+                                  : null),
+                        ]))));
       });
 }
 
@@ -652,11 +668,11 @@ class VendorSubscriptionSettingsPage extends ConsumerWidget {
     }
 
     return Scaffold(
-        appBar: AppBar(title: Text(l.subSettings)),
+        appBar: SbAppBar(title: Text(l.subSettings)),
         body: SafeArea(
             child: RefreshIndicator(
                 onRefresh: m.load,
-                child: ListView(
+                child: SbListView(
                     padding: const EdgeInsets.all(16),
                     physics: const AlwaysScrollableScrollPhysics(),
                     children: [
@@ -742,84 +758,88 @@ class _LimitsState extends State<SubscriptionLimitsForm> {
         : null;
     return Form(
         key: form,
-        child:
-            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(l.subLimitsInfo),
-          TextFormField(
-              controller: orders,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(labelText: l.subOrderCap),
-              validator: (v) {
-                if (v == null || v.isEmpty) return null;
-                final n = int.tryParse(v);
-                return n == null || n <= 0 || n > 2147483647
-                    ? l.subInvalid
-                    : null;
-              }),
-          TextFormField(
-              controller: milk,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(labelText: l.subMilkCap),
-              validator: (v) {
-                if (v == null || v.isEmpty) return null;
-                if (!RegExp(r'^(0|[1-9]\d{0,6})(\.\d{1,3})?$').hasMatch(v)) {
-                  return l.subInvalid;
-                }
-                final parts = v.split('.'),
-                    ml = BigInt.parse(parts[0]) * BigInt.from(1000) +
-                        BigInt.parse((parts.length == 1 ? '' : parts[1])
-                            .padRight(3, '0'));
-                return ml <= BigInt.zero || ml > BigInt.from(2147483647)
-                    ? l.subInvalid
-                    : null;
-              }),
-          TextFormField(
-              controller: start,
-              decoration: InputDecoration(labelText: l.subWindowStart),
-              validator: time),
-          TextFormField(
-              controller: end,
-              decoration: InputDecoration(labelText: l.subWindowEnd),
-              validator: (v) =>
-                  time(v) ??
-                  (start.text.isEmpty != end.text.isEmpty ||
-                          start.text.isNotEmpty && start.text == end.text
-                      ? l.subInvalid
-                      : null)),
-          SbButton(
-              label: l.subSave,
-              onPressed: m.canEdit
-                  ? () async {
-                      if (!form.currentState!.validate()) return;
-                      final s = m.settings!,
-                          body = <String, dynamic>{'version': s.version};
-                      if (orders.text != (s.maxDailyOrders?.toString() ?? '')) {
-                        if (orders.text.isEmpty) {
-                          body['clearMaxDailyOrders'] = true;
-                        } else {
-                          body['maxDailyOrders'] = int.parse(orders.text);
-                        }
-                      }
-                      if (milk.text != (s.dailyMilkCapacityLitres ?? '')) {
-                        if (milk.text.isEmpty) {
-                          body['clearDailyMilkCapacity'] = true;
-                        } else {
-                          body['dailyMilkCapacityLitres'] = milk.text;
-                        }
-                      }
-                      if (start.text != (s.deliveryStartTime ?? '') ||
-                          end.text != (s.deliveryEndTime ?? '')) {
-                        if (start.text.isEmpty) {
-                          body['clearDeliveryWindow'] = true;
-                        } else {
-                          body['deliveryStartTime'] = start.text;
-                          body['deliveryEndTime'] = end.text;
-                        }
-                      }
-                      if (body.length > 1) await m.submit('SETTINGS', body);
+        child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 8,
+            children: [
+              Text(l.subLimitsInfo),
+              TextFormField(
+                  controller: orders,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(labelText: l.subOrderCap),
+                  validator: (v) {
+                    if (v == null || v.isEmpty) return null;
+                    final n = int.tryParse(v);
+                    return n == null || n <= 0 || n > 2147483647
+                        ? l.subInvalid
+                        : null;
+                  }),
+              TextFormField(
+                  controller: milk,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(labelText: l.subMilkCap),
+                  validator: (v) {
+                    if (v == null || v.isEmpty) return null;
+                    if (!RegExp(r'^(0|[1-9]\d{0,6})(\.\d{1,3})?$')
+                        .hasMatch(v)) {
+                      return l.subInvalid;
                     }
-                  : null),
-        ]));
+                    final parts = v.split('.'),
+                        ml = BigInt.parse(parts[0]) * BigInt.from(1000) +
+                            BigInt.parse((parts.length == 1 ? '' : parts[1])
+                                .padRight(3, '0'));
+                    return ml <= BigInt.zero || ml > BigInt.from(2147483647)
+                        ? l.subInvalid
+                        : null;
+                  }),
+              TextFormField(
+                  controller: start,
+                  decoration: InputDecoration(labelText: l.subWindowStart),
+                  validator: time),
+              TextFormField(
+                  controller: end,
+                  decoration: InputDecoration(labelText: l.subWindowEnd),
+                  validator: (v) =>
+                      time(v) ??
+                      (start.text.isEmpty != end.text.isEmpty ||
+                              start.text.isNotEmpty && start.text == end.text
+                          ? l.subInvalid
+                          : null)),
+              SbButton(
+                  label: l.subSave,
+                  onPressed: m.canEdit
+                      ? () async {
+                          if (!form.currentState!.validate()) return;
+                          final s = m.settings!,
+                              body = <String, dynamic>{'version': s.version};
+                          if (orders.text !=
+                              (s.maxDailyOrders?.toString() ?? '')) {
+                            if (orders.text.isEmpty) {
+                              body['clearMaxDailyOrders'] = true;
+                            } else {
+                              body['maxDailyOrders'] = int.parse(orders.text);
+                            }
+                          }
+                          if (milk.text != (s.dailyMilkCapacityLitres ?? '')) {
+                            if (milk.text.isEmpty) {
+                              body['clearDailyMilkCapacity'] = true;
+                            } else {
+                              body['dailyMilkCapacityLitres'] = milk.text;
+                            }
+                          }
+                          if (start.text != (s.deliveryStartTime ?? '') ||
+                              end.text != (s.deliveryEndTime ?? '')) {
+                            if (start.text.isEmpty) {
+                              body['clearDeliveryWindow'] = true;
+                            } else {
+                              body['deliveryStartTime'] = start.text;
+                              body['deliveryEndTime'] = end.text;
+                            }
+                          }
+                          if (body.length > 1) await m.submit('SETTINGS', body);
+                        }
+                      : null),
+            ]));
   }
 }

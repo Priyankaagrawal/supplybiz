@@ -92,7 +92,7 @@ class RoutePlaceholder extends StatelessWidget {
     final scope = AppRoutingScope.of(context);
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.appName), actions: [
+      appBar: SbAppBar(title: Text(l10n.appName), actions: [
         if (scope.controller.access.signedIn)
           SbIconButton(
               icon: Icons.notifications_outlined,

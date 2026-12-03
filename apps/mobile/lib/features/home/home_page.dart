@@ -55,7 +55,7 @@ class _CustomerHomePageState extends ConsumerState<CustomerHomePage> {
     final unread =
         inbox.role == 'CUSTOMER' && inbox.failure == null ? inbox.unread : 0;
     return Scaffold(
-        appBar: AppBar(title: Text(l.appName), actions: [
+        appBar: SbAppBar(title: Text(l.appName), actions: [
           Stack(children: [
             SbIconButton(
                 icon: Icons.notifications_outlined,
@@ -89,7 +89,7 @@ class _CustomerHomePageState extends ConsumerState<CustomerHomePage> {
         body: SafeArea(
             child: RefreshIndicator(
                 onRefresh: refresh,
-                child: ListView(
+                child: SbListView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(16),
                     children: [
@@ -146,11 +146,11 @@ class _CustomerHomePageState extends ConsumerState<CustomerHomePage> {
                             for (final category in data.categories)
                               SizedBox(
                                   width: width,
-                                  child: SbButton(
+                                  child: SbQuickAction(
+                                      icon: Icons.storefront_outlined,
                                       label: category.available
                                           ? category.name
                                           : l.homeComingSoon(category.name),
-                                      variant: SbButtonVariant.secondary,
                                       onPressed:
                                           category.available && !model.stale
                                               ? () => CustomerSearchRoute(
@@ -174,6 +174,7 @@ class _CustomerHomePageState extends ConsumerState<CustomerHomePage> {
                                   child: Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.stretch,
+                                      spacing: 8,
                                       children: [
                                         Text(row.vendorName ?? l.homeVendor),
                                         Text(l.homeOrder(row.orderNo)),

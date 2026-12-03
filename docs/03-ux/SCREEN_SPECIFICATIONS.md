@@ -41,7 +41,7 @@ Lists: paginated (cursor, 20 per page), infinite scroll with footer loader, pull
 | S-COM-01 | Splash | — | Checks config (force update), session, role; ≤ 1 s beyond native splash |
 | S-COM-02 | Retired screen ID | FR-007 | English is the only supported locale; route first launch directly to auth/consent |
 | S-COM-03 | Mobile number | FR-001, FR-009 | +91 fixed prefix; numeric keyboard; "Send OTP" + "Continue with WhatsApp"; consent checkbox with Terms/Privacy links; trust messages (Secure Registration • Quick & Easy Setup • Start Supplying Today) |
-| S-COM-04 | OTP | FR-003, FR-004 | 6 boxes, autofill; resend timer 30 s; "Change number"; errors: wrong OTP (remaining attempts), expired, too many requests (show wait time) |
+| S-COM-04 | OTP | FR-003, FR-004 | Single six-digit numeric field matching the HTML mockups (user visual correction, 2026-12-02), autofill; resend timer 30 s; "Change number"; errors: wrong OTP (remaining attempts), expired, too many requests (show wait time) |
 | S-COM-05 | Role select | FR-005 | Two cards: "I want to buy" (Customer) / "I sell / supply" (Vendor) |
 | S-COM-06 | Force update | FR-408 | Blocking; "Update" opens store |
 | S-COM-07 | Maintenance / no service | — | Basic API-config driven message |

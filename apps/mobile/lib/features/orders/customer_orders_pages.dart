@@ -20,20 +20,23 @@ class CustomerOrderFeedback extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (model.busy) const SbSkeleton(),
-      if (model.failure != null)
-        Semantics(
-            liveRegion: true, child: Text(orderFailure(model.failure!, l))),
-      if (model.stale && (model.ready || model.details.isNotEmpty))
-        Text(l.ordersCached),
-      if (model.pending != null) ...[
-        Text(l.ordersPending),
-        SbButton(
-            label: l.ordersRetrySaved,
-            onPressed: model.busy ? null : model.retry)
-      ]
-    ]);
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          if (model.busy) const SbSkeleton(),
+          if (model.failure != null)
+            Semantics(
+                liveRegion: true, child: Text(orderFailure(model.failure!, l))),
+          if (model.stale && (model.ready || model.details.isNotEmpty))
+            Text(l.ordersCached),
+          if (model.pending != null) ...[
+            Text(l.ordersPending),
+            SbButton(
+                label: l.ordersRetrySaved,
+                onPressed: model.busy ? null : model.retry)
+          ]
+        ]);
   }
 }
 
@@ -53,11 +56,12 @@ class _CustomerOrdersPageState extends ConsumerState<CustomerOrdersPage> {
       Future.microtask(m.load);
     }
     return Scaffold(
-        appBar: AppBar(title: Text(l.navOrders), actions: const [CartButton()]),
+        appBar:
+            SbAppBar(title: Text(l.navOrders), actions: const [CartButton()]),
         body: SafeArea(
             child: RefreshIndicator(
                 onRefresh: m.load,
-                child: ListView(
+                child: SbListView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(16),
                     children: [
@@ -70,39 +74,41 @@ class _CustomerOrdersPageState extends ConsumerState<CustomerOrdersPage> {
                         SbButton(
                             label: l.authRetry,
                             onPressed: m.busy ? null : m.load),
-                      DropdownButtonFormField<String>(
-                          key: ValueKey(m.tab),
-                          initialValue: m.tab,
-                          isExpanded: true,
-                          decoration:
-                              InputDecoration(labelText: l.ordersFilter),
-                          items: ['ALL', 'ONGOING', 'DELIVERED', 'CANCELLED']
-                              .map((s) => DropdownMenuItem(
-                                  value: s,
-                                  child: Text(s == 'ALL'
-                                      ? l.customersAll
-                                      : s == 'ONGOING'
-                                          ? l.customerOrdersOngoing
-                                          : homeStatus(l, s))))
-                              .toList(),
-                          onChanged: m.busy
-                              ? null
-                              : (s) {
-                                  if (s != null) m.load(filter: s);
-                                }),
+                      SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(children: [
+                            for (final status in [
+                              'ALL',
+                              'ONGOING',
+                              'DELIVERED',
+                              'CANCELLED'
+                            ])
+                              Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: FilterChip(
+                                      label: Text(status == 'ALL'
+                                          ? l.customersAll
+                                          : status == 'ONGOING'
+                                              ? l.customerOrdersOngoing
+                                              : homeStatus(l, status)),
+                                      selected: m.tab == status,
+                                      onSelected: m.busy
+                                          ? null
+                                          : (_) => m.load(filter: status))),
+                          ])),
                       if (m.ready && m.items.isEmpty)
                         SbEmpty(message: l.ordersEmpty),
                       for (final o in m.items)
-                        Card(
-                            child: ListTile(
-                                minVerticalPadding: 16,
-                                minTileHeight: 72,
-                                leading: const Icon(Icons.inventory_2_outlined),
-                                title: Text(o.orderNo),
-                                subtitle: Text(
-                                    '${(o.itemSummary ?? []).join(', ')}\n${DateFormat('yyyy-MM-dd').format(o.deliveryDate)} · ${formatInr(int.parse(o.totalPaise))}\n${homeStatus(l, o.status)}'),
-                                onTap: () => CustomerOrderRoute(o.id)
-                                    .push<void>(context))),
+                        SbOrderCard(
+                            number: o.orderNo,
+                            status: o.status,
+                            statusLabel: homeStatus(l, o.status),
+                            date:
+                                '${(o.itemSummary ?? []).join(', ')}\n${DateFormat('yyyy-MM-dd').format(o.deliveryDate)}',
+                            amount: formatInr(int.parse(o.totalPaise)),
+                            openLabel: l.ordersOpen,
+                            onOpen: () =>
+                                CustomerOrderRoute(o.id).push<void>(context)),
                       if (m.offset < m.total)
                         SbButton(
                             label: l.ordersMore,
@@ -208,13 +214,12 @@ class _CustomerOrderPageState extends ConsumerState<CustomerOrderPage> {
     }
     final d = m.details[widget.id], can = m.canActOn(widget.id);
     return Scaffold(
-        appBar: AppBar(
-            title: Text(d?.orderNo ?? l.ordersDetails),
-            actions: const [CartButton()]),
+        appBar: SbAppBar(
+            title: Text(l.ordersDetails), actions: const [CartButton()]),
         body: SafeArea(
             child: RefreshIndicator(
                 onRefresh: () => m.open(widget.id),
-                child: ListView(
+                child: SbListView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(16),
                     children: [
@@ -226,63 +231,94 @@ class _CustomerOrderPageState extends ConsumerState<CustomerOrderPage> {
                       if (d == null && !m.busy && m.failure == null)
                         SbEmpty(message: l.ordersEmpty),
                       if (d != null) ...[
-                        Semantics(
-                            liveRegion: true,
-                            child: Text(homeStatus(l, d.status),
-                                style: Theme.of(context).textTheme.titleLarge)),
-                        Text(
-                            '${DateFormat('yyyy-MM-dd').format(d.deliveryDate)} · ${d.timeSlot}'),
-                        Text(d.vendorName ?? l.ordersVendor),
-                        if (d.vendorMobile != null)
-                          SbButton(
-                              label: l.customerOrdersCallVendor,
-                              onPressed: () async {
-                                final ok = await const CustomerDevice()
-                                    .dial(d.vendorMobile!);
-                                if (!ok && context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                          content: Text(
-                                              l.customersDialUnavailable)));
-                                }
-                              }),
-                        Text([
-                          d.address.line1,
-                          d.address.line2,
-                          d.address.landmark,
-                          d.address.city,
-                          d.address.state,
-                          d.address.pincode
-                        ].where((s) => s.isNotEmpty).join(', ')),
-                        for (final i in d.items)
+                        SbPanel(children: [
+                          Text(d.orderNo,
+                              style: Theme.of(context).textTheme.titleMedium),
+                          Semantics(
+                              liveRegion: true,
+                              child: Text(homeStatus(l, d.status),
+                                  style:
+                                      Theme.of(context).textTheme.titleLarge)),
                           Text(
-                              '${i.name} (${i.unitValue} ${i.unitType})\n${formatInr(int.parse(i.unitPricePaise))} × ${i.qty} = ${formatInr(int.parse(i.lineTotalPaise))}'),
-                        Text(l.checkoutSubtotal(
-                            formatInr(int.parse(d.subtotalPaise)))),
-                        Text(l.checkoutDelivery(
-                            formatInr(int.parse(d.deliveryChargePaise)))),
-                        Text(l.ordersDiscount(
-                            formatInr(int.parse(d.discountPaise)))),
-                        Text(l
-                            .checkoutTotal(formatInr(int.parse(d.totalPaise)))),
-                        Text(d.paymentStatus == 'PAID'
-                            ? l.ordersPaid
-                            : l.ordersUnpaid),
-                        Text(l.ordersTimeline,
-                            style: Theme.of(context).textTheme.titleMedium),
-                        for (final status in [
-                          'ACCEPTED',
-                          'PREPARING',
-                          'OUT_FOR_DELIVERY',
-                          'DELIVERED'
-                        ])
-                          _TimelineStep(d, status),
-                        for (final reason in [
-                          d.rejectReason,
-                          d.cancelReason,
-                          d.failReason
-                        ].whereType<String>())
-                          Text(orderReason(l, reason)),
+                              '${DateFormat('yyyy-MM-dd').format(d.deliveryDate)} · ${d.timeSlot}'),
+                          Text(d.vendorName ?? l.ordersVendor),
+                          if (d.vendorMobile != null)
+                            SbButton(
+                                label: l.customerOrdersCallVendor,
+                                variant: SbButtonVariant.secondary,
+                                onPressed: () async {
+                                  final ok = await const CustomerDevice()
+                                      .dial(d.vendorMobile!);
+                                  if (!ok && context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                            content: Text(
+                                                l.customersDialUnavailable)));
+                                  }
+                                }),
+                          Text([
+                            d.address.line1,
+                            d.address.line2,
+                            d.address.landmark,
+                            d.address.city,
+                            d.address.state,
+                            d.address.pincode
+                          ].where((s) => s.isNotEmpty).join(', ')),
+                        ]),
+                        const SizedBox(height: 12),
+                        SbPanel(title: l.ordersItems, children: [
+                          for (final i in d.items)
+                            Text(
+                                '${i.name} (${i.unitValue} ${i.unitType})\n${formatInr(int.parse(i.unitPricePaise))} × ${i.qty} = ${formatInr(int.parse(i.lineTotalPaise))}'),
+                        ]),
+                        const SizedBox(height: 12),
+                        SbPanel(children: [
+                          Text(l.checkoutSubtotal(
+                              formatInr(int.parse(d.subtotalPaise)))),
+                          Text(l.checkoutDelivery(
+                              formatInr(int.parse(d.deliveryChargePaise)))),
+                          Text(l.ordersDiscount(
+                              formatInr(int.parse(d.discountPaise)))),
+                          Text(l.checkoutTotal(
+                              formatInr(int.parse(d.totalPaise)))),
+                          Text(d.paymentStatus == 'PAID'
+                              ? l.ordersPaid
+                              : l.ordersUnpaid),
+                        ]),
+                        const SizedBox(height: 12),
+                        SbPanel(children: [
+                          Text(l.ordersTimeline,
+                              style: Theme.of(context).textTheme.titleMedium),
+                          if (!['CANCELLED', 'FAILED', 'REJECTED']
+                              .contains(d.status))
+                            SbStepper.horizontal(
+                                steps: [
+                                  l.customerOrdersConfirmed,
+                                  l.customerOrdersPacked,
+                                  homeStatus(l, 'OUT_FOR_DELIVERY'),
+                                  homeStatus(l, 'DELIVERED')
+                                ],
+                                currentStep: [
+                                  'ACCEPTED',
+                                  'PREPARING',
+                                  'OUT_FOR_DELIVERY',
+                                  'DELIVERED'
+                                ].indexOf(d.status)),
+                          for (final status in [
+                            'ACCEPTED',
+                            'PREPARING',
+                            'OUT_FOR_DELIVERY',
+                            'DELIVERED'
+                          ])
+                            _TimelineStep(d, status),
+                          for (final reason in [
+                            d.rejectReason,
+                            d.cancelReason,
+                            d.failReason
+                          ].whereType<String>())
+                            Text(orderReason(l, reason)),
+                        ]),
+                        const SizedBox(height: 12),
                         if (d.status == 'NEW')
                           SbButton(
                               label: l.customerOrdersCancel,

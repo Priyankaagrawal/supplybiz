@@ -101,7 +101,7 @@ class _ProfileState extends ConsumerState<AccountProfilePage> {
                     errorBuilder: (_, __, ___) =>
                         const Icon(Icons.person_outline, size: 64))));
     return Scaffold(
-        appBar: AppBar(
+        appBar: SbAppBar(
             title: Text(edit
                 ? l.profileEdit
                 : settings
@@ -110,7 +110,7 @@ class _ProfileState extends ConsumerState<AccountProfilePage> {
         body: SafeArea(
             child: RefreshIndicator(
                 onRefresh: m.load,
-                child: ListView(
+                child: SbListView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(16),
                     children: [
@@ -156,6 +156,7 @@ class _ProfileState extends ConsumerState<AccountProfilePage> {
                             key: form,
                             child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
+                                spacing: 8,
                                 children: [
                                   TextFormField(
                                       controller: name,
@@ -268,9 +269,9 @@ class ProfileAboutPage extends ConsumerWidget {
     final l = context.l10n,
         version = ref.watch(profileVersionProvider).asData?.value;
     return Scaffold(
-        appBar: AppBar(title: Text(l.profileAbout)),
+        appBar: SbAppBar(title: Text(l.profileAbout)),
         body: SafeArea(
-            child: ListView(padding: const EdgeInsets.all(16), children: [
+            child: SbListView(padding: const EdgeInsets.all(16), children: [
           Text(l.appName, style: Theme.of(context).textTheme.headlineSmall),
           Text(l.profileVersion(version ?? l.profileUnknownVersion)),
           SbButton(
@@ -312,10 +313,10 @@ class _LegalState extends ConsumerState<ProfileLegalPage> {
       if (m.value == null || m.stale) Future.microtask(m.load);
     }
     return Scaffold(
-        appBar:
-            AppBar(title: Text(type == 'TERMS' ? l.authTerms : l.authPrivacy)),
+        appBar: SbAppBar(
+            title: Text(type == 'TERMS' ? l.authTerms : l.authPrivacy)),
         body: SafeArea(
-            child: ListView(padding: const EdgeInsets.all(16), children: [
+            child: SbListView(padding: const EdgeInsets.all(16), children: [
           if (widget.allowSwitch)
             Wrap(spacing: 8, runSpacing: 8, children: [
               SbButton(

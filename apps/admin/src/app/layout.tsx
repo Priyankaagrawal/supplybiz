@@ -1,6 +1,40 @@
 import type { ReactNode } from 'react';
+import { cookies } from 'next/headers';
+import localFont from 'next/font/local';
+import { adminViewer } from '../lib/viewer';
+import { AdminNavigation, type AdminDestination } from './admin-navigation';
 import './globals.css';
 export const metadata = { title: 'Supply Biz Admin' };
-export default function Layout({ children }: { children: ReactNode }) {
- return <html lang="en"><body className="bg-brand-cream font-sans text-brand-navy antialiased"><header className="border-b border-brand-line bg-brand-navy px-4 py-5 text-white sm:px-8"><div className="mx-auto max-w-7xl text-xl font-bold">Supply Biz Admin</div></header><main className="admin-content mx-auto max-w-7xl p-4 sm:p-8">{children}</main></body></html>;
+const manrope = localFont({src:'./fonts/Manrope-Variable.ttf', display:'swap', variable:'--font-manrope', weight:'200 800'});
+const destinations = [
+ ['dashboard.read','/dashboard','Dashboard'], ['kyc.review','/kyc','Manual KYC review'],
+ ['vendors.read','/vendors','Vendors'], ['customers.read','/customers','Customers'],
+ ['categories.manage','/categories','Categories'], ['plans.manage','/plans','Plans and assignments'],
+ ['reports.export','/reports','Reports'], ['cms.manage','/cms','Help and legal content'],
+ ['config.manage','/config','App configuration'], ['admins.manage','/admins','Admin accounts'],
+ ['privacy.manage','/privacy','Privacy requests'], ['audit.read','/audit-logs','Audit logs'],
+] as const;
+export default async function Layout({ children }: { children: ReactNode }) {
+ const token = (await cookies()).get('sb_admin')?.value;
+ const viewer = token ? await adminViewer(token).catch(() => undefined) : undefined;
+ const items: AdminDestination[] = viewer ? [{href:'/',label:'Workspace'}, ...destinations
+  .filter(([permission]) => viewer.permissions.includes(permission))
+  .map(([,href,label]) => ({href,label}))] : [];
+ return <html lang="en"><body className={`${manrope.variable} bg-brand-cream font-sans text-brand-navy antialiased`}>
+ {viewer ? <div className="min-h-screen lg:grid lg:grid-cols-[252px_minmax(0,1fr)]">
+  <aside className="bg-gradient-to-b from-brand-navy to-[#1D2B37] px-3 py-6 text-white lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
+   <div className="mb-6 flex items-center gap-3 px-3 text-xl font-extrabold"><span aria-hidden="true" className="grid h-10 w-10 place-items-center rounded-xl bg-brand-coral text-brand-navy">S</span>Supply Biz</div>
+   <div className="hidden lg:block"><AdminNavigation items={items} /></div>
+   <details className="lg:hidden"><summary className="min-h-12 cursor-pointer px-3 py-3 font-bold">Admin navigation</summary><AdminNavigation items={items} /></details>
+  </aside>
+  <div className="min-w-0"><header className="flex min-h-20 flex-wrap items-center justify-between gap-3 border-b border-brand-line bg-white px-6 py-4">
+   <span className="font-extrabold">Admin workspace</span><span className="rounded-full bg-brand-tint px-4 py-2 text-sm font-bold">{viewer.role}</span>
+  </header><main className="admin-content mx-auto max-w-7xl p-4 sm:p-6">{children}</main></div>
+ </div> : <div className="admin-auth min-h-screen lg:grid lg:grid-cols-[1.1fr_1fr]">
+  <aside className="relative hidden overflow-hidden bg-gradient-to-br from-[#EE7A57] via-brand-coral to-[#D8573A] p-16 text-brand-navy lg:flex lg:flex-col lg:justify-center">
+   <div aria-hidden="true" className="absolute -right-20 -top-20 h-96 w-96 rounded-full bg-white/15" />
+   <div className="relative"><div aria-hidden="true" className="mb-8 grid h-24 w-24 place-items-center rounded-3xl bg-white/30 text-5xl font-extrabold">S</div><p className="text-5xl font-extrabold">Supply Biz</p><p className="mt-4 text-xl font-semibold">Admin workspace</p></div>
+  </aside><main className="admin-content flex min-h-screen items-center justify-center p-5 sm:p-10"><div className="w-full max-w-md">{children}</div></main>
+ </div>}
+ </body></html>;
 }

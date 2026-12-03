@@ -44,11 +44,11 @@ class _HelpState extends ConsumerState<HelpPage> {
                 ? null
                 : (_) => m.load(topic: slug, offset: 0, all: slug == null)));
     return Scaffold(
-        appBar: AppBar(title: Text(l.helpTitle)),
+        appBar: SbAppBar(title: Text(l.helpTitle)),
         body: SafeArea(
             child: RefreshIndicator(
                 onRefresh: m.load,
-                child: ListView(
+                child: SbListView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(16),
                     children: [

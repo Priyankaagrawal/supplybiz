@@ -139,7 +139,7 @@ class SbStatusBadge extends StatelessWidget {
               )
                   .textTheme
                   .bodyMedium
-                  ?.copyWith(color: foreground, fontWeight: FontWeight.w600),
+                  ?.copyWith(color: foreground, fontWeight: FontWeight.w800),
             ),
           ],
         ),
@@ -257,7 +257,12 @@ class SbMetricTile extends StatelessWidget {
               value,
               style: SbTypography.amountLarge(Localizations.localeOf(context)),
             ),
-            if (delta != null) Text(delta!),
+            if (delta != null)
+              Text(delta!,
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodyLarge
+                      ?.copyWith(fontWeight: FontWeight.w600)),
           ],
         ),
       );

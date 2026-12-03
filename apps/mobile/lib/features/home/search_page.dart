@@ -39,9 +39,9 @@ class _CustomerSearchPageState extends ConsumerState<CustomerSearchPage> {
       Future.microtask(() => model.search(initialQuery));
     }
     return Scaffold(
-        appBar: AppBar(title: Text(l.homeSearchTitle)),
+        appBar: SbAppBar(title: Text(l.homeSearchTitle)),
         body: SafeArea(
-            child: ListView(padding: const EdgeInsets.all(16), children: [
+            child: SbListView(padding: const EdgeInsets.all(16), children: [
           Text(l.homeSearchHint),
           SbButton(
               label: l.discoveryVendors,
@@ -101,6 +101,7 @@ class _CustomerSearchPageState extends ConsumerState<CustomerSearchPage> {
                       padding: const EdgeInsets.all(16),
                       child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: 8,
                           children: [
                             Semantics(
                                 header: true,

@@ -420,6 +420,10 @@ void main() {
     await tester.pumpAndSettle();
     final lastId = f.rows.last['id'] as String;
     final lastCard = find.byKey(ValueKey('order:$lastId'));
+    // Variable-height mockup cards refine their extent as they are laid out.
+    // Exercise reaching the last row rather than relying on one estimated jump.
+    await tester.scrollUntilVisible(lastCard, 3000,
+        maxScrolls: 100, scrollable: find.byType(Scrollable).first);
     await tester.ensureVisible(lastCard);
     await tester
         .tap(find.descendant(of: lastCard, matching: find.byType(SbButton)));

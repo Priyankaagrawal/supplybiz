@@ -50,11 +50,11 @@ class _AvailabilityState extends ConsumerState<AvailabilityPage>
       _ => m.failure?.toMessage(l)
     };
     return Scaffold(
-        appBar: AppBar(title: Text(l.availabilityTitle)),
+        appBar: SbAppBar(title: Text(l.availabilityTitle)),
         body: SafeArea(
             child: RefreshIndicator(
                 onRefresh: m.load,
-                child: ListView(
+                child: SbListView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(16),
                     children: [
@@ -125,6 +125,7 @@ class _AvailabilityState extends ConsumerState<AvailabilityPage>
                                   child: Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.stretch,
+                                      spacing: 8,
                                       children: [
                                         Text(subscriptionDate(h.date)),
                                         Text(h.reason),

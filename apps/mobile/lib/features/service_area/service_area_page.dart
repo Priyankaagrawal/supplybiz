@@ -120,12 +120,13 @@ class _ServiceAreaPageState extends ConsumerState<ServiceAreaPage> {
     }
     final enabled = !model.busy && !locating;
     return Scaffold(
-        appBar: AppBar(title: Text(l10n.areaTitle)),
+        appBar: SbAppBar(title: Text(l10n.areaTitle)),
         body: SafeArea(
           child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 8,
                 children: [
                   if (model.busy) const LinearProgressIndicator(),
                   if (model.failure != null) ...[
@@ -152,6 +153,7 @@ class _ServiceAreaPageState extends ConsumerState<ServiceAreaPage> {
                           key: locationForm,
                           child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
+                              spacing: 8,
                               children: [
                                 Semantics(
                                     header: true,
@@ -203,6 +205,7 @@ class _ServiceAreaPageState extends ConsumerState<ServiceAreaPage> {
                         key: coverageForm,
                         child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: 8,
                             children: [
                               Semantics(
                                   header: true,

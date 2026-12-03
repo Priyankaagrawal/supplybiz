@@ -28,20 +28,24 @@ class CustomerSubscriptionFeedback extends StatelessWidget {
       'PLAN_FEATURE_LOCKED' => l.subPlanLocked,
       _ => model.failure?.toMessage(l),
     };
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (model.busy) const SbSkeleton(lines: 2),
-      if (error != null) Semantics(liveRegion: true, child: Text(error)),
-      if (model.stale) Text(l.subOffline),
-      if (model.result != null)
-        Semantics(
-            liveRegion: true,
-            child: Text(
-                '${subscriptionStatus(l, model.result!.status)} · ${l.subEffective(subscriptionDate(model.result!.effectiveFrom))}')),
-      if (model.pending != null) ...[
-        Text(l.subSaved),
-        SbButton(label: l.subRetry, onPressed: model.busy ? null : model.retry)
-      ],
-    ]);
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          if (model.busy) const SbSkeleton(lines: 2),
+          if (error != null) Semantics(liveRegion: true, child: Text(error)),
+          if (model.stale) Text(l.subOffline),
+          if (model.result != null)
+            Semantics(
+                liveRegion: true,
+                child: Text(
+                    '${subscriptionStatus(l, model.result!.status)} · ${l.subEffective(subscriptionDate(model.result!.effectiveFrom))}')),
+          if (model.pending != null) ...[
+            Text(l.subSaved),
+            SbButton(
+                label: l.subRetry, onPressed: model.busy ? null : model.retry)
+          ],
+        ]);
   }
 }
 
@@ -99,13 +103,13 @@ class _CustomerSubscriptionsState
       month.text = subscriptionDate(m.businessDate!).substring(0, 7);
     }
     return Scaffold(
-        appBar: AppBar(
+        appBar: SbAppBar(
             title: Text(
                 widget.id == null ? l.customerSubMine : l.routeSubscription)),
         body: SafeArea(
             child: RefreshIndicator(
                 onRefresh: () => m.load(id: widget.id),
-                child: ListView(
+                child: SbListView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(16),
                     children: [
@@ -229,6 +233,7 @@ class _CustomerSubscriptionsState
                 padding: const EdgeInsets.all(12),
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 8,
                     children: [
                       Text(subscriptionDate(d.deliveryDate)),
                       Text(d.productName),
@@ -346,9 +351,9 @@ class _PlansState extends ConsumerState<CustomerSubscriptionPlansPage> {
       });
     }
     return Scaffold(
-        appBar: AppBar(title: Text(l.customerSubPlans)),
+        appBar: SbAppBar(title: Text(l.customerSubPlans)),
         body: SafeArea(
-            child: ListView(padding: const EdgeInsets.all(16), children: [
+            child: SbListView(padding: const EdgeInsets.all(16), children: [
           CustomerSubscriptionFeedback(m),
           SbButton(
               label: l.authRetry,
@@ -410,6 +415,7 @@ class _PlansState extends ConsumerState<CustomerSubscriptionPlansPage> {
                                 '${p.productName} · ${p.kind == 'CUSTOM' ? l.customerSubCustom : p.kind.replaceAll('_ML_DAILY', ' ml')}'),
                             subtitle: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
+                                spacing: 8,
                                 children: [
                                   Text(l.subDaily(subscriptionMoney(
                                       l, BigInt.parse(p.dailyAmountPaise)))),
@@ -489,14 +495,16 @@ class _EditorState extends ConsumerState<CustomerSubscriptionEditor> {
                 BigInt.parse(plan.dailyAmountPaise), quantity, days, s, e, s)
             : null;
     return Scaffold(
-        appBar: AppBar(title: Text(r == null ? l.subCreate : l.customersEdit)),
+        appBar:
+            SbAppBar(title: Text(r == null ? l.subCreate : l.customersEdit)),
         body: SafeArea(
-            child: ListView(padding: const EdgeInsets.all(16), children: [
+            child: SbListView(padding: const EdgeInsets.all(16), children: [
           CustomerSubscriptionFeedback(m),
           Form(
               key: form,
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 8,
                   children: [
                     if (r == null && widget.plan?.kind == 'CUSTOM')
                       DropdownButtonFormField<String>(

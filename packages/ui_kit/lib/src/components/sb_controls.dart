@@ -16,6 +16,9 @@ class SbButton extends StatelessWidget {
     this.variant = SbButtonVariant.primary,
     this.size = SbButtonSize.large,
     this.loading = false,
+    this.icon,
+    this.tile = false,
+    this.tint = SbColors.primaryContainer,
     super.key,
   }) : assert(size != SbButtonSize.small || variant != SbButtonVariant.primary);
   final String label;
@@ -23,9 +26,35 @@ class SbButton extends StatelessWidget {
   final SbButtonVariant variant;
   final SbButtonSize size;
   final bool loading;
+  final IconData? icon;
+  final bool tile;
+  final Color tint;
 
   @override
   Widget build(BuildContext context) {
+    if (tile) {
+      return TextButton(
+          onPressed: loading ? null : onPressed,
+          style: TextButton.styleFrom(
+              padding: const EdgeInsets.all(6),
+              foregroundColor: SbColors.onSurface),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            ExcludeSemantics(
+                child: Container(
+                    width: 52,
+                    height: 52,
+                    margin: const EdgeInsets.only(bottom: 6),
+                    decoration: BoxDecoration(
+                        color: tint, borderRadius: BorderRadius.circular(17)),
+                    child: Icon(icon,
+                        color: onPressed == null
+                            ? SbColors.onSurfaceVariant
+                            : SbColors.onSurface))),
+            Text(label,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.labelSmall),
+          ]));
+    }
     final minimum = switch (size) {
       SbButtonSize.large => 52.0,
       SbButtonSize.medium => 44.0,
@@ -63,8 +92,16 @@ class SbButton extends StatelessWidget {
             backgroundColor: WidgetStateProperty.resolveWith(
               (states) => states.contains(WidgetState.disabled)
                   ? null
-                  : SbColors.accent,
+                  : Colors.transparent,
             ),
+            foregroundColor: WidgetStateProperty.resolveWith((states) =>
+                states.contains(WidgetState.disabled)
+                    ? null
+                    : SbColors.surface),
+            textStyle: WidgetStatePropertyAll(Theme.of(context)
+                .textTheme
+                .labelLarge
+                ?.copyWith(fontSize: 19, fontWeight: FontWeight.w800)),
           ),
           onPressed: action,
           child: child,
@@ -80,7 +117,14 @@ class SbButton extends StatelessWidget {
           child: child,
         ),
       SbButtonVariant.secondary => OutlinedButton(
-          style: style,
+          style: style.copyWith(
+            side: WidgetStateProperty.resolveWith((states) => BorderSide(
+                color: states.contains(WidgetState.disabled)
+                    ? SbColors.outline
+                    : SbColors.primaryStrong)),
+            backgroundColor:
+                WidgetStateProperty.resolveWith((states) => SbColors.surface),
+          ),
           onPressed: action,
           child: child,
         ),
@@ -95,7 +139,19 @@ class SbButton extends StatelessWidget {
       value: loading ? SbLocalizations.of(context).text('loading') : null,
       child: SizedBox(
         width: size == SbButtonSize.large ? double.infinity : null,
-        child: button,
+        child: variant == SbButtonVariant.primary && action != null
+            ? DecoratedBox(
+                decoration: BoxDecoration(
+                    gradient: SbColors.buttonGradient,
+                    borderRadius: BorderRadius.circular(SbRadius.button),
+                    boxShadow: [
+                      BoxShadow(
+                          color: SbColors.primary.withValues(alpha: .22),
+                          blurRadius: 16,
+                          offset: const Offset(0, 6))
+                    ]),
+                child: button)
+            : button,
       ),
     );
   }
@@ -168,7 +224,7 @@ class SbTextField extends StatelessWidget {
       );
 }
 
-/// One accessible autofill input with a six-digit visual layout.
+/// The mockups' single six-digit numeric field; autofill and validation are retained.
 class SbOtpField extends StatefulWidget {
   const SbOtpField(
       {required this.onChanged,
@@ -195,72 +251,42 @@ class _SbOtpFieldState extends State<SbOtpField> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(SbLocalizations.of(context).text('otp')),
-          Stack(
-            alignment: Alignment.center,
-            children: [
-              TextField(
-                controller: _controller,
-                enabled: widget.enabled,
-                onChanged: (value) {
-                  setState(() {});
-                  widget.onChanged(value);
-                },
-                autofillHints: const [AutofillHints.oneTimeCode],
-                keyboardType: TextInputType.number,
-                maxLength: 6,
-                showCursor: false,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                style: const TextStyle(color: Colors.transparent),
-                decoration: InputDecoration(
+  Widget build(BuildContext context) =>
+      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(SbLocalizations.of(context).text('otp'),
+            style: Theme.of(context)
+                .textTheme
+                .bodyLarge
+                ?.copyWith(fontWeight: FontWeight.w600)),
+        const SizedBox(height: 8),
+        Semantics(
+            label: SbLocalizations.of(context).text('otp'),
+            child: TextField(
+              controller: _controller,
+              enabled: widget.enabled,
+              onChanged: widget.onChanged,
+              autofillHints: const [AutofillHints.oneTimeCode],
+              keyboardType: TextInputType.number,
+              maxLength: 6,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              style: Theme.of(context).textTheme.bodyLarge,
+              decoration: InputDecoration(
                   counterText: '',
-                  border: InputBorder.none,
-                  labelText: SbLocalizations.of(context).text('otp'),
-                ),
-              ),
-              IgnorePointer(
-                child: ExcludeSemantics(
-                  child: Row(
-                    children: [
-                      for (var index = 0; index < 6; index++)
-                        Expanded(
-                          child: Container(
-                            constraints: const BoxConstraints(minHeight: 48),
-                            margin: const EdgeInsets.symmetric(horizontal: 2),
-                            decoration: BoxDecoration(
-                              border:
-                                  Border.all(color: SbColors.onSurfaceVariant),
-                              borderRadius:
-                                  BorderRadius.circular(SbRadius.input),
-                            ),
-                            alignment: Alignment.center,
-                            child: Text(
-                              index < _controller.text.length
-                                  ? _controller.text[index]
-                                  : ' ',
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-          if (widget.error != null)
-            Semantics(
+                  hintText: SbLocalizations.of(context).text('otp'),
+                  filled: true,
+                  fillColor: SbColors.surface,
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(SbRadius.input))),
+            )),
+        if (widget.error != null)
+          Semantics(
               liveRegion: true,
-              child: Text(
-                widget.error!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            ),
-        ],
-      );
+              child: Text(widget.error!,
+                  style:
+                      TextStyle(color: Theme.of(context).colorScheme.error))),
+      ]);
 }
 
 /// Controlled integer pack stepper; bounded long-press repeat and live value.

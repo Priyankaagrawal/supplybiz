@@ -1,6 +1,6 @@
 # Supply Biz Mobile
 
-T-186 (2026-12-02): mockup presentation refresh is READY_FOR_VERIFY. Shared coral/cream/navy theme, rounded surfaces/navigation and pastel dashboard metrics preserve existing routes/actions/controllers. Final 10 UI-kit and 39 mobile checks, analysis and Android dev APK pass. See [screen coverage, executed commands and four manual steps](../../docs/05-ai-development/T186_DESIGN_REFRESH.md). No attached device: native runtime, TalkBack and live role/API/DB journeys remain NOT_RUN; manual visual/functional PASS pending; iOS deferred.
+T-186 (2026-12-02 visual correction): rebuilt actual mockup composition with decorated gradient headers, bundled Manrope, single-field six-digit OTP, white order/product/summary panels, readable connected status rails, navy overview and action/category tiles. Existing flows/controllers/mutations remain intact. 99 focused mobile checks, 10 UI-kit checks, final targeted rail rerun, analysis and Android APK pass. See [coverage, actual-screen previews, exact commands and four manual steps](../../docs/05-ai-development/T186_DESIGN_REFRESH.md). Native Android/TalkBack/live API/DB and manual visual PASS remain pending; iOS deferred.
 
 ## T-172 Android accessibility (2026-11-27): READY_FOR_VERIFY
 

@@ -84,6 +84,7 @@ class _CustomerLinksPromptState extends ConsumerState<CustomerLinksPrompt>
             padding: const EdgeInsets.all(16),
             child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 8,
                 children: [
                   Semantics(
                       header: true,

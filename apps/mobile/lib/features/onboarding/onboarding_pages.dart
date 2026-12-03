@@ -2,6 +2,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:ui_kit/ui_kit.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
@@ -258,7 +259,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     final step = editing ?? model.step;
     final disabled = model.busy || picking || !secure;
     return Scaffold(
-        appBar: AppBar(title: Text(l.routeOnboarding), actions: [
+        appBar: SbAppBar(title: Text(l.routeOnboarding), actions: [
           IconButton(
               tooltip: l.routeSettings,
               onPressed: model.busy || picking
@@ -289,6 +290,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                             key: form,
                             child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
+                                spacing: 8,
                                 children: [
                                   Text(l.onboardingStep(step),
                                       style: Theme.of(context)
@@ -477,23 +479,26 @@ class VerificationStatus extends StatelessWidget {
     final status = model.submission?.status ?? model.profile?.kycStatus;
     return Semantics(
         liveRegion: true,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(
-              switch (status) {
-                'VERIFIED' => l.onboardingVerified,
-                'REJECTED' => l.onboardingRejected,
-                'MANUAL_REVIEW' || 'PENDING' => l.onboardingReview,
-                _ => l.onboardingNotVerified
-              },
-              style: Theme.of(context).textTheme.titleMedium),
-          if (status != 'VERIFIED') Text(l.onboardingHidden),
-          if (model.submission != null) ...[
-            Text(l.onboardingManualMethod),
-            Text(l.onboardingProviderNotRun),
-            Text(l.onboardingMaskedAccount(model.submission!.accountLast4)),
-            if (model.submission!.reason != null)
-              Text(model.submission!.reason!),
-          ],
-        ]));
+        child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 8,
+            children: [
+              Text(
+                  switch (status) {
+                    'VERIFIED' => l.onboardingVerified,
+                    'REJECTED' => l.onboardingRejected,
+                    'MANUAL_REVIEW' || 'PENDING' => l.onboardingReview,
+                    _ => l.onboardingNotVerified
+                  },
+                  style: Theme.of(context).textTheme.titleMedium),
+              if (status != 'VERIFIED') Text(l.onboardingHidden),
+              if (model.submission != null) ...[
+                Text(l.onboardingManualMethod),
+                Text(l.onboardingProviderNotRun),
+                Text(l.onboardingMaskedAccount(model.submission!.accountLast4)),
+                if (model.submission!.reason != null)
+                  Text(model.submission!.reason!),
+              ],
+            ]));
   }
 }

@@ -15,6 +15,9 @@
   .admin-content section, .admin-content fieldset {
     @apply rounded-lg border border-brand-line bg-white p-4 shadow-sm sm:p-6;
   }
+  .admin-content details {
+    @apply rounded-xl border-brand-line bg-white p-4 shadow-sm;
+  }
   .admin-content label {
     @apply font-semibold;
   }
@@ -25,14 +28,20 @@
   .admin-content button {
     @apply min-h-12 rounded bg-brand-strong px-5 py-3 font-semibold text-white shadow-sm disabled:cursor-not-allowed disabled:opacity-60;
   }
+  .admin-content button:not(:disabled) {
+    @apply bg-gradient-to-br from-brand-coral to-[#D8573A] text-lg font-extrabold text-brand-navy shadow-md;
+  }
   .admin-content a {
     @apply text-brand-strong underline decoration-brand-strong underline-offset-4 hover:text-brand-navy;
   }
   .admin-content :is(a, button, input, select, textarea):focus-visible {
     @apply outline outline-2 outline-offset-4 outline-brand-strong;
   }
+  .admin-content .table-scroll {
+    @apply max-w-full overflow-x-auto rounded-xl bg-white p-4 shadow-sm;
+  }
   .admin-content table {
-    @apply block max-w-full overflow-x-auto rounded-lg border border-brand-line bg-white text-left;
+    @apply w-full border-collapse bg-white text-left;
   }
   .admin-content th {
     @apply border-b border-brand-line bg-brand-tint px-4 py-3 text-sm font-bold text-brand-navy;
@@ -44,9 +53,9 @@
     @apply bg-brand-cream;
   }
   .admin-content .workspace-link {
-    @apply flex min-h-12 items-center rounded px-3 py-3 font-semibold text-white no-underline hover:bg-brand-strong hover:text-white;
+    @apply flex min-h-12 items-center rounded bg-brand-cream px-3 py-3 font-semibold text-brand-navy no-underline hover:bg-brand-tint hover:text-brand-strong;
   }
   .admin-content .workspace-link:focus-visible {
-    @apply outline-white;
+    @apply outline-brand-strong;
   }
 }

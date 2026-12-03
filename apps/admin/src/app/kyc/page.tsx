@@ -22,10 +22,10 @@ export default async function KycQueue({ searchParams }: { searchParams: Promise
  <p className="my-4">Oldest submissions first. Verification method: MANUAL_REVIEW. Provider checks: NOT_RUN.</p>
  {!page ? <p role="alert">Could not load this queue. <Link className="inline-flex min-h-12 items-center underline" href="/kyc">Retry from first page</Link></p>
  : page.items.length === 0 ? <p>No cases await manual review.</p>
- : <ol className="space-y-4">{page.items.map(row => <li className="break-words rounded border bg-white p-4" key={row.id}>
- <Link prefetch={false} className="inline-flex min-h-12 items-center underline" href={`/kyc/${row.id}`}>Review case {row.id}</Link>
- <p>Vendor: {row.vendorId}</p><p>Status: {row.status}</p><p>Submitted (UTC): <time dateTime={row.submittedAt}>{row.submittedAt}</time></p>
- </li>)}</ol>}
+ : <div className="table-scroll"><table><caption className="sr-only">Manual KYC queue</caption><thead><tr><th scope="col">Case</th><th scope="col">Vendor</th><th scope="col">Status</th><th scope="col">Submitted (UTC)</th></tr></thead><tbody>{page.items.map(row => <tr key={row.id}>
+ <td><Link prefetch={false} className="inline-flex min-h-12 items-center break-words font-bold" href={`/kyc/${row.id}`}>Review case {row.id}</Link></td>
+ <td className="break-all">{row.vendorId}</td><td><span className="rounded-full bg-brand-peach px-3 py-1 text-sm font-bold text-brand-strong">{row.status}</span></td><td><time dateTime={row.submittedAt}>{row.submittedAt}</time></td>
+ </tr>)}</tbody></table></div>}
  {page?.hasMore && last && <Link prefetch={false} className="my-4 inline-flex min-h-12 items-center underline" href={`/kyc?beforeId=${encodeURIComponent(last.id)}`}>Next cases</Link>}
  </>;
 }

@@ -94,11 +94,11 @@ class _HomeLocationFormState extends ConsumerState<HomeLocationForm> {
       'longitude': l.onboardingLongitude
     };
     return Scaffold(
-        appBar: AppBar(title: Text(l.homeChooseLocation)),
+        appBar: SbAppBar(title: Text(l.homeChooseLocation)),
         body: SafeArea(
             child: Form(
                 key: form,
-                child: ListView(padding: const EdgeInsets.all(16), children: [
+                child: SbListView(padding: const EdgeInsets.all(16), children: [
                   Text(l.homeLocationHelp),
                   if (model.busy) const SbSkeleton(),
                   if (model.failure != null)

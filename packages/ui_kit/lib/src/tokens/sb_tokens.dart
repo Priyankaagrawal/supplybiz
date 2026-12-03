@@ -2,6 +2,14 @@ import 'package:flutter/material.dart';
 
 /// Design-system colours from UI_UX_GUIDELINES §3.1.
 abstract final class SbColors {
+  static const headerGradient = LinearGradient(
+      colors: [Color(0xFFDF6141), Color(0xFFE36545), Color(0xFFD8573A)],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight);
+  static const buttonGradient = LinearGradient(
+      colors: [Color(0xFFE86848), Color(0xFFD8573A)],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight);
   static const primary = Color(0xFFE86848);
   static const primaryStrong = Color(0xFFB4492E);
   static const primaryContainer = Color(0xFFF8E8E0);
@@ -45,7 +53,7 @@ abstract final class SbRadius {
 /// Bundled English fonts and scalable type ramp.
 abstract final class SbTypography {
   static TextTheme textTheme(Locale locale) {
-    final family = 'NotoSans';
+    final family = 'Manrope';
     TextStyle style(double size, double line, FontWeight weight) => TextStyle(
           fontFamily: family,
           package: 'ui_kit',
@@ -61,10 +69,10 @@ abstract final class SbTypography {
       displaySmall: style(28, 36, FontWeight.w700),
       headlineSmall: style(22, 30, FontWeight.w700),
       titleMedium: style(17, 24, FontWeight.w600),
-      bodyLarge: style(16, 24, FontWeight.w400),
-      bodyMedium: style(14, 20, FontWeight.w400),
-      labelLarge: style(15, 20, FontWeight.w600),
-      labelSmall: style(12, 16, FontWeight.w500),
+      bodyLarge: style(16, 24, FontWeight.w500),
+      bodyMedium: style(14, 20, FontWeight.w700),
+      labelLarge: style(15, 20, FontWeight.w700),
+      labelSmall: style(12, 16, FontWeight.w600),
     );
   }
 

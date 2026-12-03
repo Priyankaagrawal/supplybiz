@@ -101,13 +101,13 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.routeNotifications)),
+      appBar: SbAppBar(title: Text(l10n.routeNotifications)),
       body: SafeArea(
           child: RefreshIndicator(
         onRefresh: () async {
           if (role != null) await model.load(role, model.category);
         },
-        child: ListView(padding: const EdgeInsets.all(16), children: [
+        child: SbListView(padding: const EdgeInsets.all(16), children: [
           if (user == null) Text(l10n.notificationsSignIn),
           if (model.busy) const LinearProgressIndicator(),
           if (model.failure != null) ...[
@@ -180,6 +180,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                       title: Text(item.title),
                       subtitle: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 8,
                           children: [
                             Text(item.body),
                             Semantics(

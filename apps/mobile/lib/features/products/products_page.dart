@@ -37,9 +37,9 @@ class ProductsPage extends ConsumerWidget {
     final visible =
         model.visible.where((p) => !activeOnly || p.isActive).toList();
     return Scaffold(
-        appBar: AppBar(title: Text(l.productsTitle)),
+        appBar: SbAppBar(title: Text(l.productsTitle)),
         body: SafeArea(
-            child: ListView(padding: const EdgeInsets.all(16), children: [
+            child: SbListView(padding: const EdgeInsets.all(16), children: [
           if (model.busy) const LinearProgressIndicator(),
           if (model.failure != null)
             Semantics(
@@ -97,35 +97,75 @@ class ProductsPage extends ConsumerWidget {
                     padding: const EdgeInsets.all(16),
                     child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 8,
                         children: [
-                          if (product.imageMediaId != null)
-                            ProductPhoto(
-                                key: ValueKey(
-                                    '${model.owner}:${product.imageMediaId}'),
-                                id: product.imageMediaId!,
-                                model: model),
-                          Text(product.name,
-                              style: Theme.of(context).textTheme.titleLarge),
-                          Text(
-                              '${productTypeLabel(l, product.productType)} · ${product.unitValue} ${product.unitType.value}'),
-                          Text(formatInr(product.sellingPricePaise)),
-                          Text(l.productsStockValue(product.stockQty)),
-                          Text(product.isActive
-                              ? l.productsActive
-                              : l.productsInactive),
+                          Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                    width: 58,
+                                    height: 58,
+                                    margin: const EdgeInsets.only(right: 12),
+                                    clipBehavior: Clip.antiAlias,
+                                    decoration: BoxDecoration(
+                                        color: SbColors.metricTints[0],
+                                        borderRadius:
+                                            BorderRadius.circular(16)),
+                                    child: product.imageMediaId != null
+                                        ? ProductPhoto(
+                                            key: ValueKey(
+                                                '${model.owner}:${product.imageMediaId}'),
+                                            id: product.imageMediaId!,
+                                            model: model)
+                                        : const Icon(Icons.local_drink_outlined,
+                                            size: 30)),
+                                Expanded(
+                                    child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        spacing: 4,
+                                        children: [
+                                      Text(product.name,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .titleMedium),
+                                      Text(
+                                          '${productTypeLabel(l, product.productType)} - ${product.unitValue} ${product.unitType.value}',
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodyMedium),
+                                      Text(formatInr(product.sellingPricePaise),
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .titleMedium),
+                                      Text(l.productsStockValue(
+                                          product.stockQty)),
+                                      SbStatusPill(
+                                          label: product.isActive
+                                              ? l.productsActive
+                                              : l.productsInactive,
+                                          status: product.isActive
+                                              ? 'ACTIVE'
+                                              : 'INACTIVE'),
+                                    ])),
+                              ]),
+                          const SizedBox(height: 8),
                           Wrap(spacing: 8, runSpacing: 8, children: [
                             SbButton(
+                                size: SbButtonSize.medium,
                                 label: l.productsEdit,
                                 onPressed: model.canEdit
                                     ? () => _editor(context, model, product)
                                     : null),
                             SbButton(
+                                size: SbButtonSize.medium,
                                 label: l.productsAdjust,
                                 variant: SbButtonVariant.secondary,
                                 onPressed: model.canEdit
                                     ? () => _adjust(context, model, product)
                                     : null),
                             SbButton(
+                                size: SbButtonSize.medium,
                                 label: l.productsDelete,
                                 variant: SbButtonVariant.secondary,
                                 onPressed: model.canEdit
@@ -447,13 +487,13 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
                       }
                     : null));
     return Scaffold(
-        appBar: AppBar(
+        appBar: SbAppBar(
             title:
                 Text(widget.product == null ? l.productsAdd : l.productsEdit)),
         body: SafeArea(
             child: Form(
                 key: form,
-                child: ListView(padding: const EdgeInsets.all(16), children: [
+                child: SbListView(padding: const EdgeInsets.all(16), children: [
                   if (model.busy || picking) const LinearProgressIndicator(),
                   if (model.failure != null)
                     Semantics(

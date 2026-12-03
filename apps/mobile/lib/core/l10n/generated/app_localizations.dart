@@ -94,6 +94,12 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('en')];
 
+  /// No description provided for @ordersFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get ordersFilters;
+
   /// No description provided for @khataTitle.
   ///
   /// In en, this message translates to:

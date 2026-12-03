@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../tokens/sb_tokens.dart';
 
@@ -71,10 +72,10 @@ class SbBottomNav extends StatelessWidget {
                                     .textTheme
                                     .bodyMedium
                                     ?.copyWith(
-                                      fontWeight: FontWeight.w600,
+                                      fontWeight: FontWeight.w700,
                                       color: index == selectedIndex
                                           ? SbColors.primaryStrong
-                                          : SbColors.onSurfaceVariant,
+                                          : SbColors.onSurface,
                                     ),
                               ),
                             ],
@@ -108,6 +109,92 @@ class SbStepper extends StatelessWidget {
   final bool horizontal;
   @override
   Widget build(BuildContext context) {
+    if (horizontal) {
+      return LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: SizedBox(
+                  width: math.max(
+                      constraints.hasBoundedWidth ? constraints.maxWidth : 0,
+                      steps.length *
+                          88 *
+                          MediaQuery.textScalerOf(context).scale(14) /
+                          14),
+                  child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (var i = 0; i < steps.length; i++)
+                          Expanded(
+                              child: Semantics(
+                                  selected: i == currentStep,
+                                  child: Column(children: [
+                                    Row(children: [
+                                      Expanded(
+                                          child: Divider(
+                                              color: i == 0
+                                                  ? Colors.transparent
+                                                  : i <= currentStep
+                                                      ? SbColors.success
+                                                      : SbColors
+                                                          .neutralContainer,
+                                              thickness: 2)),
+                                      ExcludeSemantics(
+                                          child: Container(
+                                              width: 28,
+                                              height: 28,
+                                              decoration: BoxDecoration(
+                                                  shape: BoxShape.circle,
+                                                  color: i < currentStep
+                                                      ? SbColors.success
+                                                      : i == currentStep
+                                                          ? SbColors
+                                                              .primaryStrong
+                                                          : SbColors
+                                                              .neutralContainer),
+                                              child: Center(
+                                                  child: i < currentStep
+                                                      ? const Icon(Icons.check,
+                                                          size: 18,
+                                                          color: SbColors
+                                                              .surface)
+                                                      : Text(
+                                                          '${i + 1}',
+                                                          style: TextStyle(
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w700,
+                                                              color: i ==
+                                                                      currentStep
+                                                                  ? SbColors
+                                                                      .surface
+                                                                  : SbColors
+                                                                      .onSurfaceVariant))))),
+                                      Expanded(
+                                          child: Divider(
+                                              color: i == steps.length - 1
+                                                  ? Colors.transparent
+                                                  : i < currentStep
+                                                      ? SbColors.success
+                                                      : SbColors
+                                                          .neutralContainer,
+                                              thickness: 2)),
+                                    ]),
+                                    const SizedBox(height: 6),
+                                    Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 2),
+                                        child: Text(steps[i],
+                                            textAlign: TextAlign.center,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodyMedium
+                                                ?.copyWith(
+                                                    fontWeight: FontWeight.w700,
+                                                    color:
+                                                        SbColors.onSurface))),
+                                  ]))),
+                      ]))));
+    }
     final children = <Widget>[
       for (var i = 0; i < steps.length; i++)
         Semantics(

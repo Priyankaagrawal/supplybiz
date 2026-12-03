@@ -19,9 +19,9 @@ class AddressEditorPage extends ConsumerWidget {
     final row = id == null ? null : model.find(id!);
     if (!model.ready || (id != null && row == null)) {
       return Scaffold(
-          appBar: AppBar(title: Text(l.addressEdit)),
+          appBar: SbAppBar(title: Text(l.addressEdit)),
           body: SafeArea(
-              child: ListView(padding: const EdgeInsets.all(16), children: [
+              child: SbListView(padding: const EdgeInsets.all(16), children: [
             AddressFeedback(model: model),
             if (model.ready) Text(l.networkNotFound),
             if (model.failure != null || model.ready)
@@ -118,12 +118,12 @@ class _AddressFormState extends ConsumerState<AddressForm> {
       'longitude': l.onboardingLongitude
     };
     return Scaffold(
-        appBar: AppBar(
+        appBar: SbAppBar(
             title: Text(widget.row == null ? l.addressAdd : l.addressEdit)),
         body: SafeArea(
             child: Form(
                 key: form,
-                child: ListView(padding: const EdgeInsets.all(16), children: [
+                child: SbListView(padding: const EdgeInsets.all(16), children: [
                   AddressFeedback(
                       model: model,
                       onRetrySaved: () async {

@@ -36,9 +36,9 @@ class CheckoutPage extends ConsumerWidget {
         l = context.l10n;
     final completed = m.result;
     return Scaffold(
-        appBar: AppBar(title: Text(l.checkoutTitle)),
+        appBar: SbAppBar(title: Text(l.checkoutTitle)),
         body: SafeArea(
-            child: ListView(padding: const EdgeInsets.all(16), children: [
+            child: SbListView(padding: const EdgeInsets.all(16), children: [
           if (m.busy || cart.busy) const SbSkeleton(),
           if (m.failure != null)
             Semantics(
@@ -74,6 +74,7 @@ class CheckoutPage extends ConsumerWidget {
                       padding: const EdgeInsets.all(12),
                       child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: 8,
                           children: [
                             Text(row.product.name,
                                 style: Theme.of(context).textTheme.titleMedium),

@@ -41,7 +41,7 @@ class SbTheme extends ThemeExtension<SbTheme> {
 /// Light-only mockup palette, with stronger coral for readable white labels.
 ThemeData sbLightTheme(Locale locale) => ThemeData(
       useMaterial3: true,
-      fontFamily: 'NotoSans',
+      fontFamily: 'Manrope',
       package: 'ui_kit',
       fontFamilyFallback: const ['packages/ui_kit/NotoSans'],
       colorScheme: const ColorScheme.light(
@@ -81,12 +81,30 @@ ThemeData sbLightTheme(Locale locale) => ThemeData(
             ?.copyWith(color: SbColors.surface, fontWeight: FontWeight.w700),
       ),
       cardTheme: CardThemeData(
+        margin: EdgeInsets.zero,
         color: SbColors.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 1,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(SbRadius.card),
         ),
+      ),
+      listTileTheme: ListTileThemeData(
+        tileColor: SbColors.surface,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(SbRadius.card)),
+        iconColor: SbColors.primaryStrong,
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: SbColors.surface,
+        selectedColor: SbColors.primaryContainer,
+        side: const BorderSide(color: SbColors.outline),
+        labelStyle: SbTypography.textTheme(locale)
+            .bodyMedium
+            ?.copyWith(fontWeight: FontWeight.w700),
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(SbRadius.chip)),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(

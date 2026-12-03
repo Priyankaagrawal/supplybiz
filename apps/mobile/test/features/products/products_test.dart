@@ -217,12 +217,14 @@ void main() {
     await tester.pumpWidget(productApp(model, scale: 2));
     await tester.pumpAndSettle();
     expect(find.textContaining('Showing your saved catalog'), findsOneWidget);
+    expect(find.bySemanticsLabel('Search products by name'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Add product'), 160,
+        scrollable: find.byType(Scrollable).first);
     expect(
         tester
             .widget<SbButton>(find.widgetWithText(SbButton, 'Add product'))
             .onPressed,
         isNull);
-    expect(find.bySemanticsLabel('Search products by name'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Synthetic Cow Milk'), 200,
         scrollable: find.byType(Scrollable).first);
     expect(find.text('Synthetic Cow Milk'), findsOneWidget);

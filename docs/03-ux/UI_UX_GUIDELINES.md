@@ -40,7 +40,7 @@ Source of truth for design tokens, components, accessibility and platform conven
 | `outline` | #DDD3C6 | Decorative dividers/card borders; input boundaries use onSurfaceVariant | — |
 | Metric tile pastels | #F8E0C8, #D8F0D8, #F8E8E0, #F0E8D8 | Dashboard tiles (text uses `onSurface`); neutralContainer is #F0E8D8 | — |
 
-T-186 uses the existing [vendor](../mockups/vendor-app.html), [customer](../mockups/customer-app.html) and [admin](../mockups/admin-panel.html) mockup patterns for presentation. Mobile headers use solid strong coral with white labels and rounded lower corners; the admin header uses navy. Strong coral replaces decorative gradients behind small white text for contrast. Existing routes, actions, state handling and approved scope remain authoritative. Dark mode: **not in v1** (TBD); mockup theme controls do not add a new setting.
+T-186 uses the existing [vendor](../mockups/vendor-app.html), [customer](../mockups/customer-app.html) and [admin](../mockups/admin-panel.html) screen composition as the visual reference. Mobile headers use decorated coral gradients (#DF6141 → #E36545 → #D8573A), rounded 30dp lower corners and bold 21sp white titles. Primary Sb buttons use a coral gradient with 19sp bold labels; small links retain strong coral for contrast. Admin uses a persistent navy sidebar, white toolbar, split coral authentication layout and pastel metric/table surfaces. Existing business routes, actions, state handling and approved scope remain authoritative. Dark mode stays outside v1.
 
 ### 3.2 Status badge mapping
 | Status | Colour | Icon |
@@ -53,17 +53,17 @@ T-186 uses the existing [vendor](../mockups/vendor-app.html), [customer](../mock
 | PAUSED | onSurfaceVariant on #F0E8D8 | pause |
 
 ### 3.3 Typography
-Font: **Noto Sans** (bundled, subset). Respect OS text scaling up to 200%.
+Font: **Manrope**, bundled locally with its SIL OFL notice; Noto Sans remains the fallback. Flutter uses static weights 400–800 and admin uses next/font/local. Respect OS text scaling up to 200%; compact labels use stronger weights to preserve rendered contrast.
 
 | Style | Size/Line (sp) | Weight | Usage |
 |---|---|---|---|
 | displaySmall | 28/36 | 700 | Hero headlines |
 | headlineSmall | 22/30 | 700 | Screen titles (large) |
 | titleMedium | 17/24 | 600 | App bar, card titles |
-| bodyLarge | 16/24 | 400 | Primary body |
-| bodyMedium | 14/20 | 400 | Secondary body |
-| labelLarge | 15/20 | 600 | Buttons |
-| labelSmall | 12/16 | 500 | Badges, captions (min size) |
+| bodyLarge | 16/24 | 500 | Primary body |
+| bodyMedium | 14/20 | 700 | Compact body/labels with readable rendered contrast |
+| labelLarge | 15/20 | 700 | Buttons; gradient primary buttons use 19sp/800 |
+| labelSmall | 12/16 | 600 | Captions (timeline labels use 14sp/700) |
 | amountLarge | 24/32 | 700, tabular figures | Totals, metric values |
 
 Implementation note (T-009): status badges, bottom navigation labels, and field
@@ -83,7 +83,7 @@ including field helper/error styles, inherit the bundled locale font and fallbac
 | `SbButton` | primary (accent), secondary (outline primaryStrong), tertiary (text), destructive; sizes L (52 h, full-width CTA), M (44), S (36 — only non-primary, still 48 hit area); loading state |
 | `SbIconButton` | min 48×48 hit area |
 | `SbTextField` | label, helper, error, prefix (₹, +91), counter; numeric/amount variants |
-| `SbOtpField` | 6 boxes, autofill |
+| `SbOtpField` | Single six-digit numeric field matching the HTML mockups; existing autofill, formatting, limits and verify flow retained |
 | `SbQuantityStepper` | −/value/+ ; min/max; long-press repeat; announces value |
 | `SbChip` / `SbFilterChips` | filter tabs (All/New/…) with counts |
 | `SbStatusBadge` | maps status enum → colour/icon/label (§3.2) |

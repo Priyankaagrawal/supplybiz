@@ -84,7 +84,7 @@ class _DashboardState extends ConsumerState<VendorDashboardPage>
     }
     String money(String value) => subscriptionMoney(l, BigInt.parse(value));
     return Scaffold(
-        appBar: AppBar(title: Text(l.navHome), actions: [
+        appBar: SbAppBar(title: Text(l.navHome), actions: [
           SbIconButton(
               icon: Icons.notifications_outlined,
               semanticLabel: l.routeNotifications,
@@ -99,83 +99,105 @@ class _DashboardState extends ConsumerState<VendorDashboardPage>
         body: SafeArea(
             child: RefreshIndicator(
                 onRefresh: m.load,
-                child: ListView(
+                child: SbListView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(16),
                     children: [
                       DashboardFeedback(model: m),
                       if (v != null) ...[
-                        Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Semantics(
-                                  image: true,
-                                  label: l.dashShopPhoto,
-                                  child: SizedBox(
-                                      width: 64,
-                                      height: 64,
-                                      child: ClipOval(
-                                          child: m.hasPhoto
-                                              ? Image.memory(m.photo!,
-                                                  fit: BoxFit.cover,
-                                                  errorBuilder: (_, __, ___) =>
-                                                      const Icon(
-                                                          Icons.storefront,
-                                                          size: 48))
-                                              : const Icon(Icons.storefront,
-                                                  size: 48)))),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                  child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                    Text(v.shopName ?? l.dashShopMissing,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .titleLarge),
-                                    Text(v.city ?? l.dashCityMissing),
-                                    if (v.verified) Text(l.onboardingVerified),
-                                  ])),
-                            ]),
-                        DashboardBanners(model: m),
-                        Text(l.dashSelectedDate(m.selectedDate ?? '')),
-                        TextField(
-                            controller: date,
-                            enabled: !m.busy,
-                            decoration: InputDecoration(
-                                labelText: l.ordersDate, errorText: error)),
-                        Wrap(spacing: 8, runSpacing: 8, children: [
-                          SbButton(
-                              label: l.dashApplyDate,
-                              onPressed: m.busy
-                                  ? null
-                                  : () async {
-                                      final valid =
-                                          subscriptionParseDate(date.text) !=
-                                              null;
-                                      setState(() => error =
-                                          valid ? null : l.ordersInvalidDate);
-                                      if (valid) await m.load(date: date.text);
-                                    }),
-                          SbButton(
-                              label: l.dashToday,
-                              onPressed: m.busy
-                                  ? null
-                                  : () async {
-                                      await m.load(today: true);
-                                      if (mounted) {
-                                        setState(() =>
-                                            date.text = m.selectedDate ?? '');
-                                      }
-                                    }),
+                        SbPanel(children: [
+                          Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Semantics(
+                                    image: true,
+                                    label: l.dashShopPhoto,
+                                    child: SizedBox(
+                                        width: 64,
+                                        height: 64,
+                                        child: ClipOval(
+                                            child: m.hasPhoto
+                                                ? Image.memory(m.photo!,
+                                                    fit: BoxFit.cover,
+                                                    errorBuilder: (_, __,
+                                                            ___) =>
+                                                        const Icon(
+                                                            Icons.storefront,
+                                                            size: 48))
+                                                : const Icon(Icons.storefront,
+                                                    size: 48)))),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                    child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        spacing: 8,
+                                        children: [
+                                      Text(v.shopName ?? l.dashShopMissing,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .titleLarge),
+                                      Text(v.city ?? l.dashCityMissing),
+                                      if (v.verified)
+                                        Text(l.onboardingVerified),
+                                    ])),
+                              ]),
                         ]),
+                        const SizedBox(height: 12),
+                        SbHeroMetric(
+                            label: l.dashSales,
+                            value: money(v.todaySalesPaise),
+                            caption: l.dashSelectedDate(m.selectedDate ?? ''),
+                            onTap: () => open(
+                                m, '/vendor/reports?date=${m.selectedDate}')),
+                        const SizedBox(height: 12),
+                        DashboardBanners(model: m),
+                        ExpansionTile(
+                            title: Text(l.ordersDate),
+                            childrenPadding: const EdgeInsets.only(bottom: 12),
+                            children: [
+                              Text(l.dashSelectedDate(m.selectedDate ?? '')),
+                              TextField(
+                                  controller: date,
+                                  enabled: !m.busy,
+                                  decoration: InputDecoration(
+                                      labelText: l.ordersDate,
+                                      errorText: error)),
+                              Wrap(spacing: 8, runSpacing: 8, children: [
+                                SbButton(
+                                    label: l.dashApplyDate,
+                                    onPressed: m.busy
+                                        ? null
+                                        : () async {
+                                            final valid = subscriptionParseDate(
+                                                    date.text) !=
+                                                null;
+                                            setState(() => error = valid
+                                                ? null
+                                                : l.ordersInvalidDate);
+                                            if (valid) {
+                                              await m.load(date: date.text);
+                                            }
+                                          }),
+                                SbButton(
+                                    label: l.dashToday,
+                                    onPressed: m.busy
+                                        ? null
+                                        : () async {
+                                            await m.load(today: true);
+                                            if (mounted) {
+                                              setState(() => date.text =
+                                                  m.selectedDate ?? '');
+                                            }
+                                          }),
+                              ]),
+                            ]),
                         Text(l.dashScheduledInfo),
                         LayoutBuilder(builder: (ctx, c) {
-                          final count = c.maxWidth >= 360 &&
+                          final count = c.maxWidth >= 320 &&
                                       MediaQuery.textScalerOf(ctx).scale(14) <=
                                           20
-                                  ? 2
+                                  ? 3
                                   : 1,
                               width = (c.maxWidth - (count - 1) * 12) / count;
                           Widget tile(String label, String value, IconData icon,
@@ -226,23 +248,29 @@ class _DashboardState extends ConsumerState<VendorDashboardPage>
                         Text(l.dashActions,
                             style: Theme.of(context).textTheme.titleLarge),
                         Wrap(spacing: 8, runSpacing: 8, children: [
-                          SbButton(
+                          SbQuickAction(
+                              icon: Icons.add_circle_outline,
                               label: l.productsAdd,
                               onPressed: () => open(m, '/vendor/products/new')),
-                          SbButton(
+                          SbQuickAction(
+                              icon: Icons.receipt_long_outlined,
                               label: l.navOrders,
                               onPressed: () => orders(m, 'ALL')),
-                          SbButton(
+                          SbQuickAction(
+                              icon: Icons.people_outline,
                               label: l.navCustomers,
                               onPressed: () =>
                                   const VendorCustomersRoute().go(context)),
-                          SbButton(
+                          SbQuickAction(
+                              icon: Icons.payments_outlined,
                               label: l.khataPayments,
                               onPressed: () => open(m, '/vendor/payments')),
-                          SbButton(
+                          SbQuickAction(
+                              icon: Icons.point_of_sale,
                               label: l.salesTitle,
                               onPressed: () => open(m, '/vendor/sales')),
-                          SbButton(
+                          SbQuickAction(
+                              icon: Icons.bar_chart,
                               label: l.dashReports,
                               onPressed: () => open(m, '/vendor/reports')),
                         ]),
@@ -258,16 +286,19 @@ class DashboardFeedback extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n, m = model;
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (m.busy) const SbSkeleton(lines: 2),
-      if (m.failure != null)
-        Semantics(liveRegion: true, child: Text(m.failure!.toMessage(l))),
-      if (m.metrics != null)
-        Text(l.dashUpdated(dashboardUpdated(m.metrics!.serverTime))),
-      if (m.stale && m.metrics != null) Text(l.dashOffline),
-      if (m.cacheUnavailable) Text(l.dashCacheUnavailable),
-      SbButton(label: l.authRetry, onPressed: m.busy ? null : m.load),
-    ]);
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          if (m.busy) const SbSkeleton(lines: 2),
+          if (m.failure != null)
+            Semantics(liveRegion: true, child: Text(m.failure!.toMessage(l))),
+          if (m.metrics != null)
+            Text(l.dashUpdated(dashboardUpdated(m.metrics!.serverTime))),
+          if (m.stale && m.metrics != null) Text(l.dashOffline),
+          if (m.cacheUnavailable) Text(l.dashCacheUnavailable),
+          SbButton(label: l.authRetry, onPressed: m.busy ? null : m.load),
+        ]);
   }
 }
 
@@ -277,27 +308,31 @@ class DashboardBanners extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n, m = model, status = m.plan?.status.value;
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (m.metrics?.verified == false) ...[
-        Text(l.dashVerification),
-        SbButton(
-            label: l.onboardingRefresh,
-            onPressed: () =>
-                const OnboardingRoute(OnboardingStep.status).go(context)),
-      ],
-      if (m.planUnavailable) Text(l.dashPlanUnavailable),
-      if (status != null && status != 'ACTIVE') ...[
-        Text(switch (status) {
-          'EXPIRED' => l.dashPlanExpired,
-          'SCHEDULED' => l.dashPlanScheduled,
-          'UNASSIGNED' => l.dashPlanUnassigned,
-          _ => l.dashPlanUnavailable
-        }),
-        Text(l.dashPlanSupport),
-        SbButton(
-            label: l.plansView, onPressed: () => context.push('/vendor/plans')),
-      ]
-    ]);
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          if (m.metrics?.verified == false) ...[
+            Text(l.dashVerification),
+            SbButton(
+                label: l.onboardingRefresh,
+                onPressed: () =>
+                    const OnboardingRoute(OnboardingStep.status).go(context)),
+          ],
+          if (m.planUnavailable) Text(l.dashPlanUnavailable),
+          if (status != null && status != 'ACTIVE') ...[
+            Text(switch (status) {
+              'EXPIRED' => l.dashPlanExpired,
+              'SCHEDULED' => l.dashPlanScheduled,
+              'UNASSIGNED' => l.dashPlanUnassigned,
+              _ => l.dashPlanUnavailable
+            }),
+            Text(l.dashPlanSupport),
+            SbButton(
+                label: l.plansView,
+                onPressed: () => context.push('/vendor/plans')),
+          ]
+        ]);
   }
 }
 
@@ -340,6 +375,7 @@ class _Metric extends StatelessWidget {
                           padding: const EdgeInsets.all(16),
                           child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: 8,
                               children: [
                                 Icon(icon),
                                 Text(label),
@@ -379,11 +415,11 @@ class _MoreState extends ConsumerState<VendorMorePage> {
               },
         trailing: path == null ? null : const Icon(Icons.chevron_right));
     return Scaffold(
-        appBar: AppBar(title: Text(l.navMore)),
+        appBar: SbAppBar(title: Text(l.navMore)),
         body: SafeArea(
             child: RefreshIndicator(
                 onRefresh: m.load,
-                child: ListView(
+                child: SbListView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(16),
                     children: [

@@ -335,6 +335,8 @@ void main() {
     });
     await t.pumpWidget(app(m, section: 'edit'));
     await t.pumpAndSettle();
+    await t.scrollUntilVisible(find.byType(Form), 160,
+        scrollable: find.byType(Scrollable).first);
     expect(find.byType(TextFormField), findsNWidgets(2));
     await reveal(t, find.text('Your sign-in mobile is read-only.'));
     expect(find.text('+919000000000'), findsOneWidget);

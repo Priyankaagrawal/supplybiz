@@ -42,28 +42,31 @@ class FavoriteFeedback extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final m = ref.watch(favoritesProvider), l = context.l10n;
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (m.failure != null)
-        Semantics(liveRegion: true, child: Text(m.failure!.toMessage(l))),
-      if (m.failure != null && !m.ready)
-        SbButton(label: l.authRetry, onPressed: m.busy ? null : m.load),
-      if (m.pending != null) ...[
-        Text(m.expired ? l.discoveryRetryExpired : l.discoveryRetryPending),
-        SbButton(
-            label: m.expired ? l.discoveryDismiss : l.customersRetrySaved,
-            onPressed: m.busy
-                ? null
-                : () async {
-                    if (!m.expired) {
-                      await m.retry();
-                    } else if (await discoveryConfirm(
-                            context, l.discoveryDismissConfirm) &&
-                        context.mounted) {
-                      await m.dismissExpired();
-                    }
-                  })
-      ],
-    ]);
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          if (m.failure != null)
+            Semantics(liveRegion: true, child: Text(m.failure!.toMessage(l))),
+          if (m.failure != null && !m.ready)
+            SbButton(label: l.authRetry, onPressed: m.busy ? null : m.load),
+          if (m.pending != null) ...[
+            Text(m.expired ? l.discoveryRetryExpired : l.discoveryRetryPending),
+            SbButton(
+                label: m.expired ? l.discoveryDismiss : l.customersRetrySaved,
+                onPressed: m.busy
+                    ? null
+                    : () async {
+                        if (!m.expired) {
+                          await m.retry();
+                        } else if (await discoveryConfirm(
+                                context, l.discoveryDismissConfirm) &&
+                            context.mounted) {
+                          await m.dismissExpired();
+                        }
+                      })
+          ],
+        ]);
   }
 }
 

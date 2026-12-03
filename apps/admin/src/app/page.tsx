@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { api } from '../lib/api';
+import { adminViewer } from '../lib/viewer';
 import { csrf } from '../lib/security';
 export const dynamic = 'force-dynamic';
 const labels: Record<string, string> = { 'dashboard.read': 'Dashboard', 'admins.manage': 'Admin accounts and permissions', 'config.manage': 'App configuration', 'audit.read': 'Audit logs', 'privacy.manage': 'Privacy requests', 'kyc.review': 'Manual KYC review', 'kyc.documents': 'Private KYC documents', 'vendors.read': 'View vendors', 'vendors.manage': 'Manage vendors', 'customers.read': 'View customers', 'customers.manage': 'Manage customers', 'orders.read': 'View orders', 'categories.manage': 'Categories', 'cms.manage': 'Help and legal content', 'plans.manage': 'Plans and assignments', 'reports.read': 'Reports', 'reports.export': 'Report CSV export' };
@@ -8,10 +8,10 @@ export default async function Home() {
  const token = (await cookies()).get('sb_admin')?.value;
  if (!token) redirect('/login');
  let data;
- try { data = (await api(token).GET('/api/v1/admin/auth/me')).data; } catch { return <p role="alert">Service unavailable. Reload to try again.</p>; }
+ try { data = await adminViewer(token); } catch { return <p role="alert">Service unavailable. Reload to try again.</p>; }
  if (!data) redirect('/login?error=expired');
  return <><h1 className="text-2xl font-semibold">Admin workspace</h1><p className="my-4">Signed in as {data.role}. Sessions end after 30 minutes of inactivity or eight hours.</p>
- <div className="grid items-start gap-6 lg:grid-cols-[252px_minmax(0,1fr)]"><nav aria-label="Admin workspace" className="workspace-nav rounded-xl bg-brand-navy p-3">
+ <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]"><nav aria-label="Admin workspace" className="workspace-nav grid gap-2 rounded-xl bg-white p-4 sm:grid-cols-2">
  {data.permissions.includes('dashboard.read') && <a className="workspace-link" href="/dashboard">Open dashboard</a>}
  {data.permissions.includes('audit.read') && <a className="workspace-link" href="/audit-logs">Open audit log</a>}
  {data.permissions.includes('kyc.review') && <a className="workspace-link" href="/kyc">Open manual KYC queue</a>}

@@ -47,7 +47,7 @@ Scaffold
 
 ## 5. Mapping Mockups to Components
 
-T-186 uses the three HTML mockups in `docs/mockups/` as presentation references across existing active screens. Preserve destinations, step order and data/action behavior where mockup navigation or sample content differs. Keep bundled Noto Sans, 48dp targets and scalable text. Dark mode, decorative animations and deferred features shown in mockups do not expand scope. Admin uses shared Tailwind tokens and scoped component utilities, preserving Server Components and existing BFF forms. See [coverage and verification](T186_DESIGN_REFRESH.md).
+T-186 uses the three HTML mockups in `docs/mockups/` for actual screen composition. Use SbAppBar for decorated gradient headers, SbPanel/SbSummaryRow for white summary/product rows, SbOrderCard for lazy order lists, SbStepper.horizontal for connected status steps, SbHeroMetric and SbQuickAction for overview/navigation tiles, and SbListView for consistent content spacing. Preserve destinations, business steps and actions where mockup sample behavior differs. Bundle Manrope locally with its OFL notice; retain Noto Sans fallback, 48dp targets and scalable text. Admin uses a server-owned, permission-filtered sidebar, white toolbar, split auth layout and shared Tailwind surfaces, preserving Server Components and BFF forms. Its small client navigation component receives only links/labels, never tokens. No deferred mockup features or decorative animation are added. See [coverage and verification](T186_DESIGN_REFRESH.md).
 | Mockup element | Component |
 |---|---|
 | Metric tiles (dashboard) | `SbMetricTile` in `SbGrid(columns: 2)` |

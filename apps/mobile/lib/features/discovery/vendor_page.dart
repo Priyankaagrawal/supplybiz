@@ -32,13 +32,13 @@ class _CustomerVendorPageState extends ConsumerState<CustomerVendorPage> {
         favoritesProvider.select((m) => m.revision), (_, __) => m.load());
     final vendor = m.about;
     return Scaffold(
-        appBar: AppBar(
+        appBar: SbAppBar(
             title: Text(vendor?.businessName ?? l.homeVendor),
             actions: const [CartButton()]),
         body: SafeArea(
             child: RefreshIndicator(
                 onRefresh: m.load,
-                child: ListView(
+                child: SbListView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(16),
                     children: [
@@ -138,6 +138,7 @@ class _CustomerVendorPageState extends ConsumerState<CustomerVendorPage> {
                                     child: Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.stretch,
+                                        spacing: 8,
                                         children: [
                                           Text(p.name,
                                               style: Theme.of(context)

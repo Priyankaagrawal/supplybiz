@@ -85,11 +85,11 @@ class _PlansState extends ConsumerState<PlansPage> with WidgetsBindingObserver {
       if (m.catalogFailure != null) m.catalogFailure!.toMessage(l)
     };
     return Scaffold(
-        appBar: AppBar(title: Text(l.dashPlans)),
+        appBar: SbAppBar(title: Text(l.dashPlans)),
         body: SafeArea(
             child: RefreshIndicator(
                 onRefresh: m.load,
-                child: ListView(
+                child: SbListView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(16),
                     children: [
@@ -161,6 +161,7 @@ class _PlansState extends ConsumerState<PlansPage> with WidgetsBindingObserver {
                                 child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.stretch,
+                                    spacing: 8,
                                     children: [
                                       Text(p.name,
                                           style: Theme.of(context)

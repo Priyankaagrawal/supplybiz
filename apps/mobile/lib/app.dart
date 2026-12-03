@@ -60,6 +60,7 @@ class _SupplyBizAppState extends State<SupplyBizApp> {
                 controller: _controller,
                 environment: widget.environment,
                 child: MaterialApp.router(
+                  debugShowCheckedModeBanner: false,
                   routerConfig: _router,
                   onGenerateTitle: (context) => context.l10n.appName,
                   theme: sbLightTheme(const Locale('en')),

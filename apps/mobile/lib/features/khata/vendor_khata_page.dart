@@ -76,12 +76,12 @@ class _VendorKhataState extends ConsumerState<VendorKhataPage>
       _ => m.failure?.toMessage(l)
     };
     return Scaffold(
-        appBar: AppBar(
+        appBar: SbAppBar(
             title: Text(widget.paymentsOnly ? l.khataPayments : l.khataTitle)),
         body: SafeArea(
             child: RefreshIndicator(
                 onRefresh: () => m.load(id: widget.id),
-                child: ListView(
+                child: SbListView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(16),
                     children: [
@@ -103,8 +103,10 @@ class _VendorKhataState extends ConsumerState<VendorKhataPage>
                           onPressed:
                               m.busy ? null : () => m.load(id: widget.id)),
                       if (m.summary != null) ...[
-                        Text(
-                            '${l.khataReceivable}: ${subscriptionMoney(l, BigInt.parse(m.summary!.totalReceivablePaise))}'),
+                        SbHeroMetric(
+                            label: l.khataReceivable,
+                            value: subscriptionMoney(l,
+                                BigInt.parse(m.summary!.totalReceivablePaise))),
                         Text(
                             '${l.khataMonthReceived}: ${subscriptionMoney(l, BigInt.parse(m.summary!.thisMonthReceivedPaise))}'),
                         if (!m.summary!.canAdjust) Text(l.khataLocked),
@@ -159,6 +161,7 @@ class _VendorKhataState extends ConsumerState<VendorKhataPage>
                                   subtitle: Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
+                                      spacing: 8,
                                       children: [
                                         Text(a.mobile),
                                         Text(
@@ -204,6 +207,7 @@ class _VendorKhataState extends ConsumerState<VendorKhataPage>
                                     child: Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.stretch,
+                                        spacing: 8,
                                         children: [
                                           Text(subscriptionDate(e.entryDate)),
                                           Text(e.type.value == 'DEBIT'
@@ -253,6 +257,7 @@ class _VendorKhataState extends ConsumerState<VendorKhataPage>
                                   subtitle: Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
+                                      spacing: 8,
                                       children: [
                                         Text(c.entryDate),
                                         Text(l.khataRecordedAt(
@@ -305,6 +310,7 @@ class _VendorKhataState extends ConsumerState<VendorKhataPage>
                                   child: Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.stretch,
+                                      spacing: 8,
                                       children: [
                                         Text(m.find(c.vendorCustomerId)?.name ??
                                             l.subCustomer),

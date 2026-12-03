@@ -14,36 +14,39 @@ class AddressFeedback extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (model.busy) const SbSkeleton(lines: 2),
-      if (model.failure != null)
-        Semantics(
-            liveRegion: true,
-            child: Text(model.failure!.code == 'DEFAULT_ADDRESS_REQUIRED'
-                ? l.addressDefaultRequired
-                : model.failure!.toMessage(l))),
-      if (model.stale) Text(l.addressStale),
-      if (model.pending != null) ...[
-        Text(model.retryExpired ? l.addressExpired : l.addressPending),
-        if (!model.retryExpired)
-          SbButton(
-              label: l.customersRetrySaved,
-              onPressed:
-                  model.busy ? null : onRetrySaved ?? model.retryPending),
-        if (model.retryExpired && model.ready && !model.stale)
-          SbButton(
-              label: l.addressDismiss,
-              onPressed: model.busy
-                  ? null
-                  : () async {
-                      if (await addressConfirm(
-                              context, l.addressDismiss, l.addressExpired) &&
-                          context.mounted) {
-                        await model.dismissExpired();
-                      }
-                    }),
-      ],
-    ]);
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          if (model.busy) const SbSkeleton(lines: 2),
+          if (model.failure != null)
+            Semantics(
+                liveRegion: true,
+                child: Text(model.failure!.code == 'DEFAULT_ADDRESS_REQUIRED'
+                    ? l.addressDefaultRequired
+                    : model.failure!.toMessage(l))),
+          if (model.stale) Text(l.addressStale),
+          if (model.pending != null) ...[
+            Text(model.retryExpired ? l.addressExpired : l.addressPending),
+            if (!model.retryExpired)
+              SbButton(
+                  label: l.customersRetrySaved,
+                  onPressed:
+                      model.busy ? null : onRetrySaved ?? model.retryPending),
+            if (model.retryExpired && model.ready && !model.stale)
+              SbButton(
+                  label: l.addressDismiss,
+                  onPressed: model.busy
+                      ? null
+                      : () async {
+                          if (await addressConfirm(context, l.addressDismiss,
+                                  l.addressExpired) &&
+                              context.mounted) {
+                            await model.dismissExpired();
+                          }
+                        }),
+          ],
+        ]);
   }
 }
 
@@ -70,11 +73,11 @@ class AddressesPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final model = ref.watch(addressesProvider), l = context.l10n;
     return Scaffold(
-        appBar: AppBar(title: Text(l.addressTitle)),
+        appBar: SbAppBar(title: Text(l.addressTitle)),
         body: SafeArea(
             child: RefreshIndicator(
                 onRefresh: model.load,
-                child: ListView(
+                child: SbListView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(16),
                     children: [
@@ -111,6 +114,7 @@ class AddressCard extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 8,
                 children: [
                   Semantics(
                       header: true,

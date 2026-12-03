@@ -31,7 +31,7 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
     ref.listen(
         favoritesProvider.select((m) => m.revision), (_, __) => m.load());
     return Scaffold(
-        appBar: AppBar(
+        appBar: SbAppBar(
             title: Text(
                 widget.favorites ? l.discoveryFavorites : l.discoveryVendors),
             actions: [
@@ -46,7 +46,7 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
         body: SafeArea(
             child: RefreshIndicator(
                 onRefresh: m.load,
-                child: ListView(
+                child: SbListView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(16),
                     children: [
@@ -98,6 +98,7 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
                                   child: Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.stretch,
+                                      spacing: 8,
                                       children: [
                                         Semantics(
                                             header: true,

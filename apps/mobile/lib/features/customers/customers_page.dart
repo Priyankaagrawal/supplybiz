@@ -36,19 +36,24 @@ class CustomerFeedback extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (model.busy) const SbSkeleton(lines: 2),
-      if (model.failure != null)
-        Semantics(
-            liveRegion: true, child: Text(customerFailure(l, model.failure!))),
-      if (model.cached) Text(l.customersOffline),
-      if (model.pending != null) ...[
-        Text(l.customersPending),
-        SbButton(
-            label: l.customersRetrySaved,
-            onPressed: model.busy ? null : onRetrySaved ?? model.retryPending),
-      ],
-    ]);
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          if (model.busy) const SbSkeleton(lines: 2),
+          if (model.failure != null)
+            Semantics(
+                liveRegion: true,
+                child: Text(customerFailure(l, model.failure!))),
+          if (model.cached) Text(l.customersOffline),
+          if (model.pending != null) ...[
+            Text(l.customersPending),
+            SbButton(
+                label: l.customersRetrySaved,
+                onPressed:
+                    model.busy ? null : onRetrySaved ?? model.retryPending),
+          ],
+        ]);
   }
 }
 
@@ -59,7 +64,7 @@ class CustomersPage extends ConsumerWidget {
     final model = ref.watch(customersProvider), l = context.l10n;
     final visible = model.visible;
     return Scaffold(
-        appBar: AppBar(title: Text(l.navCustomers)),
+        appBar: SbAppBar(title: Text(l.navCustomers)),
         body: SafeArea(
           child: RefreshIndicator(
               onRefresh: model.load,
@@ -71,7 +76,7 @@ class CustomersPage extends ConsumerWidget {
                     }
                     return false;
                   },
-                  child: ListView(
+                  child: SbListView(
                       padding: const EdgeInsets.all(16),
                       physics: const AlwaysScrollableScrollPhysics(),
                       children: [
@@ -136,6 +141,7 @@ class CustomersPage extends ConsumerWidget {
                                   child: Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.stretch,
+                                      spacing: 8,
                                       children: [
                                         Semantics(
                                             header: true,
@@ -175,9 +181,9 @@ class CustomerDetailPage extends ConsumerWidget {
         l = context.l10n,
         customer = model.find(id);
     return Scaffold(
-        appBar: AppBar(title: Text(l.customersDetail)),
+        appBar: SbAppBar(title: Text(l.customersDetail)),
         body: SafeArea(
-            child: ListView(padding: const EdgeInsets.all(16), children: [
+            child: SbListView(padding: const EdgeInsets.all(16), children: [
           CustomerFeedback(model: model),
           if (model.failure != null)
             SbButton(

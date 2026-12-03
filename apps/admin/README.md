@@ -1,6 +1,6 @@
 # Admin — T-150 handoff
 
-T-186 (2026-12-02): mockup presentation refresh is READY_FOR_VERIFY. Shared Tailwind coral/cream/navy styles cover forms, tables, focus and responsive workspace navigation while retaining permission checks, form actions and BFF behavior. Final typecheck/lint/production build, seven focused security checks and production login/CSS/protected-route smoke pass. See [coverage, exact commands, adaptations and manual checks](../../docs/05-ai-development/T186_DESIGN_REFRESH.md). Authenticated browser visual/functional acceptance remains pending.
+T-186 (2026-12-02 visual correction): mockup composition now includes a persistent navy permission-filtered sidebar, white toolbar, split coral sign-in layout, locally bundled Manrope, four-column pastel metrics and native management/KYC tables. Identity is server-owned and request-scoped; existing CSRF/BFF forms and business authorization remain intact. Typecheck/lint/production build, 9 focused checks and desktop/390px/restricted-navigation browser smoke with synthetic API data pass. See [coverage, previews, commands and manual checks](../../docs/05-ai-development/T186_DESIGN_REFRESH.md). Real browser/API/DB/manual PASS remains pending.
 
 T-173 (2026-11-27): reject FTP/WebSocket admin origins while preserving HTTPS/local HTTP, strict cookies and session-bound CSRF. Seven focused admin cases and typecheck/lint/production build pass. See [security findings and manual checks](../../docs/07-testing/T173_SECURITY_REVIEW.md) for dependency advisories and pending release verification.
 

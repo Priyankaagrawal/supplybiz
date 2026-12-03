@@ -3,6 +3,12 @@ import 'package:flutter/services.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 Future<void> loadTestLocalizations() async {
+  final manrope = FontLoader('packages/ui_kit/Manrope');
+  for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
+    manrope.addFont(
+        rootBundle.load('packages/ui_kit/assets/fonts/Manrope-$weight.ttf'));
+  }
+  await manrope.load();
   final icons = FontLoader('MaterialIcons')
     ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
   await icons.load();

@@ -37,9 +37,9 @@ class _NewOrderPageState extends ConsumerState<NewOrderPage> {
         .toList();
     return Scaffold(
         appBar:
-            AppBar(title: Text(l.checkoutNew), actions: const [CartButton()]),
+            SbAppBar(title: Text(l.checkoutNew), actions: const [CartButton()]),
         body: SafeArea(
-            child: ListView(padding: const EdgeInsets.all(16), children: [
+            child: SbListView(padding: const EdgeInsets.all(16), children: [
           Text(l.checkoutOneTime),
           SbButton(
               label: l.customerSubPlans,
@@ -72,6 +72,7 @@ class _NewOrderPageState extends ConsumerState<NewOrderPage> {
                     padding: const EdgeInsets.all(12),
                     child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 8,
                         children: [
                           Text(p.name),
                           Text(formatInr(p.sellingPricePaise)),

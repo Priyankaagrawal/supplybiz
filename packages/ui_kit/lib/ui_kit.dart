@@ -12,3 +12,4 @@ export 'src/components/sb_upload_field.dart';
 export 'src/components/sb_chart.dart';
 export 'src/components/sb_filters.dart';
 export 'src/components/sb_navigation.dart';
+export 'src/components/sb_screen.dart';
