@@ -97,9 +97,13 @@ class _PlansState extends ConsumerState<PlansPage> with WidgetsBindingObserver {
                       for (final message in failures)
                         Semantics(liveRegion: true, child: Text(message)),
                       if (m.cacheUnavailable) Text(l.plansCacheUnavailable),
-                      SbButton(
-                          label: l.authRetry,
-                          onPressed: m.busy ? null : m.load),
+                      if (!m.busy &&
+                          (failures.isNotEmpty ||
+                              m.currentStale ||
+                              m.catalogStale))
+                        SbButton(
+                            label: l.authRetry,
+                            onPressed: m.busy ? null : m.load),
                       Text(l.plansSupport),
                       Text(l.plansNoTrial),
                       Text(l.plansCurrent,

@@ -299,6 +299,11 @@ void main() {
     await tester.tap(find.widgetWithText(SbButton, 'Save'));
     await tester.pumpAndSettle();
     expect(f.writes, isEmpty);
+    tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position
+        .jumpTo(0);
+    await tester.pumpAndSettle();
     expect(find.textContaining('Check the required selection'), findsWidgets);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());

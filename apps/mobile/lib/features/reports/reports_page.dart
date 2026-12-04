@@ -80,9 +80,10 @@ class _ReportsState extends ConsumerState<ReportsPage> {
                             child: Text(m.failure!.toMessage(l))),
                       if (m.stale && s != null) Text(l.reportsOffline),
                       if (m.cacheUnavailable) Text(l.dashCacheUnavailable),
-                      SbButton(
-                          label: l.authRetry,
-                          onPressed: disabled ? null : m.load),
+                      if (!disabled && (m.failure != null || m.stale))
+                        SbButton(
+                            label: l.authRetry,
+                            onPressed: disabled ? null : m.load),
                       Text(l.reportsRangeHelp),
                       Wrap(spacing: 8, runSpacing: 8, children: [
                         SbButton(

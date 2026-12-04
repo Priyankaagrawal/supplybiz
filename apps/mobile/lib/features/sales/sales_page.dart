@@ -118,7 +118,13 @@ class _SalesState extends ConsumerState<SalesPage> with WidgetsBindingObserver {
           if (m.busy) const SbSkeleton(lines: 2),
           if (error != null) Semantics(liveRegion: true, child: Text(error)),
           if (m.stale) Text(l.salesCached),
-          SbButton(label: l.authRetry, onPressed: m.busy ? null : m.load),
+          if (!m.busy)
+            SbButton(
+                label: m.failure != null || m.stale
+                    ? l.authRetry
+                    : l.notificationsRefresh,
+                variant: SbButtonVariant.secondary,
+                onPressed: m.load),
           if (receipt != null) ...[
             Text(l.salesConfirmed(receipt.saleNo)),
             SbButton(label: l.salesReceipt, onPressed: () => _receipt(receipt))

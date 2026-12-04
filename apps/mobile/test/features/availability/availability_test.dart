@@ -343,7 +343,10 @@ void main() {
             .widget<SbButton>(find.widgetWithText(SbButton, 'Pause deliveries'))
             .onPressed,
         isNotNull);
-    await reveal(tester, find.widgetWithText(SbButton, 'Delete holiday').first);
+    await reveal(tester, find.text('2026-11-18'));
+    await tester
+        .ensureVisible(find.widgetWithText(SbButton, 'Delete holiday').first);
+    await tester.pumpAndSettle();
     expect(
         tester
             .widget<SbButton>(

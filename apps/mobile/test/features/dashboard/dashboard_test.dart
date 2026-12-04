@@ -309,6 +309,7 @@ void main() {
     await t.pumpWidget(app(m, scale: 2));
     await settle(t, m);
     expect(find.text('Synthetic dashboard shop'), findsOneWidget);
+    expect(find.text('Retry'), findsNothing);
     await reveal(t, find.text('Orders for date'));
     expect(find.text('Orders for date'), findsOneWidget);
     await reveal(t, find.text('Lifetime recorded sales'));
@@ -338,6 +339,7 @@ void main() {
     expect(find.textContaining('Last updated Nov 19, 2026 07:00 IST'),
         findsOneWidget);
     expect(find.textContaining('Showing saved dashboard'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
     await reveal(t, find.textContaining('Your plan has expired'));
     expect(find.textContaining('Your plan has expired'), findsOneWidget);
     expect(find.textContaining('Buy'), findsNothing);

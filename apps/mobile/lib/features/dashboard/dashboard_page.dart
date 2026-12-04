@@ -297,7 +297,8 @@ class DashboardFeedback extends StatelessWidget {
             Text(l.dashUpdated(dashboardUpdated(m.metrics!.serverTime))),
           if (m.stale && m.metrics != null) Text(l.dashOffline),
           if (m.cacheUnavailable) Text(l.dashCacheUnavailable),
-          SbButton(label: l.authRetry, onPressed: m.busy ? null : m.load),
+          if (!m.busy && (m.failure != null || m.stale))
+            SbButton(label: l.authRetry, onPressed: m.load),
         ]);
   }
 }

@@ -114,10 +114,11 @@ class _CustomerSubscriptionsState
                     padding: const EdgeInsets.all(16),
                     children: [
                       CustomerSubscriptionFeedback(m),
-                      SbButton(
-                          label: l.authRetry,
-                          onPressed:
-                              m.busy ? null : () => m.load(id: widget.id)),
+                      if (!m.busy && (m.failure != null || m.stale))
+                        SbButton(
+                            label: l.authRetry,
+                            onPressed:
+                                m.busy ? null : () => m.load(id: widget.id)),
                       if (widget.id == null) ...[
                         SbButton(
                             label: l.customerSubPlans,
@@ -355,14 +356,18 @@ class _PlansState extends ConsumerState<CustomerSubscriptionPlansPage> {
         body: SafeArea(
             child: SbListView(padding: const EdgeInsets.all(16), children: [
           CustomerSubscriptionFeedback(m),
-          SbButton(
-              label: l.authRetry,
-              onPressed: m.busy
-                  ? null
-                  : () async {
-                      await m.load();
-                      await m.prepare(widget.vendorId);
-                    }),
+          if (!m.busy)
+            SbButton(
+                variant: SbButtonVariant.secondary,
+                label: m.failure != null || m.stale
+                    ? l.authRetry
+                    : l.notificationsRefresh,
+                onPressed: m.busy
+                    ? null
+                    : () async {
+                        await m.load();
+                        await m.prepare(widget.vendorId);
+                      }),
           SbButton(
               label: l.customerSubAddress,
               onPressed: () async {

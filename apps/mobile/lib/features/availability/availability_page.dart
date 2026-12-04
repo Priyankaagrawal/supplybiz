@@ -74,9 +74,10 @@ class _AvailabilityState extends ConsumerState<AvailabilityPage>
                             child: Text(m.cancelledOrders == null
                                 ? l.availabilitySaved
                                 : l.availabilityCancelled(m.cancelledOrders!))),
-                      SbButton(
-                          label: l.authRetry,
-                          onPressed: m.busy ? null : m.load),
+                      if (!m.busy && (m.failure != null || m.stale))
+                        SbButton(
+                            label: l.authRetry,
+                            onPressed: m.busy ? null : m.load),
                       if (s != null) ...[
                         Text(l.availabilityBusinessDate(
                             subscriptionDate(s.businessDate))),

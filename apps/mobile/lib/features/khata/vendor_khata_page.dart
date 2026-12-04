@@ -98,10 +98,11 @@ class _VendorKhataState extends ConsumerState<VendorKhataPage>
                             label: l.subRetry,
                             onPressed: m.busy ? null : m.retry)
                       ],
-                      SbButton(
-                          label: l.authRetry,
-                          onPressed:
-                              m.busy ? null : () => m.load(id: widget.id)),
+                      if (!m.busy && (m.failure != null || m.stale))
+                        SbButton(
+                            label: l.authRetry,
+                            onPressed:
+                                m.busy ? null : () => m.load(id: widget.id)),
                       if (m.summary != null) ...[
                         SbHeroMetric(
                             label: l.khataReceivable,

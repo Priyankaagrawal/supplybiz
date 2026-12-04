@@ -150,15 +150,17 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                       if (failure?.code == 'RATE_LIMITED' && wait > 0)
                         Text(l10n.authResendWait(wait + 1)),
                       if (!state.ready) ...[
-                        const LinearProgressIndicator(),
-                        SbButton(
-                            label: l10n.authRetry,
-                            loading: state.busy,
-                            onPressed: controller.restore),
-                        SbButton(
-                            label: l10n.authLogout,
-                            onPressed: state.busy ? null : controller.clear,
-                            variant: SbButtonVariant.secondary),
+                        if (state.busy || failure == null)
+                          const LinearProgressIndicator(),
+                        if (!state.busy && failure != null) ...[
+                          SbButton(
+                              label: l10n.authRetry,
+                              onPressed: controller.restore),
+                          SbButton(
+                              label: l10n.authLogout,
+                              onPressed: controller.clear,
+                              variant: SbButtonVariant.secondary),
+                        ],
                       ] else if (state.user != null || role) ...[
                         if (state.user != null)
                           SbButton(

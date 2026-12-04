@@ -85,8 +85,10 @@ class _CustomerKhataState extends ConsumerState<CustomerKhataPage>
                       SbButton(
                           label: l.subRetry, onPressed: m.busy ? null : m.retry)
                     ],
-                    SbButton(
-                        label: l.authRetry, onPressed: m.busy ? null : m.load),
+                    if (!m.busy && (m.failure != null || m.stale))
+                      SbButton(
+                          label: l.authRetry,
+                          onPressed: m.busy ? null : m.load),
                     if (m.summary != null && widget.scope == 'home') ...[
                       Text(
                           '${l.khataReceivable}: ${money(m.summary!.totalReceivablePaise)}'),

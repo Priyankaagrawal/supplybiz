@@ -64,9 +64,10 @@ class _HelpState extends ConsumerState<HelpPage> {
                             .toIso8601String()
                             .replaceFirst('T', ' ')
                             .substring(0, 16))),
-                      SbButton(
-                          label: l.authRetry,
-                          onPressed: m.busy ? null : m.load),
+                      if (!m.busy && (m.failure != null || m.stale))
+                        SbButton(
+                            label: l.authRetry,
+                            onPressed: m.busy ? null : m.load),
                       Text(l.helpTopics,
                           style: Theme.of(context).textTheme.titleLarge),
                       Wrap(

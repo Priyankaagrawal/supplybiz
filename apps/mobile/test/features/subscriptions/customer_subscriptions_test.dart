@@ -206,12 +206,18 @@ void main() {
     });
     await tester.pumpAndSettle();
     expect(m.failure, isNull);
+    await reveal(tester, find.widgetWithText(SbButton, 'Continue'));
     expect(
         tester
             .widget<SbButton>(find.widgetWithText(SbButton, 'Continue'))
             .onPressed,
         isNull);
     expect(find.text('Most popular'), findsNothing);
+    tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position
+        .jumpTo(0);
+    await tester.pumpAndSettle();
     await reveal(tester, find.byType(RadioListTile<String>).first);
     await tester.tap(find.byType(RadioListTile<String>).first);
     await tester.pumpAndSettle();

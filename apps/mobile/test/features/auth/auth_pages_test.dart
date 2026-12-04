@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -32,6 +34,40 @@ void main() {
     await tester.tap(find.text(text).last);
     await tester.pumpAndSettle();
   }
+
+  testWidgets('TC-013 startup only offers recovery after loading fails',
+      (tester) async {
+    final storage = DelayedAuthStorage();
+    await tester.pumpWidget(ProviderScope(
+        overrides: [
+          authConfigProvider.overrideWithValue(testAuthConfig),
+          authStorageProvider.overrideWithValue(storage),
+          authAdapterProvider.overrideWithValue(AuthFixture())
+        ],
+        child: const SupplyBizApp(
+            environment: AppEnvironment.dev, enableAuth: true)));
+    await tester.pump();
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(find.text('Retry'), findsNothing);
+    expect(find.text('Logout'), findsNothing);
+
+    storage.gate.completeError(Exception('Synthetic initialization failure'));
+    await tester.pumpAndSettle();
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('Logout'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+
+    storage.gate = Completer<void>();
+    await tester.tap(find.text('Retry'));
+    await tester.pump();
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(find.text('Retry'), findsNothing);
+    expect(find.text('Logout'), findsNothing);
+    storage.gate.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Sign in'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets(
       'TC-001/013 login needs valid mobile and consent; change number retains input',
@@ -113,4 +149,10 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     semantics.dispose();
   });
+}
+
+class DelayedAuthStorage extends MemoryAuthStorage {
+  Completer<void> gate = Completer<void>();
+  @override
+  Future<void> initialize() => gate.future;
 }

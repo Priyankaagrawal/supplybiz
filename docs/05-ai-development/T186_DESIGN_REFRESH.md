@@ -2,6 +2,18 @@
 
 Requested 2026-12-02. Task acceptance/status remains in TASKS; manual visual and functional acceptance is pending for all three roles.
 
+## Recovery controls correction - 2026-12-03
+
+Startup now shows progress while the session is loading. Retry and Logout appear only after session restoration fails, and disappear during a retry. Dashboard, availability, help, plans, reports, Khata and customer subscription lists show recovery controls for failed/stale reads rather than successful reads. Pull-to-refresh remains available. Quick Sale, legal content and customer subscription choices retain an explicit secondary Refresh action for successful reads and Retry for recovery. Existing pending-write retries keep the same request/key and callbacks.
+
+The vendor subscription form now keeps its finite set of fields mounted in one scrolling column, so required fields are validated even after scrolling to Save at 200% text size. No API, authorization, entitlement, pricing or subscription state rule changes. Existing tests scroll to lazy controls before inspecting them; their validation, sale receipt and permission assertions remain intact.
+
+Validation: 118 focused cases pass across auth, dashboard, profile, sales, subscriptions, plans, reports, Khata, help and availability (`apps/mobile/build/t186-recovery-controls-tests.log`). This includes delayed startup, failed startup, retry/loading and recovered sign-in states, healthy/offline dashboard controls and 200% subscription validation. Mobile analysis and diff whitespace checks pass. Android tunnel APK build evidence: `apps/mobile/build/t186-recovery-apk.log`. Manual Android verification remains pending; T-186 stays READY_FOR_VERIFY in the existing Day 12/G5 roadmap slot.
+
+Vendor guidance: Customers > Add customer; Customers > Subscriptions > Create subscription. Subscription creation requires an eligible plan (STANDARD or higher), active customer/product and configured delivery slots. Dashboard Quick Sale > Customer Sale records an immediate sale for a selected customer. A vendor-created one-time scheduled delivery order is not currently implemented; Quick Sale is a separate existing flow.
+
+The updated Android ARM64 dev APK built successfully (56.8s Gradle build); its compiled kernel was checked for the supplied Cloudflare API URL. Install `apps/mobile/build/app/outputs/flutter-apk/app-dev-debug.apk` over Supply Biz Dev. Keep API/database/tunnel running. No APK install, real account journey or native TalkBack PASS is claimed by the automated run.
+
 ## Current mockup font confirmation - 2026-12-03
 
 The latest user reference explicitly confirms **Manrope** for vendor, customer and admin, overriding the intermediate Noto Sans trial below. Manrope 400-800 is active in all three applications. Body text uses 400-500, labels/badges 600-700 and headings 700-800. Compact card titles use 15sp/700; large screen headings use 21sp/800. Browser body text matches the mockup's 14px/1.5 sizing. The body is not globally bold.

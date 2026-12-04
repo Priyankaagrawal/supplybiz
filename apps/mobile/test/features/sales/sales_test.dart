@@ -316,6 +316,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(f.commits, 1);
     expect(find.widgetWithText(SbButton, 'Complete Sale'), findsNothing);
+    tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position
+        .jumpTo(0);
+    await tester.pumpAndSettle();
     expect(find.text('Sale confirmed: SALE1'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());

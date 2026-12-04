@@ -333,7 +333,13 @@ class _LegalState extends ConsumerState<ProfileLegalPage> {
           if (m.busy) const SbSkeleton(lines: 3),
           if (m.failure != null) Text(l.profileLegalUnavailable),
           if (m.stale && v != null) Text(l.profileLegalStale),
-          SbButton(label: l.authRetry, onPressed: m.busy ? null : m.load),
+          if (!m.busy)
+            SbButton(
+                label: m.failure != null || m.stale
+                    ? l.authRetry
+                    : l.notificationsRefresh,
+                variant: SbButtonVariant.secondary,
+                onPressed: m.load),
           if (v != null) ...[
             Text(v.title, style: Theme.of(context).textTheme.titleLarge),
             Text(l.profileLegalVersion(v.version)),
