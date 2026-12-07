@@ -102,7 +102,7 @@ class _CustomerSubscriptionsState
     if (month.text.isEmpty && m.businessDate != null) {
       month.text = subscriptionDate(m.businessDate!).substring(0, 7);
     }
-    return Scaffold(
+    return SbScaffold(
         appBar: SbAppBar(
             title: Text(
                 widget.id == null ? l.customerSubMine : l.routeSubscription)),
@@ -351,7 +351,7 @@ class _PlansState extends ConsumerState<CustomerSubscriptionPlansPage> {
         await m.prepare(widget.vendorId);
       });
     }
-    return Scaffold(
+    return SbScaffold(
         appBar: SbAppBar(title: Text(l.customerSubPlans)),
         body: SafeArea(
             child: SbListView(padding: const EdgeInsets.all(16), children: [
@@ -499,7 +499,7 @@ class _EditorState extends ConsumerState<CustomerSubscriptionEditor> {
             ? subscriptionEstimate(
                 BigInt.parse(plan.dailyAmountPaise), quantity, days, s, e, s)
             : null;
-    return Scaffold(
+    return SbScaffold(
         appBar:
             SbAppBar(title: Text(r == null ? l.subCreate : l.customersEdit)),
         body: SafeArea(

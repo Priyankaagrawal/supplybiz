@@ -75,7 +75,7 @@ class _VendorKhataState extends ConsumerState<VendorKhataPage>
       'AMOUNT_EXCEEDS_DUE' => l.khataClaimExceeds,
       _ => m.failure?.toMessage(l)
     };
-    return Scaffold(
+    return SbScaffold(
         appBar: SbAppBar(
             title: Text(widget.paymentsOnly ? l.khataPayments : l.khataTitle)),
         body: SafeArea(

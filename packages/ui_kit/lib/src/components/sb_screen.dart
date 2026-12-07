@@ -2,6 +2,142 @@ import 'package:flutter/material.dart';
 import '../tokens/sb_tokens.dart';
 import 'sb_controls.dart';
 
+/// Common mobile frame and creation-action placement. Feature widgets own state.
+class SbScaffold extends StatelessWidget {
+  const SbScaffold(
+      {this.appBar,
+      this.body,
+      this.backgroundColor,
+      this.bottomNavigationBar,
+      super.key});
+  final PreferredSizeWidget? appBar;
+  final Widget? body;
+  final Color? backgroundColor;
+  final Widget? bottomNavigationBar;
+  @override
+  Widget build(BuildContext context) => Scaffold(
+      backgroundColor: backgroundColor,
+      appBar: appBar,
+      bottomNavigationBar: bottomNavigationBar,
+      body: body == null
+          ? null
+          : Center(
+              child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 760),
+                  child: SizedBox.expand(child: body))));
+}
+
+/// The mobile auth reference's circular illustration and centered introduction.
+class SbEntryHero extends StatelessWidget {
+  const SbEntryHero(
+      {required this.icon,
+      required this.title,
+      required this.subtitle,
+      super.key});
+  final IconData icon;
+  final String title, subtitle;
+  @override
+  Widget build(BuildContext context) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      child: Column(children: [
+        ExcludeSemantics(
+            child: Container(
+                width: 150,
+                height: 150,
+                decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(
+                        colors: [SbColors.peach, SbColors.primaryContainer])),
+                child: Icon(icon, size: 76, color: SbColors.onSurface))),
+        const SizedBox(height: 16),
+        Semantics(
+            header: true,
+            child: Text(title,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.headlineMedium)),
+        const SizedBox(height: 6),
+        Text(subtitle,
+            textAlign: TextAlign.center,
+            style: Theme.of(context)
+                .textTheme
+                .bodyMedium
+                ?.copyWith(color: SbColors.onSurfaceVariant)),
+      ]));
+}
+
+/// A finite form keeps fields mounted while scrolling, preserving validation.
+class SbFormView extends StatelessWidget {
+  const SbFormView(
+      {required this.children,
+      this.padding = const EdgeInsets.all(18),
+      super.key});
+  final List<Widget> children;
+  final EdgeInsetsGeometry padding;
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+      padding: padding,
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
+          children: children));
+}
+
+/// Mockup metric pairs expand to a single column at large text sizes.
+class SbMetricGrid extends StatelessWidget {
+  const SbMetricGrid({required this.children, super.key});
+  final List<Widget> children;
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        final columns = MediaQuery.textScalerOf(context).scale(14) >= 24
+            ? 1
+            : box.maxWidth >= 700
+                ? 4
+                : 2;
+        return Wrap(spacing: 10, runSpacing: 10, children: [
+          for (final child in children)
+            SizedBox(
+                width: (box.maxWidth - 10 * (columns - 1)) / columns,
+                child: child)
+        ]);
+      });
+}
+
+/// White, compact navigable rows used by both mockups' menus and directories.
+class SbMenuRow extends StatelessWidget {
+  const SbMenuRow(
+      {required this.title,
+      this.subtitle,
+      this.icon = Icons.chevron_right,
+      this.onTap,
+      this.trailing,
+      super.key});
+  final String title;
+  final String? subtitle;
+  final IconData icon;
+  final VoidCallback? onTap;
+  final Widget? trailing;
+  @override
+  Widget build(BuildContext context) => Card(
+      child: ListTile(
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 13, vertical: 5),
+          leading: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                  color: SbColors.peach,
+                  borderRadius: BorderRadius.circular(13)),
+              child: Icon(icon, size: 21, color: SbColors.onSurface)),
+          title: Text(title, style: Theme.of(context).textTheme.titleSmall),
+          subtitle: subtitle == null ? null : Text(subtitle!),
+          trailing: trailing ??
+              (onTap == null
+                  ? null
+                  : const Icon(Icons.chevron_right,
+                      color: SbColors.primaryStrong)),
+          onTap: onTap));
+}
+
 /// Spaced screen content; state widgets and callbacks are owned by the feature.
 class SbListView extends StatelessWidget {
   const SbListView(
@@ -21,37 +157,53 @@ class SbListView extends StatelessWidget {
   final bool? primary;
   final Axis scrollDirection;
   @override
-  Widget build(BuildContext context) => ListView.separated(
-      physics: physics,
-      padding: padding,
-      controller: controller,
-      shrinkWrap: shrinkWrap,
-      primary: primary,
-      scrollDirection: scrollDirection,
-      itemCount: children.length,
-      separatorBuilder: (_, index) =>
-          children[index] is SizedBox || children[index + 1] is SizedBox
-              ? const SizedBox.shrink()
-              : SizedBox(
-                  height: scrollDirection == Axis.vertical ? 12 : 0,
-                  width: scrollDirection == Axis.horizontal ? 12 : 0),
-      itemBuilder: (_, index) => children[index]);
+  Widget build(BuildContext context) =>
+      Form.maybeOf(context) != null && scrollDirection == Axis.vertical
+          ? SingleChildScrollView(
+              controller: controller,
+              physics: physics,
+              padding: padding,
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 12,
+                  children: children))
+          : ListView.separated(
+              physics: physics,
+              padding: padding,
+              controller: controller,
+              shrinkWrap: shrinkWrap,
+              primary: primary,
+              scrollDirection: scrollDirection,
+              itemCount: children.length,
+              separatorBuilder: (_, index) =>
+                  children[index] is SizedBox || children[index + 1] is SizedBox
+                      ? const SizedBox.shrink()
+                      : SizedBox(
+                          height: scrollDirection == Axis.vertical ? 12 : 0,
+                          width: scrollDirection == Axis.horizontal ? 12 : 0),
+              itemBuilder: (_, index) => children[index]);
 }
 
 /// The mockups' rounded coral header, with decorative circles kept out of semantics.
 class SbAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const SbAppBar({required this.title, this.actions, this.leading, super.key});
+  const SbAppBar(
+      {required this.title,
+      this.actions,
+      this.leading,
+      this.height = 80,
+      super.key});
   final Widget title;
   final List<Widget>? actions;
   final Widget? leading;
+  final double height;
   @override
-  Size get preferredSize => const Size.fromHeight(80);
+  Size get preferredSize => Size.fromHeight(height);
   @override
   Widget build(BuildContext context) => AppBar(
         title: title,
         actions: actions,
         leading: leading,
-        toolbarHeight: 80,
+        toolbarHeight: height,
         titleSpacing: 18,
         foregroundColor: SbColors.surface,
         backgroundColor: Colors.transparent,

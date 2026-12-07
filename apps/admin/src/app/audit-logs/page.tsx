@@ -1,3 +1,4 @@
+import { AdminPageHeader } from '../admin-ui';
 // S-A-16 / FR-411: server-rendered, read-only audit viewer.
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -23,7 +24,7 @@ export default async function AuditLogs({ searchParams }: { searchParams: Promis
  const next = new URLSearchParams({ ...(query.action ? { action: query.action } : {}),
    ...(query.actorId ? { actorId: query.actorId } : {}), ...(last ? { beforeId: last.id } : {}) });
  return <><Link className="inline-flex min-h-12 items-center underline" href="/">Admin workspace</Link>
- <h1 className="text-2xl font-semibold">Audit log</h1><p className="my-4">Read-only history, newest first. Personal data and credentials are excluded from snapshots. Unavailable historical values appear as “Not recorded”.</p>
+ <AdminPageHeader title="Audit log" /><p className="my-4">Read-only history, newest first. Personal data and credentials are excluded from snapshots. Unavailable historical values appear as “Not recorded”.</p>
  <form className="my-4 flex flex-wrap items-end gap-3" method="get">
  <label className="flex flex-col">Action<input className="min-h-12 rounded border p-2" name="action" maxLength={64} defaultValue={query.action} placeholder="LOGIN_SUCCEEDED" /></label>
  <label className="flex flex-col">Actor ID<input className="min-h-12 rounded border p-2" name="actorId" defaultValue={query.actorId} /></label>

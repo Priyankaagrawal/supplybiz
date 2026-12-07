@@ -144,7 +144,7 @@ void main() {
                 ],
                 supportedLocales: AppLocalizations.supportedLocales))));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(SbButton,
+    await tester.tap(find.text(
         '${m.location!.address}, ${m.location!.city} · ${m.location!.pincode}'));
     await tester.pumpAndSettle();
     expect(find.byType(CustomerLocationPage), findsOneWidget);

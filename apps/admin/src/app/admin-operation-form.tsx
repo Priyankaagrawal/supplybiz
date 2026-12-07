@@ -18,8 +18,8 @@ export default function AdminOperationForm({children,report=false}:{children:Rea
   } catch {setMessage('Connection unavailable. Keep this page open and retry the same frozen request.');}
   finally {setBusy(false);}
  }
- return <form onSubmit={e=>{void submit(e);}} className="my-4 grid gap-3 rounded border bg-white p-4">
-  <fieldset disabled={locked} className="grid min-w-0 gap-3">{children}</fieldset>
+ return <form onSubmit={e=>{void submit(e);}} className="my-4 grid gap-4 rounded-[20px] bg-white p-[18px] shadow-sm">
+  <fieldset disabled={locked} className="grid min-w-0 gap-4 sm:grid-cols-2 [&>p]:col-span-full">{children}</fieldset>
   <p role="status" aria-live="polite">{message}</p>
   <button disabled={busy||!retry} className="min-h-12 rounded bg-brand-strong px-6 text-white disabled:opacity-50">{busy?'Processing...':locked?'Retry same request':report?'Download CSV':'Save account'}</button>
   {locked&&<a className="inline-flex min-h-12 items-center underline" href={report?'/reports':'/admins'}>Reload and review before starting a different request</a>}

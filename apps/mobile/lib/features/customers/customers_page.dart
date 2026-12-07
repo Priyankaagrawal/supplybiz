@@ -63,8 +63,23 @@ class CustomersPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final model = ref.watch(customersProvider), l = context.l10n;
     final visible = model.visible;
-    return Scaffold(
-        appBar: SbAppBar(title: Text(l.navCustomers)),
+    return SbScaffold(
+        appBar: SbAppBar(title: Text(l.navCustomers), actions: [
+          SbIconButton(
+              icon: Icons.event_repeat,
+              semanticLabel: l.subTitle,
+              onPressed: () => context.push('/vendor/subscriptions'))
+        ]),
+        bottomNavigationBar: SafeArea(
+            top: false,
+            child: Padding(
+                padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
+                child: SbButton(
+                    label: l.customersAdd,
+                    onPressed: model.canEdit
+                        ? () =>
+                            const VendorCustomerNewRoute().push<void>(context)
+                        : null))),
         body: SafeArea(
           child: RefreshIndicator(
               onRefresh: model.load,
@@ -81,10 +96,6 @@ class CustomersPage extends ConsumerWidget {
                       physics: const AlwaysScrollableScrollPhysics(),
                       children: [
                         CustomerFeedback(model: model),
-                        SbButton(
-                            label: l.subTitle,
-                            onPressed: () =>
-                                context.push('/vendor/subscriptions')),
                         if (model.failure != null)
                           SbButton(
                               label: l.authRetry,
@@ -121,12 +132,6 @@ class CustomersPage extends ConsumerWidget {
                               }
                             }),
                         const SizedBox(height: 12),
-                        SbButton(
-                            label: l.customersAdd,
-                            onPressed: model.canEdit
-                                ? () => const VendorCustomerNewRoute()
-                                    .push<void>(context)
-                                : null),
                         if (!model.ready &&
                             !model.busy &&
                             model.failure == null)
@@ -134,36 +139,69 @@ class CustomersPage extends ConsumerWidget {
                         if (model.ready && visible.isEmpty)
                           SbEmpty(message: l.customersEmpty),
                         for (final customer in visible)
-                          Card(
-                              key: ValueKey(customer.id),
-                              child: Padding(
-                                  padding: const EdgeInsets.all(16),
-                                  child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.stretch,
-                                      spacing: 8,
-                                      children: [
+                          SbPanel(key: ValueKey(customer.id), children: [
+                            Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  CircleAvatar(
+                                      backgroundColor: SbColors.peach,
+                                      foregroundColor: SbColors.primaryStrong,
+                                      child: Text(customer.name.isEmpty
+                                          ? '?'
+                                          : customer.name
+                                              .substring(0, 1)
+                                              .toUpperCase())),
+                                  const SizedBox(width: 11),
+                                  Expanded(
+                                      child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          spacing: 4,
+                                          children: [
                                         Semantics(
                                             header: true,
                                             child: Text(customer.name,
                                                 style: Theme.of(context)
                                                     .textTheme
-                                                    .titleLarge)),
-                                        Text(customer.mobile),
+                                                    .titleMedium)),
+                                        Text(customer.mobile,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodySmall),
                                         if (customer.address.isNotEmpty)
-                                          Text(customer.address),
-                                        Text(customerFilter(
-                                            l, customer.status.value)),
-                                        Text(customer.userId == null
-                                            ? l.customersOfflineAccount
-                                            : l.customersLinked),
-                                        SbButton(
-                                            label: l.customersView,
-                                            variant: SbButtonVariant.secondary,
-                                            onPressed: () =>
-                                                VendorCustomerRoute(customer.id)
-                                                    .push<void>(context)),
-                                      ]))),
+                                          Text(customer.address,
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodySmall),
+                                      ])),
+                                ]),
+                            Wrap(
+                                spacing: 8,
+                                runSpacing: 6,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  SbStatusPill(
+                                      label: customerFilter(
+                                          l, customer.status.value),
+                                      status: customer.status.value),
+                                  Text(
+                                      customer.userId == null
+                                          ? l.customersOfflineAccount
+                                          : l.customersLinked,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall),
+                                ]),
+                            Align(
+                                alignment: AlignmentDirectional.centerEnd,
+                                child: SbButton(
+                                    label: l.customersView,
+                                    size: SbButtonSize.medium,
+                                    variant: SbButtonVariant.secondary,
+                                    onPressed: () =>
+                                        VendorCustomerRoute(customer.id)
+                                            .push<void>(context))),
+                          ]),
                         if (visible.length < model.filtered.length)
                           SbButton(
                               label: l.customersMore, onPressed: model.more),
@@ -180,7 +218,7 @@ class CustomerDetailPage extends ConsumerWidget {
     final model = ref.watch(customersProvider),
         l = context.l10n,
         customer = model.find(id);
-    return Scaffold(
+    return SbScaffold(
         appBar: SbAppBar(title: Text(l.customersDetail)),
         body: SafeArea(
             child: SbListView(padding: const EdgeInsets.all(16), children: [

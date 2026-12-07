@@ -72,7 +72,7 @@ class AddressesPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final model = ref.watch(addressesProvider), l = context.l10n;
-    return Scaffold(
+    return SbScaffold(
         appBar: SbAppBar(title: Text(l.addressTitle)),
         body: SafeArea(
             child: RefreshIndicator(

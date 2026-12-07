@@ -1124,6 +1124,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'Supply Biz';
 
   @override
+  String get authWelcomeTitle => 'Welcome back';
+
+  @override
+  String get authWelcomeSubtitle => 'Log in with your mobile number';
+
+  @override
+  String get authVerifyTitle => 'Verify your number';
+
+  @override
+  String get authVerifySubtitle =>
+      'Enter the 6-digit code sent to your mobile number';
+
+  @override
+  String get authLegalDetails => 'Terms, privacy and consent';
+
+  @override
   String get developmentEnvironment => 'Development environment';
 
   @override

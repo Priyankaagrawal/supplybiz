@@ -35,7 +35,7 @@ class CheckoutPage extends ConsumerWidget {
         cart = ref.watch(cartProvider),
         l = context.l10n;
     final completed = m.result;
-    return Scaffold(
+    return SbScaffold(
         appBar: SbAppBar(title: Text(l.checkoutTitle)),
         body: SafeArea(
             child: SbListView(padding: const EdgeInsets.all(16), children: [

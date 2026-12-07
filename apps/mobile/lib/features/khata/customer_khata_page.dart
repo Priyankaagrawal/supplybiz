@@ -63,7 +63,7 @@ class _CustomerKhataState extends ConsumerState<CustomerKhataPage>
       'AMOUNT_EXCEEDS_DUE' => l.khataClaimExceeds,
       _ => m.failure?.toMessage(l)
     };
-    return Scaffold(
+    return SbScaffold(
       appBar: SbAppBar(title: Text(l.khataTitle)),
       body: SafeArea(
           child: RefreshIndicator(
@@ -191,7 +191,8 @@ class _CustomerKhataState extends ConsumerState<CustomerKhataPage>
                         Text(
                             '${l.customerSubOpening}: ${money(m.entries!.openingDuePaise)}'),
                         Text(
-                            '${l.customerSubClosing}: ${money(m.entries!.closingDuePaise)}'),
+                            '${l.customerSubClosing}: ${money(m.entries!.closingDuePaise)}',
+                            style: Theme.of(context).textTheme.titleMedium),
                         Text(
                             '${l.customerKhataMonthTotal}: ${money(m.entries!.monthDebitPaise)}'),
                         Text(

@@ -87,7 +87,17 @@ void main() {
     await tester.pump();
     await tap(tester, 'Continue with WhatsApp');
     expect(find.text('Verify mobile number'), findsOneWidget);
-    expect(find.text('Resend in 30s'), findsOneWidget);
+    // Rendering can consume part of the real-time cooldown. It must remain
+    // within the existing 30-second window and must still prevent resending.
+    final resend =
+        find.textContaining(RegExp(r'^Resend in (?:[1-9]|[12]\d|30)s$'));
+    expect(resend, findsOneWidget);
+    expect(
+        tester
+            .widget<OutlinedButton>(find.ancestor(
+                of: resend, matching: find.byType(OutlinedButton)))
+            .onPressed,
+        isNull);
     await tap(tester, 'Change number');
     expect(
         tester.widget<TextField>(find.byType(TextField).first).controller!.text,

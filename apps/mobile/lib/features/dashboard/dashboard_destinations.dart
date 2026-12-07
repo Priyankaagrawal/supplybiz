@@ -29,7 +29,7 @@ class _DashboardListState extends ConsumerState<DashboardListPage> {
         if (model is CustomersController) model.query('', 'ACTIVE');
         if (mounted) setState(() => initialized = model);
       });
-      return const Scaffold(body: SafeArea(child: SbSkeleton()));
+      return const SbScaffold(body: SafeArea(child: SbSkeleton()));
     }
     return widget.milk
         ? const ProductsPage(activeOnly: true)
@@ -53,7 +53,7 @@ class _DashboardProductNewState extends ConsumerState<DashboardProductNewPage> {
     if (editorOwner == m.owner) {
       return ProductEditor(key: ValueKey(m.owner), owner: m.owner);
     }
-    return Scaffold(
+    return SbScaffold(
         appBar: SbAppBar(title: Text(l.productsAdd)),
         body: SafeArea(
             child: SbListView(padding: const EdgeInsets.all(16), children: [

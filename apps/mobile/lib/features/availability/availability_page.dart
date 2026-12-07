@@ -49,7 +49,7 @@ class _AvailabilityState extends ConsumerState<AvailabilityPage>
       'HOLIDAY_NOT_FUTURE' => l.availabilityFutureOnly,
       _ => m.failure?.toMessage(l)
     };
-    return Scaffold(
+    return SbScaffold(
         appBar: SbAppBar(title: Text(l.availabilityTitle)),
         body: SafeArea(
             child: RefreshIndicator(

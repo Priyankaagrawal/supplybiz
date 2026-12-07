@@ -16,7 +16,7 @@ class ServicesPage extends ConsumerWidget {
     // cancellation on account/role changes and the selected discovery location.
     final model = ref.watch(homeProvider), l = context.l10n;
     final categories = model.home?.categories;
-    return Scaffold(
+    return SbScaffold(
         appBar: SbAppBar(title: Text(l.navServices)),
         body: SafeArea(
             child: RefreshIndicator(

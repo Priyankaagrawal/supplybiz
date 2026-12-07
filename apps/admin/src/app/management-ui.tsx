@@ -1,4 +1,5 @@
 // S-A-05/06/07 / FR-403/404 / T-155. Credentials and data access stay server-side.
+import { AdminPageHeader, AdminPanel, AdminBadge } from './admin-ui';
 import { randomUUID } from 'node:crypto';
 import { cookies } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
@@ -21,21 +22,23 @@ export async function ManagementList({ kind, query }: { kind: Kind; query: Manag
  if (!auth.me) return <p role="alert">Management service unavailable. Reload to try again.</p>;
  if (!auth.permitted) return <p role="alert">You do not have permission to view {kind}.</p>;
  const client = api(auth.token), search = (query.search ?? '').slice(0, 80), offset = pageOffset(query.offset);
- let rows: { id: string; title: string; description: string }[], total: number;
+ let rows: { id: string; title: string; description: string; mobile: string; status: string }[], total: number;
  if (kind === 'vendors') {
   const result = await client.GET('/api/v1/admin/vendors', { params: { query: { search, offset } } }).catch(() => null);
   if (!result?.data) return <p role="alert">Could not load vendors. Reload to try again.</p>;
-  total = result.data.total; rows = result.data.items.map(row => ({ id: row.id, title: row.businessName || 'Business name not set', description: `${row.account.mobile} · ${row.isSuspended ? 'SUSPENDED' : 'NOT SUSPENDED'} · Account ${row.account.status}` }));
+  total = result.data.total; rows = result.data.items.map(row => ({ id: row.id, title: row.businessName || 'Business name not set', mobile: row.account.mobile, status: row.isSuspended ? 'SUSPENDED' : row.account.status, description: `${row.account.mobile} · ${row.isSuspended ? 'SUSPENDED' : 'NOT SUSPENDED'} · Account ${row.account.status}` }));
  } else {
   const result = await client.GET('/api/v1/admin/customers', { params: { query: { search, offset } } }).catch(() => null);
   if (!result?.data) return <p role="alert">Could not load customers. Reload to try again.</p>;
-  total = result.data.total; rows = result.data.items.map(row => ({ id: row.id, title: row.name || 'Name not set', description: `${row.mobile} · ${row.status}` }));
+  total = result.data.total; rows = result.data.items.map(row => ({ id: row.id, title: row.name || 'Name not set', mobile: row.mobile, status: row.status, description: `${row.mobile} · ${row.status}` }));
  }
  const page = (next: number) => `/${kind}?${new URLSearchParams({ search, offset: String(next) })}`;
- return <><Link className="inline-flex min-h-12 items-center underline" href="/">Admin workspace</Link><h1 className="text-2xl font-semibold">{title}</h1>
- <form method="get" action={`/${kind}`} className="my-4 flex flex-wrap gap-3"><label htmlFor="management-search">Search name, mobile or ID</label><input id="management-search" name="search" maxLength={80} defaultValue={search} className="min-h-12 rounded border p-2" /><button className="min-h-12 rounded border px-4">Search</button></form>
- {rows.length === 0 ? <p>No {kind} match this search.</p> : <div className="table-scroll"><table><caption className="sr-only">{title}</caption><thead><tr><th scope="col">Name</th><th scope="col">Account details</th><th scope="col">ID</th></tr></thead><tbody>{rows.map(row => <tr key={row.id}><td><Link className="inline-flex min-h-12 items-center break-words font-bold" href={`/${kind}/${row.id}`}>{row.title}</Link></td><td>{row.description}</td><td className="break-all text-sm text-brand-muted">{row.id}</td></tr>)}</tbody></table></div>}
- <nav aria-label={`${title} pages`} className="my-4 flex gap-6">{offset > 0 && <Link className="inline-flex min-h-12 items-center underline" href={page(Math.max(0, offset - 20))}>Previous</Link>}{offset + 20 < total && <Link className="inline-flex min-h-12 items-center underline" href={page(offset + 20)}>Next</Link>}</nav></>;
+ return <><AdminPageHeader title={title} subtitle={`Manage ${title.toLowerCase()} and review account information.`} actions={<Link href="/">Admin workspace</Link>} />
+ <AdminPanel>
+ <form method="get" action={`/${kind}`} className="mb-4 flex flex-wrap items-end gap-3"><label htmlFor="management-search" className="grid flex-1 gap-1">Search name, mobile or ID<input id="management-search" name="search" maxLength={80} defaultValue={search} className="w-full" /></label><button>Search</button></form>
+ {rows.length === 0 ? <p>No {kind} match this search.</p> : <div className="table-scroll !p-0 !shadow-none"><table><caption className="sr-only">{title}</caption><thead><tr><th scope="col">Name</th><th scope="col">Mobile</th><th scope="col">Status</th><th scope="col">Account details / ID</th><th scope="col">Action</th></tr></thead><tbody>{rows.map(row => <tr key={row.id}><td><Link className="inline-flex min-h-12 items-center font-bold" href={`/${kind}/${row.id}`}>{row.title}</Link></td><td className="whitespace-nowrap">{row.mobile}</td><td><AdminBadge good={row.status === 'ACTIVE'}>{row.status}</AdminBadge></td><td><p>{row.description}</p><small className="break-all text-brand-muted">{row.id}</small></td><td><Link className="inline-flex min-h-12 items-center font-bold" href={`/${kind}/${row.id}`}>View</Link></td></tr>)}</tbody></table></div>}
+ <nav aria-label={`${title} pages`} className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-brand-line pt-3"><span className="text-xs text-brand-muted">{total === 0 ? 0 : offset + 1} to {Math.min(offset + 20, total)} of {total} {kind}</span><div className="flex gap-6">{offset > 0 && <Link className="inline-flex min-h-12 items-center" href={page(Math.max(0, offset - 20))}>Previous</Link>}{offset + 20 < total && <Link className="inline-flex min-h-12 items-center" href={page(offset + 20)}>Next</Link>}</div></nav>
+ </AdminPanel></>;
 }
 function ChangeForm({ kind, id, version, action, token, name, badges }: { kind: Kind; id: string; version: string; action: string; token: string; name: string; badges?: string[] }) {
  const key = randomUUID(), label = action === 'badges' ? 'Save display badges' : `${action[0].toUpperCase()}${action.slice(1)} ${name}`;

@@ -30,7 +30,7 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
     }
     ref.listen(
         favoritesProvider.select((m) => m.revision), (_, __) => m.load());
-    return Scaffold(
+    return SbScaffold(
         appBar: SbAppBar(
             title: Text(
                 widget.favorites ? l.discoveryFavorites : l.discoveryVendors),
@@ -93,39 +93,85 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
                                   : l.homeSearchEmpty),
                         for (final row in m.items)
                           Card(
-                              child: Padding(
-                                  padding: const EdgeInsets.all(16),
-                                  child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.stretch,
-                                      spacing: 8,
-                                      children: [
-                                        Semantics(
-                                            header: true,
-                                            child: Text(row.businessName,
-                                                style: Theme.of(context)
-                                                    .textTheme
-                                                    .titleLarge)),
-                                        Text(l.homeDistance(
-                                            (row.distanceMeters / 1000)
-                                                .toStringAsFixed(1))),
-                                        for (final badge in row.badges)
-                                          Text(badge),
-                                        SbButton(
-                                            label: row.favorite
-                                                ? l.discoveryUnfavorite
-                                                : l.discoveryFavorite,
-                                            variant: SbButtonVariant.secondary,
-                                            onPressed: fav.canEdit && !m.busy
-                                                ? () => fav.set(
-                                                    row.id, !row.favorite)
-                                                : null),
-                                        SbButton(
-                                            label: l.discoveryOpenVendor,
-                                            onPressed: () =>
-                                                CustomerVendorRoute(row.id)
-                                                    .push<void>(context)),
-                                      ]))),
+                              clipBehavior: Clip.antiAlias,
+                              child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    Container(
+                                        height: 84,
+                                        decoration: const BoxDecoration(
+                                            gradient: LinearGradient(colors: [
+                                          SbColors.peach,
+                                          SbColors.primaryContainer
+                                        ])),
+                                        child: const ExcludeSemantics(
+                                            child: Icon(
+                                                Icons.storefront_outlined,
+                                                size: 48,
+                                                color:
+                                                    SbColors.primaryStrong))),
+                                    Padding(
+                                        padding: const EdgeInsets.all(14),
+                                        child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.stretch,
+                                            spacing: 8,
+                                            children: [
+                                              Row(children: [
+                                                Expanded(
+                                                    child: Semantics(
+                                                        header: true,
+                                                        child: Text(
+                                                            row.businessName,
+                                                            style: Theme.of(
+                                                                    context)
+                                                                .textTheme
+                                                                .titleMedium))),
+                                                SbIconButton(
+                                                    icon: row.favorite
+                                                        ? Icons.favorite
+                                                        : Icons.favorite_border,
+                                                    semanticLabel: row.favorite
+                                                        ? l.discoveryUnfavorite
+                                                        : l.discoveryFavorite,
+                                                    onPressed:
+                                                        fav.canEdit && !m.busy
+                                                            ? () => fav.set(
+                                                                row.id,
+                                                                !row.favorite)
+                                                            : null)
+                                              ]),
+                                              Text(
+                                                  l.homeDistance(
+                                                      (row.distanceMeters /
+                                                              1000)
+                                                          .toStringAsFixed(1)),
+                                                  style: Theme.of(context)
+                                                      .textTheme
+                                                      .bodySmall),
+                                              Wrap(
+                                                  spacing: 6,
+                                                  runSpacing: 6,
+                                                  children: [
+                                                    for (final badge
+                                                        in row.badges)
+                                                      Chip(
+                                                          label: Text(badge),
+                                                          visualDensity:
+                                                              VisualDensity
+                                                                  .compact)
+                                                  ]),
+                                              SbButton(
+                                                  label: l.discoveryOpenVendor,
+                                                  variant:
+                                                      SbButtonVariant.secondary,
+                                                  onPressed: () =>
+                                                      CustomerVendorRoute(
+                                                              row.id)
+                                                          .push<void>(context)),
+                                            ])),
+                                  ])),
                         if (m.cursor != null)
                           SbButton(
                               label: l.homeMoreVendors,

@@ -80,7 +80,7 @@ class _DeliveriesPageState extends ConsumerState<DeliveriesPage> {
         if (!widget.queueOnly) await m.load();
       });
     }
-    return Scaffold(
+    return SbScaffold(
         appBar: SbAppBar(
             title: Text(widget.queueOnly ? l.deliveryQueue : l.deliveryTitle)),
         body: SafeArea(

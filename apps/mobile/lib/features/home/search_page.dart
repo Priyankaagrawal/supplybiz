@@ -38,7 +38,7 @@ class _CustomerSearchPageState extends ConsumerState<CustomerSearchPage> {
       final initialQuery = query.text;
       Future.microtask(() => model.search(initialQuery));
     }
-    return Scaffold(
+    return SbScaffold(
         appBar: SbAppBar(title: Text(l.homeSearchTitle)),
         body: SafeArea(
             child: SbListView(padding: const EdgeInsets.all(16), children: [

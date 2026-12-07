@@ -143,7 +143,7 @@ class _DeletionPageState extends ConsumerState<AccountDeletionPage> {
       acknowledged = false;
       Future.microtask(m.load);
     }
-    return Scaffold(
+    return SbScaffold(
         appBar: SbAppBar(title: Text(l.settingsDelete)),
         body: SafeArea(
             child: SbListView(padding: const EdgeInsets.all(16), children: [

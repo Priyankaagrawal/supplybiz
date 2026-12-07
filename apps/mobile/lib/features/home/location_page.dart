@@ -93,7 +93,7 @@ class _HomeLocationFormState extends ConsumerState<HomeLocationForm> {
       'latitude': l.onboardingLatitude,
       'longitude': l.onboardingLongitude
     };
-    return Scaffold(
+    return SbScaffold(
         appBar: SbAppBar(title: Text(l.homeChooseLocation)),
         body: SafeArea(
             child: Form(

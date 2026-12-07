@@ -391,11 +391,11 @@ void main() {
     await tester.tap(find.text('Popular').last);
     await tester.pumpAndSettle();
     expect(list.sort, 'POPULAR');
-    await reveal(tester, find.text('Add to favorites'));
-    await tester.tap(find.text('Add to favorites'));
+    await reveal(tester, find.byTooltip('Add to favorites'));
+    await tester.tap(find.byTooltip('Add to favorites'));
     await tester.pumpAndSettle();
     expect(f.favorite, isTrue);
-    expect(find.text('Remove from favorites'), findsOneWidget);
+    expect(find.byTooltip('Remove from favorites'), findsOneWidget);
     f.offline = true;
     await tester.runAsync(list.load);
     await tester.pumpAndSettle();

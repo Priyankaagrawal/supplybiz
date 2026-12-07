@@ -196,7 +196,7 @@ class _SettingsState extends ConsumerState<VendorSettingsPage> {
       }
     }
 
-    return Scaffold(
+    return SbScaffold(
         appBar: SbAppBar(
             title: Text(section == 'business'
                 ? l.settingsBusiness

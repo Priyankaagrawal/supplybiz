@@ -182,27 +182,43 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   }
 
   Widget attachment(OnboardingController model, String key, String label) =>
-      Wrap(
-          spacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            OutlinedButton.icon(
-                onPressed:
-                    model.busy || model.revisionPending || picking || !secure
-                        ? null
-                        : () => _pick(model, key, label),
-                icon: const Icon(Icons.upload_file),
-                label: Text(pending.containsKey(key)
-                    ? context.l10n.onboardingRetryUpload(label)
-                    : context.l10n.onboardingUpload(label))),
-            if (model.values[key]?.isNotEmpty == true)
-              TextButton.icon(
-                  onPressed: model.busy || picking
-                      ? null
-                      : () => _preview(model, key, label),
-                  icon: const Icon(Icons.visibility_outlined),
-                  label: Text(context.l10n.onboardingView(label))),
-          ]);
+      Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+              color: SbColors.primaryContainer,
+              border: Border.all(
+                  color: SbColors.primary.withValues(alpha: .45), width: 1.5),
+              borderRadius: BorderRadius.circular(18)),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            const ExcludeSemantics(
+                child: Icon(Icons.cloud_upload_outlined,
+                    size: 36, color: SbColors.primaryStrong)),
+            const SizedBox(height: 8),
+            Wrap(
+                spacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  OutlinedButton.icon(
+                      onPressed: model.busy ||
+                              model.revisionPending ||
+                              picking ||
+                              !secure
+                          ? null
+                          : () => _pick(model, key, label),
+                      icon: const Icon(Icons.upload_file),
+                      label: Text(pending.containsKey(key)
+                          ? context.l10n.onboardingRetryUpload(label)
+                          : context.l10n.onboardingUpload(label))),
+                  if (model.values[key]?.isNotEmpty == true)
+                    TextButton.icon(
+                        onPressed: model.busy || picking
+                            ? null
+                            : () => _preview(model, key, label),
+                        icon: const Icon(Icons.visibility_outlined),
+                        label: Text(context.l10n.onboardingView(label))),
+                ]),
+          ]));
   Future<void> _save(OnboardingController model, int step) async {
     if (widget.reverification && step == 3) {
       if (!model.revisionPending && !form.currentState!.validate()) return;
@@ -258,7 +274,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     final l = context.l10n;
     final step = editing ?? model.step;
     final disabled = model.busy || picking || !secure;
-    return Scaffold(
+    return SbScaffold(
         appBar: SbAppBar(title: Text(l.routeOnboarding), actions: [
           IconButton(
               tooltip: l.routeSettings,
@@ -335,12 +351,13 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                                         },
                                         child: Column(children: [
                                           for (final item in model.categories)
-                                            RadioListTile<String>(
-                                                enabled: !disabled,
-                                                title: Text(item.name),
-                                                secondary: const Icon(
-                                                    Icons.store_outlined),
-                                                value: item.id),
+                                            Card(
+                                                child: RadioListTile<String>(
+                                                    enabled: !disabled,
+                                                    title: Text(item.name),
+                                                    secondary: const Icon(
+                                                        Icons.store_outlined),
+                                                    value: item.id)),
                                         ])),
                                   ],
                                   if (step == 2) ...[

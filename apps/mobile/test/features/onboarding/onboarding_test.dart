@@ -413,6 +413,8 @@ void main() {
             .uri
             .path,
         '/vendor/more');
+    await tester.scrollUntilVisible(find.text('Service area'), 160,
+        scrollable: find.byType(Scrollable).first);
     expect(find.text('Service area'), findsOneWidget);
     await tester.tap(find.text('Service area'));
     await tester.pumpAndSettle();

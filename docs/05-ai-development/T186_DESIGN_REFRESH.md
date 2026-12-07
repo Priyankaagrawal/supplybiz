@@ -2,6 +2,42 @@
 
 Requested 2026-12-02. Task acceptance/status remains in TASKS; manual visual and functional acceptance is pending for all three roles.
 
+## Connected preview tunnel - 2026-12-05
+
+User requested a replacement tunnel and APK. Local API readiness confirmed PostgreSQL and storage UP. Cloudflare's official Windows 2026.12.0 executable was downloaded into ignored `build/tunnel-tools/` and checked against the release asset checksum. A Quick Tunnel was started for `http://127.0.0.1:3000`; public `/api/v1/health/ready` confirms both dependencies UP at `https://initial-ray-wider-responsible.trycloudflare.com`.
+
+The user-requested tunnel remains running for manual testing. Process ID, current API URL and log paths are stored in ignored `build/tunnel-runtime/active.json`. Keep the PC, API, database and tunnel running. Restarting a Quick Tunnel can change its hostname and require another APK build. No production service or database configuration was changed.
+
+The connected Android ARM64 dev build uses `--dart-define=API_BASE_URL=https://initial-ray-wider-responsible.trycloudflare.com/api/v1` after the existing dev configuration flag. Build log: `apps/mobile/build/t186-tunnel-20261205-apk.log`. APK: `apps/mobile/build/app/outputs/flutter-apk/app-dev-debug.apk`. This supersedes the offline-tunnel limitation for the 2026-12-04 artifact. Native/manual account journey acceptance remains pending.
+
+Build PASS (111.2s Gradle, 161.2 MB). The compiled APK kernel was checked for the exact new API URL. Final public health check reports UP with database/storage up and tunnel process 26176 running. Only runtime/build configuration and handoff documentation changed; the redesigned source was preserved.
+
+## Screen layout reconciliation - 2026-12-04
+
+The user rejected the previous styling-led result. This revision starts with the actual Login composition and maps every reference in [the screen audit](T186_SCREEN_AUDIT.md): 116 Vendor and 120 Customer frames, plus existing Admin routes. All three HTML files were read and rendered for comparison. Open the ignored offline gallery `build/t186-layout-review.html` to compare approved references with actual widgets/browser renders using synthetic data. This supersedes the previous claim that shared styling alone established layout coverage.
+
+Structural changes:
+
+- Login/OTP: centered circular illustration and introduction, compact input/action hierarchy; consent, legal documents, SMS/WhatsApp, resend/change-number and verification retained. Startup has a centered brand/progress composition.
+- Vendor: business identity/photo in the header; sales hero, metric and quick-action grids; compact product/customer/subscription rows; labeled edit/stock/delete icons; pinned list creation actions; header shortcuts; icon menu rows; onboarding category/upload panels; paired report totals.
+- Customer: header location, search followed by a four-column category grid, compact delivery rows, profile identity/menu cards and existing order/item/amount/timeline panels. Account-link consent remains visible when action is needed. Long figures receive enough width instead of splitting digits across narrow cards.
+- Admin: split branded auth without the extra card; permission-filtered icon sidebar and toolbar; reusable page headers; four primary metrics and real-data overview panels; search/table/pagination composition; status badges; grouped category/CMS/config/account forms; two-column private-document/KYC panels.
+- Shared: floating navigation with a raised, labeled Vendor product action; responsive content width; mounted finite forms and lazy lists. Dark navy small CTA text preserves AA contrast and original 48dp targets/200% text behavior.
+
+No backend, endpoint, contract, controller, schema, entitlement, route destination or business rule changed. Existing form attributes, callbacks, frozen request keys, CSRF and permissions remain. Existing tests use the current labeled controls and scroll where needed. The isolated profile-route test now supplies its missing synthetic profile fixture. No business assertion or accessibility threshold was removed. The auth cooldown assertion checks the existing 30-second window and disabled resend action while allowing elapsed render time; the UI rounds remaining milliseconds up, avoiding a transient 31-second label without changing the deadline. The final four auth checks passed (`apps/mobile/build/t186-layout-auth-final.log`). English localizations were regenerated with the existing generator.
+
+Executed checks: **306** mobile feature/routing/accessibility cases pass (`apps/mobile/build/t186-layout-tests.log`); **10** component checks pass (`packages/ui_kit/build/t186-layout-checks.log`); analysis and whitespace checks pass. Admin typecheck/lint/production build and **14** existing security/metric cases pass. Final production browser smoke passed desktop/mobile login, dashboard, vendor/KYC tables, fonts and restricted navigation using a synthetic API; its own services/browser were stopped. The actual-widget harness captured **25** review images across all principal modules, including 320dp/200% Login, under `apps/mobile/build/t186-layout-review/`. These are review artifacts, not baselines.
+
+Android ARM64 dev APK built successfully (`apps/mobile/build/t186-layout-apk.log`, 50.5s final Gradle build). Install `apps/mobile/build/app/outputs/flutter-apk/app-dev-debug.apk` over Supply Biz Dev. The previous Cloudflare API URL was unreachable during final checks; this APK retains it. Restore that tunnel or provide a replacement for a connected build. Fixture evidence does not establish live account/device acceptance. No production account/data was changed. Native Android/TalkBack/manual role-by-role PASS remains pending; iOS is deferred. T-186 remains READY_FOR_VERIFY in its existing Day 12/G5 roadmap slot.
+
+Manual review:
+
+1. Open the offline gallery, beginning with Login/OTP, then compare Vendor, Customer and Admin modules with their references.
+2. With the API/tunnel running, install the APK and exercise existing auth, onboarding, customer/product CRUD, order, subscription, delivery, sale and Khata actions.
+3. Check narrow Android/200% text, header wrapping, labeled icon actions, pinned CTAs, aligned dropdowns and every required form field.
+4. Review Admin at desktop/390px with permitted/restricted roles; verify filters, fields, pagination and confirmations.
+5. Record screen-specific discrepancies before manual PASS. The audit documents adaptations for deferred examples and unavailable data; those examples were not added as new functionality.
+
 ## Recovery controls correction - 2026-12-03
 
 Startup now shows progress while the session is loading. Retry and Logout appear only after session restoration fails, and disappear during a retry. Dashboard, availability, help, plans, reports, Khata and customer subscription lists show recovery controls for failed/stale reads rather than successful reads. Pull-to-refresh remains available. Quick Sale, legal content and customer subscription choices retain an explicit secondary Refresh action for successful reads and Retry for recovery. Existing pending-write retries keep the same request/key and callbacks.

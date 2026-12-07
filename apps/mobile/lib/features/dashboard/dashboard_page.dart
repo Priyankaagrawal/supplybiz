@@ -83,19 +83,61 @@ class _DashboardState extends ConsumerState<VendorDashboardPage>
       date.text = m.selectedDate ?? '';
     }
     String money(String value) => subscriptionMoney(l, BigInt.parse(value));
-    return Scaffold(
-        appBar: SbAppBar(title: Text(l.navHome), actions: [
-          SbIconButton(
-              icon: Icons.notifications_outlined,
-              semanticLabel: l.routeNotifications,
-              onPressed: () => const CommonRoute(CommonPage.notifications)
-                  .push<void>(context)),
-          SbIconButton(
-              icon: Icons.settings_outlined,
-              semanticLabel: l.routeSettings,
-              onPressed: () =>
-                  const CommonRoute(CommonPage.settings).push<void>(context)),
-        ]),
+    return SbScaffold(
+        appBar: SbAppBar(
+            height: 124,
+            title: v == null
+                ? Text(l.navHome)
+                : Row(children: [
+                    Semantics(
+                        image: true,
+                        label: l.dashShopPhoto,
+                        child: CircleAvatar(
+                            radius: 30,
+                            backgroundColor: SbColors.peach,
+                            child: ClipOval(
+                                child: m.hasPhoto
+                                    ? Image.memory(m.photo!,
+                                        width: 60,
+                                        height: 60,
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (_, __, ___) =>
+                                            const Icon(Icons.storefront,
+                                                size: 32))
+                                    : const Icon(Icons.storefront,
+                                        size: 32,
+                                        color: SbColors.primaryStrong)))),
+                    const SizedBox(width: 10),
+                    Expanded(
+                        child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                          Text(v.shopName ?? l.dashShopMissing,
+                              maxLines: 2,
+                              softWrap: true,
+                              overflow: TextOverflow.visible,
+                              style: const TextStyle(
+                                  fontSize: 18, fontWeight: FontWeight.w800)),
+                          Text(v.city ?? l.dashCityMissing,
+                              style: const TextStyle(fontSize: 12)),
+                          if (v.verified)
+                            Text(l.onboardingVerified,
+                                style: const TextStyle(fontSize: 12)),
+                        ])),
+                  ]),
+            actions: [
+              SbIconButton(
+                  icon: Icons.notifications_outlined,
+                  semanticLabel: l.routeNotifications,
+                  onPressed: () => const CommonRoute(CommonPage.notifications)
+                      .push<void>(context)),
+              SbIconButton(
+                  icon: Icons.settings_outlined,
+                  semanticLabel: l.routeSettings,
+                  onPressed: () => const CommonRoute(CommonPage.settings)
+                      .push<void>(context)),
+            ]),
         body: SafeArea(
             child: RefreshIndicator(
                 onRefresh: m.load,
@@ -103,47 +145,12 @@ class _DashboardState extends ConsumerState<VendorDashboardPage>
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(16),
                     children: [
-                      DashboardFeedback(model: m),
+                      if (v == null ||
+                          m.failure != null ||
+                          m.stale ||
+                          m.cacheUnavailable)
+                        DashboardFeedback(model: m),
                       if (v != null) ...[
-                        SbPanel(children: [
-                          Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Semantics(
-                                    image: true,
-                                    label: l.dashShopPhoto,
-                                    child: SizedBox(
-                                        width: 64,
-                                        height: 64,
-                                        child: ClipOval(
-                                            child: m.hasPhoto
-                                                ? Image.memory(m.photo!,
-                                                    fit: BoxFit.cover,
-                                                    errorBuilder: (_, __,
-                                                            ___) =>
-                                                        const Icon(
-                                                            Icons.storefront,
-                                                            size: 48))
-                                                : const Icon(Icons.storefront,
-                                                    size: 48)))),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                    child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        spacing: 8,
-                                        children: [
-                                      Text(v.shopName ?? l.dashShopMissing,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .titleLarge),
-                                      Text(v.city ?? l.dashCityMissing),
-                                      if (v.verified)
-                                        Text(l.onboardingVerified),
-                                    ])),
-                              ]),
-                        ]),
-                        const SizedBox(height: 12),
                         SbHeroMetric(
                             label: l.dashSales,
                             value: money(v.todaySalesPaise),
@@ -152,6 +159,97 @@ class _DashboardState extends ConsumerState<VendorDashboardPage>
                                 m, '/vendor/reports?date=${m.selectedDate}')),
                         const SizedBox(height: 12),
                         DashboardBanners(model: m),
+                        LayoutBuilder(builder: (ctx, c) {
+                          final count = c.maxWidth >= 320 &&
+                                      MediaQuery.textScalerOf(ctx).scale(14) <=
+                                          20
+                                  ? 3
+                                  : 1,
+                              width = (c.maxWidth - (count - 1) * 12) / count;
+                          Widget tile(String label, String value, IconData icon,
+                                  {VoidCallback? tap, String? hint}) =>
+                              SizedBox(
+                                  width: value.length > 13 ? c.maxWidth : width,
+                                  child: _Metric(
+                                      label: label,
+                                      value: value,
+                                      icon: icon,
+                                      onTap: tap,
+                                      hint: hint));
+                          return Wrap(spacing: 12, runSpacing: 12, children: [
+                            tile(l.dashOrders, '${v.todayOrders}',
+                                Icons.receipt_long_outlined,
+                                tap: () => orders(m, 'ALL')),
+                            tile(l.dashPending, '${v.pendingOrders}',
+                                Icons.pending_actions,
+                                tap: () => orders(m, 'PENDING')),
+                            tile(l.dashCompleted, '${v.completedOrders}',
+                                Icons.check_circle_outline,
+                                tap: () => orders(m, 'DELIVERED')),
+                            tile(l.dashSales, money(v.todaySalesPaise),
+                                Icons.point_of_sale,
+                                tap: () => open(m,
+                                    '/vendor/reports?date=${m.selectedDate}')),
+                            tile(l.dashLifetime, money(v.totalEarningsPaise),
+                                Icons.bar_chart,
+                                tap: () => open(m, '/vendor/reports'),
+                                hint: l.reportsRangeHelp),
+                            tile(
+                                l.dashMilk,
+                                l.dashLitres(
+                                    dashboardLitres(v.milkStockLitres)),
+                                Icons.inventory_2_outlined,
+                                tap: () => open(m, '/vendor/dashboard-milk')),
+                            tile(l.dashCustomers, '${v.activeCustomers}',
+                                Icons.people_outline,
+                                tap: () =>
+                                    open(m, '/vendor/dashboard-customers')),
+                          ]);
+                        }),
+                        Text(l.dashActions,
+                            style: Theme.of(context).textTheme.titleLarge),
+                        LayoutBuilder(builder: (context, constraints) {
+                          final columns =
+                              MediaQuery.textScalerOf(context).scale(14) >= 24
+                                  ? 2
+                                  : 4;
+                          final actions = <Widget>[
+                            SbQuickAction(
+                                icon: Icons.add_circle_outline,
+                                label: l.productsAdd,
+                                onPressed: () =>
+                                    open(m, '/vendor/products/new')),
+                            SbQuickAction(
+                                icon: Icons.receipt_long_outlined,
+                                label: l.navOrders,
+                                onPressed: () => orders(m, 'ALL')),
+                            SbQuickAction(
+                                icon: Icons.people_outline,
+                                label: l.navCustomers,
+                                onPressed: () =>
+                                    const VendorCustomersRoute().go(context)),
+                            SbQuickAction(
+                                icon: Icons.payments_outlined,
+                                label: l.khataPayments,
+                                onPressed: () => open(m, '/vendor/payments')),
+                            SbQuickAction(
+                                icon: Icons.point_of_sale,
+                                label: l.salesTitle,
+                                onPressed: () => open(m, '/vendor/sales')),
+                            SbQuickAction(
+                                icon: Icons.bar_chart,
+                                label: l.dashReports,
+                                onPressed: () => open(m, '/vendor/reports')),
+                          ];
+                          return Wrap(spacing: 8, runSpacing: 12, children: [
+                            for (final action in actions)
+                              SizedBox(
+                                  width: (constraints.maxWidth -
+                                          8 * (columns - 1)) /
+                                      columns,
+                                  child: action)
+                          ]);
+                        }),
                         ExpansionTile(
                             title: Text(l.ordersDate),
                             childrenPadding: const EdgeInsets.only(bottom: 12),
@@ -193,87 +291,15 @@ class _DashboardState extends ConsumerState<VendorDashboardPage>
                               ]),
                             ]),
                         Text(l.dashScheduledInfo),
-                        LayoutBuilder(builder: (ctx, c) {
-                          final count = c.maxWidth >= 320 &&
-                                      MediaQuery.textScalerOf(ctx).scale(14) <=
-                                          20
-                                  ? 3
-                                  : 1,
-                              width = (c.maxWidth - (count - 1) * 12) / count;
-                          Widget tile(String label, String value, IconData icon,
-                                  {VoidCallback? tap, String? hint}) =>
-                              SizedBox(
-                                  width: width,
-                                  child: _Metric(
-                                      label: label,
-                                      value: value,
-                                      icon: icon,
-                                      onTap: tap,
-                                      hint: hint));
-                          return Wrap(spacing: 12, runSpacing: 12, children: [
-                            tile(l.dashOrders, '${v.todayOrders}',
-                                Icons.receipt_long_outlined,
-                                tap: () => orders(m, 'ALL')),
-                            tile(l.dashPending, '${v.pendingOrders}',
-                                Icons.pending_actions,
-                                tap: () => orders(m, 'PENDING')),
-                            tile(l.dashCompleted, '${v.completedOrders}',
-                                Icons.check_circle_outline,
-                                tap: () => orders(m, 'DELIVERED')),
-                            tile(l.dashSales, money(v.todaySalesPaise),
-                                Icons.point_of_sale,
-                                tap: () => open(m,
-                                    '/vendor/reports?date=${m.selectedDate}')),
-                            tile(l.dashLifetime, money(v.totalEarningsPaise),
-                                Icons.bar_chart,
-                                tap: () => open(m, '/vendor/reports'),
-                                hint: l.reportsRangeHelp),
-                            tile(
-                                l.dashMilk,
-                                l.dashLitres(
-                                    dashboardLitres(v.milkStockLitres)),
-                                Icons.inventory_2_outlined,
-                                tap: () => open(m, '/vendor/dashboard-milk')),
-                            tile(l.dashCustomers, '${v.activeCustomers}',
-                                Icons.people_outline,
-                                tap: () =>
-                                    open(m, '/vendor/dashboard-customers')),
-                          ]);
-                        }),
                         Text(l.dashGrossInfo),
+                        if (m.failure == null &&
+                            !m.stale &&
+                            !m.cacheUnavailable)
+                          DashboardFeedback(model: m),
                         Text(l.dashCurrentInfo),
                         if (v.milkStockUnmeasuredProducts > 0)
                           Text(
                               l.dashUnknownMilk(v.milkStockUnmeasuredProducts)),
-                        Text(l.dashActions,
-                            style: Theme.of(context).textTheme.titleLarge),
-                        Wrap(spacing: 8, runSpacing: 8, children: [
-                          SbQuickAction(
-                              icon: Icons.add_circle_outline,
-                              label: l.productsAdd,
-                              onPressed: () => open(m, '/vendor/products/new')),
-                          SbQuickAction(
-                              icon: Icons.receipt_long_outlined,
-                              label: l.navOrders,
-                              onPressed: () => orders(m, 'ALL')),
-                          SbQuickAction(
-                              icon: Icons.people_outline,
-                              label: l.navCustomers,
-                              onPressed: () =>
-                                  const VendorCustomersRoute().go(context)),
-                          SbQuickAction(
-                              icon: Icons.payments_outlined,
-                              label: l.khataPayments,
-                              onPressed: () => open(m, '/vendor/payments')),
-                          SbQuickAction(
-                              icon: Icons.point_of_sale,
-                              label: l.salesTitle,
-                              onPressed: () => open(m, '/vendor/sales')),
-                          SbQuickAction(
-                              icon: Icons.bar_chart,
-                              label: l.dashReports,
-                              onPressed: () => open(m, '/vendor/reports')),
-                        ]),
                       ] else if (!m.busy)
                         Text(l.dashNoCache),
                     ]))));
@@ -351,6 +377,7 @@ class _Metric extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
       label: '$label: $value',
+      hint: hint,
       button: onTap != null,
       onTap: onTap,
       child: ExcludeSemantics(
@@ -379,12 +406,17 @@ class _Metric extends StatelessWidget {
                               spacing: 8,
                               children: [
                                 Icon(icon),
-                                Text(label),
-                                Text(value,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .headlineSmall),
-                                if (hint != null) Text(hint!),
+                                FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: AlignmentDirectional.centerStart,
+                                    child: Text(value,
+                                        maxLines: 1,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleLarge)),
+                                Text(label,
+                                    style:
+                                        Theme.of(context).textTheme.bodySmall),
                               ])))))));
 }
 
@@ -403,19 +435,26 @@ class _MoreState extends ConsumerState<VendorMorePage> {
       initialized = m;
       if (m.metrics == null) Future.microtask(m.load);
     }
-    Widget row(String text, String? path, {String? subtitle}) => ListTile(
-        minVerticalPadding: 16,
-        title: Text(text),
-        subtitle: subtitle == null ? null : Text(subtitle),
-        enabled: path != null,
+    Widget row(String text, String? path, {String? subtitle}) => SbMenuRow(
+        title: text,
+        subtitle: subtitle,
+        icon: path?.contains('khata') == true
+            ? Icons.menu_book_outlined
+            : path?.contains('subscription') == true
+                ? Icons.event_repeat
+                : path?.contains('delivery') == true ||
+                        path?.contains('deliveries') == true
+                    ? Icons.local_shipping_outlined
+                    : path?.contains('settings') == true
+                        ? Icons.settings_outlined
+                        : Icons.grid_view_rounded,
         onTap: path == null
             ? null
             : () async {
                 await context.push(path);
                 await m.load();
-              },
-        trailing: path == null ? null : const Icon(Icons.chevron_right));
-    return Scaffold(
+              });
+    return SbScaffold(
         appBar: SbAppBar(title: Text(l.navMore)),
         body: SafeArea(
             child: RefreshIndicator(

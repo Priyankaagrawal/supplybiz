@@ -3,13 +3,14 @@ import 'package:flutter/material.dart';
 /// Design-system colours from UI_UX_GUIDELINES §3.1.
 abstract final class SbColors {
   static const headerGradient = LinearGradient(
-      colors: [Color(0xFFDF6141), Color(0xFFE36545), Color(0xFFD8573A)],
+      colors: [Color(0xFFEE7A57), Color(0xFFE86848), Color(0xFFD8573A)],
       begin: Alignment.topLeft,
       end: Alignment.bottomRight);
   static const buttonGradient = LinearGradient(
-      colors: [Color(0xFFE86848), Color(0xFFD8573A)],
+      colors: [Color(0xFFF08A5D), Color(0xFFE86848)],
       begin: Alignment.topLeft,
       end: Alignment.bottomRight);
+  static const peach = Color(0xFFF8E0C8);
   static const primary = Color(0xFFE86848);
   static const primaryStrong = Color(0xFFB4492E);
   static const primaryContainer = Color(0xFFF8E8E0);

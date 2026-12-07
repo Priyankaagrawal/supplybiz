@@ -235,6 +235,7 @@ class RoleShell extends StatelessWidget {
       child: Scaffold(
         body: shell,
         bottomNavigationBar: SbBottomNav(
+          raisedIndex: role == AppRole.vendor ? 2 : null,
           selectedIndex: shell.currentIndex,
           onSelected: (index) => shell.goBranch(index,
               initialLocation: index == shell.currentIndex),

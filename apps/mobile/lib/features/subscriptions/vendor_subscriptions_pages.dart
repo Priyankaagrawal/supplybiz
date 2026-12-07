@@ -128,9 +128,26 @@ class _VendorSubscriptionsState extends ConsumerState<VendorSubscriptionsPage>
     final m = ref.watch(vendorSubscriptionsProvider),
         l = context.l10n,
         row = widget.id == null ? null : m.find(widget.id!);
-    return Scaffold(
+    return SbScaffold(
         appBar: SbAppBar(
-            title: Text(widget.id == null ? l.subTitle : l.routeSubscription)),
+            title: Text(widget.id == null ? l.subTitle : l.routeSubscription),
+            actions: [
+              SbIconButton(
+                  icon: Icons.tune,
+                  semanticLabel: l.subSettings,
+                  onPressed: () =>
+                      context.push('/vendor/subscription-settings'))
+            ]),
+        bottomNavigationBar: widget.id == null
+            ? SafeArea(
+                top: false,
+                child: Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
+                    child: SbButton(
+                        label: l.subCreate,
+                        onPressed:
+                            m.canEdit ? () => _editor(context, m) : null)))
+            : null,
         body: SafeArea(
             child: RefreshIndicator(
                 onRefresh: m.load,
@@ -140,14 +157,6 @@ class _VendorSubscriptionsState extends ConsumerState<VendorSubscriptionsPage>
                     children: [
                       SubscriptionFeedback(m),
                       if (widget.id == null) ...[
-                        SbButton(
-                            label: l.subSettings,
-                            onPressed: () =>
-                                context.push('/vendor/subscription-settings')),
-                        SbButton(
-                            label: l.subCreate,
-                            onPressed:
-                                m.canEdit ? () => _editor(context, m) : null),
                         TextField(
                             decoration:
                                 InputDecoration(labelText: l.customersSearch),
@@ -177,35 +186,67 @@ class _VendorSubscriptionsState extends ConsumerState<VendorSubscriptionsPage>
                         if (m.ready && m.visible.isEmpty)
                           SbEmpty(message: l.subEmpty),
                         for (final s in m.visible)
-                          Card(
-                              child: Padding(
-                                  padding: const EdgeInsets.all(16),
-                                  child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.stretch,
-                                      spacing: 8,
-                                      children: [
+                          SbPanel(children: [
+                            Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const CircleAvatar(
+                                      backgroundColor: SbColors.peach,
+                                      child: Icon(Icons.event_repeat,
+                                          color: SbColors.onSurface)),
+                                  const SizedBox(width: 11),
+                                  Expanded(
+                                      child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          spacing: 4,
+                                          children: [
+                                        Text(m.customerName(s.vendorCustomerId),
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .titleMedium),
                                         Text(s.productName,
                                             style: Theme.of(context)
                                                 .textTheme
-                                                .titleLarge),
+                                                .bodySmall),
                                         Text(
-                                            m.customerName(s.vendorCustomerId)),
-                                        Text(subscriptionStatus(l, s.status)),
-                                        Text(l.subDaily(subscriptionMoney(l,
-                                            BigInt.parse(s.dailyAmountPaise)))),
-                                        Text(l.subMonthly(
-                                            subscriptionMoney(
+                                            l.subDaily(subscriptionMoney(
                                                 l,
                                                 BigInt.parse(
-                                                    s.monthlyEstimatePaise)),
-                                            s.estimateMonth)),
-                                        SbButton(
-                                            label: l.customersView,
-                                            onPressed: () =>
-                                                VendorSubscriptionRoute(s.id)
-                                                    .push<void>(context))
-                                      ]))),
+                                                    s.dailyAmountPaise))),
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodySmall),
+                                        Text(
+                                            l.subMonthly(
+                                                subscriptionMoney(
+                                                    l,
+                                                    BigInt.parse(s
+                                                        .monthlyEstimatePaise)),
+                                                s.estimateMonth),
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodySmall),
+                                      ])),
+                                ]),
+                            Wrap(
+                                alignment: WrapAlignment.spaceBetween,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  SbStatusPill(
+                                      label: subscriptionStatus(l, s.status),
+                                      status: s.status),
+                                  SbButton(
+                                      label: l.customersView,
+                                      size: SbButtonSize.medium,
+                                      variant: SbButtonVariant.secondary,
+                                      onPressed: () =>
+                                          VendorSubscriptionRoute(s.id)
+                                              .push<void>(context)),
+                                ]),
+                          ]),
                         if (m.visible.length < m.filtered.length)
                           SbButton(label: l.customersMore, onPressed: m.more),
                       ] else if (row != null)
@@ -407,7 +448,7 @@ class _SubscriptionEditorState extends State<VendorSubscriptionEditor> {
                     e,
                     s)
                 : null;
-        return Scaffold(
+        return SbScaffold(
             appBar:
                 SbAppBar(title: Text(editing ? l.customersEdit : l.subCreate)),
             body: SafeArea(
@@ -684,7 +725,7 @@ class VendorSubscriptionSettingsPage extends ConsumerWidget {
       }
     }
 
-    return Scaffold(
+    return SbScaffold(
         appBar: SbAppBar(title: Text(l.subSettings)),
         body: SafeArea(
             child: RefreshIndicator(

@@ -36,8 +36,17 @@ class ProductsPage extends ConsumerWidget {
     final model = ref.watch(productsProvider), l = context.l10n;
     final visible =
         model.visible.where((p) => !activeOnly || p.isActive).toList();
-    return Scaffold(
+    return SbScaffold(
         appBar: SbAppBar(title: Text(l.productsTitle)),
+        bottomNavigationBar: SafeArea(
+            top: false,
+            child: Padding(
+                padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
+                child: SbButton(
+                    label: l.productsAdd,
+                    onPressed: model.canEdit && model.types.isNotEmpty
+                        ? () => _editor(context, model)
+                        : null))),
         body: SafeArea(
             child: SbListView(padding: const EdgeInsets.all(16), children: [
           if (model.busy) const LinearProgressIndicator(),
@@ -80,11 +89,6 @@ class ProductsPage extends ConsumerWidget {
                 if (value != null) model.query(model.search, value);
               }),
           const SizedBox(height: 12),
-          SbButton(
-              label: l.productsAdd,
-              onPressed: model.canEdit && model.types.isNotEmpty
-                  ? () => _editor(context, model)
-                  : null),
           if (model.ready && model.types.isEmpty) Text(l.productsNoTypes),
           if (model.ready && visible.isEmpty)
             Padding(
@@ -94,80 +98,69 @@ class ProductsPage extends ConsumerWidget {
             Card(
                 key: ValueKey(product.id),
                 child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: 8,
+                    padding: const EdgeInsets.all(11),
+                    child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Container(
-                                    width: 58,
-                                    height: 58,
-                                    margin: const EdgeInsets.only(right: 12),
-                                    clipBehavior: Clip.antiAlias,
-                                    decoration: BoxDecoration(
-                                        color: SbColors.metricTints[0],
-                                        borderRadius:
-                                            BorderRadius.circular(16)),
-                                    child: product.imageMediaId != null
-                                        ? ProductPhoto(
-                                            key: ValueKey(
-                                                '${model.owner}:${product.imageMediaId}'),
-                                            id: product.imageMediaId!,
-                                            model: model)
-                                        : const Icon(Icons.local_drink_outlined,
-                                            size: 30)),
-                                Expanded(
-                                    child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        spacing: 4,
-                                        children: [
-                                      Text(product.name,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .titleMedium),
-                                      Text(
-                                          '${productTypeLabel(l, product.productType)} - ${product.unitValue} ${product.unitType.value}',
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodyMedium),
-                                      Text(formatInr(product.sellingPricePaise),
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .titleMedium),
-                                      Text(l.productsStockValue(
-                                          product.stockQty)),
-                                      SbStatusPill(
-                                          label: product.isActive
-                                              ? l.productsActive
-                                              : l.productsInactive,
-                                          status: product.isActive
-                                              ? 'ACTIVE'
-                                              : 'INACTIVE'),
-                                    ])),
-                              ]),
-                          const SizedBox(height: 8),
-                          Wrap(spacing: 8, runSpacing: 8, children: [
-                            SbButton(
-                                size: SbButtonSize.medium,
-                                label: l.productsEdit,
+                          Container(
+                              width: 58,
+                              height: 58,
+                              clipBehavior: Clip.antiAlias,
+                              decoration: BoxDecoration(
+                                  color: SbColors.peach,
+                                  borderRadius: BorderRadius.circular(16)),
+                              child: product.imageMediaId == null
+                                  ? const Icon(Icons.local_drink_outlined,
+                                      size: 30)
+                                  : ProductPhoto(
+                                      key: ValueKey(
+                                          '${model.owner}:${product.imageMediaId}'),
+                                      id: product.imageMediaId!,
+                                      model: model)),
+                          const SizedBox(width: 12),
+                          Expanded(
+                              child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  spacing: 4,
+                                  children: [
+                                Text(product.name,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium),
+                                Text(
+                                    '${productTypeLabel(l, product.productType)} - ${product.unitValue} ${product.unitType.value}',
+                                    style:
+                                        Theme.of(context).textTheme.bodySmall),
+                                Text(formatInr(product.sellingPricePaise),
+                                    style:
+                                        Theme.of(context).textTheme.titleSmall),
+                                Text(l.productsStockValue(product.stockQty),
+                                    style:
+                                        Theme.of(context).textTheme.bodySmall),
+                                SbStatusPill(
+                                    label: product.isActive
+                                        ? l.productsActive
+                                        : l.productsInactive,
+                                    status: product.isActive
+                                        ? 'ACTIVE'
+                                        : 'INACTIVE'),
+                              ])),
+                          Column(mainAxisSize: MainAxisSize.min, children: [
+                            SbIconButton(
+                                icon: Icons.edit_outlined,
+                                semanticLabel: l.productsEdit,
                                 onPressed: model.canEdit
                                     ? () => _editor(context, model, product)
                                     : null),
-                            SbButton(
-                                size: SbButtonSize.medium,
-                                label: l.productsAdjust,
-                                variant: SbButtonVariant.secondary,
+                            SbIconButton(
+                                icon: Icons.inventory_2_outlined,
+                                semanticLabel: l.productsAdjust,
                                 onPressed: model.canEdit
                                     ? () => _adjust(context, model, product)
                                     : null),
-                            SbButton(
-                                size: SbButtonSize.medium,
-                                label: l.productsDelete,
-                                variant: SbButtonVariant.secondary,
+                            SbIconButton(
+                                icon: Icons.delete_outline,
+                                semanticLabel: l.productsDelete,
                                 onPressed: model.canEdit
                                     ? () => _delete(context, model, product.id)
                                     : null),
@@ -446,7 +439,7 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
   Widget build(BuildContext context) {
     final model = ref.watch(productsProvider), l = context.l10n;
     if (model.owner != widget.owner) {
-      return Scaffold(body: Center(child: Text(l.networkUnauthorized)));
+      return SbScaffold(body: Center(child: Text(l.networkUnauthorized)));
     }
     final enabled = model.canEdit && !picking;
     final current =
@@ -486,7 +479,7 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
                         if (v != null) setState(() => select(v));
                       }
                     : null));
-    return Scaffold(
+    return SbScaffold(
         appBar: SbAppBar(
             title:
                 Text(widget.product == null ? l.productsAdd : l.productsEdit)),

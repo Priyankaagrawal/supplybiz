@@ -117,6 +117,10 @@ ThemeData sbLightTheme(Locale locale) => ThemeData(
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: SbColors.surface,
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(SbRadius.input),
+          borderSide: const BorderSide(color: SbColors.outline, width: 1.5),
+        ),
         helperStyle: SbTypography.textTheme(locale)
             .bodyMedium
             ?.copyWith(color: SbColors.onSurface, fontWeight: FontWeight.w600),

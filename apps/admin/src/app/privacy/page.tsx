@@ -1,3 +1,4 @@
+import { AdminPageHeader } from '../admin-ui';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { api } from '../../lib/api';
@@ -11,7 +12,7 @@ export default async function Privacy({searchParams}:{searchParams:Promise<{offs
  try{
   const me=(await api(token).GET('/api/v1/admin/auth/me')).data;if(!me)redirect('/login?error=expired');if(!me.permissions.includes('privacy.manage'))return <p role="alert">Access denied.</p>;
   const result=await api(token).GET('/api/v1/admin/data-requests',{params:{query:{offset}}});if(!result.data)return <p role="alert">Privacy requests unavailable. Reload to retry.</p>;
-  return <><a className="inline-flex min-h-12 items-center underline" href="/">Workspace</a><h1 className="text-2xl font-semibold">Privacy requests</h1>{params.result==='saved'&&<p role="status">Privacy request saved.</p>}
+  return <><a className="inline-flex min-h-12 items-center underline" href="/">Workspace</a><AdminPageHeader title="Privacy requests" />{params.result==='saved'&&<p role="status">Privacy request saved.</p>}
    <p>Deletion begins only after the user confirms a deletion OTP. Holds pause future erasure and require a documented legal reason. Releasing an overdue hold makes it eligible for the worker; completed or in-progress erasure cannot be undone.</p>
    <h2 className="mt-4 text-xl font-semibold">Prepare subject export</h2><p>Verify the requester&apos;s identity and exact account ID before creating an export. Share the file only with that verified subject through an appropriate private channel. It contains structured account/transaction data; credentials, document bytes, full encrypted bank/PAN identifiers and third-party contacts/free-text notes are excluded. This does not send a file automatically.</p>
    <PrivacyForm><PrivacyFields token={token} action="create"/><label className="grid gap-1">Subject user ID<input className={input} name="userId" required maxLength={36}/></label><label className="grid gap-1">Request reason<input className={input} name="reason" required minLength={3} maxLength={500}/></label><label className="flex min-h-12 items-center gap-3"><input type="checkbox" name="identityVerified" required/>I verified the requester&apos;s identity and account ID.</label></PrivacyForm>

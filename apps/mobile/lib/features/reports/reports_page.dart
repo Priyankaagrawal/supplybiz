@@ -64,7 +64,7 @@ class _ReportsState extends ConsumerState<ReportsPage> {
       m.load(from: subscriptionDate(start), to: subscriptionDate(day));
     }
 
-    return Scaffold(
+    return SbScaffold(
         appBar: SbAppBar(title: Text(l.dashReports)),
         body: SafeArea(
             child: RefreshIndicator(
@@ -128,12 +128,14 @@ class _ReportsState extends ConsumerState<ReportsPage> {
                         Text(l.reportsSelected(m.from!, m.to!)),
                         Text(l.dashUpdated(dashboardUpdated(s.serverTime))),
                         Text(l.reportsBasis),
-                        metric(l.reportsSales, money(s.totalSalesPaise)),
-                        metric(l.reportsOrders, '${s.totalOrders}'),
-                        metric(l.reportsDelivered, '${s.deliveredOrders}'),
-                        metric(l.reportsCancelled, '${s.cancelledOrders}'),
-                        metric(
-                            l.reportsMilk, dashboardLitres(s.milkSoldLitres)),
+                        SbMetricGrid(children: [
+                          metric(l.reportsSales, money(s.totalSalesPaise)),
+                          metric(l.reportsOrders, '${s.totalOrders}'),
+                          metric(l.reportsDelivered, '${s.deliveredOrders}'),
+                          metric(l.reportsCancelled, '${s.cancelledOrders}'),
+                          metric(
+                              l.reportsMilk, dashboardLitres(s.milkSoldLitres)),
+                        ]),
                         if (s.milkSoldUnmeasuredLines > 0)
                           Text(l.reportsUnknownMilk(s.milkSoldUnmeasuredLines)),
                         metric(l.reportsEarnings, money(s.totalEarningsPaise)),

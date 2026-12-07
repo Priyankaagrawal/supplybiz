@@ -43,7 +43,7 @@ class _HelpState extends ConsumerState<HelpPage> {
             onSelected: m.busy
                 ? null
                 : (_) => m.load(topic: slug, offset: 0, all: slug == null)));
-    return Scaffold(
+    return SbScaffold(
         appBar: SbAppBar(title: Text(l.helpTitle)),
         body: SafeArea(
             child: RefreshIndicator(

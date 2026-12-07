@@ -111,7 +111,7 @@ class _SalesState extends ConsumerState<SalesPage> with WidgetsBindingObserver {
       'CUSTOMER_NOT_FOUND' => l.salesCustomerMissing,
       _ => m.failure?.toMessage(l)
     };
-    return Scaffold(
+    return SbScaffold(
         appBar: SbAppBar(title: Text(l.salesTitle)),
         body: SafeArea(
             child: SbListView(padding: const EdgeInsets.all(16), children: [

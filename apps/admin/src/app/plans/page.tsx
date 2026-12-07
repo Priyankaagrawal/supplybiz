@@ -1,3 +1,4 @@
+import { AdminPageHeader } from '../admin-ui';
 // S-A-09 / FR-406 / T-156
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -18,7 +19,7 @@ export default async function Plans({ searchParams }: { searchParams: Promise<{ 
   const [catalog, vendors] = await Promise.all([client.GET('/api/v1/admin/plans'), client.GET('/api/v1/admin/plan-vendors', { params: { query: { search, offset } } })]);
   if (!catalog.data || !vendors.data) return <p role="alert">Could not load plan administration. Reload to try again.</p>;
   const listing = (next: number) => `/plans?${new URLSearchParams({ search, offset: String(next) })}#vendors`;
-  return <><Link className="inline-flex min-h-12 items-center underline" href="/">Admin workspace</Link><h1 className="text-2xl font-semibold">Plans and assignments</h1>
+  return <><Link className="inline-flex min-h-12 items-center underline" href="/">Admin workspace</Link><AdminPageHeader title="Plans and assignments" />
   {query.result === 'saved' && <p role="status" className="my-4">Plan catalog saved.</p>}
   <p className="my-4">Customer limits and feature gates follow the approved tier policy. Catalog prices are reference amounts; assigning a plan does not record a payment.</p>
   <h2 className="text-xl font-semibold">Plan catalog</h2>

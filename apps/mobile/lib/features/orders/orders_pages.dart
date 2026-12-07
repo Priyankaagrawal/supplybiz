@@ -87,7 +87,7 @@ class _VendorOrdersPageState extends ConsumerState<VendorOrdersPage> {
       Future.microtask(
           () => m.load(filter: widget.initialFilter, day: widget.initialDate));
     }
-    return Scaffold(
+    return SbScaffold(
         appBar: SbAppBar(title: Text(l.navOrders), actions: [
           SbIconButton(
               icon: Icons.local_shipping_outlined,
@@ -250,7 +250,7 @@ class _VendorOrderPageState extends ConsumerState<VendorOrderPage> {
       Future.microtask(() => m.open(widget.id));
     }
     final d = m.details[widget.id], can = m.canActOn(widget.id);
-    return Scaffold(
+    return SbScaffold(
         appBar: SbAppBar(title: Text(l.ordersDetails)),
         body: SafeArea(
             child: SbListView(

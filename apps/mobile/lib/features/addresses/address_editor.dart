@@ -18,7 +18,7 @@ class AddressEditorPage extends ConsumerWidget {
     final model = ref.watch(addressesProvider), l = context.l10n;
     final row = id == null ? null : model.find(id!);
     if (!model.ready || (id != null && row == null)) {
-      return Scaffold(
+      return SbScaffold(
           appBar: SbAppBar(title: Text(l.addressEdit)),
           body: SafeArea(
               child: SbListView(padding: const EdgeInsets.all(16), children: [
@@ -117,7 +117,7 @@ class _AddressFormState extends ConsumerState<AddressForm> {
       'latitude': l.onboardingLatitude,
       'longitude': l.onboardingLongitude
     };
-    return Scaffold(
+    return SbScaffold(
         appBar: SbAppBar(
             title: Text(widget.row == null ? l.addressAdd : l.addressEdit)),
         body: SafeArea(

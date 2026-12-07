@@ -35,7 +35,7 @@ class _NewOrderPageState extends ConsumerState<NewOrderPage> {
             : ['MILK', 'CURD', 'PANEER', 'GHEE', 'BUTTER']
                 .contains(p.productType))
         .toList();
-    return Scaffold(
+    return SbScaffold(
         appBar:
             SbAppBar(title: Text(l.checkoutNew), actions: const [CartButton()]),
         body: SafeArea(

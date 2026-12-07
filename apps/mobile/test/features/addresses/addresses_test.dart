@@ -1,3 +1,5 @@
+import 'package:supplybiz_mobile/features/profile/profile_controller.dart';
+import '../profile/profile_test.dart' as profile_fixture;
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -280,12 +282,18 @@ void main() {
       ..update(const RouteAccess(signedIn: true, activeRole: AppRole.customer));
     final router =
         createAppRouter(routing, initialLocation: '/customer/profile');
+    final profileClient = profile_fixture.client(profile_fixture.Fixture());
+    addTearDown(profileClient.close);
+    final profileModel = ProfileController(
+        profileClient, MemoryDrafts(), 'synthetic-profile-route');
+    await tester.runAsync(profileModel.load);
     addTearDown(router.dispose);
     addTearDown(routing.dispose);
     await tester.pumpWidget(ProviderScope(
         overrides: [
           authEnabledProvider.overrideWithValue(true),
-          addressesProvider.overrideWith((ref) => model)
+          addressesProvider.overrideWith((ref) => model),
+          profileProvider.overrideWith((ref) => profileModel)
         ],
         child: AppRoutingScope(
             controller: routing,
@@ -298,7 +306,8 @@ void main() {
                 ],
                 supportedLocales: AppLocalizations.supportedLocales))));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Addresses'));
+    await reveal(tester, find.text('My addresses'));
+    await tester.tap(find.text('My addresses'));
     await tester.pumpAndSettle();
     expect(find.byType(AddressesPage), findsOneWidget);
     const CustomerAddressNewRoute()

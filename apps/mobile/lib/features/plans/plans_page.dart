@@ -84,7 +84,7 @@ class _PlansState extends ConsumerState<PlansPage> with WidgetsBindingObserver {
       if (m.currentFailure != null) m.currentFailure!.toMessage(l),
       if (m.catalogFailure != null) m.catalogFailure!.toMessage(l)
     };
-    return Scaffold(
+    return SbScaffold(
         appBar: SbAppBar(title: Text(l.dashPlans)),
         body: SafeArea(
             child: RefreshIndicator(

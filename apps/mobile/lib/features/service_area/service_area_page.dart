@@ -119,7 +119,7 @@ class _ServiceAreaPageState extends ConsumerState<ServiceAreaPage> {
       }
     }
     final enabled = !model.busy && !locating;
-    return Scaffold(
+    return SbScaffold(
         appBar: SbAppBar(title: Text(l10n.areaTitle)),
         body: SafeArea(
           child: SingleChildScrollView(

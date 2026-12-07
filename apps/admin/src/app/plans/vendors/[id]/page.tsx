@@ -1,3 +1,4 @@
+import { AdminPageHeader } from '../../../admin-ui';
 // S-A-10 / FR-406 / TC-510 / T-156
 import { cookies } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
@@ -25,7 +26,7 @@ export default async function VendorPlan({ params, searchParams }: { params: Pro
  if (current?.response.status === 404) notFound();
  if (!current?.data || !catalog?.data || !history?.data) return <p role="alert">Could not load this vendor plan. Check availability and reload.</p>;
  const row = current.data, assignment = row.assignment, options = catalog.data.items.filter(p => p.status === 'ACTIVE');
- return <><Link className="inline-flex min-h-12 items-center underline" href="/plans">Plans and vendors</Link><h1 className="text-2xl font-semibold">Vendor plan</h1>
+ return <><Link className="inline-flex min-h-12 items-center underline" href="/plans">Plans and vendors</Link><AdminPageHeader title="Vendor plan" />
  <p className="my-4 break-all">Vendor ID: {id}</p>{query.result === 'saved' && <p role="status">Request saved. The current assignment is shown below.</p>}
  <section aria-labelledby="current-plan" className="my-4 rounded border bg-white p-4"><h2 id="current-plan" className="text-xl font-semibold">Current assignment</h2>
  <p>Status: {row.status}. Active customers: {row.activeCustomers} / {row.customerLimit}.</p><p>{row.canAddCustomer ? 'Customer additions are available within the cap.' : 'Customer additions and reactivations are restricted.'}</p>

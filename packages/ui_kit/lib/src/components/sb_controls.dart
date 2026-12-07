@@ -82,6 +82,7 @@ class SbButton extends StatelessWidget {
             dimension: 16,
             child: CircularProgressIndicator(strokeWidth: 2),
           ),
+        if (icon != null) Icon(icon, size: 20),
         Text(label, textAlign: TextAlign.center),
       ],
     );
@@ -97,11 +98,11 @@ class SbButton extends StatelessWidget {
             foregroundColor: WidgetStateProperty.resolveWith((states) =>
                 states.contains(WidgetState.disabled)
                     ? null
-                    : SbColors.surface),
+                    : const Color(0xFF17232D)),
             textStyle: WidgetStatePropertyAll(Theme.of(context)
                 .textTheme
                 .labelLarge
-                ?.copyWith(fontSize: 19, fontWeight: FontWeight.w700)),
+                ?.copyWith(fontSize: 14, fontWeight: FontWeight.w800)),
           ),
           onPressed: action,
           child: child,

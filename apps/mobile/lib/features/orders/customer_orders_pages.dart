@@ -58,7 +58,7 @@ class _CustomerOrdersPageState extends ConsumerState<CustomerOrdersPage> {
       initialized = m;
       Future.microtask(m.load);
     }
-    return Scaffold(
+    return SbScaffold(
         appBar:
             SbAppBar(title: Text(l.navOrders), actions: const [CartButton()]),
         body: SafeArea(
@@ -235,7 +235,7 @@ class _CustomerOrderPageState extends ConsumerState<CustomerOrderPage> {
       Future.microtask(() => m.open(widget.id));
     }
     final d = m.details[widget.id], can = m.canActOn(widget.id);
-    return Scaffold(
+    return SbScaffold(
         appBar: SbAppBar(
             title: Text(l.ordersDetails), actions: const [CartButton()]),
         body: SafeArea(

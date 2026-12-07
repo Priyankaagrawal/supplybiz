@@ -1,3 +1,4 @@
+import { AdminPageHeader } from '../admin-ui';
 // S-A-08 / FR-405 / T-153
 import { randomUUID } from 'node:crypto';
 import { cookies } from 'next/headers';
@@ -10,16 +11,16 @@ export const dynamic = 'force-dynamic';
 type Category = components['schemas']['CategoryRow'];
 function CategoryForm({ row, token }: { row?: Category; token: string }) {
  const prefix = row?.id ?? 'new';
- return <form action="/categories/save" method="post" className="my-4 grid gap-3 rounded border bg-white p-4">
+ return <form action="/categories/save" method="post" className="my-4 grid gap-4 rounded-[20px] bg-white p-5 sm:grid-cols-2">
  <input type="hidden" name="csrf" value={csrf(token)} /><input type="hidden" name="key" value={randomUUID()} />
  <input type="hidden" name="id" value={row?.id ?? ''} />
- <label htmlFor={`${prefix}-code`}>Code</label><input className="min-h-12 rounded border p-2" id={`${prefix}-code`} name="code" required maxLength={64} pattern="[A-Z][A-Z0-9_]*" defaultValue={row?.code} />
- <label htmlFor={`${prefix}-name`}>English name</label><input className="min-h-12 rounded border p-2" id={`${prefix}-name`} name="name" required maxLength={120} defaultValue={row?.name} />
- <label htmlFor={`${prefix}-icon`}>Icon identifier</label><input className="min-h-12 rounded border p-2" id={`${prefix}-icon`} name="icon" maxLength={120} pattern="[a-zA-Z0-9_-]*" defaultValue={row?.icon} />
- <label htmlFor={`${prefix}-type`}>Type</label><select className="min-h-12 rounded border p-2" id={`${prefix}-type`} name="type" defaultValue={row?.type ?? 'SUPPLY'}><option>SUPPLY</option><option>BILL</option></select>
- <label htmlFor={`${prefix}-status`}>Availability</label><select className="min-h-12 rounded border p-2" id={`${prefix}-status`} name="status" defaultValue={row?.status ?? 'COMING_SOON'}><option>ENABLED</option><option>COMING_SOON</option><option>HIDDEN</option></select>
- <label htmlFor={`${prefix}-order`}>Display order</label><input className="min-h-12 rounded border p-2" id={`${prefix}-order`} name="sortOrder" type="number" required min={0} max={2147483647} step={1} defaultValue={row?.sortOrder ?? 0} />
- <label htmlFor={`${prefix}-products`}>Product types (one per line, up to 50)</label><textarea className="min-h-24 rounded border p-2" id={`${prefix}-products`} name="productTypes" maxLength={4050} defaultValue={row?.productTypes.join('\n')} />
+ <div className="grid content-start gap-1"><label htmlFor={`${prefix}-code`}>Code</label><input className="min-h-12 rounded border p-2" id={`${prefix}-code`} name="code" required maxLength={64} pattern="[A-Z][A-Z0-9_]*" defaultValue={row?.code} /></div>
+ <div className="grid content-start gap-1"><label htmlFor={`${prefix}-name`}>English name</label><input className="min-h-12 rounded border p-2" id={`${prefix}-name`} name="name" required maxLength={120} defaultValue={row?.name} /></div>
+ <div className="grid content-start gap-1"><label htmlFor={`${prefix}-icon`}>Icon identifier</label><input className="min-h-12 rounded border p-2" id={`${prefix}-icon`} name="icon" maxLength={120} pattern="[a-zA-Z0-9_-]*" defaultValue={row?.icon} /></div>
+ <div className="grid content-start gap-1"><label htmlFor={`${prefix}-type`}>Type</label><select className="min-h-12 rounded border p-2" id={`${prefix}-type`} name="type" defaultValue={row?.type ?? 'SUPPLY'}><option>SUPPLY</option><option>BILL</option></select></div>
+ <div className="grid content-start gap-1"><label htmlFor={`${prefix}-status`}>Availability</label><select className="min-h-12 rounded border p-2" id={`${prefix}-status`} name="status" defaultValue={row?.status ?? 'COMING_SOON'}><option>ENABLED</option><option>COMING_SOON</option><option>HIDDEN</option></select></div>
+ <div className="grid content-start gap-1"><label htmlFor={`${prefix}-order`}>Display order</label><input className="min-h-12 rounded border p-2" id={`${prefix}-order`} name="sortOrder" type="number" required min={0} max={2147483647} step={1} defaultValue={row?.sortOrder ?? 0} /></div>
+ <div className="grid content-start gap-1"><label htmlFor={`${prefix}-products`}>Product types (one per line, up to 50)</label><textarea className="min-h-24 rounded border p-2" id={`${prefix}-products`} name="productTypes" maxLength={4050} defaultValue={row?.productTypes.join('\n')} /></div>
  <button className="min-h-12 rounded bg-brand-strong px-6 text-white">{row ? 'Save category' : 'Create category'}</button>
  </form>;
 }
@@ -35,7 +36,7 @@ export default async function Categories({ searchParams }: { searchParams: Promi
  try { result = await client.GET('/api/v1/admin/categories'); } catch { return <p role="alert">Category service unavailable. Reload to try again.</p>; }
  if (!result.data) return <p role="alert">Could not load categories. Reload to try again.</p>;
  const query = await searchParams;
- return <><Link className="inline-flex min-h-12 items-center underline" href="/">Admin workspace</Link><h1 className="text-2xl font-semibold">Categories</h1>
+ return <><Link className="inline-flex min-h-12 items-center underline" href="/">Admin workspace</Link><AdminPageHeader title="Categories" />
  <p className="my-4">Use Hidden to remove a category from selection while keeping existing vendor records. Bill payments remain unavailable.</p>
  {query.result === 'saved' && <p role="status">Category saved.</p>}
  <h2 className="text-xl font-semibold">Create category</h2><CategoryForm token={token} />

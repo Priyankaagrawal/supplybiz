@@ -31,7 +31,7 @@ class _CustomerVendorPageState extends ConsumerState<CustomerVendorPage> {
     ref.listen(
         favoritesProvider.select((m) => m.revision), (_, __) => m.load());
     final vendor = m.about;
-    return Scaffold(
+    return SbScaffold(
         appBar: SbAppBar(
             title: Text(vendor?.businessName ?? l.homeVendor),
             actions: const [CartButton()]),

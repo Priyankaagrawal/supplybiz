@@ -86,7 +86,7 @@ class _CustomerProductPageState extends ConsumerState<CustomerProductPage> {
     }
     final p = model.product(widget.productId);
     if (p != null) qty ??= p.moq;
-    return Scaffold(
+    return SbScaffold(
         appBar: SbAppBar(
             title: Text(p?.name ?? l.discoveryOpenProduct),
             actions: const [CartButton()]),

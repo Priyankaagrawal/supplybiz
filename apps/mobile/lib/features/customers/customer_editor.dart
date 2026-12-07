@@ -17,7 +17,7 @@ class CustomerEditorPage extends ConsumerWidget {
     final model = ref.watch(customersProvider), l = context.l10n;
     final customer = id == null ? null : model.find(id!);
     if (!model.ready || (id != null && customer == null)) {
-      return Scaffold(
+      return SbScaffold(
           appBar: SbAppBar(title: Text(l.customersEdit)),
           body: SafeArea(
               child: SbListView(padding: const EdgeInsets.all(16), children: [
@@ -123,7 +123,7 @@ class _CustomerFormState extends ConsumerState<CustomerForm> {
   Widget build(BuildContext context) {
     final model = ref.watch(customersProvider), l = context.l10n;
     final enabled = model.canEdit && model.owner == widget.owner;
-    return Scaffold(
+    return SbScaffold(
         appBar: SbAppBar(
             title: Text(
                 widget.customer == null ? l.customersAdd : l.customersEdit)),

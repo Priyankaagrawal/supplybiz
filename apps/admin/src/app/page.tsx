@@ -1,3 +1,4 @@
+import { AdminPageHeader } from './admin-ui';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { adminViewer } from '../lib/viewer';
@@ -10,7 +11,7 @@ export default async function Home() {
  let data;
  try { data = await adminViewer(token); } catch { return <p role="alert">Service unavailable. Reload to try again.</p>; }
  if (!data) redirect('/login?error=expired');
- return <><h1 className="text-2xl font-semibold">Admin workspace</h1><p className="my-4">Signed in as {data.role}. Sessions end after 30 minutes of inactivity or eight hours.</p>
+ return <><AdminPageHeader title="Admin workspace" /><p className="my-4">Signed in as {data.role}. Sessions end after 30 minutes of inactivity or eight hours.</p>
  <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]"><nav aria-label="Admin workspace" className="workspace-nav grid gap-2 rounded-xl bg-white p-4 sm:grid-cols-2">
  {data.permissions.includes('dashboard.read') && <a className="workspace-link" href="/dashboard">Open dashboard</a>}
  {data.permissions.includes('audit.read') && <a className="workspace-link" href="/audit-logs">Open audit log</a>}

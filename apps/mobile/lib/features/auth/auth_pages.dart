@@ -109,7 +109,9 @@ class _AuthPageState extends ConsumerState<AuthPage> {
     final role = widget.title == RouteTitle.role ||
         widget.title == RouteTitle.switchRole;
     final config = ref.read(authConfigProvider);
-    final wait = state.retryAt?.difference(DateTime.now()).inSeconds ?? 0;
+    final remaining =
+        state.retryAt?.difference(DateTime.now()).inMilliseconds ?? 0;
+    final wait = remaining <= 0 ? 0 : (remaining + 999) ~/ 1000;
     final failure = state.failure;
     final error = switch (failure?.code) {
       'OTP_INVALID' => l10n.authWrongOtp,
@@ -118,7 +120,41 @@ class _AuthPageState extends ConsumerState<AuthPage> {
       'OTP_PROVIDER_UNAVAILABLE' => l10n.authDeliveryUnavailable,
       _ => failure?.toMessage(l10n),
     };
-    return Scaffold(
+    if (widget.title == RouteTitle.loading && !state.ready) {
+      return SbScaffold(
+          body: SafeArea(
+              child: Center(
+                  child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        const ExcludeSemantics(
+                            child: Icon(Icons.local_drink_rounded,
+                                size: 96, color: SbColors.primary)),
+                        const SizedBox(height: 18),
+                        Text(l10n.appName,
+                            style: Theme.of(context).textTheme.headlineLarge),
+                        const SizedBox(height: 24),
+                        if (state.busy || failure == null) ...[
+                          const SizedBox(
+                              width: 120, child: LinearProgressIndicator()),
+                          const SizedBox(height: 12),
+                          Text(l10n.routeLoading),
+                        ] else ...[
+                          Text(error ?? l10n.startupError,
+                              textAlign: TextAlign.center),
+                          const SizedBox(height: 16),
+                          SbButton(
+                              label: l10n.authRetry,
+                              onPressed: controller.restore),
+                          const SizedBox(height: 12),
+                          SbButton(
+                              label: l10n.authLogout,
+                              onPressed: controller.clear,
+                              variant: SbButtonVariant.secondary),
+                        ],
+                      ])))));
+    }
+    return SbScaffold(
       appBar: SbAppBar(
           title: Text(routeLabel(context, widget.title)),
           leading: otp && state.challenge
@@ -148,7 +184,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                                     color:
                                         Theme.of(context).colorScheme.error))),
                       if (failure?.code == 'RATE_LIMITED' && wait > 0)
-                        Text(l10n.authResendWait(wait + 1)),
+                        Text(l10n.authResendWait(wait)),
                       if (!state.ready) ...[
                         if (state.busy || failure == null)
                           const LinearProgressIndicator(),
@@ -201,6 +237,10 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                             onPressed: () => controller.logout(all: true),
                             variant: SbButtonVariant.secondary),
                       ] else if (otp && state.challenge) ...[
+                        SbEntryHero(
+                            icon: Icons.lock_outline_rounded,
+                            title: l10n.authVerifyTitle,
+                            subtitle: l10n.authVerifySubtitle),
                         SbPanel(children: [
                           Text(
                               '${state.channel == 'SMS' ? l10n.authSms : l10n.authWhatsapp} · +91 ${state.mobile}')
@@ -215,7 +255,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                             }),
                         SbButton(
                             label: wait > 0
-                                ? l10n.authResendWait(wait + 1)
+                                ? l10n.authResendWait(wait)
                                 : l10n.authResend,
                             onPressed: wait > 0 || state.busy
                                 ? null
@@ -235,7 +275,10 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                             loading: state.busy,
                             onPressed: () => controller.verify(_otp.text)),
                       ] else ...[
-                        const SizedBox(height: 16),
+                        SbEntryHero(
+                            icon: Icons.phone_android_rounded,
+                            title: l10n.authWelcomeTitle,
+                            subtitle: l10n.authWelcomeSubtitle),
                         TextField(
                             controller: _mobile,
                             enabled: !state.busy,
@@ -249,7 +292,14 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                               LengthLimitingTextInputFormatter(20)
                             ],
                             decoration: InputDecoration(
-                                prefixText: '+91 ',
+                                hintText: l10n.authMobile,
+                                prefixIcon: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 14, vertical: 16),
+                                    child: Text('+91',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodyMedium)),
                                 labelText: l10n.authMobile,
                                 errorText: _mobile.text.isNotEmpty &&
                                         !RegExp(r'^[6-9]\d{9}$').hasMatch(
@@ -270,28 +320,11 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                             contentPadding: EdgeInsets.zero,
                             controlAffinity: ListTileControlAffinity.leading),
                         SbButton(
-                            label: l10n.authTerms,
-                            onPressed: () =>
-                                _legal(l10n.authTerms, config.terms),
-                            variant: SbButtonVariant.tertiary),
-                        SbButton(
-                            label: l10n.authPrivacy,
-                            onPressed: () =>
-                                _legal(l10n.authPrivacy, config.privacy),
-                            variant: SbButtonVariant.tertiary),
-                        SbButton(
-                            label: l10n.helpPublishedLegal,
-                            onPressed: () => const CommonRoute(CommonPage.legal)
-                                .push<void>(context),
-                            variant: SbButtonVariant.tertiary),
-                        const SizedBox(height: 16),
-                        SbButton(
                             label: l10n.authSend,
                             loading: state.busy || _preparing,
                             onPressed: _valid(config) && wait <= 0
                                 ? () => _send('SMS')
                                 : null),
-                        const SizedBox(height: 12),
                         SbButton(
                             label: l10n.authWhatsapp,
                             loading: state.busy || _preparing,
@@ -299,8 +332,37 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                                 ? () => _send('WHATSAPP')
                                 : null,
                             variant: SbButtonVariant.secondary),
-                        const SizedBox(height: 16),
-                        Text(l10n.authTrust),
+                        ExpansionTile(
+                            tilePadding:
+                                const EdgeInsets.symmetric(horizontal: 12),
+                            backgroundColor: SbColors.surface,
+                            collapsedBackgroundColor: SbColors.surface,
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14)),
+                            collapsedShape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14)),
+                            title: Text(l10n.authLegalDetails,
+                                style: Theme.of(context).textTheme.labelMedium),
+                            children: [
+                              SbButton(
+                                  label: l10n.authTerms,
+                                  onPressed: () =>
+                                      _legal(l10n.authTerms, config.terms),
+                                  variant: SbButtonVariant.tertiary),
+                              SbButton(
+                                  label: l10n.authPrivacy,
+                                  onPressed: () =>
+                                      _legal(l10n.authPrivacy, config.privacy),
+                                  variant: SbButtonVariant.tertiary),
+                              SbButton(
+                                  label: l10n.helpPublishedLegal,
+                                  onPressed: () =>
+                                      const CommonRoute(CommonPage.legal)
+                                          .push<void>(context),
+                                  variant: SbButtonVariant.tertiary),
+                            ]),
+                        Text(l10n.authTrust,
+                            style: Theme.of(context).textTheme.bodySmall),
                       ],
                       Text(
                           switch (

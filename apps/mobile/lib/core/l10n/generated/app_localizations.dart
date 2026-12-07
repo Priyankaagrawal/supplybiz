@@ -2069,6 +2069,36 @@ abstract class AppLocalizations {
   /// **'Supply Biz'**
   String get appName;
 
+  /// No description provided for @authWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get authWelcomeTitle;
+
+  /// No description provided for @authWelcomeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in with your mobile number'**
+  String get authWelcomeSubtitle;
+
+  /// No description provided for @authVerifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your number'**
+  String get authVerifyTitle;
+
+  /// No description provided for @authVerifySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code sent to your mobile number'**
+  String get authVerifySubtitle;
+
+  /// No description provided for @authLegalDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms, privacy and consent'**
+  String get authLegalDetails;
+
   /// No description provided for @developmentEnvironment.
   ///
   /// In en, this message translates to:

@@ -100,7 +100,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
           system: system ?? prefs.system));
     }
 
-    return Scaffold(
+    return SbScaffold(
       appBar: SbAppBar(title: Text(l10n.routeNotifications)),
       body: SafeArea(
           child: RefreshIndicator(

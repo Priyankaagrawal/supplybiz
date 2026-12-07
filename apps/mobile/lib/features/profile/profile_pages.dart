@@ -81,12 +81,14 @@ class _ProfileState extends ConsumerState<AccountProfilePage> {
       email.text = body?['email'] as String? ?? p.email ?? '';
     }
     final disabled = m.busy || picking || m.stale || m.pending;
-    Widget row(String label, String? path) => ListTile(
-        minVerticalPadding: 16,
-        title: Text(label),
-        enabled: path != null,
-        subtitle: path == null ? Text(l.dashAvailableSoon) : null,
-        trailing: path == null ? null : const Icon(Icons.chevron_right),
+    Widget row(String label, String? path) => SbMenuRow(
+        title: label,
+        icon: path?.contains('address') == true
+            ? Icons.location_on_outlined
+            : path?.contains('settings') == true
+                ? Icons.settings_outlined
+                : Icons.person_outline,
+        subtitle: path == null ? l.dashAvailableSoon : null,
         onTap: path == null ? null : () => context.push(path));
     Widget avatar() => Semantics(
         image: true,
@@ -100,7 +102,7 @@ class _ProfileState extends ConsumerState<AccountProfilePage> {
                     fit: BoxFit.contain,
                     errorBuilder: (_, __, ___) =>
                         const Icon(Icons.person_outline, size: 64))));
-    return Scaffold(
+    return SbScaffold(
         appBar: SbAppBar(
             title: Text(edit
                 ? l.profileEdit
@@ -241,19 +243,37 @@ class _ProfileState extends ConsumerState<AccountProfilePage> {
                             label: l.authLogout,
                             onPressed: m.busy ? null : logout),
                       ] else if (p != null) ...[
-                        avatar(),
-                        Text(p.name ?? l.profileNameMissing,
-                            style: Theme.of(context).textTheme.titleLarge),
-                        SelectableText(p.mobile),
-                        Text(p.email ?? l.profileNoEmail),
+                        SbPanel(children: [
+                          Row(children: [
+                            ClipOval(
+                                child: SizedBox(
+                                    width: 64, height: 64, child: avatar())),
+                            const SizedBox(width: 14),
+                            Expanded(
+                                child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    spacing: 4,
+                                    children: [
+                                  Text(p.name ?? l.profileNameMissing,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleLarge),
+                                  SelectableText(p.mobile),
+                                  Text(p.email ?? l.profileNoEmail),
+                                ])),
+                          ])
+                        ]),
+                      ] else if (!m.busy)
+                        Text(l.profileUnavailable),
+                      if (!edit && !settings) ...[
                         row(l.profileEdit, '/account/profile/edit'),
                         if (widget.customer)
                           row(l.profileAddresses,
                               const CustomerAddressesRoute().location),
                         row(l.routeSettings, '/account/settings'),
                         row(l.profileAbout, '/account/about'),
-                      ] else if (!m.busy)
-                        Text(l.profileUnavailable),
+                      ],
                       if (!edit && !settings) row(l.dashHelp, '/account/help'),
                     ]))));
   }
@@ -268,7 +288,7 @@ class ProfileAboutPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n,
         version = ref.watch(profileVersionProvider).asData?.value;
-    return Scaffold(
+    return SbScaffold(
         appBar: SbAppBar(title: Text(l.profileAbout)),
         body: SafeArea(
             child: SbListView(padding: const EdgeInsets.all(16), children: [
@@ -312,7 +332,7 @@ class _LegalState extends ConsumerState<ProfileLegalPage> {
       initialized = m;
       if (m.value == null || m.stale) Future.microtask(m.load);
     }
-    return Scaffold(
+    return SbScaffold(
         appBar: SbAppBar(
             title: Text(type == 'TERMS' ? l.authTerms : l.authPrivacy)),
         body: SafeArea(

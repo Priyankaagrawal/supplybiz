@@ -1,5 +1,7 @@
 # Admin — T-150 handoff
 
+T-186 (2026-12-04 layout reconciliation): actual auth, dashboard, list/card, form, navigation and Admin compositions were revised against all three mockup sources. See [screen audit](../../docs/05-ai-development/T186_SCREEN_AUDIT.md) and [current evidence/manual steps](../../docs/05-ai-development/T186_DESIGN_REFRESH.md). Offline comparison gallery: build/t186-layout-review.html. 306 mobile, 10 component and 14 Admin checks pass; Android/Admin builds pass; native/manual acceptance pending. Previous mobile API tunnel is offline.
+
 T-186 (2026-12-03 latest reference confirmation): Manrope 400-800 is active, using headings 700-800, body 400-500 and labels/badges 600-700 with the specified Inter/system fallback stack. This supersedes the intermediate Noto Sans trial. Existing dropdown alignment and all business flows remain intact. Final mobile/component checks, analysis, Android/admin builds and production browser font-loading checks pass. [Current commands, artifacts and manual review steps](../../docs/05-ai-development/T186_DESIGN_REFRESH.md); native/manual PASS remains pending.
 
 
