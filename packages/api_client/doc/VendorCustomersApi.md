@@ -9,11 +9,59 @@ All URIs are relative to *http://localhost:3000*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**customersControllerActivity**](VendorCustomersApi.md#customerscontrolleractivity) | **GET** /api/v1/vendor/customers/{id}/activity |
 [**customersControllerCreate**](VendorCustomersApi.md#customerscontrollercreate) | **POST** /api/v1/vendor/customers |
 [**customersControllerGet**](VendorCustomersApi.md#customerscontrollerget) | **GET** /api/v1/vendor/customers/{id} |
 [**customersControllerList**](VendorCustomersApi.md#customerscontrollerlist) | **GET** /api/v1/vendor/customers |
 [**customersControllerPatch**](VendorCustomersApi.md#customerscontrollerpatch) | **PATCH** /api/v1/vendor/customers/{id} |
 
+
+# **customersControllerActivity**
+> CustomerActivityResponse customersControllerActivity(id, ordersOffset, paymentsOffset, subscriptionsOffset)
+
+
+
+### Example
+```dart
+import 'package:supplybiz_api_client/api.dart';
+
+final api = SupplybizApiClient().getVendorCustomersApi();
+final String id = id_example; // String |
+final int ordersOffset = 56; // int |
+final int paymentsOffset = 56; // int |
+final int subscriptionsOffset = 56; // int |
+
+try {
+    final response = api.customersControllerActivity(id, ordersOffset, paymentsOffset, subscriptionsOffset);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling VendorCustomersApi->customersControllerActivity: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **id** | **String**|  |
+ **ordersOffset** | **int**|  | [optional] [default to 0]
+ **paymentsOffset** | **int**|  | [optional] [default to 0]
+ **subscriptionsOffset** | **int**|  | [optional] [default to 0]
+
+### Return type
+
+[**CustomerActivityResponse**](CustomerActivityResponse.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **customersControllerCreate**
 > CustomerResponse customersControllerCreate(idempotencyKey, customerInput)

@@ -1,3 +1,6 @@
+import { execFileSync } from 'node:child_process';
+import { windowsPrivateDirectory, windowsPrivateFile } from '../../storage/windows-private-directory';
+import { nativeTestOperator } from '../../../test/native-test-operator';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
@@ -20,6 +23,7 @@ native('T-020 TC-503 private media HTTP → native PostgreSQL/files', () => {
   let png: Buffer, pdf: Buffer;
   const admins: string[] = [], users: string[] = [];
   const envBefore = { ...process.env };
+  const operator = nativeTestOperator(process.env.MEDIA_TEST_DATABASE_URL);
   const prisma = new PrismaService({ datasources: { db: { url: process.env.MEDIA_TEST_DATABASE_URL } } });
   const digest = (s: string) => createHash('sha256').update(s).digest('hex');
   async function boot() {
@@ -56,6 +60,7 @@ native('T-020 TC-503 private media HTTP → native PostgreSQL/files', () => {
     if (!url.pathname.endsWith('_test')) throw new Error('Use a dedicated _test database');
     const base = join(homedir(), '.local/share/supplybiz/test-uploads');
     await mkdir(base, { recursive: true, mode: 0o700 }); root = await mkdtemp(join(base, 'media-'));
+    if (process.platform === 'win32') await windowsPrivateDirectory(root, true);
     Object.assign(process.env, { NODE_ENV: 'test', DATABASE_URL: url.toString(), UPLOAD_ROOT: root,
       RATE_LIMIT_MAX_REQUESTS: '1000', UPLOAD_MAX_PIXELS: '100' });
     await prisma.$connect(); await boot();
@@ -68,7 +73,7 @@ native('T-020 TC-503 private media HTTP → native PostgreSQL/files', () => {
   afterAll(async () => {
     await app?.close();
     // Test-owner-only cleanup in the explicitly isolated _test database; DDL rolls back on failure.
-    await prisma.$transaction(async tx => {
+    await operator.$transaction(async tx => {
       await tx.$executeRaw`ALTER TABLE media_access_events DISABLE TRIGGER media_access_events_immutable`;
       await tx.media_access_events.deleteMany({ where: { admin_user_id: { in: admins } } });
       await tx.$executeRaw`ALTER TABLE media_access_events ENABLE TRIGGER media_access_events_immutable`;
@@ -78,7 +83,7 @@ native('T-020 TC-503 private media HTTP → native PostgreSQL/files', () => {
     await prisma.users.deleteMany({ where: { id: { in: users } } });
     await prisma.admin_sessions.deleteMany({ where: { admin_id: { in: admins } } });
     await prisma.admin_users.deleteMany({ where: { id: { in: admins } } });
-    await prisma.$disconnect(); if (root) await rm(root, { recursive: true, force: true });
+    await operator.$disconnect(); await prisma.$disconnect(); if (root) await rm(root, { recursive: true, force: true });
     for (const key of Object.keys(process.env)) if (!(key in envBefore)) delete process.env[key];
     Object.assign(process.env, envBefore);
   });
@@ -91,7 +96,8 @@ native('T-020 TC-503 private media HTTP → native PostgreSQL/files', () => {
     const row = await prisma.media_files.findUniqueOrThrow({ where: { id: response.body.mediaId as string } });
     const stored = await readFile(join(root, row.relative_storage_key));
     expect((await sharp(stored).metadata()).exif).toBeUndefined();
-    expect((await lstat(join(root, row.relative_storage_key))).mode & 0o777).toBe(0o600);
+    if(process.platform==='win32') await expect(windowsPrivateFile(join(root,row.relative_storage_key))).resolves.toBeUndefined();
+    else expect((await lstat(join(root, row.relative_storage_key))).mode & 0o777).toBe(0o600);
     expect(row.sha256).toBe(createHash('sha256').update(stored).digest('hex'));
     expect(await app.get(MediaService).requireOwnedReady(row.id, owner, 'SHOP_PHOTO')).toBe(row.id);
     await expect(app.get(MediaService).requireOwnedReady(row.id, other, 'SHOP_PHOTO')).rejects.toThrow();
@@ -161,16 +167,28 @@ native('T-020 TC-503 private media HTTP → native PostgreSQL/files', () => {
   });
   it('compensates a failed metadata transaction and denies symlink file/directory substitution', async () => {
     const before = await readdir(join(root, 'media'));
-    await prisma.$executeRaw`ALTER TABLE media_files ADD CONSTRAINT media_test_reject CHECK (purpose <> 'PROFILE') NOT VALID`;
+    await operator.$executeRaw`ALTER TABLE media_files ADD CONSTRAINT media_test_reject CHECK (purpose <> 'PROFILE') NOT VALID`;
     try { await upload().expect(503); }
-    finally { await prisma.$executeRaw`ALTER TABLE media_files DROP CONSTRAINT media_test_reject`; }
+    finally { await operator.$executeRaw`ALTER TABLE media_files DROP CONSTRAINT media_test_reject`; }
     expect(await readdir(join(root, 'media'))).toEqual(before);
     const id = (await upload().expect(201)).body.mediaId as string;
     const row = await prisma.media_files.findUniqueOrThrow({ where: { id } });
     const path = join(root, row.relative_storage_key), saved = await readFile(path);
     await unlink(path); await symlink(join(root, 'not-a-file'), path);
     await content(id).expect(404); await unlink(path); await writeFile(path, saved, { mode: 0o600 });
-    await chmod(path, 0o644); await content(id).expect(404); await chmod(path, 0o600);
+    if(process.platform==='win32') {
+      // Windows chmod does not change DACLs. Add a real unauthorized read ACE.
+      execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',
+        '$p=$env:SUPPLYBIZ_TEST_MEDIA; $acl=Get-Acl -LiteralPath $p; $sid=[System.Security.Principal.SecurityIdentifier]::new("S-1-5-32-545"); $rule=[System.Security.AccessControl.FileSystemAccessRule]::new($sid,"Read","Allow"); $acl.AddAccessRule($rule); Set-Acl -LiteralPath $p -AclObject $acl'],
+        {windowsHide:true,stdio:'ignore',env:{...process.env,SUPPLYBIZ_TEST_MEDIA:path}});
+      try { await content(id).expect(404); } finally {
+        execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',
+          '$p=$env:SUPPLYBIZ_TEST_MEDIA; $acl=Get-Acl -LiteralPath $p; $sid=[System.Security.Principal.SecurityIdentifier]::new("S-1-5-32-545"); $rule=[System.Security.AccessControl.FileSystemAccessRule]::new($sid,"Read","Allow"); $acl.RemoveAccessRuleAll($rule); Set-Acl -LiteralPath $p -AclObject $acl'],
+          {windowsHide:true,stdio:'ignore',env:{...process.env,SUPPLYBIZ_TEST_MEDIA:path}});
+        await windowsPrivateFile(path);
+      }
+    } else { await chmod(path, 0o644); await content(id).expect(404); await chmod(path, 0o600); }
+
     const directory = join(root, 'media'), savedDirectory = join(root, 'saved-media');
     await rename(directory, savedDirectory); await symlink(join(root, 'staging'), directory);
     try { await content(id).expect(503); }

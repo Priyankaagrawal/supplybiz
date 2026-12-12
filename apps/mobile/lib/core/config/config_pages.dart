@@ -24,7 +24,9 @@ class _ConfigGateState extends ConsumerState<ConfigGate> {
   @override
   Widget build(BuildContext context) {
     final config = ref.watch(configProvider);
-    if (config.ready && !config.forceUpdate) return widget.child;
+    if (config.ready && !config.forceUpdate && !config.maintenance) {
+      return widget.child;
+    }
     final l10n = context.l10n;
     return PopScope(
         canPop: false,
@@ -55,6 +57,13 @@ class _ConfigGateState extends ConsumerState<ConfigGate> {
                   ] else if (config.loading) ...[
                     const CircularProgressIndicator(),
                     Text(l10n.routeLoading),
+                  ] else if (config.maintenance) ...[
+                    Semantics(
+                        header: true,
+                        child: Text(l10n.maintenanceTitle,
+                            style: Theme.of(context).textTheme.headlineSmall)),
+                    const SizedBox(height: 16),
+                    Text(l10n.maintenanceMessage, textAlign: TextAlign.center),
                   ] else
                     Text(l10n.configUnavailable, textAlign: TextAlign.center),
                   if (!config.loading)

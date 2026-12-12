@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-10",
+  "status": "ACTUAL_ROLE_VIDEOS_CREATED_WITH_COVERAGE_GAPS",
+  "fullRequestedCoverage": "NOT_COMPLETE",
+  "videos": {
+    "Vendor_Workflow.mp4": {
+      "decodeExit": 0,
+      "bytes": 5479645,
+      "path": "walkthroughs/Vendor_Workflow.mp4",
+      "durationSeconds": 432.2,
+      "resolution": "1920x1080",
+      "sha256": "a351f9ddb28360cdd2f8eb625e0610f57c53031606a091356e9cfacd548b99b7",
+      "status": "CREATED",
+      "chapters": 33,
+      "format": "1920x1080 / 25fps / readable English captions / actual moving UI"
+    },
+    "Customer_Workflow.mp4": {
+      "decodeExit": 0,
+      "bytes": 4649212,
+      "path": "walkthroughs/Customer_Workflow.mp4",
+      "durationSeconds": 403.2,
+      "resolution": "1920x1080",
+      "sha256": "01b378d9b2dc446ad9ea5562933b021ea6e97eec6254a3c1c08add6df104d4f3",
+      "status": "CREATED",
+      "chapters": 30,
+      "format": "1920x1080 / 25fps / readable English captions / actual moving UI"
+    },
+    "Admin_Workflow.mp4": {
+      "decodeExit": 0,
+      "bytes": 5215879,
+      "path": "walkthroughs/Admin_Workflow.mp4",
+      "durationSeconds": 191.6,
+      "resolution": "1920x1080",
+      "sha256": "4443d396b19deb6d3f2e374c08addf86f4c7604ee021a9ea7c49c40ce706112a",
+      "status": "CREATED",
+      "chapters": 23,
+      "format": "1920x1080 / 25fps / readable English captions / actual moving UI"
+    },
+    "Complete_Software_Walkthrough.mp4": {
+      "decodeExit": 0,
+      "bytes": 33923003,
+      "path": "walkthroughs/Complete_Software_Walkthrough.mp4",
+      "durationSeconds": 1037.2,
+      "resolution": "1920x1080",
+      "status": "CREATED_COMPILATION_WITH_COVERAGE_GAPS",
+      "sha256": "fde9f976bd5e7275042eeaebb5b825c7f44a88a005532ad1b509fb9fc47291c6"
+    },
+    "Vendor_Mobile_Walkthrough.mp4": {
+      "decodeExit": 0,
+      "bytes": 6812984,
+      "path": "walkthroughs/Vendor_Mobile_Walkthrough.mp4",
+      "durationSeconds": 432.2,
+      "resolution": "720x1600",
+      "sha256": "87a0dc6e527545d73bcb5868658b142d4d960f777a62036ed5a0029b0ccf4d71",
+      "status": "CREATED",
+      "format": "720x1600 portrait / 25fps / phone-readable English captions / actual Android footage"
+    },
+    "Customer_Mobile_Walkthrough.mp4": {
+      "decodeExit": 0,
+      "bytes": 5548502,
+      "path": "walkthroughs/Customer_Mobile_Walkthrough.mp4",
+      "durationSeconds": 403.2,
+      "resolution": "720x1600",
+      "sha256": "90ca4dabcdffd7000698570d3e4abbfd1ff5ffbb2f52601b00090085abf02239",
+      "status": "CREATED",
+      "format": "720x1600 portrait / 25fps / phone-readable English captions / actual Android footage"
+    }
+  },
+  "limitations": "Fresh account creation, protected onboarding/KYC entry, automatic PAN/DigiLocker, paid plan checkout, recurring request/approval/generation, full fulfilment and payment settlement, and every modal/failure branch are not all demonstrated. Automatic KYC/paid checkout remain unimplemented; production KMS and approved legal/support content remain pending. This is an actual-screen walkthrough, not full release or feature-completion certification.",
+  "normalApplicationData": "Unchanged; isolated supplybiz_walkthrough_20261210_test database",
+  "privacy": "Dummy data only; OTP entry excluded; native FLAG_SECURE preserved; private runtime files excluded"
+}

@@ -1,3 +1,4 @@
+import '../products/product_inventory.dart';
 // T-080: same native lease/snapshot/worker safeguards as T-050. No local ledger.
 import 'dart:async';
 import 'dart:convert';
@@ -86,7 +87,9 @@ class SalesController extends ChangeNotifier {
   bool get canCreate =>
       restored && !busy && !_disposed && !_storageFailed && products.isNotEmpty;
   int available(String id) {
-    final base = products.where((p) => p.id == id).firstOrNull?.stockQty ?? 0;
+    final product = products.where((p) => p.id == id).firstOrNull;
+    if (product != null && !product.tracksStock) return product.quantityLimit;
+    final base = product?.stockQty ?? 0;
     final reserved = queue.where((a) => !a.rejected).fold<int>(
         0,
         (sum, a) =>
@@ -391,7 +394,7 @@ class SalesController extends ChangeNotifier {
         final item = (a.body['items'] as List)
             .where((i) => i['productId'] == p.id)
             .firstOrNull;
-        if (item == null) return p;
+        if (item == null || !p.tracksStock) return p;
         final stock = p.stockQty - (item['qty'] as int);
         return ProductResponse.fromJson(
             {...p.toJson(), 'stockQty': stock < 0 ? 0 : stock});

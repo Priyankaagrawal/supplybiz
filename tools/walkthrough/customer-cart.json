@@ -1,0 +1,8 @@
+[
+ ["tap","Increase quantity"],
+ ["tap","Add to cart"],
+ ["scene","Added to cart","Two packs of Demo Fresh Milk are added using the actual product controls. The server validates availability and minimum quantity."],
+ ["tap","Cart (",false],
+ ["scene","Cart","Review the live cart, quantity and price before proceeding. No real payment credentials are used."],
+ ["inspect"]
+]

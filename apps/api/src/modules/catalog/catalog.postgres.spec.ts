@@ -9,6 +9,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { SessionTokensService } from '../auth/session-tokens.service';
 import { CatalogService } from './catalog.service';
 import { assignPlanFixture } from '../../../test/fixtures/plans';
+import { OutboxDispatcherService } from '../../outbox/outbox-dispatcher.service';
 
 const native = process.env.CATALOG_TEST_DATABASE_URL ? describe : describe.skip;
 native('T-026 catalog HTTP → native PostgreSQL (TC-035–TC-041 focused foundation)', () => {
@@ -154,6 +155,43 @@ native('T-026 catalog HTTP → native PostgreSQL (TC-035–TC-041 focused founda
     const movements = await db.stock_movements.findMany({ where: { product_id: id } });
     expect(movements.reduce((sum, m) => sum + m.delta, 0)).toBe(3);
     await expect(db.stock_movements.update({ where: { id: movements[0]!.id }, data: { delta: 99 } })).rejects.toThrow();
+  });
+  it('TC-101 dispatches entitled stock alerts once and hides them from other accounts', async () => {
+    const product = (await create().expect(201)).body;
+    await adjust(-10, randomUUID(), product.id).expect(201);
+    const event = await db.outbox_events.findFirstOrThrow({ where: { aggregate_id: product.id, event_type: 'STOCK_LOW' } });
+    const worker = app.get(OutboxDispatcherService);
+    await worker.dispatchPendingBatch(1, event.id);
+    await worker.dispatchPendingBatch(1, event.id);
+    const rows = await db.notifications.findMany({ where: { source_key: `stock-low:${event.id}` } });
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ user_id: owner, role: 'VENDOR', type: 'STOCK_LOW', data: { path: '/vendor/products' } });
+    const inbox = (access: string) => request(app.getHttpServer()).get('/api/v1/notifications?role=VENDOR')
+      .set('Authorization', `Bearer ${access}`);
+    expect((await inbox(token).expect(200)).body.items.some((n: { id: string }) => n.id === rows[0]!.id)).toBe(true);
+    expect((await inbox(other).expect(200)).body.items.some((n: { id: string }) => n.id === rows[0]!.id)).toBe(false);
+  });
+  it('TC-101 rechecks current plans, suspension, restock and deletion before delayed alerts', async () => {
+    for (const state of ['BASIC', 'STANDARD', 'EXPIRED', 'SUSPENDED', 'RESTOCKED', 'DELETED', 'PREMIUM']) {
+      await db.$transaction(tx => assignPlanFixture(tx, vendorId, 'BUSINESS'));
+      const product = (await create().expect(201)).body;
+      await adjust(-10, randomUUID(), product.id).expect(201);
+      const event = await db.outbox_events.findFirstOrThrow({ where: { aggregate_id: product.id, event_type: 'STOCK_LOW' } });
+      if (state === 'BASIC' || state === 'STANDARD' || state === 'PREMIUM') {
+        await db.$transaction(tx => assignPlanFixture(tx, vendorId, state));
+      } else if (state === 'EXPIRED') {
+        await db.$transaction(tx => assignPlanFixture(tx, vendorId, 'BUSINESS', new Date(Date.now()-120000), new Date(Date.now()-60000)));
+      } else if (state === 'SUSPENDED') {
+        await db.vendors.update({ where: { id: vendorId }, data: { is_suspended: true } });
+      } else if (state === 'RESTOCKED') await adjust(2, randomUUID(), product.id).expect(201);
+      else if (state === 'DELETED') await remove(product.id).expect(200);
+      try {
+        await app.get(OutboxDispatcherService).dispatchPendingBatch(1, event.id);
+        expect(await db.notifications.count({ where: { source_key: `stock-low:${event.id}` } })).toBe(state === 'PREMIUM' ? 1 : 0);
+        expect((await db.outbox_events.findUniqueOrThrow({ where: { id: event.id } })).last_error).toBeNull();
+      } finally { await db.vendors.update({ where: { id: vendorId }, data: { is_suspended: false } }); }
+    }
+    await db.$transaction(tx => assignPlanFixture(tx, vendorId, 'BUSINESS'));
   });
   it('rolls product, stock movement and event back together on transaction failure', async () => {
     const row = (await create(input).expect(201)).body;

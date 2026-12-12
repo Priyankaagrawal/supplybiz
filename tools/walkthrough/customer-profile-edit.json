@@ -1,0 +1,18 @@
+[
+ ["tap","Edit profile"],
+ ["field",0,"Demo Customer"],
+ ["field",1,"demo.customer@example.invalid"],
+ ["tap","Save profile"],
+ ["scene","Saved Customer profile","The dummy Customer saved their own profile through the actual API. The optional email is a contact address, not a verified email identity."],
+ ["back"],
+ ["tap","My addresses"],
+ ["scene","Address book","Customer-owned addresses include the demo delivery address used for the order. Vendor contact addresses and private Customer addresses remain separate."],
+ ["back"],
+ ["tap","Help and FAQ"],
+ ["scene","Customer help","The running app displays published FAQ content from Admin. No real support contact is invented."],
+ ["back"],
+ ["tap","Settings"],
+ ["scene","Customer settings","Settings provide notification preferences, role switching, account controls and logout."],
+ ["tap","Logout"],
+ ["wait",2]
+]

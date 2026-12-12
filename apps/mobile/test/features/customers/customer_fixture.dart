@@ -33,6 +33,20 @@ class CustomerFixture implements HttpClientAdapter {
   String rejectCode = 'DUPLICATE';
   int commits = 0, limit = 50;
   Completer<void>? listGate;
+  int? activityDenial;
+  Map<String, dynamic> activity = {
+    'ordersTotal': 0,
+    'paymentsTotal': 0,
+    'subscriptionsTotal': 0,
+    'purchaseTotalPaise': '0',
+    'duePaise': '0',
+    'orders': [],
+    'payments': [],
+    'subscriptions': [],
+    'ordersHasMore': false,
+    'paymentsHasMore': false,
+    'subscriptionsHasMore': false,
+  };
   final listReached = Completer<void>();
   @override
   void close({bool force = false}) {}
@@ -52,6 +66,12 @@ class CustomerFixture implements HttpClientAdapter {
       return response({'code': 'VENDOR_ROLE_REQUIRED'}, denial!);
     }
     if (options.method == 'GET') {
+      if (options.uri.path.endsWith('/activity')) {
+        return activityDenial == null
+            ? response(activity)
+            : response(
+                {'code': 'CUSTOMER_ACTIVITY_UNAVAILABLE'}, activityDenial!);
+      }
       if (!listReached.isCompleted) listReached.complete();
       await listGate?.future;
       final filtered = options.queryParameters['filter'] == 'SUBSCRIPTION'

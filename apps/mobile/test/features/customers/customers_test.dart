@@ -18,6 +18,7 @@ import 'package:supplybiz_mobile/core/config/app_environment.dart';
 import 'package:supplybiz_mobile/core/storage/customer_device.dart';
 import 'package:supplybiz_mobile/features/customers/customers_controller.dart';
 import 'package:supplybiz_mobile/features/customers/customers_page.dart';
+import 'package:supplybiz_mobile/features/customers/customer_activity.dart';
 import 'package:supplybiz_mobile/features/customers/customer_editor.dart';
 import 'package:supplybiz_mobile/features/auth/auth_pages.dart'
     show authEnabledProvider;
@@ -69,6 +70,37 @@ Future<void> reveal(WidgetTester tester, Finder target) async {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  test(
+      'T-187 activity uses server totals and independent paging; permission loss clears stale data',
+      () async {
+    final fixture = CustomerFixture();
+    final activity = customerModel(fixture, MemoryDrafts());
+    fixture.activity.addAll({
+      'ordersTotal': 22,
+      'purchaseTotalPaise': '9007199254740993',
+      'duePaise': '-230',
+      'ordersHasMore': true
+    });
+    await activity.loadActivity(syntheticCustomerId);
+    expect(activity.activityData[syntheticCustomerId]!.purchaseTotalPaise,
+        '9007199254740993');
+    expect(activity.activityData[syntheticCustomerId]!.duePaise, '-230');
+    await activity.loadActivity(syntheticCustomerId, section: 0, delta: 20);
+    expect(activity.activityOffset(syntheticCustomerId, 0), 20);
+    expect(fixture.calls.last.queryParameters['ordersOffset'], 20);
+    expect(fixture.calls.last.queryParameters['paymentsOffset'], 0);
+    fixture.offline = true;
+    await activity.loadActivity(syntheticCustomerId);
+    expect(activity.activityData[syntheticCustomerId], isNotNull);
+    expect(
+        activity.activityFailures[syntheticCustomerId], isA<NetworkFailure>());
+    fixture.offline = false;
+    fixture.activityDenial = 403;
+    await activity.loadActivity(syntheticCustomerId);
+    expect(activity.activityData[syntheticCustomerId], isNull);
+    expect(activity.activityOffset(syntheticCustomerId, 0), 0);
+  });
+
   test(
       'TC-060 all API pages and subscription membership support complete local search/status filters and 20-row display',
       () async {
@@ -243,9 +275,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Synthetic Customer'), findsOneWidget);
     expect(find.text('₹0'), findsNothing);
-    await tester.scrollUntilVisible(
-        find.text('Customer activity details are not available yet.'), 250,
+    await tester.scrollUntilVisible(find.byType(CustomerActivity), 250,
         scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+    expect(model.activityFailures[syntheticCustomerId], isNotNull);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });

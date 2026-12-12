@@ -9,10 +9,56 @@ All URIs are relative to *http://localhost:3000*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**vendorOrdersControllerCreate**](VendorOrdersApi.md#vendororderscontrollercreate) | **POST** /api/v1/vendor/orders |
 [**vendorOrdersControllerDetail**](VendorOrdersApi.md#vendororderscontrollerdetail) | **GET** /api/v1/vendor/orders/{id} |
 [**vendorOrdersControllerList**](VendorOrdersApi.md#vendororderscontrollerlist) | **GET** /api/v1/vendor/orders |
+[**vendorOrdersControllerOptions**](VendorOrdersApi.md#vendororderscontrolleroptions) | **POST** /api/v1/vendor/orders/checkout-options |
+[**vendorOrdersControllerQuote**](VendorOrdersApi.md#vendororderscontrollerquote) | **POST** /api/v1/vendor/orders/quote |
 [**vendorOrdersControllerTransition**](VendorOrdersApi.md#vendororderscontrollertransition) | **POST** /api/v1/vendor/orders/{id}/transitions |
 
+
+# **vendorOrdersControllerCreate**
+> OrderResult vendorOrdersControllerCreate(idempotencyKey, vendorOrderPlaceInput)
+
+
+
+### Example
+```dart
+import 'package:supplybiz_api_client/api.dart';
+
+final api = SupplybizApiClient().getVendorOrdersApi();
+final String idempotencyKey = idempotencyKey_example; // String |
+final VendorOrderPlaceInput vendorOrderPlaceInput = ; // VendorOrderPlaceInput |
+
+try {
+    final response = api.vendorOrdersControllerCreate(idempotencyKey, vendorOrderPlaceInput);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling VendorOrdersApi->vendorOrdersControllerCreate: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  |
+ **vendorOrderPlaceInput** | [**VendorOrderPlaceInput**](VendorOrderPlaceInput.md)|  |
+
+### Return type
+
+[**OrderResult**](OrderResult.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **vendorOrdersControllerDetail**
 > OrderDetail vendorOrdersControllerDetail(id)
@@ -102,6 +148,88 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **vendorOrdersControllerOptions**
+> CheckoutOptions vendorOrdersControllerOptions(vendorOrderOptionsInput)
+
+
+
+### Example
+```dart
+import 'package:supplybiz_api_client/api.dart';
+
+final api = SupplybizApiClient().getVendorOrdersApi();
+final VendorOrderOptionsInput vendorOrderOptionsInput = ; // VendorOrderOptionsInput |
+
+try {
+    final response = api.vendorOrdersControllerOptions(vendorOrderOptionsInput);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling VendorOrdersApi->vendorOrdersControllerOptions: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **vendorOrderOptionsInput** | [**VendorOrderOptionsInput**](VendorOrderOptionsInput.md)|  |
+
+### Return type
+
+[**CheckoutOptions**](CheckoutOptions.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **vendorOrdersControllerQuote**
+> OrderQuote vendorOrdersControllerQuote(vendorOrderQuoteInput)
+
+
+
+### Example
+```dart
+import 'package:supplybiz_api_client/api.dart';
+
+final api = SupplybizApiClient().getVendorOrdersApi();
+final VendorOrderQuoteInput vendorOrderQuoteInput = ; // VendorOrderQuoteInput |
+
+try {
+    final response = api.vendorOrdersControllerQuote(vendorOrderQuoteInput);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling VendorOrdersApi->vendorOrdersControllerQuote: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **vendorOrderQuoteInput** | [**VendorOrderQuoteInput**](VendorOrderQuoteInput.md)|  |
+
+### Return type
+
+[**OrderQuote**](OrderQuote.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)

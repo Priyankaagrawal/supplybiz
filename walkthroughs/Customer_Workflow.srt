@@ -1,0 +1,150 @@
+1
+00:00:00,000 --> 00:00:12,850
+CUSTOMER | Registration and sign-in
+The same mobile-number and OTP flow creates new accounts and signs in existing accounts. These are pre-created dummy recording accounts.
+
+2
+00:00:12,850 --> 00:00:28,050
+CUSTOMER | OTP verification
+A six-digit code is required. The demo captures OTP delivery locally; no real SMS delivery is claimed. Code entry is omitted from recording.
+
+3
+00:00:28,050 --> 00:00:38,250
+CUSTOMER | Customer home
+This is a pre-created dummy Customer account using the same application and OTP authentication. Only permitted Customer data is shown.
+
+4
+00:00:38,250 --> 00:00:48,300
+CUSTOMER | Customer dashboard
+The Customer home uses the saved demo address and shows a pending Vendor link. A matching mobile number alone does not grant the Vendor private account access.
+
+5
+00:00:48,300 --> 00:01:02,450
+CUSTOMER | Link consent
+The Customer reviews explicit consent before connecting the Vendor contact to this account.
+
+6
+00:01:02,450 --> 00:01:16,700
+CUSTOMER | Linked account
+The Customer accepted the Vendor association through the actual app. The relationship now links the pre-created Vendor contact and Customer account.
+
+7
+00:01:16,700 --> 00:01:31,100
+CUSTOMER | Vendor discovery
+Find serviceable Vendors for the selected location. The catalogue and prices come from the live demo API.
+
+8
+00:01:31,100 --> 00:01:45,100
+CUSTOMER | Vendor storefront
+The Customer sees Sunrise Demo Dairy's real storefront and current catalogue.
+
+9
+00:01:45,100 --> 00:01:59,150
+CUSTOMER | Product details
+The product details include the actual price, unit and permitted ordering options.
+
+10
+00:01:59,150 --> 00:02:13,300
+CUSTOMER | Added to cart
+Two packs of Demo Fresh Milk are added using the actual product controls. The server validates availability and minimum quantity.
+
+11
+00:02:13,300 --> 00:02:27,450
+CUSTOMER | Cart
+Review the live cart, quantity and price before proceeding. No real payment credentials are used.
+
+12
+00:02:27,450 --> 00:02:33,700
+CUSTOMER | Review bill
+Delivery slots were configured through the actual Vendor settings API as demo preparation. The Customer now reviews the server-calculated bill before submitting a cash-on-delivery order.
+
+13
+00:02:33,700 --> 00:02:48,000
+CUSTOMER | Order submitted
+The Customer submitted a real dummy cash-on-delivery order for two packs. The order number and total are returned by the actual API; no online payment was collected.
+
+14
+00:02:48,000 --> 00:03:02,150
+CUSTOMER | Customer orders
+The new order is persisted in the Customer's order history. Status will change only when the Vendor takes the permitted action.
+
+15
+00:03:02,150 --> 00:03:16,300
+CUSTOMER | Order details
+Order ORD00000001 is NEW, scheduled for 11 December. This screen shows the actual order details and permitted Customer actions.
+
+16
+00:03:16,300 --> 00:03:30,600
+CUSTOMER | Customer subscriptions
+Recurring subscriptions are separate from the Vendor's SaaS plan. This demo account currently has no recurring supply request.
+
+17
+00:03:30,600 --> 00:03:44,750
+CUSTOMER | Customer Khata
+The Customer sees only permitted Khata accounts and dues. No cash-on-delivery payment is represented as received merely because an order exists.
+
+18
+00:03:44,750 --> 00:03:58,950
+CUSTOMER | Services
+Services are shown as implemented in the actual app; coming-soon items are not presented as working features.
+
+19
+00:03:58,950 --> 00:04:13,100
+CUSTOMER | Customer profile
+The Customer owns their profile and address book. Vendor contact edits must not overwrite this private profile.
+
+20
+00:04:13,100 --> 00:04:27,300
+CUSTOMER | Saved Customer profile
+The dummy Customer saved their own profile through the actual API. The optional email is a contact address, not a verified email identity.
+
+21
+00:04:27,300 --> 00:04:41,450
+CUSTOMER | Address book
+Customer-owned addresses include the demo delivery address used for the order. Vendor contact addresses and private Customer addresses remain separate.
+
+22
+00:04:41,450 --> 00:04:55,700
+CUSTOMER | Customer help
+The running app displays published FAQ content from Admin. No real support contact is invented.
+
+23
+00:04:55,700 --> 00:05:10,050
+CUSTOMER | Customer settings
+Settings provide notification preferences, role switching, account controls and logout.
+
+24
+00:05:10,050 --> 00:05:20,450
+CUSTOMER | Registration and sign-in
+The same mobile-number and OTP flow creates new accounts and signs in existing accounts. These are pre-created dummy recording accounts.
+
+25
+00:05:20,450 --> 00:05:33,600
+CUSTOMER | OTP verification
+A six-digit code is required. The demo captures OTP delivery locally; no real SMS delivery is claimed. Code entry is omitted from recording.
+
+26
+00:05:33,600 --> 00:05:43,300
+CUSTOMER | Customer home
+This is a pre-created dummy Customer account using the same application and OTP authentication. Only permitted Customer data is shown.
+
+27
+00:05:43,300 --> 00:05:58,500
+CUSTOMER | Customer notifications
+The Customer's in-app notifications are loaded from the real API. Remote push delivery is not claimed in this local demonstration.
+
+28
+00:05:58,500 --> 00:06:14,800
+CUSTOMER | Vendor update visible to Customer
+The same order ORD00000001 now shows Preparing after the Vendor accepted and packed it. This demonstrates the shared persisted status.
+
+29
+00:06:14,800 --> 00:06:29,000
+CUSTOMER | Shared order timeline
+The Customer sees the updated order details and timeline after signing back in. No real delivery or cash collection is claimed.
+
+30
+00:06:29,000 --> 00:06:43,200
+CUSTOMER | Customer-owned profile persists
+The Customer's own saved name and contact email persist independently of the Vendor's customer-contact record. Only dummy data is used.
+

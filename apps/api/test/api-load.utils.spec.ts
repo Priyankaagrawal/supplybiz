@@ -11,6 +11,7 @@ describe('T-171 measurement safety and accounting', () => {
   });
   it('accepts only the approved isolated local DB, never a general or remote DB', () => {
     expect(loadDatabase('postgresql://localhost/supplybiz_service_area_test')).toContain('supplybiz_service_area_test');
+    expect(loadDatabase('postgresql://localhost/supplybiz_phase2_audit_20261209_test')).toContain('phase2_audit');
     for (const url of ['postgresql://localhost/supplybiz', 'postgresql://localhost/another_test',
       'postgresql://remote.invalid/supplybiz_service_area_test', 'https://localhost/supplybiz_service_area_test']) {
       expect(() => loadDatabase(url)).toThrow('isolated local test database');

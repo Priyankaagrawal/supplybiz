@@ -1172,6 +1172,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/vendor/orders/checkout-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["VendorOrdersController_options"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendor/orders/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["VendorOrdersController_quote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/vendor/orders": {
         parameters: {
             query?: never;
@@ -1181,7 +1213,7 @@ export interface paths {
         };
         get: operations["VendorOrdersController_list"];
         put?: never;
-        post?: never;
+        post: operations["VendorOrdersController_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1692,6 +1724,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["VendorPlansController_current"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendor/customers/{id}/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CustomersController_activity"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3608,6 +3656,11 @@ export interface components {
             sellingPricePaise: number;
             subscriptionPricePaise: number | null;
             stockQty: number;
+            /**
+             * @description False on BASIC/STANDARD: stockQty is retained history, not an availability limit. Omission on older servers means tracked stock.
+             * @default true
+             */
+            stockTracked: boolean;
             moq: number;
             description: string;
             /** Format: uuid */
@@ -3694,6 +3747,51 @@ export interface components {
         OrderCancelInput: {
             version: number;
         };
+        VendorOrderAddress: {
+            label: string;
+            /** @description House or flat. */
+            line1: string;
+            /** @description Street or area. */
+            line2: string;
+            landmark?: string;
+            city: string;
+            state: string;
+            pincode: string;
+            latitude: number;
+            longitude: number;
+        };
+        VendorOrderOptionsInput: {
+            /** Format: uuid */
+            vendorCustomerId: string;
+            /** @description Explicit delivery snapshot; does not read or change the customer account address book. */
+            address: components["schemas"]["VendorOrderAddress"];
+        };
+        VendorOrderQuoteInput: {
+            /** Format: date */
+            deliveryDate: string;
+            timeSlot: string;
+            /** @enum {string} */
+            paymentMode: "POD_CASH" | "POD_UPI";
+            items: components["schemas"]["OrderLineInput"][];
+            /** Format: uuid */
+            vendorCustomerId: string;
+            /** @description Explicit delivery snapshot; does not read or change the customer account address book. */
+            address: components["schemas"]["VendorOrderAddress"];
+        };
+        VendorOrderPlaceInput: {
+            /** Format: date */
+            deliveryDate: string;
+            timeSlot: string;
+            /** @enum {string} */
+            paymentMode: "POD_CASH" | "POD_UPI";
+            items: components["schemas"]["OrderLineInput"][];
+            /** @description Reviewed quote total, exact integer paise as decimal string. */
+            expectedTotalPaise: string;
+            /** Format: uuid */
+            vendorCustomerId: string;
+            /** @description Explicit delivery snapshot; does not read or change the customer account address book. */
+            address: components["schemas"]["VendorOrderAddress"];
+        };
         DeliveryPaymentInput: {
             collected: boolean;
             /**
@@ -3755,6 +3853,10 @@ export interface components {
              * @enum {string}
              */
             gmvScope: "DELIVERED_ORDERS_ONLY";
+            /** @description All recorded POS sales, including walk-in and customer-linked sales; decimal integer paise, not cash received. */
+            recordedPosSalesPaise?: string;
+            /** @description Delivered orders plus recorded POS value. The existing recordedGmvPaise/DELIVERED_ORDERS_ONLY fields retain their original meaning. */
+            recordedPlatformSalesPaise?: string;
             /** @description All historical audited assignment rows, including superseded grants; never revenue. */
             planAssignmentsTotal: number;
             /**
@@ -4096,6 +4198,49 @@ export interface components {
             /** Format: date-time */
             endsAt: string;
             reason: string;
+        };
+        CustomerActivityOrder: {
+            /** Format: uuid */
+            id: string;
+            orderNo: string;
+            status: string;
+            /** Format: date */
+            deliveryDate: string;
+            totalPaise: string;
+        };
+        CustomerActivityPayment: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            receivedOn: string;
+            method: string;
+            /** @enum {string} */
+            source: "PAYMENT" | "POS" | "CLAIM";
+            amountPaise: string;
+        };
+        CustomerActivitySubscription: {
+            /** Format: uuid */
+            id: string;
+            productName: string;
+            status: string;
+            qty: number;
+            /** Format: date */
+            effectiveFrom: string;
+        };
+        CustomerActivityResponse: {
+            ordersTotal: number;
+            paymentsTotal: number;
+            subscriptionsTotal: number;
+            /** @description Delivered order value plus customer-linked POS sales. Not payments received. */
+            purchaseTotalPaise: string;
+            /** @description Signed debit minus credit from the owned immutable ledger; negative means credit. */
+            duePaise: string;
+            orders: components["schemas"]["CustomerActivityOrder"][];
+            payments: components["schemas"]["CustomerActivityPayment"][];
+            subscriptions: components["schemas"]["CustomerActivitySubscription"][];
+            ordersHasMore: boolean;
+            paymentsHasMore: boolean;
+            subscriptionsHasMore: boolean;
         };
         CustomerResponse: {
             /** Format: uuid */
@@ -8241,6 +8386,144 @@ export interface operations {
             };
         };
     };
+    VendorOrdersController_options: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorOrderOptionsInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutOptions"];
+                };
+            };
+            /** @description Invalid input/key/rejection/failure reason or delivery payment. DELIVERED requires explicit collected=true/false. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing/revoked session. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description VENDOR_ROLE_REQUIRED, VENDOR_SUSPENDED or PLAN_FEATURE_LOCKED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ORDER_NOT_FOUND; foreign vendor IDs hidden. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description INVALID_STATE_TRANSITION, VERSION_CONFLICT, INSUFFICIENT_STOCK or invalid/missing order source snapshots. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderProblem"];
+                };
+            };
+            /** @description IDEMPOTENCY_MISMATCH. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderProblem"];
+                };
+            };
+        };
+    };
+    VendorOrdersController_quote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorOrderQuoteInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderQuote"];
+                };
+            };
+            /** @description Invalid input/key/rejection/failure reason or delivery payment. DELIVERED requires explicit collected=true/false. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing/revoked session. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description VENDOR_ROLE_REQUIRED, VENDOR_SUSPENDED or PLAN_FEATURE_LOCKED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ORDER_NOT_FOUND; foreign vendor IDs hidden. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description INVALID_STATE_TRANSITION, VERSION_CONFLICT, INSUFFICIENT_STOCK or invalid/missing order source snapshots. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderProblem"];
+                };
+            };
+            /** @description IDEMPOTENCY_MISMATCH. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderProblem"];
+                };
+            };
+        };
+    };
     VendorOrdersController_list: {
         parameters: {
             query?: {
@@ -8263,6 +8546,77 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrderList"];
+                };
+            };
+            /** @description Invalid input/key/rejection/failure reason or delivery payment. DELIVERED requires explicit collected=true/false. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing/revoked session. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description VENDOR_ROLE_REQUIRED, VENDOR_SUSPENDED or PLAN_FEATURE_LOCKED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ORDER_NOT_FOUND; foreign vendor IDs hidden. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description INVALID_STATE_TRANSITION, VERSION_CONFLICT, INSUFFICIENT_STOCK or invalid/missing order source snapshots. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderProblem"];
+                };
+            };
+            /** @description IDEMPOTENCY_MISMATCH. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderProblem"];
+                };
+            };
+        };
+    };
+    VendorOrdersController_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorOrderPlaceInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderResult"];
                 };
             };
             /** @description Invalid input/key/rejection/failure reason or delivery payment. DELIVERED requires explicit collected=true/false. */
@@ -9782,6 +10136,73 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CurrentPlanResponse"];
                 };
+            };
+        };
+    };
+    CustomersController_activity: {
+        parameters: {
+            query?: {
+                ordersOffset?: number;
+                paymentsOffset?: number;
+                subscriptionsOffset?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerActivityResponse"];
+                };
+            };
+            /** @description Invalid input or missing Idempotency-Key. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing, expired or revoked session. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description VENDOR_ROLE_REQUIRED or VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CUSTOMER_NOT_FOUND, including other vendors. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description DUPLICATE, LINKED_MOBILE_IMMUTABLE or CATEGORY_REQUIRED. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description PLAN_CUSTOMER_LIMIT or IDEMPOTENCY_MISMATCH. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

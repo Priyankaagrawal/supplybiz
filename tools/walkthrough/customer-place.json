@@ -1,0 +1,8 @@
+[
+ ["tap","Place Order"],
+ ["wait",2],
+ ["scene","Order submitted","The Customer submitted a real dummy cash-on-delivery order for two packs. The order number and total are returned by the actual API; no online payment was collected."],
+ ["tap","Continue shopping"],
+ ["wait",1],
+ ["inspect"]
+]

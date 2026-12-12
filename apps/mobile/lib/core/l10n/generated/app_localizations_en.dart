@@ -3191,4 +3191,109 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deletionRetry => 'Retry same confirmation';
+
+  @override
+  String get subscriptionMoqError =>
+      'This quantity is below the product minimum. Choose a larger quantity and try again.';
+
+  @override
+  String get maintenanceTitle => 'Supply Biz maintenance';
+
+  @override
+  String get maintenanceMessage =>
+      'Supply Biz is temporarily unavailable for maintenance. Please try again later.';
+
+  @override
+  String get authConsentUpdated =>
+      'The terms or privacy policy have changed. Change your number to return to sign-in, review the latest documents and request a new code.';
+
+  @override
+  String get stockNotTracked => 'Stock is not tracked for this vendor.';
+
+  @override
+  String get customersActivityNext => 'Next page';
+
+  @override
+  String get customersActivityPrevious => 'Previous page';
+
+  @override
+  String get customersEmptyActivity => 'No records to show.';
+
+  @override
+  String customersOrderCount(int count) {
+    return 'Total orders: $count';
+  }
+
+  @override
+  String customersPurchaseTotal(String amount) {
+    return 'Total purchases: $amount';
+  }
+
+  @override
+  String customersBalanceDue(String amount) {
+    return 'Balance due: $amount';
+  }
+
+  @override
+  String get customersOrderOnBehalfPending =>
+      'Order creation on behalf of a customer is not available yet.';
+
+  @override
+  String get customersActivityStale =>
+      'Last loaded activity may be out of date.';
+
+  @override
+  String get vendorOrderAddressLabel => 'Delivery address';
+
+  @override
+  String get vendorOrderAddressInfo =>
+      'Enter the customer\'s delivery address and coordinates. This is saved on the order and does not change their address book.';
+
+  @override
+  String get vendorOrderCheckAddress => 'Check delivery options';
+
+  @override
+  String get vendorOrderDate => 'Delivery date';
+
+  @override
+  String get vendorOrderSlot => 'Delivery slot';
+
+  @override
+  String get vendorOrderAddProduct => 'Add product';
+
+  @override
+  String get vendorOrderChooseProduct => 'Choose at least one product.';
+
+  @override
+  String get vendorOrderQuantityError =>
+      'Enter a whole-pack quantity within the product limits.';
+
+  @override
+  String get vendorOrderAddressError => 'Enter a valid delivery address value.';
+
+  @override
+  String get vendorOrderCoordinatesError =>
+      'Enter valid latitude and longitude coordinates.';
+
+  @override
+  String get vendorOrderConfirm => 'Confirm order for customer';
+
+  @override
+  String get vendorOrderView => 'View order';
+
+  @override
+  String get vendorOrderAnother => 'Start another order';
+
+  @override
+  String get vendorOrderPlanRequired =>
+      'An active vendor plan is required to place orders.';
+
+  @override
+  String vendorOrderRemoveProduct(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get legalPendingContent =>
+      'This document has not been published yet. The approved content will be provided later.';
 }

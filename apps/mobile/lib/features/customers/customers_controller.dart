@@ -47,6 +47,51 @@ class CustomersController extends ChangeNotifier {
   bool busy = false, ready = false, cached = false, _disposed = false;
   AppFailure? failure;
   Map<String, dynamic>? pending;
+  final activityData = <String, CustomerActivityResponse>{};
+  final activityFailures = <String, AppFailure>{};
+  final activityLoading = <String>{};
+  final _activityOffsets = <String, List<int>>{};
+  int activityOffset(String id, int section) =>
+      _activityOffsets[id]?[section] ?? 0;
+  Future<void> loadActivity(String id, {int? section, int delta = 0}) async {
+    if (_disposed || activityLoading.contains(id)) return;
+    final offsets = List<int>.from(_activityOffsets[id] ?? [0, 0, 0]);
+    if (section != null) {
+      offsets[section] = (offsets[section] + delta).clamp(0, 1000000);
+    }
+    activityLoading.add(id);
+    activityFailures.remove(id);
+    notifyListeners();
+    try {
+      final response = await api.customersControllerActivity(
+          id: id,
+          ordersOffset: offsets[0],
+          paymentsOffset: offsets[1],
+          subscriptionsOffset: offsets[2]);
+      if (_disposed) return;
+      activityData[id] = response.data!;
+      _activityOffsets[id] = offsets;
+    } catch (error) {
+      if (!_disposed) {
+        final failure = error is DioException
+            ? mapDioFailure(error)
+            : error is AppFailure
+                ? error
+                : const UnknownFailure();
+        activityFailures[id] = failure;
+        if (failure is UnauthorizedFailure ||
+            failure is ForbiddenFailure ||
+            failure is NotFoundFailure) {
+          activityData.remove(id);
+          _activityOffsets.remove(id);
+        }
+      }
+    } finally {
+      activityLoading.remove(id);
+      if (!_disposed) notifyListeners();
+    }
+  }
+
   bool get canEdit =>
       !_disposed && ready && !busy && !cached && pending == null;
   int get activeCount =>

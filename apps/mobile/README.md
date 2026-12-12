@@ -1,6 +1,6 @@
 # Supply Biz Mobile
 
-T-186 connected preview (2026-12-05): replacement Cloudflare API tunnel verified with database/storage UP; connected APK build uses the URL in ignored build/tunnel-runtime/active.json. Keep the PC/API/tunnel running. [Current tunnel/build handoff](../../docs/05-ai-development/T186_DESIGN_REFRESH.md).
+T-186 connected preview (2026-12-09): replacement Cloudflare API tunnel verified with database/storage UP; connected APK build uses the URL in ignored build/tunnel-runtime/active.json. Keep the PC/API/tunnel running. [Current tunnel/build handoff](../../docs/05-ai-development/T186_DESIGN_REFRESH.md).
 
 T-186 (2026-12-04 layout reconciliation): actual auth, dashboard, list/card, form, navigation and Admin compositions were revised against all three mockup sources. See [screen audit](../../docs/05-ai-development/T186_SCREEN_AUDIT.md) and [current evidence/manual steps](../../docs/05-ai-development/T186_DESIGN_REFRESH.md). Offline comparison gallery: build/t186-layout-review.html. 306 mobile, 10 component and 14 Admin checks pass; Android/Admin builds pass; native/manual acceptance pending. Previous mobile API tunnel is offline.
 
@@ -3187,3 +3187,13 @@ Manual verification (pending; Android build prerequisite now passes):
 4. Disconnect during Save, close/reopen and retry the restored payload. Verify one DB
    mutation with the same key; changed input uses a different key. Log out/switch accounts
    and check isolation. Review TalkBack labels, 48dp controls and 200% scrolling/errors.
+
+### T-187 Phase 3 verification handoff (2026-12-09)
+
+New Vendor path: Customers ? customer detail ? Add order ? explicit delivery address/coordinates ? server delivery options ? quantities ? review ? confirm ? existing order detail. Existing account-link acceptance controls Customer visibility. Response loss retries the frozen encrypted request/key. Customer detail activity shows owned orders/subscriptions and actual payments, confirmed claims and paid POS; contact editing remains usable on activity-read failure.
+
+Sign-in ? Terms, privacy and consent ? Terms / Privacy Policy opens public legal viewers. Missing publication shows pending approved content; T-189 is TODO. Required consent remains unavailable until both documents are published through existing CMS. No embedded development text is treated as published consent.
+
+Final evidence: 389 full Flutter assertions and 30 post-codegen focused assertions passed; clean analysis and Android dev debug APK build passed. Installed SDK binaries ran Flutter analyze/test/build with --no-pub because pinned pnpm fetching is unavailable. APK build command remains `flutter build apk --debug --flavor dev -t lib/main_dev.dart --dart-define-from-file=config/dev.json --no-pub`. This APK targets emulator API 10.0.2.2; no public-tunnel rebuild is claimed.
+
+Manual verification pending: (1) both roles open/retry legal documents and see pending status before publication, then current consent after approved publication; (2) Vendor places/reloads an on-behalf order and corresponding explicitly linked Customer sees it; (3) retry an uncertain commit after process restart without duplication and check offline/edit recovery; (4) compare BASIC/STANDARD untracked fulfilment against BUSINESS/PREMIUM inventory and unchanged Khata. Device/TalkBack/provider/background checks remain NOT_RUN. T-187 is IN_PROGRESS, not DONE.

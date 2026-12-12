@@ -168,3 +168,25 @@ payment-settings screen or change deferred payment-method management scope.
 Day 15 completion means all active/simplified scope passes G0–G6. SR-deferred tasks, provider contracts and future-only acceptance cases do not block those gates and must not be implemented as placeholders or marked passed. Deferred routes, tabs, marketing actions and permission prompts are absent from active navigation. Keep provider automation, billing, maps, reviews, extended finance and marketing requirements labeled POST-DELIVERY for traceability.
 
 Q-23 is resolved: CSV-only export. Q-32 maps and Q-08 automated KYC are deferred; manual review and coordinate/address input are approved. Q-03/Q-06/Q-07/Q-14/Q-21/Q-22/Q-24/Q-26/Q-28 affect deferred functionality and do not block the active delivery. Q-25 admin permissions are approved in ADR-026; production admin-domain selection remains Q-33 and does not block localhost implementation. Hosting, OTP delivery/DLT, privacy/retention, active plan/expiry/visibility and core order/subscription rules remain real decisions; approval does not invent their answers. Record remaining blockers with owners/deadlines in ROADMAP §5.
+
+
+## Phase 3 scope clarification ? 2026-12-09 (ADR-037/038)
+
+Automatic KYC and paid vendor-plan activation are restored alongside manual review and plan allotment. Provider/method and Android billing-channel choices are pending; earlier SR-03 deferral wording for these two capabilities is superseded by ADR-038. Other approved deferrals/removals remain unchanged. Recurring cancellation cutoff and subscription MOQ follow ADR-037.
+
+| Question | Required decision | Affected work | Status |
+|---|---|---|---|
+| Phase3-provider | KYC provider/method, payment provider and Play Billing versus external checkout; provide names/config references, never secrets in chat | Restored automatic KYC and plan payment/activation; ADR-015 | Asked; pending |
+| Phase3-stock | RESOLVED: user confirmed untracked BASIC/STANDARD, BUSINESS/PREMIUM tracked inventory; preserve history (ADR-039) | AUD-05 checkout/POS/delivery/UI validation | Implementation/testing in T-187 |
+| Phase3-KMS | Production KMS provider/key reference and operational key lifecycle | AUD-01 secure production KYC; AUTH_SECURITY/DATA_DESIGN | Asked; pending |
+| Q-30 follow-up | Verified support phone/email/hours | AUD-08 existing call/email actions | Asked; pending |
+
+No secrets or invented contact/provider data are recorded. Pending questions block only their dependent behavior; unambiguous active-scope fixes proceed under T-187.
+
+Phase3-provider update: Cashfree selected for payment reference; automatic checks are PAN and Aadhaar. Aadhaar method and billing channel remain pending. User is not sure of KMS/support details; security guard and disabled contact behavior remain until actual configuration is available.
+
+### Phase 3 resolved choices and legal TODO (2026-12-09)
+Automatic Aadhaar verification uses Cashfree-hosted DigiLocker; PAN is also required. This settles the Aadhaar-method question. Cashfree account/configuration, billing channel under ADR-015 and KMS/key configuration remain unresolved; do not collect full Aadhaar or bypass production encryption. Support contacts remain unknown. T-189 records the user's request to provide approved Terms/Privacy content later; linked screens show unpublished status until existing CMS publishes approved versions. Required consent remains blocked until publication.
+
+### Development testing consent notices (2026-12-11)
+The user explicitly approved publication of the reviewed testing-only Terms and Privacy notices in `build/testing-20261211/TEST_LEGAL_NOTICES.md` to unblock testing login. Version `testing-only-2026-12-11-v1` is published only in the local development `supplybiz_test` content store, with SYSTEM operator audit records and immutable CMS versions. Notices require authorized test accounts/sample data, warn against real identity/bank data or real payments, and state that production documents remain pending. This approval does not supply or approve production legal content. Required consent and server-side version validation remain unchanged; T-189 production publication remains pending.

@@ -51,7 +51,7 @@ native('T-045 native order HTTP/DB critical checks',()=>{
     buyer=await actor();owner=await actor('VENDOR');
     vendorId=(await db.vendors.create({data:{user_id:owner.id,category_id:categoryId,business_name:'Synthetic shop',kyc_status:'VERIFIED',latitude:12.97,longitude:77.59,
       settings:{create:{service_radius_km:3,time_slots:['07:00-08:00'],delivery_charge_paise:500}}}})).id;
-    await db.$transaction(tx=>assignPlanFixture(tx,vendorId,'BASIC'));
+    await db.$transaction(tx=>assignPlanFixture(tx,vendorId,'BUSINESS'));
     productId=(await db.products.create({data:{vendor_id:vendorId,name:'Synthetic milk snapshot',product_type:'MILK',milk_type:'COW',unit_value:0.5,unit_type:'L',selling_price_paise:12345,stock_qty:10,moq:2}})).id;
     addressId=(await db.addresses.create({data:{user_id:buyer.id,label:'Synthetic home',line1:'Synthetic house',line2:'Synthetic street',city:'Synthetic city',state:'Synthetic state',pincode:'560001',latitude:12.97,longitude:77.59}})).id;
     const {day}=await db.$transaction(tx=>homeClock(tx));const date=new Date(`${day}T00:00:00Z`);date.setUTCDate(date.getUTCDate()+1);
@@ -279,6 +279,7 @@ native('T-045 native order HTTP/DB critical checks',()=>{
     await post(`customer/link-requests/${row.id}/accept`,{}).expect(201);await place().expect(201);
     await db.vendor_customers.update({where:{id:row.id},data:{status:'INACTIVE'}});await place().expect(403);
     const other=await actor();await db.addresses.update({where:{id:addressId},data:{user_id:other.id}});
+    await db.$transaction(tx=>assignPlanFixture(tx,vendorId,'BASIC'));
     await db.vendor_customers.createMany({data:Array.from({length:100},(_,i)=>({vendor_id:vendorId,name:'Synthetic cap',mobile:`+918${String(i).padStart(9,'0')}`}))});
     await expectCode(post('customer/orders',input,other).expect(422),'PLAN_CUSTOMER_LIMIT');
   });

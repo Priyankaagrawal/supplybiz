@@ -1,3 +1,4 @@
+import { windowsPrivateDirectory } from '../../storage/windows-private-directory';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { randomBytes, randomUUID } from 'node:crypto';
@@ -36,6 +37,7 @@ native('T-152 TC-408 native PostgreSQL audit and S-A-16 smoke', () => {
    if (!url.pathname.endsWith('_test')) throw new Error('Dedicated _test database required');
    const base = join(homedir(), '.local/share/supplybiz/test-uploads');
    await mkdir(base, { recursive: true, mode: 0o700 }); root = await mkdtemp(join(base, 'audit-'));
+    if (process.platform === 'win32') await windowsPrivateDirectory(root, true);
    Object.assign(process.env, { NODE_ENV: 'test', DATABASE_URL: url.toString(), ADMIN_TOTP_KEY: key.toString('hex'),
      UPLOAD_ROOT: root, RATE_LIMIT_MAX_REQUESTS: '1000' });
    hash = await argon2.hash(password, { type: argon2.argon2id });

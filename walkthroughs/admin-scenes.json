@@ -1,0 +1,209 @@
+[
+  {
+    "start": 1.2349999999860302,
+    "end": 6.530999999959022,
+    "title": "ADMIN | Secure access",
+    "caption": "Actual application screens and clicks. Isolated dummy data; this is a development walkthrough, not production certification.",
+    "screenshot": "walkthroughs\\assets\\admin\\01.png",
+    "route": "/login",
+    "status": "CAPTURED"
+  },
+  {
+    "start": 7.702999999979511,
+    "end": 12.952999999979511,
+    "title": "ADMIN | Authenticator verification",
+    "caption": "A separate six-digit authenticator code is required. Passwords, setup keys and codes are never shown.",
+    "screenshot": "walkthroughs\\assets\\admin\\02.png",
+    "route": "/totp",
+    "status": "CAPTURED"
+  },
+  {
+    "start": 13.969000000040978,
+    "end": 19.07799999997951,
+    "title": "ADMIN | Workspace",
+    "caption": "The Admin controls verification, audited plans, account access, content and platform operations.",
+    "screenshot": "walkthroughs\\assets\\admin\\03.png",
+    "route": "/",
+    "status": "CAPTURED"
+  },
+  {
+    "start": 20.54700000002049,
+    "end": 25.655999999959022,
+    "title": "ADMIN | Dashboard",
+    "caption": "Recorded Vendor, Customer, order and POS totals. Automatic billing revenue remains unavailable.",
+    "screenshot": "walkthroughs\\assets\\admin\\04.png",
+    "route": "/dashboard",
+    "status": "CAPTURED"
+  },
+  {
+    "start": 27.31299999996554,
+    "end": 32.42200000002049,
+    "title": "ADMIN | Manual verification queue",
+    "caption": "This Vendor submitted masked demonstration documents through the real API. Registration/setup are fixture preparation, not recorded UI actions.",
+    "screenshot": "walkthroughs\\assets\\admin\\05.png",
+    "route": "/kyc",
+    "status": "CAPTURED"
+  },
+  {
+    "start": 33.10999999998603,
+    "end": 38.20299999997951,
+    "title": "ADMIN | Review business and private documents",
+    "caption": "Sensitive bank/PAN fields are blurred. Manual approval is separate from automatic Cashfree checks.",
+    "screenshot": "walkthroughs\\assets\\admin\\06.png",
+    "route": "/kyc/1ab90fa8-31a0-4c6c-9fd5-4ca4d59bab46",
+    "status": "CAPTURED"
+  },
+  {
+    "start": 40.48499999998603,
+    "end": 45.60999999998603,
+    "title": "ADMIN | Audited masked document access",
+    "caption": "This synthetic document is clearly labelled NOT VALID. Native mobile KYC capture remains screen-protected.",
+    "screenshot": "walkthroughs\\assets\\admin\\07.png",
+    "route": "/kyc/1ab90fa8-31a0-4c6c-9fd5-4ca4d59bab46?document=front",
+    "status": "CAPTURED"
+  },
+  {
+    "start": 47.125,
+    "end": 52.21900000004098,
+    "title": "ADMIN | Approve and notify",
+    "caption": "The actual review action persists VERIFIED status, an audit event and an in-app notification. Real provider/push delivery is not claimed.",
+    "screenshot": "walkthroughs\\assets\\admin\\08.png",
+    "route": "/kyc/1ab90fa8-31a0-4c6c-9fd5-4ca4d59bab46?result=saved",
+    "status": "CAPTURED"
+  },
+  {
+    "start": 54.07799999997951,
+    "end": 59.15599999995902,
+    "title": "ADMIN | Vendor search",
+    "caption": "Find the demo Vendor and open account details. Lists are backed by the isolated database.",
+    "screenshot": "walkthroughs\\assets\\admin\\09.png",
+    "route": "/vendors?search=Sunrise+Demo",
+    "status": "CAPTURED"
+  },
+  {
+    "start": 59.84400000004098,
+    "end": 64.92200000002049,
+    "title": "ADMIN | Vendor account controls",
+    "caption": "Review status, suspension and display badges. Changes are permission checked and audited.",
+    "screenshot": "walkthroughs\\assets\\admin\\10.png",
+    "route": "/vendors/756b6196-b46a-4b61-b9b2-de7ad3f55089",
+    "status": "CAPTURED"
+  },
+  {
+    "start": 66.625,
+    "end": 71.70299999997951,
+    "title": "ADMIN | Plan catalogue",
+    "caption": "BASIC and STANDARD allow untracked orders; BUSINESS and PREMIUM add stock management. Automatic paid checkout is NOT IMPLEMENTED.",
+    "screenshot": "walkthroughs\\assets\\admin\\11.png",
+    "route": "/plans",
+    "status": "CAPTURED"
+  },
+  {
+    "start": 72.40599999995902,
+    "end": 77.51599999994505,
+    "title": "ADMIN | Vendor plan before assignment",
+    "caption": "Manual assignment works without Cashfree keys. No plan is active until an authorized assignment is saved.",
+    "screenshot": "walkthroughs\\assets\\admin\\12.png",
+    "route": "/plans/vendors/756b6196-b46a-4b61-b9b2-de7ad3f55089",
+    "status": "CAPTURED"
+  },
+  {
+    "start": 79.34400000004098,
+    "end": 84.5,
+    "title": "ADMIN | Plan activation",
+    "caption": "The BUSINESS plan is now manually active. This is allotment, not a successful payment or automated checkout.",
+    "screenshot": "walkthroughs\\assets\\admin\\13.png",
+    "route": "/plans/vendors/756b6196-b46a-4b61-b9b2-de7ad3f55089?result=saved",
+    "status": "CAPTURED"
+  },
+  {
+    "start": 86.23499999998603,
+    "end": 91.32799999997951,
+    "title": "ADMIN | Categories and product types",
+    "caption": "Review enabled supply/service categories and the product types allowed for each.",
+    "screenshot": "walkthroughs\\assets\\admin\\14.png",
+    "route": "/categories",
+    "status": "CAPTURED"
+  },
+  {
+    "start": 93.03099999995902,
+    "end": 98.10999999998603,
+    "title": "ADMIN | Customer accounts",
+    "caption": "Customer identity and Vendor contact records are separate. Linking requires Customer consent.",
+    "screenshot": "walkthroughs\\assets\\admin\\15.png",
+    "route": "/customers",
+    "status": "CAPTURED"
+  },
+  {
+    "start": 99.78099999995902,
+    "end": 104.875,
+    "title": "ADMIN | Platform reports",
+    "caption": "Review aggregate reporting and available CSV exports. Recorded value is not proof of cash collection.",
+    "screenshot": "walkthroughs\\assets\\admin\\16.png",
+    "route": "/reports",
+    "status": "CAPTURED"
+  },
+  {
+    "start": 106.56299999996554,
+    "end": 111.64099999994505,
+    "title": "ADMIN | Help and legal content",
+    "caption": "Demo-only legal fixtures unlock isolated testing. Approved production Terms/Privacy are still pending T-189.",
+    "screenshot": "walkthroughs\\assets\\admin\\17.png",
+    "route": "/cms",
+    "status": "CAPTURED"
+  },
+  {
+    "start": 113.28099999995902,
+    "end": 118.375,
+    "title": "ADMIN | App configuration",
+    "caption": "Minimum version and presentation flags are configurable. Flags do not grant permissions or paid plan features.",
+    "screenshot": "walkthroughs\\assets\\admin\\18.png",
+    "route": "/config",
+    "status": "CAPTURED"
+  },
+  {
+    "start": 119.71900000004098,
+    "end": 124.79700000002049,
+    "title": "ADMIN | Staff roles and permissions",
+    "caption": "SUPER_ADMIN, OPS, FINANCE and SUPPORT have distinct permissions. Initial passwords and authenticator secrets stay private.",
+    "screenshot": "walkthroughs\\assets\\admin\\19.png",
+    "route": "/admins",
+    "status": "CAPTURED"
+  },
+  {
+    "start": 126.14099999994505,
+    "end": 131.23499999998603,
+    "title": "ADMIN | Privacy requests and retention",
+    "caption": "Identity verification, requester-owned exports and audited holds protect privacy operations.",
+    "screenshot": "walkthroughs\\assets\\admin\\20.png",
+    "route": "/privacy",
+    "status": "CAPTURED"
+  },
+  {
+    "start": 132.9220000000205,
+    "end": 138.01599999994505,
+    "title": "ADMIN | Immutable audit history",
+    "caption": "Review the real KYC decision and plan-assignment events generated during this recording.",
+    "screenshot": "walkthroughs\\assets\\admin\\21.png",
+    "route": "/audit-logs",
+    "status": "CAPTURED"
+  },
+  {
+    "start": 139.7970000000205,
+    "end": 144.85999999998603,
+    "title": "ADMIN | Publish a help answer",
+    "caption": "Actual Create FAQ click saved a demo answer. Customer-to-Vendor funds never pass through the platform.",
+    "screenshot": "walkthroughs\\assets\\admin\\22.png",
+    "route": "/cms?result=saved",
+    "status": "CAPTURED"
+  },
+  {
+    "start": 146.1720000000205,
+    "end": 153.26599999994505,
+    "title": "ADMIN | Handoff and limitations",
+    "caption": "Manual verification and plan assignment were performed live. Automatic PAN/DigiLocker, paid checkout and production KMS remain blocked.",
+    "screenshot": "walkthroughs\\assets\\admin\\23.png",
+    "route": "/dashboard",
+    "status": "CAPTURED"
+  }
+]

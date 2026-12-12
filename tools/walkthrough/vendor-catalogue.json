@@ -1,0 +1,6 @@
+[
+ ["scene","Vendor dashboard","Sunrise Demo Dairy is a dummy business, manually verified and assigned an active BUSINESS plan by Admin."],
+ ["tap","Products"],
+ ["scene","Products","The real catalogue starts empty. We will add a sample product using the app."],
+ ["inspect"]
+]

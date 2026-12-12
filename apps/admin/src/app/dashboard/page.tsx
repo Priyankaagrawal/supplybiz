@@ -22,6 +22,8 @@ export default async function Dashboard() {
   ['Recorded delivered order value (GMV component)', dashboardMoney(data.recordedGmvPaise)],
   ['Delivery success', deliverySuccess(data.ordersDelivered, data.ordersFailed)],
   ['Audited plan grants', String(data.planAssignmentsTotal)],
+  ...(data.recordedPosSalesPaise !== undefined ? [['Recorded quick-sale value', dashboardMoney(data.recordedPosSalesPaise)]] : []),
+  ...(data.recordedPlatformSalesPaise !== undefined ? [['Total recorded sales (orders + POS)', dashboardMoney(data.recordedPlatformSalesPaise)]] : []),
  ];
  const updated = new Intl.DateTimeFormat('en-IN', {dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'}).format(new Date(data.serverTime));
  const primary = [0,4,6,9], secondary = metrics.filter((_, index) => !primary.includes(index));
@@ -32,7 +34,7 @@ export default async function Dashboard() {
     <AdminPanel title="Order delivery overview"><div className="my-6 flex flex-wrap items-end gap-3"><strong className="text-4xl font-extrabold">{data.ordersDelivered}</strong><span className="pb-1 text-brand-muted">delivered of {data.ordersTotal} recorded orders</span></div><progress aria-label="Delivered orders as a share of recorded orders" max={Math.max(1,data.ordersTotal)} value={data.ordersDelivered} className="h-3 w-full overflow-hidden rounded-full accent-brand-coral"/><p className="mt-3 text-xs text-brand-muted">Showing stored order totals.</p></AdminPanel>
   </div>
   <details className="admin-panel"><summary id="metric-definitions" className="min-h-12 cursor-pointer py-3 font-extrabold">Metric definitions</summary>
-   <p className="my-3">The delivered-order GMV component sums stored totals of DELIVERED orders, including delivery charges and discounts. It is recorded order value, not money received or platform revenue. Pending, cancelled, rejected and failed orders are excluded. Full platform GMV also includes quick sales. That component is unavailable until quick-sale records are available; this value is not full platform GMV.</p>
+   <p className="my-3">The delivered-order GMV component sums stored totals of DELIVERED orders, including delivery charges and discounts. It is recorded order value, not money received or platform revenue. Pending, cancelled, rejected and failed orders are excluded. Full platform GMV also includes quick sales. That separate component and the combined total appear when supported by the API; the delivered-order value is not full platform GMV.</p>
    <p className="my-3">Delivery success is delivered orders divided by delivered plus failed orders. In-progress, cancelled and rejected orders are excluded.</p>
    <p className="my-3">Customer accounts have the CUSTOMER role, including blocked and deleted accounts; vendor customer links are not counted as accounts. Vendor and order history is retained. Audited plan grants include historical and superseded assignments, not purchases.</p>
   </details>

@@ -19,12 +19,18 @@ import '../../features/settings/vendor_settings_page.dart';
 import '../../features/onboarding/onboarding_pages.dart';
 import '../../features/profile/profile_pages.dart';
 import '../../features/help/help_page.dart';
+import '../../features/customers/vendor_order_page.dart';
 
 GoRouter createAppRouter(RoutingController controller,
         {String? initialLocation}) =>
     GoRouter(
       navigatorKey: rootNavigatorKey,
       routes: [
+        GoRoute(
+            path: '/vendor/customers/:id/order/new',
+            builder: (_, state) => VendorCustomerOrderPage(
+                state.pathParameters['id']!,
+                key: ValueKey(state.pathParameters['id']))),
         GoRoute(path: '/account/help', builder: (_, __) => const HelpPage()),
         GoRoute(
             path: '/account/profile',

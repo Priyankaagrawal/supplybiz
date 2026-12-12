@@ -1,0 +1,7 @@
+[
+ ["tap","View vendor"],
+ ["scene","Vendor storefront","The Customer sees Sunrise Demo Dairy's real storefront and current catalogue."],
+ ["tap","View product"],
+ ["scene","Product details","The product details include the actual price, unit and permitted ordering options."],
+ ["inspect"]
+]

@@ -1,0 +1,9 @@
+[
+ ["tap","Save product"],
+ ["scene","Saved catalogue","The sample product is saved through the actual API. Stock tools follow the active plan's entitlements."],
+ ["tap","Customers"],
+ ["scene","Customers","The pre-created Demo Customer contact is separate from the Customer's private account until explicit linking consent."],
+ ["tap","More"],
+ ["scene","Vendor modules","More opens operational modules and business settings."],
+ ["inspect"]
+]

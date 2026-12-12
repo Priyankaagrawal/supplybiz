@@ -1,0 +1,15 @@
+[
+ ["tap","View order"],
+ ["scene","Order details","Order ORD00000001 is NEW, scheduled for 11 December. This screen shows the actual order details and permitted Customer actions."],
+ ["back"],
+ ["tap","My subscriptions"],
+ ["scene","Customer subscriptions","Recurring subscriptions are separate from the Vendor's SaaS plan. This demo account currently has no recurring supply request."],
+ ["back"],
+ ["tap","Khata"],
+ ["scene","Customer Khata","The Customer sees only permitted Khata accounts and dues. No cash-on-delivery payment is represented as received merely because an order exists."],
+ ["tap","Services"],
+ ["scene","Services","Services are shown as implemented in the actual app; coming-soon items are not presented as working features."],
+ ["tap","Profile"],
+ ["scene","Customer profile","The Customer owns their profile and address book. Vendor contact edits must not overwrite this private profile."],
+ ["inspect"]
+]

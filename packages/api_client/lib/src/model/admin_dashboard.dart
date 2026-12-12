@@ -28,6 +28,8 @@ class AdminDashboard {
     required this.ordersFailed,
     required this.recordedGmvPaise,
     required this.gmvScope,
+    this.recordedPosSalesPaise,
+    this.recordedPlatformSalesPaise,
     required this.planAssignmentsTotal,
     required this.planRevenueStatus,
   });
@@ -127,6 +129,22 @@ class AdminDashboard {
   )
   final AdminDashboardGmvScopeEnum gmvScope;
 
+  /// All recorded POS sales, including walk-in and customer-linked sales; decimal integer paise, not cash received.
+  @JsonKey(
+    name: r'recordedPosSalesPaise',
+    required: false,
+    includeIfNull: false,
+  )
+  final String? recordedPosSalesPaise;
+
+  /// Delivered orders plus recorded POS value. The existing recordedGmvPaise/DELIVERED_ORDERS_ONLY fields retain their original meaning.
+  @JsonKey(
+    name: r'recordedPlatformSalesPaise',
+    required: false,
+    includeIfNull: false,
+  )
+  final String? recordedPlatformSalesPaise;
+
   /// All historical audited assignment rows, including superseded grants; never revenue.
   // minimum: 0
   @JsonKey(
@@ -160,6 +178,8 @@ class AdminDashboard {
           other.ordersFailed == ordersFailed &&
           other.recordedGmvPaise == recordedGmvPaise &&
           other.gmvScope == gmvScope &&
+          other.recordedPosSalesPaise == recordedPosSalesPaise &&
+          other.recordedPlatformSalesPaise == recordedPlatformSalesPaise &&
           other.planAssignmentsTotal == planAssignmentsTotal &&
           other.planRevenueStatus == planRevenueStatus;
 
@@ -177,6 +197,8 @@ class AdminDashboard {
       ordersFailed.hashCode +
       recordedGmvPaise.hashCode +
       gmvScope.hashCode +
+      recordedPosSalesPaise.hashCode +
+      recordedPlatformSalesPaise.hashCode +
       planAssignmentsTotal.hashCode +
       planRevenueStatus.hashCode;
 

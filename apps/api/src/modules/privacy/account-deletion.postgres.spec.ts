@@ -30,7 +30,7 @@ const url=process.env.NATIVE_TEST_DATABASE_URL;
  const send=(token:string)=>request(app.getHttpServer()).post('/api/v1/me/deletion/otp').set('Authorization',`Bearer ${token}`).set('X-Device-Id',randomUUID()).set('Idempotency-Key',randomUUID()).send({});
  const confirm=(token:string,code:string,extra:object={},key:string=randomUUID())=>request(app.getHttpServer()).post('/api/v1/me/deletion').set('Authorization',`Bearer ${token}`).set('Idempotency-Key',key).send({code,acknowledgeReceivables:true,...extra});
  beforeAll(async()=>{
-  const parsed=new URL(url!);if(parsed.pathname!=='/supplybiz_service_area_test'||!['127.0.0.1','localhost','[::1]'].includes(parsed.hostname))throw new Error('Dedicated local test database required');
+  const parsed=new URL(url!);if(!['/supplybiz_service_area_test','/supplybiz_phase2_audit_20261209_test'].includes(parsed.pathname)||!['127.0.0.1','localhost','[::1]'].includes(parsed.hostname))throw new Error('Dedicated local test database required');
   Object.assign(process.env,{NODE_ENV:'test',DATABASE_URL:url!,FIELD_ENCRYPTION_KEY:randomBytes(32).toString('hex'),OTP_DELIVERY_MODE:'console',OTP_HMAC_PEPPER:randomBytes(32).toString('hex'),RATE_LIMIT_MAX_REQUESTS:'10000',AUTH_SIGNING_KEY_ID:'synthetic-deletion',AUTH_PREVIOUS_PUBLIC_KEYS:'{}',AUTH_SIGNING_PRIVATE_KEY:generateKeyPairSync('ed25519').privateKey.export({type:'pkcs8',format:'pem'}).toString()});
   await db.$connect();const {AppModule}=await import('../../app.module');
   const module=await Test.createTestingModule({imports:[AppModule]}).overrideProvider(PrismaService).useValue(db).overrideProvider(OTP_PROVIDERS).useValue({SMS:provider,WHATSAPP:provider}).overrideProvider(PinoLogger).useValue({log:jest.fn(),error:jest.fn(),warn:jest.fn()}).compile();

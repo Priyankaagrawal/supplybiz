@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Header, Headers, Param, ParseUUIDPipe, Post, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Header, Headers, HttpCode, Param, ParseUUIDPipe, Post, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiHeader, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Request } from 'express';
 import { NO_IDEMPOTENCY_CACHE } from '../../common/idempotency.constants';
@@ -8,6 +8,7 @@ import { OrdersService } from './orders.service';
 import { CheckoutOptions, CheckoutOptionsQuery } from './orders.dto';
 import { DeliveryList, DeliveryQuery } from './orders.dto';
 import { OrderReorder } from './orders.dto';
+import { VendorOrderOptionsInput, VendorOrderPlaceInput, VendorOrderQuoteInput } from './orders.dto';
 type AuthRequest = Request & {session:{userId:string}};
 @ApiTags('customer-orders') @ApiBearerAuth() @UseGuards(SessionGuard)
 @SetMetadata(NO_IDEMPOTENCY_CACHE,true) @Controller('customer/orders')
@@ -44,6 +45,12 @@ export class CustomerOrdersController {
 @ApiResponse({status:422,type:OrderProblem,description:'IDEMPOTENCY_MISMATCH.'})
 export class VendorOrdersController {
   constructor(private readonly orders: OrdersService) {}
+  @Post('checkout-options') @HttpCode(200) @Header('Cache-Control','no-store') @ApiResponse({status:200,type:CheckoutOptions})
+  options(@Req() r:AuthRequest,@Body() input:VendorOrderOptionsInput) {return this.orders.vendorOptions(r.session.userId,input);}
+  @Post('quote') @HttpCode(200) @Header('Cache-Control','no-store') @ApiResponse({status:200,type:OrderQuote})
+  quote(@Req() r:AuthRequest,@Body() input:VendorOrderQuoteInput) {return this.orders.vendorQuote(r.session.userId,input);}
+  @Post() @Header('Cache-Control','no-store') @ApiHeader({name:'Idempotency-Key',required:true}) @ApiResponse({status:201,type:OrderResult})
+  create(@Req() r:AuthRequest,@Headers('Idempotency-Key') key:string,@Body() input:VendorOrderPlaceInput) {return this.orders.vendorPlace(r.session.userId,key,input);}
   @Get() @Header('Cache-Control','no-store') @ApiResponse({status:200,type:OrderList})
   list(@Req() r:AuthRequest,@Query() q:OrderQuery) { return this.orders.list(r.session.userId,'VENDOR',q); }
   @Get(':id') @Header('Cache-Control','no-store') @ApiResponse({status:200,type:OrderDetail})

@@ -1,0 +1,345 @@
+[
+  {
+    "start": 0.0,
+    "end": 10.016000000061467,
+    "title": "VENDOR | Registration and sign-in",
+    "caption": "The same mobile-number and OTP flow creates new accounts and signs in existing accounts. These are pre-created dummy recording accounts.",
+    "screenshot": "walkthroughs/assets/vendor/01.png",
+    "status": "CAPTURED",
+    "source": "Actual Android application / isolated real API"
+  },
+  {
+    "start": 24.92200000002049,
+    "end": 33.70299999997951,
+    "title": "VENDOR | OTP verification",
+    "caption": "A six-digit code is required. The demo captures OTP delivery locally; no real SMS delivery is claimed. Code entry is omitted from recording.",
+    "screenshot": "walkthroughs/assets/vendor/02.png",
+    "status": "CAPTURED",
+    "source": "Actual Android application / isolated real API"
+  },
+  {
+    "start": 34.20299999997951,
+    "end": 41.84400000004098,
+    "title": "VENDOR | Vendor dashboard",
+    "caption": "Sunrise Demo Dairy is a dummy business, manually verified and assigned an active BUSINESS plan by Admin.",
+    "screenshot": "walkthroughs/assets/vendor/03.png",
+    "status": "CAPTURED",
+    "source": "Actual Android application / isolated real API"
+  },
+  {
+    "start": 45.20299999997951,
+    "end": 52.81299999996554,
+    "title": "VENDOR | Products",
+    "caption": "The real catalogue starts empty. We will add a sample product using the app.",
+    "screenshot": "walkthroughs/assets/vendor/04.png",
+    "status": "CAPTURED",
+    "source": "Actual Android application / isolated real API"
+  },
+  {
+    "start": 58.96900000004098,
+    "end": 66.59400000004098,
+    "title": "VENDOR | Add product",
+    "caption": "Product details, pack sizes and pricing are maintained in the Vendor catalogue.",
+    "screenshot": "walkthroughs/assets/vendor/05.png",
+    "status": "CAPTURED",
+    "source": "Actual Android application / isolated real API"
+  },
+  {
+    "start": 70.46899999992456,
+    "end": 78.25,
+    "title": "VENDOR | Product configuration",
+    "caption": "Milk products include milk type, pack size, prices, stock and minimum order quantity.",
+    "screenshot": "walkthroughs/assets/vendor/06.png",
+    "status": "CAPTURED",
+    "source": "Actual Android application / isolated real API"
+  },
+  {
+    "start": 90.15599999995902,
+    "end": 97.81199999991804,
+    "title": "VENDOR | Pack sizes and prices",
+    "caption": "Set the pack unit, one-time selling price and optional recurring price.",
+    "screenshot": "walkthroughs/assets/vendor/07.png",
+    "status": "CAPTURED",
+    "source": "Actual Android application / isolated real API"
+  },
+  {
+    "start": 116.68699999991804,
+    "end": 124.23399999993853,
+    "title": "VENDOR | Stock and minimum quantity",
+    "caption": "BUSINESS plan vendors can track stock. This dummy product has 100 units, priced at INR 60 per litre; recurring price is INR 55.",
+    "screenshot": "walkthroughs/assets/vendor/08.png",
+    "status": "CAPTURED",
+    "source": "Actual Android application / isolated real API"
+  },
+  {
+    "start": 128.15599999995902,
+    "end": 135.60899999993853,
+    "title": "VENDOR | Saved catalogue",
+    "caption": "The sample product is saved through the actual API. Stock tools follow the active plan's entitlements.",
+    "screenshot": "walkthroughs/assets/vendor/09.png",
+    "status": "CAPTURED",
+    "source": "Actual Android application / isolated real API"
+  },
+  {
+    "start": 138.85899999993853,
+    "end": 146.3279999998631,
+    "title": "VENDOR | Customers",
+    "caption": "The pre-created Demo Customer contact is separate from the Customer's private account until explicit linking consent.",
+    "screenshot": "walkthroughs/assets/vendor/10.png",
+    "status": "CAPTURED",
+    "source": "Actual Android application / isolated real API"
+  },
+  {
+    "start": 149.62499999988358,
+    "end": 157.09299999987707,
+    "title": "VENDOR | Vendor modules",
+    "caption": "More opens operational modules and business settings.",
+    "screenshot": "walkthroughs/assets/vendor/11.png",
+    "status": "CAPTURED",
+    "source": "Actual Android application / isolated real API"
+  },
+  {
+    "start": 163.06200000003446,
+    "end": 170.51500000001397,
+    "part": 7,
+    "title": "VENDOR | Quick Sale / POS",
+    "caption": "Record a walk-in sale and payment using the catalogue. This screen is shown before any sale is submitted.",
+    "screenshot": "walkthroughs/assets/vendor/12.png",
+    "status": "CAPTURED",
+    "source": "Actual Android application / isolated real API"
+  },
+  {
+    "start": 192.1819999999134,
+    "end": 199.57299999997485,
+    "part": 8,
+    "title": "VENDOR | Recurring subscriptions",
+    "caption": "Vendor subscriptions show recurring supply requests and their approval status. No recurring request has been created in this recording yet.",
+    "screenshot": "walkthroughs/assets/vendor/13.png",
+    "status": "CAPTURED",
+    "source": "Actual Android application / isolated real API"
+  },
+  {
+    "start": 203.9319999999134,
+    "end": 211.32299999997485,
+    "part": 8,
+    "title": "VENDOR | Deliveries",
+    "caption": "Select an IST delivery date and manage the day's generated deliveries. This demo currently has no generated recurring deliveries.",
+    "screenshot": "walkthroughs/assets/vendor/14.png",
+    "status": "CAPTURED",
+    "source": "Actual Android application / isolated real API"
+  },
+  {
+    "start": 215.9319999999134,
+    "end": 223.44799999997485,
+    "part": 8,
+    "title": "VENDOR | Customer Khata",
+    "caption": "Khata tracks each customer's dues and recorded transactions. This is an operational screen tour, not a payment demonstration.",
+    "screenshot": "walkthroughs/assets/vendor/15.png",
+    "status": "CAPTURED",
+    "source": "Actual Android application / isolated real API"
+  },
+  {
+    "start": 227.82299999997485,
+    "end": 235.32299999997485,
+    "part": 8,
+    "title": "VENDOR | Payments and collection",
+    "caption": "Review incoming payment claims and record permitted collections. No real money or payment credentials are used.",
+    "screenshot": "walkthroughs/assets/vendor/16.png",
+    "status": "CAPTURED",
+    "source": "Actual Android application / isolated real API"
+  },
+  {
+    "start": 244.08499999996275,
+    "end": 251.50699999986682,
+    "part": 9,
+    "title": "VENDOR | Availability and holidays",
+    "caption": "Manage availability and holiday dates. Existing delivery commitments and server validation still apply.",
+    "screenshot": "walkthroughs/assets/vendor/17.png",
+    "status": "CAPTURED",
+    "source": "Actual Android application / isolated real API"
+  },
+  {
+    "start": 255.95999999996275,
+    "end": 263.8039999998873,
+    "part": 9,
+    "title": "VENDOR | Service area",
+    "caption": "Choose the delivery service radius and settings. Customer discovery uses the saved business and customer coordinates.",
+    "screenshot": "walkthroughs/assets/vendor/18.png",
+    "status": "CAPTURED",
+    "source": "Actual Android application / isolated real API"
+  },
+  {
+    "start": 268.24099999992177,
+    "end": 275.91299999994226,
+    "part": 9,
+    "title": "VENDOR | Reports",
+    "caption": "Business reporting offers permitted date filters and exports. Empty demo reports do not imply a completed sale.",
+    "screenshot": "walkthroughs/assets/vendor/19.png",
+    "status": "CAPTURED",
+    "source": "Actual Android application / isolated real API"
+  },
+  {
+    "start": 280.5069999998668,
+    "end": 288.2719999998808,
+    "part": 9,
+    "title": "VENDOR | Plans and entitlements",
+    "caption": "This Vendor has an Admin-assigned BUSINESS plan. Manual assignment works without Cashfree keys; automatic paid checkout is not implemented.",
+    "screenshot": "walkthroughs/assets/vendor/20.png",
+    "status": "CAPTURED",
+    "source": "Actual Android application / isolated real API"
+  },
+  {
+    "start": 292.8509999999078,
+    "end": 300.49099999992177,
+    "part": 9,
+    "title": "VENDOR | Vendor settings",
+    "caption": "Profile, business, delivery, subscription preferences and account actions are available here. Protected KYC data is not recorded.",
+    "screenshot": "walkthroughs/assets/vendor/21.png",
+    "status": "CAPTURED",
+    "source": "Actual Android application / isolated real API"
+  },
+  {
+    "start": 305.2609999999404,
+    "end": 312.7609999999404,
+    "localStart": 3.5149999999813986,
+    "localEnd": 11.01500000001397,
+    "part": 10,
+    "title": "VENDOR | Profile",
+    "caption": "Account profile fields belong to the signed-in user. The recording uses only dummy identity data.",
+    "screenshot": "walkthroughs/assets/vendor/22.png",
+    "status": "CAPTURED",
+    "source": "Actual Android application / isolated real API"
+  },
+  {
+    "start": 318.2459999999264,
+    "end": 325.77699999988545,
+    "localStart": 16.49999999996743,
+    "localEnd": 24.030999999959022,
+    "part": 10,
+    "title": "VENDOR | Help and FAQ",
+    "caption": "Published help content appears in the running mobile app. The Admin recording demonstrates publishing a demo FAQ.",
+    "screenshot": "walkthroughs/assets/vendor/23.png",
+    "status": "CAPTURED",
+    "source": "Actual Android application / isolated real API"
+  },
+  {
+    "start": 342.09599999990314,
+    "end": 350.1579999999376,
+    "localStart": -5.587708074017428e-11,
+    "localEnd": 8.062000000034459,
+    "part": 11,
+    "title": "VENDOR | Registration and sign-in",
+    "caption": "The same mobile-number and OTP flow creates new accounts and signs in existing accounts. These are pre-created dummy recording accounts.",
+    "screenshot": "walkthroughs/assets/vendor/24.png",
+    "status": "CAPTURED",
+    "source": "Actual Android application / isolated real API"
+  },
+  {
+    "start": 377.76799999992363,
+    "end": 386.04899999988265,
+    "localStart": 35.67199999996461,
+    "localEnd": 43.95299999997951,
+    "part": 11,
+    "title": "VENDOR | OTP verification",
+    "caption": "A six-digit code is required. The demo captures OTP delivery locally; no real SMS delivery is claimed. Code entry is omitted from recording.",
+    "screenshot": "walkthroughs/assets/vendor/25.png",
+    "status": "CAPTURED",
+    "source": "Actual Android application / isolated real API"
+  },
+  {
+    "start": 386.25599999993574,
+    "end": 387.715999999959,
+    "localStart": -2.3305801732931286e-11,
+    "localEnd": 7.858999999938533,
+    "part": 12,
+    "title": "VENDOR | Dashboard",
+    "caption": "The demo Vendor is manually verified and has an Admin-assigned BUSINESS plan. Business/KYC entry is screen-protected and was prepared as a test fixture.",
+    "screenshot": "walkthroughs/assets/vendor/26.png",
+    "status": "CAPTURED",
+    "source": "Actual Android application / isolated real API"
+  },
+  {
+    "start": 391.35699999995995,
+    "end": 399.02799999993294,
+    "localStart": 3.641000000000929,
+    "localEnd": 11.311999999918044,
+    "part": 13,
+    "title": "VENDOR | Shared order inbox",
+    "caption": "The Vendor sees the Customer's actual cash-on-delivery order in the live order inbox.",
+    "screenshot": "walkthroughs/assets/vendor/27.png",
+    "status": "CAPTURED",
+    "source": "Actual Android application / isolated real API"
+  },
+  {
+    "start": 402.4660000000149,
+    "end": 410.07499999995343,
+    "localStart": 14.750000000055877,
+    "localEnd": 22.358999999938533,
+    "part": 13,
+    "title": "VENDOR | Shared order details",
+    "caption": "This is the same order ORD00000001 submitted by the Customer. The Vendor can take only the actions permitted for its current state.",
+    "screenshot": "walkthroughs/assets/vendor/28.png",
+    "status": "CAPTURED",
+    "source": "Actual Android application / isolated real API"
+  },
+  {
+    "start": 416.9969999999739,
+    "end": 424.80999999993946,
+    "localStart": 29.2810000000149,
+    "localEnd": 37.09399999992456,
+    "part": 13,
+    "title": "VENDOR | Order accepted",
+    "caption": "The Vendor accepted the real dummy order. The server persists the ACCEPTED state for both roles.",
+    "screenshot": "walkthroughs/assets/vendor/29.png",
+    "status": "CAPTURED",
+    "source": "Actual Android application / isolated real API"
+  },
+  {
+    "start": 428.2939999999944,
+    "end": 435.8719999999739,
+    "localStart": 40.57800000003539,
+    "localEnd": 48.15599999995902,
+    "part": 13,
+    "title": "VENDOR | Order packed",
+    "caption": "The same order now has PREPARING status. This is an actual saved Vendor action, not a simulated animation.",
+    "screenshot": "walkthroughs/assets/vendor/30.png",
+    "status": "CAPTURED",
+    "source": "Actual Android application / isolated real API"
+  },
+  {
+    "start": 440.387999999919,
+    "end": 448.0439999999944,
+    "localStart": 52.67199999995995,
+    "localEnd": 60.32799999997951,
+    "part": 13,
+    "title": "VENDOR | Linked Customer management",
+    "caption": "The Vendor contact is now linked after explicit Customer consent. Customer-owned profile data remains separate.",
+    "screenshot": "walkthroughs/assets/vendor/31.png",
+    "status": "CAPTURED",
+    "source": "Actual Android application / isolated real API"
+  },
+  {
+    "start": 453.2850000000326,
+    "end": 454.605999999959,
+    "localStart": 3.579000000073563,
+    "localEnd": 11.15700000000652,
+    "part": 14,
+    "title": "VENDOR | Create Customer contact",
+    "caption": "The Vendor can create an offline customer contact. App-account association still requires the Customer to authenticate and explicitly consent.",
+    "screenshot": "walkthroughs/assets/vendor/32.png",
+    "status": "CAPTURED",
+    "source": "Actual Android application / isolated real API"
+  },
+  {
+    "start": 461.7149999999674,
+    "end": 469.48099999991246,
+    "localStart": 7.109000000008393,
+    "localEnd": 14.875,
+    "part": 15,
+    "title": "VENDOR | Customer contact created",
+    "caption": "The Vendor saved a new offline dummy contact through the app. Creating a contact does not sign in that person or automatically link a private account.",
+    "screenshot": "walkthroughs/assets/vendor/33.png",
+    "status": "CAPTURED",
+    "source": "Actual Android application / isolated real API"
+  }
+]

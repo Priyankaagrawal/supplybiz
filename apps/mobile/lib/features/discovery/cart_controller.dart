@@ -1,3 +1,4 @@
+import '../products/product_inventory.dart';
 // T-044 / RULE-05/06: local intent only. T-046 must obtain a server quote before ordering.
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
@@ -79,7 +80,7 @@ class CartController extends ChangeNotifier {
           next.any((l) =>
               l.qty < l.product.moq ||
               l.qty <= 0 ||
-              l.qty > l.product.stockQty ||
+              l.qty > l.product.quantityLimit ||
               l.product.sellingPricePaise < 0)) {
         throw const UnknownFailure();
       }
@@ -122,7 +123,7 @@ class CartController extends ChangeNotifier {
       String vendorId, String vendorName, ProductResponse p, int qty,
       {bool replace = false}) async {
     if (!canEdit) return CartChange.unavailable;
-    if (!p.isActive || qty < p.moq || qty <= 0 || qty > p.stockQty) {
+    if (!p.isActive || qty < p.moq || qty <= 0 || qty > p.quantityLimit) {
       return CartChange.invalid;
     }
     final mixed = lines.isNotEmpty && lines.first.vendorId != vendorId;
@@ -130,7 +131,7 @@ class CartController extends ChangeNotifier {
     final next = mixed ? <CartLine>[] : List<CartLine>.of(lines);
     final index = next.indexWhere((l) => l.product.id == p.id);
     final quantity = qty + (index < 0 ? 0 : next[index].qty);
-    if (quantity > p.stockQty) return CartChange.invalid;
+    if (quantity > p.quantityLimit) return CartChange.invalid;
     final row = CartLine(vendorId, vendorName, p, quantity);
     if (index < 0) {
       next.add(row);
@@ -153,7 +154,10 @@ class CartController extends ChangeNotifier {
       final p = item.product,
           index = next.indexWhere((l) => l.product.id == p.id);
       final qty = item.qty + (index < 0 ? 0 : next[index].qty);
-      if (!p.isActive || item.qty <= 0 || qty < p.moq || qty > p.stockQty) {
+      if (!p.isActive ||
+          item.qty <= 0 ||
+          qty < p.moq ||
+          qty > p.quantityLimit) {
         return CartChange.invalid;
       }
       final row = CartLine(preview.vendorId, preview.vendorName, p, qty);
@@ -176,7 +180,9 @@ class CartController extends ChangeNotifier {
     if (qty == 0) {
       next.removeAt(index);
     } else {
-      if (qty < row.product.moq || qty > row.product.stockQty) return false;
+      if (qty < row.product.moq || qty > row.product.quantityLimit) {
+        return false;
+      }
       next[index] = CartLine(row.vendorId, row.vendorName, row.product, qty);
     }
     return _write(next);

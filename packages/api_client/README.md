@@ -206,6 +206,7 @@ Class | Method | HTTP request | Description
 [*VendorAvailabilityApi*](doc/VendorAvailabilityApi.md) | [**availabilityControllerList**](doc/VendorAvailabilityApi.md#availabilitycontrollerlist) | **GET** /api/v1/vendor/holidays |
 [*VendorAvailabilityApi*](doc/VendorAvailabilityApi.md) | [**availabilityControllerPatch**](doc/VendorAvailabilityApi.md#availabilitycontrollerpatch) | **PATCH** /api/v1/vendor/availability |
 [*VendorAvailabilityApi*](doc/VendorAvailabilityApi.md) | [**availabilityControllerPauseImpact**](doc/VendorAvailabilityApi.md#availabilitycontrollerpauseimpact) | **GET** /api/v1/vendor/availability/impact |
+[*VendorCustomersApi*](doc/VendorCustomersApi.md) | [**customersControllerActivity**](doc/VendorCustomersApi.md#customerscontrolleractivity) | **GET** /api/v1/vendor/customers/{id}/activity |
 [*VendorCustomersApi*](doc/VendorCustomersApi.md) | [**customersControllerCreate**](doc/VendorCustomersApi.md#customerscontrollercreate) | **POST** /api/v1/vendor/customers |
 [*VendorCustomersApi*](doc/VendorCustomersApi.md) | [**customersControllerGet**](doc/VendorCustomersApi.md#customerscontrollerget) | **GET** /api/v1/vendor/customers/{id} |
 [*VendorCustomersApi*](doc/VendorCustomersApi.md) | [**customersControllerList**](doc/VendorCustomersApi.md#customerscontrollerlist) | **GET** /api/v1/vendor/customers |
@@ -231,8 +232,11 @@ Class | Method | HTTP request | Description
 [*VendorOnboardingApi*](doc/VendorOnboardingApi.md) | [**vendorsControllerSaveServiceArea**](doc/VendorOnboardingApi.md#vendorscontrollersaveservicearea) | **PUT** /api/v1/vendor/settings/service-area |
 [*VendorOnboardingApi*](doc/VendorOnboardingApi.md) | [**vendorsControllerServiceArea**](doc/VendorOnboardingApi.md#vendorscontrollerservicearea) | **GET** /api/v1/vendor/settings/service-area |
 [*VendorOnboardingApi*](doc/VendorOnboardingApi.md) | [**vendorsControllerSettings**](doc/VendorOnboardingApi.md#vendorscontrollersettings) | **GET** /api/v1/vendor/settings/profile |
+[*VendorOrdersApi*](doc/VendorOrdersApi.md) | [**vendorOrdersControllerCreate**](doc/VendorOrdersApi.md#vendororderscontrollercreate) | **POST** /api/v1/vendor/orders |
 [*VendorOrdersApi*](doc/VendorOrdersApi.md) | [**vendorOrdersControllerDetail**](doc/VendorOrdersApi.md#vendororderscontrollerdetail) | **GET** /api/v1/vendor/orders/{id} |
 [*VendorOrdersApi*](doc/VendorOrdersApi.md) | [**vendorOrdersControllerList**](doc/VendorOrdersApi.md#vendororderscontrollerlist) | **GET** /api/v1/vendor/orders |
+[*VendorOrdersApi*](doc/VendorOrdersApi.md) | [**vendorOrdersControllerOptions**](doc/VendorOrdersApi.md#vendororderscontrolleroptions) | **POST** /api/v1/vendor/orders/checkout-options |
+[*VendorOrdersApi*](doc/VendorOrdersApi.md) | [**vendorOrdersControllerQuote**](doc/VendorOrdersApi.md#vendororderscontrollerquote) | **POST** /api/v1/vendor/orders/quote |
 [*VendorOrdersApi*](doc/VendorOrdersApi.md) | [**vendorOrdersControllerTransition**](doc/VendorOrdersApi.md#vendororderscontrollertransition) | **POST** /api/v1/vendor/orders/{id}/transitions |
 [*VendorPaymentsApi*](doc/VendorPaymentsApi.md) | [**paymentsControllerList**](doc/VendorPaymentsApi.md#paymentscontrollerlist) | **GET** /api/v1/vendor/payments |
 [*VendorPaymentsApi*](doc/VendorPaymentsApi.md) | [**paymentsControllerRecord**](doc/VendorPaymentsApi.md#paymentscontrollerrecord) | **POST** /api/v1/vendor/payments |
@@ -304,6 +308,10 @@ Class | Method | HTTP request | Description
  - [ConsentDto](doc/ConsentDto.md)
  - [CreateAdminInput](doc/CreateAdminInput.md)
  - [CurrentPlanResponse](doc/CurrentPlanResponse.md)
+ - [CustomerActivityOrder](doc/CustomerActivityOrder.md)
+ - [CustomerActivityPayment](doc/CustomerActivityPayment.md)
+ - [CustomerActivityResponse](doc/CustomerActivityResponse.md)
+ - [CustomerActivitySubscription](doc/CustomerActivitySubscription.md)
  - [CustomerHome](doc/CustomerHome.md)
  - [CustomerInput](doc/CustomerInput.md)
  - [CustomerList](doc/CustomerList.md)
@@ -479,6 +487,10 @@ Class | Method | HTTP request | Description
  - [VendorDeliveryDto](doc/VendorDeliveryDto.md)
  - [VendorKhataAccount](doc/VendorKhataAccount.md)
  - [VendorKhataList](doc/VendorKhataList.md)
+ - [VendorOrderAddress](doc/VendorOrderAddress.md)
+ - [VendorOrderOptionsInput](doc/VendorOrderOptionsInput.md)
+ - [VendorOrderPlaceInput](doc/VendorOrderPlaceInput.md)
+ - [VendorOrderQuoteInput](doc/VendorOrderQuoteInput.md)
  - [VendorPaymentDetails](doc/VendorPaymentDetails.md)
  - [VendorProfileResponse](doc/VendorProfileResponse.md)
  - [VendorSettingsResponse](doc/VendorSettingsResponse.md)

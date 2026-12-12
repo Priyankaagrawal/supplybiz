@@ -1,3 +1,4 @@
+import '../products/product_inventory.dart';
 // S-C-11 / T-046. Only a reviewed server quote can be submitted.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -95,7 +96,7 @@ class CheckoutPage extends ConsumerWidget {
                                   semanticLabel: l.checkoutMore,
                                   onPressed: cart.canEdit &&
                                           !m.busy &&
-                                          row.qty < row.product.stockQty
+                                          row.qty < row.product.quantityLimit
                                       ? () => cart.quantity(
                                           row.product.id, row.qty + 1)
                                       : null),

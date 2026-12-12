@@ -2,6 +2,18 @@
 
 Requested 2026-12-02. Task acceptance/status remains in TASKS; manual visual and functional acceptance is pending for all three roles.
 
+## Partner walkthrough videos - 2026-12-09
+
+Created shareable narrated English MP4 walkthroughs in ignored `build/partner-video/`: `Supply-Biz-Partner-Walkthrough.mp4` (3:40, 5.1 MiB), `Supply-Biz-Vendor-Demo.mp4` (2:28, 3.4 MiB), and `Supply-Biz-Customer-Demo.mp4` (2:13, 3.1 MiB). Each includes selectable English subtitles; matching SRT files and a narration transcript are alongside the videos. They play offline without the API/tunnel.
+
+These are explanatory screen-preview videos, using current Flutter widgets and synthetic fixture data, rather than recordings of live account transactions. Existing review fixtures were used through an ignored capture harness, with realistic sample dashboard/Khata totals and one saved demo address. Capture check passes; all three exports pass full video/audio decoding, with H.264 1920x1080 video, AAC narration and English mov_text subtitles. Encoded-frame layout reviewed; narration level is present without clipping (peak -2.0 dB). Isolated Pillow/imageio-ffmpeg rendering tools remain in ignored build output; no application dependency or logic changes. This evidence does not replace device journeys or manual visual/functional PASS.
+
+## Connected preview tunnel - 2026-12-09
+
+Created a new Quick Tunnel at `https://distributor-fin-lou-reproduce.trycloudflare.com`, forwarding to the existing local API on port 3000. Local and public `/api/v1/health/ready` checks report database and storage UP. The existing API listener remains in use; no database or application logic changes were required. Tunnel PID 9000 and log paths are stored in ignored `build/tunnel-runtime/active.json`.
+
+Android ARM64 dev/debug APK build PASS (132.4s Gradle). Artifact: `apps/mobile/build/app/outputs/flutter-apk/app-dev-debug.apk` (168,979,239 bytes). Build log: `apps/mobile/build/t186-tunnel-20261209-apk.log`. The compiled APK kernel contains the exact new `/api/v1` URL; receipt and SHA-256 are in ignored `build/tunnel-runtime/apk-20261209.json`. The URL was supplied at build time without changing tracked dev configuration. This supersedes the December 5 tunnel/build. Keep the PC, API, database and tunnel running for handset testing. Device journeys/manual acceptance remain pending; T-186 stays READY_FOR_VERIFY in its existing roadmap slot.
+
 ## Connected preview tunnel - 2026-12-05
 
 User requested a replacement tunnel and APK. Local API readiness confirmed PostgreSQL and storage UP. Cloudflare's official Windows 2026.12.0 executable was downloaded into ignored `build/tunnel-tools/` and checked against the release asset checksum. A Quick Tunnel was started for `http://127.0.0.1:3000`; public `/api/v1/health/ready` confirms both dependencies UP at `https://initial-ray-wider-responsible.trycloudflare.com`.

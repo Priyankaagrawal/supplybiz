@@ -1,0 +1,10 @@
+[
+ ["field",0,"Demo Walk-in Customer"],
+ ["field",1,"9000003333"],
+ ["tap","Save customer"],
+ ["scene","Customer contact created","The Vendor saved a new offline dummy contact through the app. Creating a contact does not sign in that person or automatically link a private account."],
+ ["tap","More"],
+ ["tap","Vendor settings"],
+ ["tap","Logout"],
+ ["wait",2]
+]

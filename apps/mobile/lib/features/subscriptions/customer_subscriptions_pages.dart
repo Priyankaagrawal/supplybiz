@@ -24,6 +24,7 @@ class CustomerSubscriptionFeedback extends StatelessWidget {
     final l = context.l10n;
     final error = switch (model.failure?.code) {
       'PAST_CUTOFF' => l.customerSubCutoffError,
+      'BELOW_MOQ' => l.subscriptionMoqError,
       'CUSTOMER_LINK_REQUIRED' => l.customerSubLink,
       'PLAN_FEATURE_LOCKED' => l.subPlanLocked,
       _ => model.failure?.toMessage(l),

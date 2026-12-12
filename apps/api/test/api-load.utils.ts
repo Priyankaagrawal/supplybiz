@@ -13,7 +13,7 @@ export function loadDatabase(raw: string): string {
   const url = new URL(raw);
   if (!['postgres:', 'postgresql:'].includes(url.protocol) ||
       !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname) ||
-      url.pathname !== '/supplybiz_service_area_test') {
+      !['/supplybiz_service_area_test','/supplybiz_phase2_audit_20261209_test'].includes(url.pathname)) {
     throw new Error('T-171 requires the approved isolated local test database');
   }
   return url.toString();

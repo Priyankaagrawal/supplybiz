@@ -54,6 +54,10 @@ AdminDashboard _$AdminDashboardFromJson(Map<String, dynamic> json) =>
               $checkedConvert('recordedGmvPaise', (v) => v as String),
           gmvScope: $checkedConvert('gmvScope',
               (v) => $enumDecode(_$AdminDashboardGmvScopeEnumEnumMap, v)),
+          recordedPosSalesPaise:
+              $checkedConvert('recordedPosSalesPaise', (v) => v as String?),
+          recordedPlatformSalesPaise: $checkedConvert(
+              'recordedPlatformSalesPaise', (v) => v as String?),
           planAssignmentsTotal: $checkedConvert(
               'planAssignmentsTotal', (v) => (v as num).toInt()),
           planRevenueStatus: $checkedConvert(
@@ -79,6 +83,10 @@ Map<String, dynamic> _$AdminDashboardToJson(AdminDashboard instance) =>
       'ordersFailed': instance.ordersFailed,
       'recordedGmvPaise': instance.recordedGmvPaise,
       'gmvScope': _$AdminDashboardGmvScopeEnumEnumMap[instance.gmvScope]!,
+      if (instance.recordedPosSalesPaise case final value?)
+        'recordedPosSalesPaise': value,
+      if (instance.recordedPlatformSalesPaise case final value?)
+        'recordedPlatformSalesPaise': value,
       'planAssignmentsTotal': instance.planAssignmentsTotal,
       'planRevenueStatus': _$AdminDashboardPlanRevenueStatusEnumEnumMap[
           instance.planRevenueStatus]!,

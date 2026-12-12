@@ -1,3 +1,4 @@
+import { nativeTestOperator } from '../../../test/native-test-operator';
 // T-158 / TC-407. Only the isolated local test database; no main DB mutations.
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
@@ -15,7 +16,8 @@ import { digest } from '../admin-auth/admin-crypto';
 const testUrl = process.env.NATIVE_TEST_DATABASE_URL;
 const native = testUrl ? describe : describe.skip;
 native('T-158 native CMS/config/production Next BFF', () => {
- const db = new PrismaService({ datasources: { db: { url: testUrl } } }), env = { ...process.env };
+ const operator = nativeTestOperator(testUrl);
+  const db = new PrismaService({ datasources: { db: { url: testUrl } } }), env = { ...process.env };
  const run = randomUUID(), faqId = randomUUID(), rollbackId = randomUUID();
  const version1 = `test-${run}`, version2 = `v2-${run}`;
  let app: INestApplication, root: {id: string; token: string}, ops: {id: string; token: string}, support: {id: string; token: string};
@@ -38,7 +40,7 @@ native('T-158 native CMS/config/production Next BFF', () => {
  const faq = (extra: object = {}) => ({ expectedUpdatedAt: null, topic: 'general', question: `Synthetic FAQ ${run}`, answer: '<script>synthetic()</script> & plain text', published: false, ...extra });
  beforeAll(async () => {
   const url = new URL(testUrl!);
-  if (url.pathname !== '/supplybiz_service_area_test' || !['localhost','127.0.0.1','[::1]'].includes(url.hostname)) throw new Error('Use the dedicated local supplybiz_service_area_test database');
+  if (!['/supplybiz_service_area_test','/supplybiz_phase2_audit_20261209_test'].includes(url.pathname) || !['localhost','127.0.0.1','[::1]'].includes(url.hostname)) throw new Error('Use the dedicated local supplybiz_service_area_test database');
   Object.assign(process.env,{ NODE_ENV: 'test', DATABASE_URL: url.toString(), OTP_DELIVERY_MODE: 'disabled', RATE_LIMIT_MAX_REQUESTS: '10000' });
   await db.$connect();
   previous = await db.app_config.findMany({ where: { key: { in: ['mobile','cms:current:TERMS','cms:current:PRIVACY'] } } });
@@ -47,7 +49,7 @@ native('T-158 native CMS/config/production Next BFF', () => {
  afterAll(async () => {
   await db.app_config.deleteMany({ where: { key: { in: ['mobile','cms:current:TERMS','cms:current:PRIVACY',`cms:faq:${faqId}`,`cms:faq:${rollbackId}`,`cms:legal:TERMS:${version1}`,`cms:legal:TERMS:${version2}`] } } });
   for (const row of previous) await db.app_config.create({data: {...row,value: row.value ?? Prisma.JsonNull}});
-  await app?.close(); await db.$disconnect();
+  await app?.close(); await operator.$disconnect(); await db.$disconnect();
   for (const k of Object.keys(process.env)) if (!(k in env)) delete process.env[k]; Object.assign(process.env,env);
  },60000);
  it('enforces CMS/config RBAC, session, CSRF, key, strict fields and bounded boolean flags', async () => {
@@ -101,12 +103,12 @@ native('T-158 native CMS/config/production Next BFF', () => {
   await put('legal/TERMS',{...body,version:'../invalid'}).expect(400);
  });
  it('rolls back content and replay if audit persistence fails, without exposing database text', async () => {
-  await db.$executeRaw`ALTER TABLE audit_logs ADD CONSTRAINT content_test_reject CHECK (entity <> 'cms') NOT VALID`;
+  await operator.$executeRaw`ALTER TABLE audit_logs ADD CONSTRAINT content_test_reject CHECK (entity <> 'cms') NOT VALID`;
   try {
    const response = await put(`faqs/${rollbackId}`,faq()).expect(503);
    expect(JSON.stringify(response.body)).not.toContain('private database');
    expect(await db.app_config.findUnique({where:{key:`cms:faq:${rollbackId}`}})).toBeNull();
-  } finally {await db.$executeRaw`ALTER TABLE audit_logs DROP CONSTRAINT content_test_reject`;}
+  } finally {await operator.$executeRaw`ALTER TABLE audit_logs DROP CONSTRAINT content_test_reject`;}
  });
  it('rechecks CMS role on saved-key replay and paginates/filter-publishes only matching records', async () => {
   const current = (await get('admin/faqs').expect(200)).body.items.find((r:{id:string})=>r.id===faqId), key = randomUUID();

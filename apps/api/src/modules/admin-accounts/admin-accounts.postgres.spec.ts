@@ -30,7 +30,7 @@ const testUrl=process.env.NATIVE_TEST_DATABASE_URL;
  };
  const creation=()=>({email:`created-${randomUUID()}@example.invalid`,password:`Synthetic-${randomUUID()}`,role:'SUPPORT',reason:'Synthetic account test'});
  beforeAll(async()=>{
-  const url=new URL(testUrl!);if(url.pathname!=='/supplybiz_service_area_test'||!['localhost','127.0.0.1','[::1]'].includes(url.hostname))throw new Error('Dedicated local test DB required');
+  const url=new URL(testUrl!);if(!['/supplybiz_service_area_test','/supplybiz_phase2_audit_20261209_test'].includes(url.pathname)||!['localhost','127.0.0.1','[::1]'].includes(url.hostname))throw new Error('Dedicated local test DB required');
   Object.assign(process.env,{NODE_ENV:'test',DATABASE_URL:url.toString(),ADMIN_TOTP_KEY:randomBytes(32).toString('hex'),OTP_DELIVERY_MODE:'disabled',RATE_LIMIT_MAX_REQUESTS:'10000'});
   await db.$connect();const {AppModule}=await import('../../app.module');
   const module=await Test.createTestingModule({imports:[AppModule]}).overrideProvider(PrismaService).useValue(db).overrideProvider(AdminPasswordCheck).useValue(checker)

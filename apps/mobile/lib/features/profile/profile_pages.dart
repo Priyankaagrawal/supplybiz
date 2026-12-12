@@ -323,6 +323,15 @@ class _LegalState extends ConsumerState<ProfileLegalPage> {
   ProfileLegalController? initialized;
   String? selectedType;
   @override
+  void didUpdateWidget(ProfileLegalPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.type != widget.type) {
+      selectedType = null;
+      initialized = null;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final type = selectedType ?? widget.type;
     final m = ref.watch(profileLegalProvider(type)),
@@ -351,7 +360,10 @@ class _LegalState extends ConsumerState<ProfileLegalPage> {
                       : () => setState(() => selectedType = 'PRIVACY')),
             ]),
           if (m.busy) const SbSkeleton(lines: 3),
-          if (m.failure != null) Text(l.profileLegalUnavailable),
+          if (m.failure != null)
+            Text(m.failure!.code == 'LEGAL_NOT_PUBLISHED'
+                ? l.legalPendingContent
+                : l.profileLegalUnavailable),
           if (m.stale && v != null) Text(l.profileLegalStale),
           if (!m.busy)
             SbButton(

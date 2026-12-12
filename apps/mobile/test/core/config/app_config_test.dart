@@ -35,6 +35,7 @@ class TestAppInfo extends AndroidAppInfo {
 
 class ConfigFixture implements HttpClientAdapter {
   bool offline = false;
+  bool maintenance = false;
   String minimum = '0.1.0';
   final calls = <RequestOptions>[];
   @override
@@ -48,7 +49,7 @@ class ConfigFixture implements HttpClientAdapter {
     return ResponseBody.fromString(
         jsonEncode({
           'minVersionAndroid': minimum,
-          'flags': {'operationalNotice': true}
+          'flags': {'operationalNotice': true, 'maintenance': maintenance}
         }),
         200,
         headers: {
@@ -197,6 +198,38 @@ void main() {
     await tester.pump(const Duration(minutes: 4));
     await tester.pumpAndSettle();
     expect(find.text('Update Supply Biz to continue.'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+  testWidgets(
+      'S-COM-07 maintenance blocks route content, survives offline and recovers',
+      (tester) async {
+    final api = ConfigFixture()..maintenance = true;
+    await tester.pumpWidget(ProviderScope(
+        overrides: [
+          authConfigProvider.overrideWithValue(testAuthConfig),
+          configCacheProvider.overrideWithValue(MemoryConfigCache()),
+          configAdapterProvider.overrideWithValue(api),
+          androidAppInfoProvider.overrideWithValue(TestAppInfo())
+        ],
+        child: const SupplyBizApp(
+            environment: AppEnvironment.dev, enableConfig: true)));
+    await tester.pumpAndSettle();
+    expect(find.text('Supply Biz maintenance'), findsOneWidget);
+    expect(find.text('Sign in'), findsNothing);
+    api.offline = true;
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(find.text('Supply Biz maintenance'), findsOneWidget);
+    api.offline = false;
+    api.minimum = '0.2.0';
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(find.text('Update Supply Biz to continue.'), findsOneWidget);
+    api.minimum = '0.1.0';
+    api.maintenance = false;
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sign in'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
   testWidgets('FR-408 no-cache offline startup offers retry and recovers',

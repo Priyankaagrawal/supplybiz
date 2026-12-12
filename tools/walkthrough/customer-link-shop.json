@@ -1,0 +1,10 @@
+[
+ ["scene","Customer dashboard","The Customer home uses the saved demo address and shows a pending Vendor link. A matching mobile number alone does not grant the Vendor private account access."],
+ ["tap","Link account"],
+ ["scene","Link consent","The Customer reviews explicit consent before connecting the Vendor contact to this account."],
+ ["tap","Confirm"],
+ ["scene","Linked account","The Customer accepted the Vendor association through the actual app. The relationship now links the pre-created Vendor contact and Customer account."],
+ ["tap","Milk"],
+ ["scene","Vendor discovery","Find serviceable Vendors for the selected location. The catalogue and prices come from the live demo API."],
+ ["inspect"]
+]

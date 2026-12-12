@@ -41,11 +41,21 @@ class DeviceAuthStorage implements AuthStorage, CoordinatedAuthStorage {
 class AuthRepository {
   AuthRepository(NetworkClient client)
       : auth = AuthApi(client.dio),
+        content = ContentApi(client.dio),
         me = MeApi(client.dio);
   final AuthApi auth;
+  final ContentApi content;
   final MeApi me;
   static const _uuid = Uuid();
   static const _public = {NetworkClient.publicRequest: true};
+  Future<List<LegalRow>> legal() => _call(() async => Future.wait([
+        content
+            .contentControllerLegal(type: 'TERMS', extra: _public)
+            .then((response) => response.data!),
+        content
+            .contentControllerLegal(type: 'PRIVACY', extra: _public)
+            .then((response) => response.data!),
+      ]));
   Future<T> _call<T>(Future<T> Function() action) async {
     try {
       return await action();

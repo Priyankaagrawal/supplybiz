@@ -178,6 +178,48 @@ native('T-072 native subscription consent/cutoff/ownership transactions',()=>{
     await change(id,'cancel',{version:3}).expect(201);
     await get(`vendor/subscriptions/${id}`,owner).expect(403);
   });
+  it('FR-036 enforces MOQ for both role creates and edits, without persisting rejected changes',async()=>{
+    await db.products.update({where:{id:productId},data:{moq:5}});
+    const count=await db.subscriptions.count({where:{vendor_id:vendorId}});
+    expect((await create().expect(422)).body.code).toBe('BELOW_MOQ');
+    const {vendorId:ignoredVendor,addressId:ignoredAddress,...vendorInput}=payload();
+    void ignoredVendor;void ignoredAddress;
+    expect((await post('vendor/subscriptions',{...vendorInput,vendorCustomerId:customerId},owner).expect(422)).body.code).toBe('BELOW_MOQ');
+    expect(await db.subscriptions.count({where:{vendor_id:vendorId}})).toBe(count);
+    const options=(await get(`customer/vendors/${vendorId}/subscription-plans?addressId=${addressId}`).expect(200)).body.items;
+    expect(options.length).toBeGreaterThan(0);
+    expect(options.filter((o:{productId:string})=>o.productId===productId).every((o:{qty:number})=>o.qty>=5)).toBe(true);
+    const created=(await create({...payload(),qty:5}).expect(201)).body;
+    await change(created.id,'approve',{version:1},owner).expect(201);
+    expect((await edit(created.id,{version:2,qty:4}).expect(422)).body.code).toBe('BELOW_MOQ');
+    expect((await edit(created.id,{version:2,qty:4},owner).expect(422)).body.code).toBe('BELOW_MOQ');
+    const row=await read(created.id);expect(row.version).toBe(2);expect(row.revisions.at(-1)!.qty).toBe(5);
+  });
+  it('FR-036 preserves approved/paused quantities after MOQ increases, but validates new quantity edits',async()=>{
+    const id=await active();await change(id,'pause',{version:2}).expect(201);
+    await db.products.update({where:{id:productId},data:{moq:5}});
+    await change(id,'resume',{version:3}).expect(201);
+    expect((await read(id)).revisions.at(-1)!.qty).toBe(1);
+    expect((await edit(id,{version:4,qty:2}).expect(422)).body.code).toBe('BELOW_MOQ');
+    await edit(id,{version:4,qty:5}).expect(200);
+    expect((await read(id)).revisions.at(-1)!.qty).toBe(5);
+  });
+  it('ADR-037 allows owned NEW recurring cancellation before cutoff without changing subscription or money',async()=>{
+    const id=await active(),order=await generated(id,'NEW');
+    const cancelled=await post(`customer/orders/${order.id}/cancel`,{version:order.version}).expect(201);
+    expect(cancelled.body.status).toBe('CANCELLED');
+    expect((await read(id)).revisions.at(-1)!.status).toBe('ACTIVE');
+    expect(await db.ledger_entries.count({where:{vendor_id:vendorId}})).toBe(0);
+    expect(await db.stock_movements.count({where:{ref_id:order.id}})).toBe(0);
+    await post(`customer/orders/${order.id}/cancel`,{version:order.version},stranger).expect(404);
+  });
+  it('ADR-037 preserves the Vendor exception for an ACCEPTED recurring order after cutoff',async()=>{
+    const id=await active(),order=await generated(id,'ACCEPTED');
+    instant=new Date('2026-10-01T15:30:00Z');
+    await change(id,'skip',{version:2,date:'2026-10-02'},owner).expect(201);
+    expect((await db.orders.findUniqueOrThrow({where:{id:order.id}})).status).toBe('CANCELLED');
+    expect(await db.ledger_entries.count({where:{vendor_id:vendorId}})).toBe(0);
+  });
   it('TC-075–077 cutoff freezes qty, rejects explicit frozen customer skip; vendor can atomically cancel a seeded generated order',async()=>{
     const id=await active();
     await edit(id,{version:2,qty:2}).expect(200);
@@ -188,7 +230,11 @@ native('T-072 native subscription consent/cutoff/ownership transactions',()=>{
     expect(late.body.code).toBe('PAST_CUTOFF');expect(late.body.detail).toContain('21:00 IST');
     const latePause=await change(id,'pause',{version:4,fromDate:'2026-10-02'}).expect(422);
     expect(latePause.body.detail).toContain('2026-10-03');
-    const order=await generated(id);await change(id,'skip',{version:4,date:'2026-10-02'},owner).expect(201);
+    const order=await generated(id,'NEW');
+    const cancelled=await post(`customer/orders/${order.id}/cancel`,{version:order.version}).expect(422);
+    expect(cancelled.body.code).toBe('PAST_CUTOFF');
+    expect((await db.orders.findUniqueOrThrow({where:{id:order.id}})).status).toBe('NEW');
+    await change(id,'skip',{version:4,date:'2026-10-02'},owner).expect(201);
     expect((await db.orders.findUniqueOrThrow({where:{id:order.id}})).status).toBe('CANCELLED');
     expect(await db.order_status_events.count({where:{order_id:order.id,status:'CANCELLED'}})).toBe(1);
     expect(subscriptionForDate(await read(id),'2026-10-02')).toBeNull();

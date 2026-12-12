@@ -73,3 +73,17 @@ next-day generation, 21:00 IST customer change cutoff, and postpaid Khata on
 delivery. These decisions unblock Day-8 T-072; scheduled generation, settings
 and mobile flows remain their respective tasks, not policy-approval evidence.
 T-104/T-108/T-120/T-121/T-123–T-125/T-127–T-130/T-157/T-159/T-160 are approved SR backlog. T-174 is removed by ADR-023. T-185 is the after-Android-release iOS phase. These IDs are retained for traceability, excluded from current scheduling and never counted as completed. Further scope changes require a new decision; these approvals do not waive authentication, authorization, money/data integrity, privacy, module tests or backup/restore.
+
+
+## Phase 3 follow-up ? 2026-12-09
+
+T-187 is an active stabilization follow-up to the Phase 1/2 audits, ahead of release acceptance. Work prioritizes production security/financial readiness, commerce dead ends, missing Vendor customer/order flows, event consumption and validation/metrics/consent fixes. Preserve T-186's pending visual/manual verification status. T-188 restores automatic KYC/paid plans alongside manual paths under ADR-038; provider/channel/KMS details are pending. Other SR backlog stays deferred. Neither task is complete; full root audit/checklist and screen records retain unresolved findings and NOT_RUN device/provider checks.
+
+### Phase 3 legal content follow-up (T-189)
+T-189 is TODO: user will supply approved Terms/Privacy content later. Public linked legal screens and an unpublished state are implemented; publication through existing CMS and current-version consent verification precede live signup/release acceptance. No placeholder publication or fake consent. T-188 provider/method is now Cashfree PAN + hosted DigiLocker; billing channel, KMS/configuration and actual sandbox acceptance remain pending.
+
+### T-190 final regression / partner-video gate (2026-12-10)
+Run final role, combined and Admin regression and document all outcomes in root FINAL_TESTING_REPORT.md before partner video. Latest per-suite automated results pass; full native/manual/provider acceptance remains separate. Video stays on HOLD while T-188 automatic integration/channel/KMS, T-189 approved legal publication and other critical live prerequisites remain unresolved. Do not reinterpret passing manual allotment as paid checkout success or test KYC as production encryption readiness.
+
+### T-191 actual-screen recording handoff (2026-12-10)
+The user requested actual recordings after regression and authorized the mobile retry. Native capture is now available: 33 Vendor chapters, 30 Customer chapters, separate phone-friendly portrait exports, the existing 23 Admin chapters, and a 17:17 ordered compilation with an actual-dashboard introduction. The root PDF contains 103 pages and 86 real screenshots. Final media decode, dummy relationship/order state, and all 892 tested application source hashes pass verification. Delivery is ready for user review with explicit coverage gaps; this is not full feature/release acceptance. Automatic KYC/payment, protected onboarding entry, fresh registration and exhaustive recurring/settlement/action branches are not all demonstrated. Preserve FLAG_SECURE and credential privacy. See FINAL_SOFTWARE_DOCUMENTATION.md, Screen_Sequence.md and walkthroughs/DELIVERABLES.json.

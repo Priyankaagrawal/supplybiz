@@ -65,7 +65,10 @@ class SubscriptionFeedback extends StatelessWidget {
           if (model.busy) const SbSkeleton(lines: 2),
           if (model.failure != null)
             Semantics(
-                liveRegion: true, child: Text(model.failure!.toMessage(l))),
+                liveRegion: true,
+                child: Text(model.failure!.code == 'BELOW_MOQ'
+                    ? l.subscriptionMoqError
+                    : model.failure!.toMessage(l))),
           if (model.cached) Text(l.subOffline),
           if (model.settings != null && !model.settings!.canEditSubscriptions)
             Text(l.subPlanLocked),

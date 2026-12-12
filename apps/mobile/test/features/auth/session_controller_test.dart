@@ -27,6 +27,26 @@ void main() {
     await session.verify('123456');
   }
 
+  test(
+      'TC-013 loads published legal versions and fails closed when content is unavailable',
+      () async {
+    await session.restore();
+    api.legalVersion = 'synthetic-v2';
+    await session.loadConsent();
+    expect(session.hasPublishedConsent, isTrue);
+    expect(session.config.termsVersion, 'synthetic-v2');
+    expect(session.config.privacyVersion, 'synthetic-v2');
+    await session.send('9000000000', 'SMS', consentAccepted: true);
+    await session.verify('123456');
+    final request =
+        api.calls.lastWhere((call) => call.uri.path.endsWith('/otp/verify'));
+    expect(api.body(request)['consent'],
+        {'termsVersion': 'synthetic-v2', 'privacyVersion': 'synthetic-v2'});
+    api.legalStatus = 503;
+    await session.loadConsent();
+    expect(session.hasPublishedConsent, isFalse);
+    expect(session.config.consentAvailable, isFalse);
+  });
   test('T-019 delayed deletion clears only its original account', () async {
     await login();
     final userId = container.read(sessionProvider).user!.id;

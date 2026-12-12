@@ -6,6 +6,9 @@ import { IdempotencyService } from '../idempotency/idempotency.service';
 import { CustomerInput, CustomerPatch, CustomerQuery, LinkRequestQuery } from './customers.dto';
 import { PlanEntitlementsService } from '../plans/plan-entitlements.service';
 export { PRE_ASSIGNMENT_CUSTOMER_LIMIT } from '../plans/plan-entitlements.service';
+import { CustomerActivityQuery, CustomerActivityResponse } from './customer-activity.dto';
+import { homeClock } from '../home/home.service';
+import { subscriptionDisplayStatus } from '../subscriptions/subscription-policy';
 
 type Tx = Prisma.TransactionClient;
 const mobile = (value: string) => value.startsWith('+91') ? value : `+91${value}`;
@@ -13,6 +16,44 @@ const mobile = (value: string) => value.startsWith('+91') ? value : `+91${value}
 export class CustomersService {
   constructor(private readonly db: PrismaService, private readonly idempotency: IdempotencyService,
     private readonly plans: PlanEntitlementsService) {}
+  /** FR-062 / T-187: one owned snapshot, including offline customers; no mobile-number authorization. */
+  activity(userId:string,id:string,q:CustomerActivityQuery):Promise<CustomerActivityResponse> {
+    return this.db.$transaction(async tx=>{
+      const vendor=await this.vendor(tx,userId);
+      await this.owned(tx,vendor.id,id);
+      await this.plans.requireOperation(tx,vendor.id,'READ_HISTORY');
+      const clock=await homeClock(tx);
+      const where={vendor_id:vendor.id,vendor_customer_id:id},limit=20;
+      const [ordersTotal,receiptsTotal,posPaymentsTotal,claimsTotal,subscriptionsTotal,purchases,sales,orders,payments,subscriptions,due]=await Promise.all([
+        tx.orders.count({where}),tx.payments.count({where}),tx.sales.count({where:{...where,paid_paise:{gt:0}}}),tx.payment_claims.count({where:{vendor_customer_id:id,customer:{vendor_id:vendor.id},status:'CONFIRMED'}}),tx.subscriptions.count({where}),
+        tx.orders.aggregate({where:{...where,status:'DELIVERED'},_sum:{total_paise:true}}),
+        tx.sales.aggregate({where,_sum:{total_paise:true}}),
+        tx.orders.findMany({where,orderBy:[{delivery_date:'desc'},{id:'asc'}],take:limit,skip:q.ordersOffset}),
+        tx.$queryRaw<{id:string;received_on:Date;method:string;source:string;amount:string}[]>`
+          SELECT * FROM (
+            SELECT id,received_on,method,'PAYMENT' AS source,amount_paise::text AS amount FROM payments WHERE vendor_id=${vendor.id}::uuid AND vendor_customer_id=${id}::uuid
+            UNION ALL
+            SELECT id,sale_date,payment_method,'POS' AS source,paid_paise::text FROM sales WHERE vendor_id=${vendor.id}::uuid AND vendor_customer_id=${id}::uuid AND paid_paise>0
+            UNION ALL
+            SELECT c.id,c.decided_at,c.method,'CLAIM' AS source,c.amount_paise::text FROM payment_claims c JOIN vendor_customers vc ON vc.id=c.vendor_customer_id WHERE vc.vendor_id=${vendor.id}::uuid AND c.vendor_customer_id=${id}::uuid AND c.status='CONFIRMED'
+          ) receipts ORDER BY received_on DESC,source ASC,id ASC LIMIT ${limit} OFFSET ${q.paymentsOffset}`,
+        tx.subscriptions.findMany({where,include:{product:true,pauses:true,revisions:{orderBy:{version:'desc'},take:1}},orderBy:[{created_at:'desc'},{id:'asc'}],take:limit,skip:q.subscriptionsOffset}),
+        tx.$queryRaw<{due:string}[]>`SELECT COALESCE(SUM(CASE WHEN type='DEBIT' THEN amount_paise ELSE -amount_paise END),0)::text AS due FROM ledger_entries WHERE vendor_id=${vendor.id}::uuid AND vendor_customer_id=${id}::uuid`,
+      ]);
+      const paymentsTotal=receiptsTotal+posPaymentsTotal+claimsTotal;
+      return {ordersTotal,paymentsTotal,subscriptionsTotal,
+        purchaseTotalPaise:String((purchases._sum.total_paise??0n)+(sales._sum.total_paise??0n)),duePaise:due[0]!.due,
+        orders:orders.map(o=>({id:o.id,orderNo:o.order_no,status:o.status,deliveryDate:o.delivery_date.toISOString().slice(0,10),totalPaise:String(o.total_paise)})),
+        payments:payments.map(p=>({id:p.id,receivedOn:p.received_on.toISOString().slice(0,10),method:p.method,source:p.source,amountPaise:p.amount})),
+        subscriptions:subscriptions.map(s=>{const revision=s.revisions[0];if(!revision)throw new ServiceUnavailableException({code:'CUSTOMER_ACTIVITY_UNAVAILABLE'});
+          return {id:s.id,productName:s.product.name,status:subscriptionDisplayStatus(s,clock.day),qty:revision.qty,effectiveFrom:revision.effective_from.toISOString().slice(0,10)};}),
+        ordersHasMore:ordersTotal>q.ordersOffset+orders.length,paymentsHasMore:paymentsTotal>q.paymentsOffset+payments.length,
+        subscriptionsHasMore:subscriptionsTotal>q.subscriptionsOffset+subscriptions.length};
+    },{isolationLevel:'RepeatableRead',timeout:15000}).catch((error:unknown)=>{
+      if(error instanceof HttpException)throw error;
+      throw new ServiceUnavailableException({code:'CUSTOMER_ACTIVITY_UNAVAILABLE'});
+    });
+  }
 
   async list(userId: string, query: CustomerQuery) {
     return this.db.$transaction(async tx => {

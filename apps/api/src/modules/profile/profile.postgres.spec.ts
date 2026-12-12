@@ -1,3 +1,4 @@
+import { nativeTestOperator } from '../../../test/native-test-operator';
 // T-126 / TC-291. Native HTTP/PostgreSQL ownership, validation, replay and rollback.
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
@@ -9,7 +10,8 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { SessionTokensService } from '../auth/session-tokens.service';
 const url=process.env.NATIVE_TEST_DATABASE_URL,native=url?describe:describe.skip;
 native('T-126 native owned account profile',()=>{
- const db=new PrismaService({datasources:{db:{url}}}),env={...process.env};
+ const operator = nativeTestOperator(url);
+  const db=new PrismaService({datasources:{db:{url}}}),env={...process.env};
  let app:INestApplication,owner:{id:string;token:string},other:typeof owner;
  async function boot(){const{AppModule}=await import('../../app.module');const module=await Test.createTestingModule({imports:[AppModule]}).overrideProvider(PrismaService).useValue(db).overrideProvider(PinoLogger).useValue({log:jest.fn(),warn:jest.fn(),error:jest.fn()}).compile();const next=module.createNestApplication();configureHttpApp(next);await next.init();return next;}
  async function actor(){const user=await db.users.create({data:{mobile:`synthetic-profile-${randomUUID()}`,active_role:'CUSTOMER',roles:{create:{role:'CUSTOMER'}}}});const s=await db.sessions.create({data:{user_id:user.id,family_id:randomUUID(),refresh_token_hash:randomUUID(),expires_at:new Date(Date.now()+86400000)}});return{id:user.id,token:app.get(SessionTokensService).issue(user.id,s.id,[])};}
@@ -17,9 +19,9 @@ native('T-126 native owned account profile',()=>{
  const save=(body:object,key:string=randomUUID(),token=owner.token)=>request(app.getHttpServer()).put('/api/v1/me/profile').set('Authorization',`Bearer ${token}`).set('Idempotency-Key',key).send(body);
  async function body(){return{expectedUpdatedAt:(await get().expect(200)).body.updatedAt,name:'Synthetic name',email:'synthetic@example.invalid',photoMediaId:null};}
  async function media(id:string,purpose='PROFILE',user=owner.id){await db.media_files.create({data:{id,owner_user_id:user,purpose,relative_storage_key:`synthetic-${id}`,mime:'image/png',size:10,sha256:'a'.repeat(64),request_key:randomBytes(32).toString('hex'),request_hash:'a'.repeat(64)}});}
- beforeAll(async()=>{const parsed=new URL(url!);if(parsed.pathname!=='/supplybiz_service_area_test'||!['localhost','127.0.0.1','[::1]'].includes(parsed.hostname))throw new Error('Dedicated local test DB required');Object.assign(process.env,{NODE_ENV:'test',DATABASE_URL:url,OTP_DELIVERY_MODE:'disabled',RATE_LIMIT_MAX_REQUESTS:'10000',AUTH_SIGNING_PRIVATE_KEY:generateKeyPairSync('ed25519').privateKey.export({type:'pkcs8',format:'pem'}).toString()});await db.$connect();app=await boot();other=await actor();},60000);
+ beforeAll(async()=>{const parsed=new URL(url!);if(!['/supplybiz_service_area_test','/supplybiz_phase2_audit_20261209_test'].includes(parsed.pathname)||!['localhost','127.0.0.1','[::1]'].includes(parsed.hostname))throw new Error('Dedicated local test DB required');Object.assign(process.env,{NODE_ENV:'test',DATABASE_URL:url,OTP_DELIVERY_MODE:'disabled',RATE_LIMIT_MAX_REQUESTS:'10000',AUTH_SIGNING_PRIVATE_KEY:generateKeyPairSync('ed25519').privateKey.export({type:'pkcs8',format:'pem'}).toString()});await db.$connect();app=await boot();other=await actor();},60000);
  beforeEach(async()=>{owner=await actor();});
- afterAll(async()=>{await app?.close();await db.$disconnect();for(const k of Object.keys(process.env))if(!(k in env))delete process.env[k];Object.assign(process.env,env);});
+ afterAll(async()=>{await app?.close();await operator.$disconnect(); await db.$disconnect();for(const k of Object.keys(process.env))if(!(k in env))delete process.env[k];Object.assign(process.env,env);});
  it('requires auth/key and rejects mobile/role/status/owner mutation, invalid email and blank names',async()=>{
   const input=await body();await get('').expect(401);await save(input,'').expect(400);
   for(const patch of [{mobile:'+919000000000'},{roles:['VENDOR']},{status:'ACTIVE'},{userId:other.id},{name:' '},{email:'not-an-email'},{photoMediaId:'not-a-uuid'}])await save({...input,...patch}).expect(400);
@@ -45,8 +47,8 @@ native('T-126 native owned account profile',()=>{
   await app.close();app=await boot();expect((await get().expect(200)).body.name).toBe(input.name);
  });
  it('audit failure rolls profile and idempotency back without leaking private fields',async()=>{
-  const input=await body();await db.$executeRaw`ALTER TABLE audit_logs ADD CONSTRAINT profile_test_reject CHECK(action<>'PROFILE_UPDATED') NOT VALID`;
-  try{const response=await save(input).expect(503);expect(JSON.stringify(response.body)).not.toContain(input.email);}finally{await db.$executeRaw`ALTER TABLE audit_logs DROP CONSTRAINT profile_test_reject`;}
+  const input=await body();await operator.$executeRaw`ALTER TABLE audit_logs ADD CONSTRAINT profile_test_reject CHECK(action<>'PROFILE_UPDATED') NOT VALID`;
+  try{const response=await save(input).expect(503);expect(JSON.stringify(response.body)).not.toContain(input.email);}finally{await operator.$executeRaw`ALTER TABLE audit_logs DROP CONSTRAINT profile_test_reject`;}
   expect((await get().expect(200)).body.name).toBeNull();
  });
 });

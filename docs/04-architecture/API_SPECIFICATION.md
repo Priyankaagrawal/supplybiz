@@ -1187,3 +1187,12 @@ raw request bodies are never stored alongside digests or logged. Live role/CSRF
 checks apply to retries. Generic idempotency response caching is disabled for these
 routes. Invalid bodies/keys return 400, missing/forbidden sessions 401/403. Existing
 OpenAPI definitions remain unchanged; three paths/five schemas are additive.
+
+## Phase 3 additive workflow contracts (T-187, 2026-12-09)
+- GET `/api/v1/vendor/customers/{id}/activity`: authenticated Vendor and owned customer before READ_HISTORY; repeatable-read order/subscription/payment pages, offsets default 0/page 20, exact decimal-string totals and signed ledger due. Payments include actual receipts, paid linked POS and CONFIRMED claims as distinct PAYMENT/POS/CLAIM sources; pending/rejected claims excluded; no personal Khata disclosure. Foreign customer is 404; Customer role denied.
+- POST `/api/v1/vendor/orders/checkout-options`, `/quote`, and `/api/v1/vendor/orders`: authenticated Vendor supplies owned ACTIVE vendorCustomerId and explicit delivery-address snapshot (no saved Customer address ID). Server derives Vendor, validates coverage/dates/slots/MOQ/current tier, recomputes prices; placement requires Idempotency-Key and persists normal APP/NEW order, audit and existing notifications atomically. Linked Customer visibility follows explicit account association, never matching mobile alone. No role impersonation or Customer address-book modification.
+- ProductResponse optional `stockTracked`: omission/null preserves tracked behavior for old servers/caches. BASIC/STANDARD fulfil without stock mutations; BUSINESS/PREMIUM enforce tracked stock. Stock management remains BUSINESS+.
+- AdminDashboard adds optional `recordedPosSalesPaise` and `recordedPlatformSalesPaise`; old `recordedGmvPaise`/DELIVERED_ORDERS_ONLY meaning retained. New fields are recorded value, not cash receipts or fabricated plan revenue.
+- OTP login validates published Terms/Privacy pointers; stale/unpublished versions reject with CONSENT_OUTDATED/CONSENT_UNAVAILABLE; missing renewed consent returns CONSENT_REQUIRED. Public legal route behavior is unchanged. User content publication remains T-189 TODO.
+- Recurring generic Customer cancellation respects PAST_CUTOFF; normal APP cancellation unchanged. Subscription MOQ applies to create/explicit quantity changes; existing approval/resume/non-quantity edits preserve agreed quantities (ADR-040).
+OpenAPI and both clients regenerated from source. No database schema migration or replacement of existing endpoints.

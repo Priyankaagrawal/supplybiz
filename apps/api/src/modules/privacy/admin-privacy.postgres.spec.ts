@@ -30,7 +30,7 @@ const testUrl=process.env.NATIVE_TEST_DATABASE_URL;
  const post=(path:string,body:object,key:string=randomUUID(),token=root.token,csrf='synthetic')=>request(app.getHttpServer()).post(`/api/v1/admin/data-requests${path}`).set('Authorization',`Bearer ${token}`).set('X-CSRF-Token',csrf).set('Idempotency-Key',key).send(body);
  const body=(userId=subject)=>({userId,identityVerified:true,reason:'Synthetic verified requester'});
  beforeAll(async()=>{
-  const u=new URL(testUrl!);if(u.pathname!=='/supplybiz_service_area_test'||!['localhost','127.0.0.1','[::1]'].includes(u.hostname))throw new Error('Dedicated local test DB required');
+  const u=new URL(testUrl!);if(!['/supplybiz_service_area_test','/supplybiz_phase2_audit_20261209_test'].includes(u.pathname)||!['localhost','127.0.0.1','[::1]'].includes(u.hostname))throw new Error('Dedicated local test DB required');
   Object.assign(process.env,{NODE_ENV:'test',DATABASE_URL:testUrl!,OTP_DELIVERY_MODE:'disabled',ADMIN_TOTP_KEY:randomBytes(32).toString('hex'),RATE_LIMIT_MAX_REQUESTS:'10000'});
   await db.$connect();const {AppModule}=await import('../../app.module');
   const module=await Test.createTestingModule({imports:[AppModule]}).overrideProvider(PrismaService).useValue(db).overrideProvider(PinoLogger).useValue({log:jest.fn(),warn:jest.fn(),error:jest.fn()}).compile();

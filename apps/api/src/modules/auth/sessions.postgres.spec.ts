@@ -12,6 +12,7 @@ import { ConsoleOtpProvider } from "./otp.providers";
 import { OTP_PROVIDERS } from "./otp.types";
 import { SessionTokensService } from "./session-tokens.service";
 import { SessionsService } from "./sessions.service";
+import { Prisma } from '@prisma/client';
 import { windowsPrivateDirectory } from '../../storage/windows-private-directory';
 
 interface UserView { id: string; roles: string[]; activeRole: string | null }
@@ -28,6 +29,8 @@ nativeTests("T-015 native HTTP sessions with development/test OTP only", () => {
   const mobiles = new Set<string>();
   const devices = new Set<string>();
   const envBefore = { ...process.env };
+  const pointerKeys = ['cms:current:TERMS','cms:current:PRIVACY'];
+  let originalPointers: Awaited<ReturnType<typeof prisma.app_config.findMany>> = [];
   const provider = new ConsoleOtpProvider("test", async delivery => { codes.set(delivery.mobile, delivery.code); });
   async function boot() {
     const { AppModule } = await import("../../app.module");
@@ -57,6 +60,12 @@ nativeTests("T-015 native HTTP sessions with development/test OTP only", () => {
       AUTH_SIGNING_PRIVATE_KEY: generateKeyPairSync("ed25519").privateKey.export({ type: "pkcs8", format: "pem" }).toString(),
     });
     await prisma.$connect();
+    originalPointers = await prisma.app_config.findMany({where:{key:{in:pointerKeys}}});
+    for (const [type,version] of [['TERMS','test-terms-v1'],['PRIVACY','test-privacy-v1']]) {
+      const value = {type,version,title:'Synthetic test document',text:'Synthetic test-only legal fixture',sha256:'0'.repeat(64),publishedAt:new Date().toISOString()};
+      await prisma.app_config.upsert({where:{key:`cms:legal:${type}:${version}`},create:{key:`cms:legal:${type}:${version}`,value},update:{value}});
+      await prisma.app_config.upsert({where:{key:`cms:current:${type}`},create:{key:`cms:current:${type}`,value:{version}},update:{value:{version}}});
+    }
     app = await boot();
     peer = await boot(); // Independent API instances, same DB and signing key.
   });
@@ -78,6 +87,11 @@ nativeTests("T-015 native HTTP sessions with development/test OTP only", () => {
       await rm(uploadRoot, { recursive: true, force: true });
     }
     codes.clear();
+    for (const key of pointerKeys) {
+      const previous=originalPointers.find(row=>row.key===key);
+      if(previous) await prisma.app_config.upsert({where:{key},create:{key,value:previous.value as Prisma.InputJsonObject,updated_at:previous.updated_at},update:{value:previous.value as Prisma.InputJsonObject,updated_at:previous.updated_at}});
+      else await prisma.app_config.deleteMany({where:{key}});
+    }
     await prisma.$disconnect();
     for (const key of Object.keys(process.env)) if (!(key in envBefore)) delete process.env[key];
     Object.assign(process.env, envBefore);
@@ -144,6 +158,22 @@ nativeTests("T-015 native HTTP sessions with development/test OTP only", () => {
       path: { in: ["/api/v1/auth/otp/verify", "/api/v1/auth/refresh"] } } })).toBe(0);
   });
 
+  it('TC-013 rejects unpublished signup versions and requires renewed consent on existing accounts', async () => {
+    const fresh = mobile(), input = await send(fresh);
+    const denied = await mutation(app,'auth/otp/verify').send({...input,consent:{termsVersion:'not-published',privacyVersion:'test-privacy-v1'}}).expect(400);
+    expect(denied.body.code).toBe('CONSENT_OUTDATED');
+    expect(await prisma.users.count({where:{mobile:fresh}})).toBe(0);
+    for (const mode of ['STALE','MISSING','CURRENT']) {
+      const value=mobile(),user=await prisma.users.create({data:{mobile:value,consents:{create:[{doc_type:'TERMS',doc_version:'old-v0'},{doc_type:'PRIVACY',doc_version:'old-v0'}]}}});
+      const consent=mode==='MISSING'?undefined:{termsVersion:mode==='STALE'?'old-v0':'test-terms-v1',privacyVersion:mode==='STALE'?'old-v0':'test-privacy-v1'};
+      const next=await send(value);
+      const response=await mutation(app,'auth/otp/verify').send({...next,consent}).expect(mode==='CURRENT'?200:400);
+      if(mode!=='CURRENT') expect(response.body.code).toBe(mode==='STALE'?'CONSENT_OUTDATED':'CONSENT_REQUIRED');
+      expect(await prisma.consents.count({where:{user_id:user.id,doc_version:'old-v0'}})).toBe(2);
+      expect(await prisma.consents.count({where:{user_id:user.id}})).toBe(mode==='CURRENT'?4:2);
+      expect(await prisma.sessions.count({where:{user_id:user.id}})).toBe(mode==='CURRENT'?1:0);
+    }
+  });
   it("TC-008 persists held and active roles across instances/reconnect without re-login", async () => {
     const tokens = await signup();
     await mutation(app, "me/active-role", tokens.accessToken, "put").send({ role: "VENDOR" }).expect(403);

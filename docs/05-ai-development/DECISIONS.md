@@ -12,6 +12,9 @@
 ## Index
 | ADR | Title | Status |
 |---|---|---|
+| ADR-039 | Tracked BUSINESS+ and untracked BASIC/STANDARD inventory | Accepted (user, 2026-12-09) |
+| ADR-037 | Phase 3 recurring cancellation/MOQ clarification | Accepted (user delegated recommendation, 2026-12-09) |
+| ADR-038 | Restore automatic KYC and paid plan activation alongside manual paths | Accepted scope; provider/billing-channel details pending (2026-12-09) |
 | ADR-033 | Subscription generation, cutoff and postpaid billing | Accepted (user, 2026-11-16) |
 | ADR-001 | Flutter for the mobile app | Accepted (stakeholder) |
 | ADR-002 | Single app with role-based shells | Accepted (stakeholder) |
@@ -243,3 +246,40 @@
 - **Decision:** `NODE_ENV=development` plus `OTP_DELIVERY_MODE=development` uses fixed six-digit `123456` without contacting an SMS provider. It still requires a prior request, hashed purpose-bound challenges, expiry, send/attempt limits and atomic single-use consumption. This is not a verification bypass.
 - **Production:** Explicit `smsgatewayhub` mode on staging/production uses cryptographically random six-digit codes and the approved SMSGatewayHub sender, entity/template IDs and exact registered message. Only the backend holds the API key; do not store panel login/password as API credentials. Development mode is rejected outside development; no fallback to fixed codes when production configuration or delivery fails.
 - **Preserve:** Existing six-digit API/mobile validation, session/consent/privacy rules and financial authorization remain unchanged. Console simulation remains available only in development/test. WhatsApp remains unavailable pending its own provider/template decision; no provider delivery, manual PASS or module-gate acceptance is implied.
+
+
+### ADR-037 Recurring cancellation and MOQ ? Accepted, 2026-12-09
+- **Authority:** In Phase 3, the user delegated the AUD-09/AUD-10 conflicts with ?do what is recommended?; the agent stated the recommended rules before implementation.
+- **Decision:** Customer generic cancellation of a NEW SUBSCRIPTION-source order follows the same 21:00 IST D-1 cutoff as an explicit skip. This narrows ADR-032 only for recurring orders; ordinary APP-source NEW cancellation stays fee-free and unchanged. Preserve the Vendor exception for NEW/ACCEPTED recurring orders under ADR-033.
+- **MOQ:** Apply product MOQ to Vendor/Customer subscription creation and edit, approval/resume validation. Subscription plan choices start at MOQ and omit smaller predefined packs. Do not rewrite existing revisions or historical/generated orders merely because MOQ changes. Generation of existing revisions remains unchanged; this decision does not invent automatic customer quantity/price changes.
+- **Verification:** T-187 owns code and test evidence; policy acceptance is not manual/device PASS.
+
+### ADR-038 Manual and automatic verification/paid plans ? scope accepted, details pending, 2026-12-09
+- **Authority:** The user explicitly requested both manual approval/allotment and automatic KYC/paid plans in Phase 3.
+- **Scope:** Restore the automatic KYC and paid vendor-plan activation portions of SR-03 alongside existing manual review/assignment/extension. Preserve manual decisions, rejection/resubmission, role controls, audit and current paid-entitlement boundaries. Other SR-01?SR-06 deferrals and removed functionality remain as previously approved; this response did not restore bills, Money, reviews or other unrelated deferred modules.
+- **Required details:** KYC provider/methods and authorized credentials/configuration, payment provider, and Android Play Billing versus external web/admin checkout remain unanswered. Do not invent a provider or resolve ADR-015's billing-channel question silently. Production KYC also requires the documented KMS envelope provider/key reference; do not disable encryption guards.
+- **Stock clarification:** The user requires orders on all plans and stock management restricted to BUSINESS+. Whether BASIC/STANDARD operate without tracked stock was explicitly asked and remains pending. Do not guess this inventory/fulfilment rule or silently bypass negative-stock safeguards.
+- **Integrity:** No fabricated payment, verified status, webhook receipt or plan revenue. Automatic paths need real provider integration, authenticated/replay-safe callbacks, persisted audit and actual sandbox/provider verification before acceptance. Direct Customer-to-Vendor payments remain separate; this decision does not authorize platform-held customer funds or deployment.
+
+
+### ADR-039 Orders on every plan; BUSINESS+ inventory ? Accepted, 2026-12-09
+- **Authority:** User requires orders on every plan, stock management restricted to BUSINESS, and explicitly confirmed ?untracked stock on BASIC/STANDARD?.
+- **Decision:** BASIC/STANDARD order placement, reorder, POS and delivery do not limit quantities by stored stock or decrement/create stock movements. Existing quantities and immutable stock history are retained. BUSINESS/PREMIUM continue enforcing stock limits and atomic deductions; only those active tiers may manage stock and receive stock alerts. Existing plan/role/ownership/date/MOQ/financial validations remain required.
+- **Transitions:** Inventory policy follows the current audited assignment tier, including its tier for allowed expiry completion. Downgrading never fabricates balances, deletes movements or treats a historical quantity as current availability. After upgrading, real inventory must be entered/reconciled through existing authorized stock controls before tracked fulfilment; there is no invented opening balance.
+- **Compatibility/UI:** ProductResponse adds optional stockTracked; omitted/null means tracked for older-server/cache compatibility. New servers return the policy explicitly in Vendor and discovery/reorder product reads. Untracked quantity controls retain integer bounds and show an untracked label rather than a fictional available-stock count. Older APKs need updating to consume the new presentation hint; server authorization remains authoritative.
+- **Verification:** T-187 owns four-tier real HTTP/DB/ledger/replay tests and mobile cache/quantity/POS checks; no task/device acceptance is implied by this decision.
+
+### Phase 3 provider answers ? 2026-12-09, continuation of ADR-038
+- Cashfree selected as payment-provider reference by the user: https://www.cashfree.com/docs/api-reference/payments/previous/v2023-08-01/overview . Official page currently recommends v2026-01-01 for new integrations; no credentials/provider call or version-specific implementation has been claimed.
+- User requires PAN and Aadhaar for automatic KYC. Aadhaar method (recommended hosted DigiLocker versus OTP) is pending explicit selection; do not treat image OCR/upload as verified identity. Cashfree payment APIs are distinct from verification APIs.
+- External Cashfree web/admin checkout versus Android Play Billing remains unanswered. KMS provider/key and support contacts are currently unknown, not implicitly approved placeholders. Manual KYC/allotment remain intact; no real/synthetic paid verification is manufactured.
+
+### ADR-040 Subscription MOQ compatibility - Accepted recommendation, 2026-12-09
+- Authority: Phase 3 user delegated the MOQ recommendation and explicitly requires preservation of existing functionality/data. This clarifies ADR-037 without rewriting its historical text.
+- Apply current product MOQ to new subscriptions and explicit quantity changes by either role. Display only qualifying plan quantities. Non-quantity edits, approval and resume retain the existing agreed quantity if the Vendor subsequently raises MOQ; otherwise a paused existing subscription becomes impossible to resume without an unsolicited purchase increase. Generation and historical revisions are unchanged. No automatic quantity/price rewrite.
+- A native regression covers pause, MOQ increase, resume at the existing quantity, rejection of a below-MOQ quantity edit, and acceptance at MOQ. T-187 owns evidence; manual acceptance remains pending.
+
+### Phase 3 resolved provider and legal-screen answers - 2026-12-09
+- User selected Cashfree-hosted DigiLocker for Aadhaar alongside PAN verification. Supply Biz must not collect/store the full Aadhaar number or unmasked document. Earlier method-pending entries are historical; the method is now settled.
+- Cashfree is the supplied payment/verification provider reference. Real account configuration and sandbox evidence remain unavailable; Android Play Billing versus external Cashfree web/admin checkout still needs resolution under ADR-015. KMS provider/key is unknown; production encryption remains fail-closed. Manual review/allotment remain available.
+- User asked for linked Terms/Privacy screens now and will supply approved content later. Reuse existing public legal/CMS viewers; show an honest unpublished state, do not invent legal text or consent versions. T-189 is TODO in TASKS/ROADMAP. New/current required consent remains unavailable until both approved versions are published; this is an explicitly tracked limitation, not a successful live signup claim.

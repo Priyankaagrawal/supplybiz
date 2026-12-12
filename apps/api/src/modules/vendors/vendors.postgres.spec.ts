@@ -1,3 +1,4 @@
+import { nativeTestOperator } from '../../../test/native-test-operator';
 import { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { unlink } from 'node:fs/promises';
@@ -14,6 +15,7 @@ import { VendorsService } from './vendors.service';
 
 const native = process.env.VENDORS_TEST_DATABASE_URL ? describe : describe.skip;
 native('T-021 TC-020–TC-022 vendor onboarding HTTP → PostgreSQL', () => {
+  const operator = nativeTestOperator(process.env.VENDORS_TEST_DATABASE_URL);
   const prisma = new PrismaService({ datasources: { db: { url: process.env.VENDORS_TEST_DATABASE_URL } } });
   const before = { ...process.env };
   let app: INestApplication, token: string, other: string, customer: string, owner: string;
@@ -81,7 +83,7 @@ native('T-021 TC-020–TC-022 vendor onboarding HTTP → PostgreSQL', () => {
     await prisma.sessions.deleteMany({ where: { user_id: { in: users } } });
     await prisma.users.deleteMany({ where: { id: { in: users } } });
     await prisma.categories.deleteMany({ where: { id: { in: categories } } });
-    await prisma.$disconnect();
+    await operator.$disconnect(); await prisma.$disconnect();
     for (const path of files) await unlink(path);
     for (const key of Object.keys(process.env)) if (!(key in before)) delete process.env[key];
     Object.assign(process.env, before);
@@ -161,9 +163,9 @@ native('T-021 TC-020–TC-022 vendor onboarding HTTP → PostgreSQL', () => {
   });
   it('rolls profile writes back if replay persistence fails', async () => {
     const key = randomUUID();
-    await prisma.$executeRaw`ALTER TABLE idempotency_keys ADD CONSTRAINT vendor_test_reject CHECK (path <> 'business') NOT VALID`;
+    await operator.$executeRaw`ALTER TABLE idempotency_keys ADD CONSTRAINT vendor_test_reject CHECK (path <> 'business') NOT VALID`;
     try { await business({ ...info, businessName: 'Must Roll Back' }, key).expect(503); }
-    finally { await prisma.$executeRaw`ALTER TABLE idempotency_keys DROP CONSTRAINT vendor_test_reject`; }
+    finally { await operator.$executeRaw`ALTER TABLE idempotency_keys DROP CONSTRAINT vendor_test_reject`; }
     expect((await get().expect(200)).body.businessName).toBe(info.businessName);
   });
   function area(body: object, key = randomUUID(), access = token) {
@@ -200,9 +202,9 @@ native('T-021 TC-020–TC-022 vendor onboarding HTTP → PostgreSQL', () => {
     expect((await area(body, key).expect(200)).body).toEqual(responses[0]!.body);
     await area({ ...body, serviceRadiusKm: 4 }, key).expect(422);
     const saved = (await get('settings/service-area').expect(200)).body;
-    await prisma.$executeRaw`ALTER TABLE idempotency_keys ADD CONSTRAINT area_test_reject CHECK (path <> 'service-area') NOT VALID`;
+    await operator.$executeRaw`ALTER TABLE idempotency_keys ADD CONSTRAINT area_test_reject CHECK (path <> 'service-area') NOT VALID`;
     try { await area({ serviceRadiusKm: 5, pincodes: ['560004'] }).expect(503); }
-    finally { await prisma.$executeRaw`ALTER TABLE idempotency_keys DROP CONSTRAINT area_test_reject`; }
+    finally { await operator.$executeRaw`ALTER TABLE idempotency_keys DROP CONSTRAINT area_test_reject`; }
     expect((await get('settings/service-area').expect(200)).body).toEqual(saved);
   });
   it('T-023 TC-028 uses PostGIS meters and adds pincode coverage; supports radius-only and pincode-only', async () => {

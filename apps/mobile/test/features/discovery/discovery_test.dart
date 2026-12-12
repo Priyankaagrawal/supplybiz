@@ -191,6 +191,25 @@ void main() {
     expect(restored.count, 0);
   });
   test(
+      'ADR-039 untracked stock preserves cart quantity across restart without changing stored stock',
+      () async {
+    final f = DiscoveryFixture(), store = MemoryDrafts();
+    final p = ProductResponse.fromJson(
+        {...f.product, 'stockQty': 0, 'stockTracked': false});
+    final cart = CartController(store, 'untracked:cart');
+    addTearDown(cart.dispose);
+    await cart.load();
+    expect(await cart.add(vendorId, 'Synthetic', p, p.moq), CartChange.saved);
+    expect(await cart.quantity(p.id, p.moq + 3), isTrue);
+    expect(cart.lines.single.product.stockQty, 0);
+    final restored = CartController(store, 'untracked:cart');
+    addTearDown(restored.dispose);
+    await restored.load();
+    expect(restored.count, p.moq + 3);
+    expect(restored.lines.single.product.stockTracked, isFalse);
+    expect(await restored.quantity(p.id, 2147483648), isFalse);
+  });
+  test(
       'TC-208/209 favorites response-loss restart uses identical durable key/location and commits once',
       () async {
     final f = DiscoveryFixture(),

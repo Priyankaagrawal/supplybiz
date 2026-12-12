@@ -5,6 +5,7 @@ import { NO_IDEMPOTENCY_CACHE } from '../../common/idempotency.constants';
 import { SessionGuard } from '../auth/sessions.controller';
 import { CustomerInput, CustomerList, CustomerPatch, CustomerQuery, CustomerResponse, LinkDecisionResponse, LinkRequestList, LinkRequestQuery } from './customers.dto';
 import { CustomersService } from './customers.service';
+import { CustomerActivityQuery, CustomerActivityResponse } from './customer-activity.dto';
 
 type AuthRequest = Request & { session: { userId: string } };
 @ApiTags('vendor-customers') @ApiBearerAuth() @UseGuards(SessionGuard)
@@ -17,6 +18,10 @@ type AuthRequest = Request & { session: { userId: string } };
 @SetMetadata(NO_IDEMPOTENCY_CACHE, true) @Controller('vendor/customers')
 export class CustomersController {
   constructor(private readonly customers: CustomersService) {}
+  @Get(':id/activity') @Header('Cache-Control','no-store') @ApiResponse({status:200,type:CustomerActivityResponse})
+  activity(@Req() req:AuthRequest,@Param('id',ParseUUIDPipe) id:string,@Query() query:CustomerActivityQuery) {
+    return this.customers.activity(req.session.userId,id,query);
+  }
   @Get() @Header('Cache-Control', 'no-store') @ApiResponse({ status: 200, type: CustomerList })
   list(@Req() req: AuthRequest, @Query() query: CustomerQuery) { return this.customers.list(req.session.userId, query); }
   @Get(':id') @Header('Cache-Control', 'no-store') @ApiResponse({ status: 200, type: CustomerResponse })

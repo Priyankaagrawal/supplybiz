@@ -102,6 +102,7 @@ class ConfigState {
   final String? version;
   final bool loading, offline, serverBlocked;
   bool get ready => value != null && version != null;
+  bool get maintenance => value?.enabled('maintenance') ?? false;
   bool get forceUpdate =>
       serverBlocked ||
       ready && isOlderVersion(version!, value!.minVersionAndroid);

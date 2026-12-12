@@ -41,6 +41,8 @@ class AuthFixture implements HttpClientAdapter {
   int refreshStatus = 200;
   int sendStatus = 200;
   int verifyStatus = 200;
+  int legalStatus = 200;
+  String legalVersion = 'synthetic-v1';
   Completer<void>? refreshGate;
   final refreshStarted = Completer<void>();
   String? activeRole;
@@ -69,7 +71,24 @@ class AuthFixture implements HttpClientAdapter {
     final path = options.uri.path;
     var status = 200;
     Object data = user;
-    if (path.endsWith('/otp/send')) {
+    if (path.contains('/content/legal/')) {
+      final type = path.split('/').last;
+      status = legalStatus;
+      data = {
+        'type': type,
+        'version': legalVersion,
+        'title': 'Synthetic test document',
+        'text':
+            type == 'TERMS' ? 'Synthetic test terms' : 'Synthetic test privacy',
+        'sha256': '0' * 64,
+        'publishedAt': '2026-10-01T00:00:00Z'
+      };
+      if (status != 200) {
+        data = {
+          'code': status == 404 ? 'LEGAL_NOT_PUBLISHED' : 'SERVICE_UNAVAILABLE'
+        };
+      }
+    } else if (path.endsWith('/otp/send')) {
       status = sendStatus;
       data = status == 200
           ? {'resendAfterSec': 30, 'expiresInSec': 300}

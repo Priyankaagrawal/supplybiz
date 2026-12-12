@@ -1,0 +1,14 @@
+[
+ ["tap","Orders"],
+ ["scene","Shared order inbox","The Vendor sees the Customer's actual cash-on-delivery order in the live order inbox."],
+ ["tap","View order"],
+ ["scene","Shared order details","This is the same order ORD00000001 submitted by the Customer. The Vendor can take only the actions permitted for its current state."],
+ ["tap","Accept order"],
+ ["scene","Order accepted","The Vendor accepted the real dummy order. The server persists the ACCEPTED state for both roles."],
+ ["tap","Mark packed"],
+ ["scene","Order packed","The same order now has PREPARING status. This is an actual saved Vendor action, not a simulated animation."],
+ ["back"],
+ ["tap","Customers"],
+ ["scene","Linked Customer management","The Vendor contact is now linked after explicit Customer consent. Customer-owned profile data remains separate."],
+ ["inspect"]
+]

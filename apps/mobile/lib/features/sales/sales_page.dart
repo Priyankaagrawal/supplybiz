@@ -1,3 +1,4 @@
+import '../products/product_inventory.dart';
 // S-V-11 / T-080: pending offline records are distinct from server receipts.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -212,7 +213,9 @@ class _SalesState extends ConsumerState<SalesPage> with WidgetsBindingObserver {
                             Text('${p.unitValue} ${p.unitType.value}'),
                             Text(subscriptionMoney(
                                 l, BigInt.from(p.sellingPricePaise))),
-                            Text(l.salesAvailable(m.available(p.id))),
+                            Text(p.tracksStock
+                                ? l.salesAvailable(m.available(p.id))
+                                : l.stockNotTracked),
                             SbButton(
                                 label: l.salesAdd,
                                 onPressed: m.canCreate &&

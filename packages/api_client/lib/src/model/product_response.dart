@@ -25,6 +25,7 @@ class ProductResponse {
     required this.sellingPricePaise,
     required this.subscriptionPricePaise,
     required this.stockQty,
+    this.stockTracked = true,
     required this.moq,
     required this.description,
     required this.imageMediaId,
@@ -95,6 +96,15 @@ class ProductResponse {
   )
   final int stockQty;
 
+  /// False on BASIC/STANDARD: stockQty is retained history, not an availability limit. Omission on older servers means tracked stock.
+  @JsonKey(
+    defaultValue: true,
+    name: r'stockTracked',
+    required: false,
+    includeIfNull: false,
+  )
+  final bool? stockTracked;
+
   @JsonKey(
     name: r'moq',
     required: true,
@@ -143,6 +153,7 @@ class ProductResponse {
           other.sellingPricePaise == sellingPricePaise &&
           other.subscriptionPricePaise == subscriptionPricePaise &&
           other.stockQty == stockQty &&
+          other.stockTracked == stockTracked &&
           other.moq == moq &&
           other.description == description &&
           other.imageMediaId == imageMediaId &&
@@ -160,6 +171,7 @@ class ProductResponse {
       sellingPricePaise.hashCode +
       (subscriptionPricePaise == null ? 0 : subscriptionPricePaise.hashCode) +
       stockQty.hashCode +
+      stockTracked.hashCode +
       moq.hashCode +
       description.hashCode +
       (imageMediaId == null ? 0 : imageMediaId.hashCode) +

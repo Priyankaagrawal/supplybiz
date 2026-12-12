@@ -176,7 +176,11 @@ class CommonRoute extends GoRouteData with _$CommonRoute {
           : page == CommonPage.legal
               ? Consumer(
                   builder: (context, ref, _) => ref.watch(authEnabledProvider)
-                      ? const ProfileLegalPage(type: 'TERMS', allowSwitch: true)
+                      ? ProfileLegalPage(
+                          type: state.uri.queryParameters['type'] == 'PRIVACY'
+                              ? 'PRIVACY'
+                              : 'TERMS',
+                          allowSwitch: true)
                       : const RoutePlaceholder(title: RouteTitle.legal))
               : page == CommonPage.settings || page == CommonPage.switchRole
                   ? AuthPage(page == CommonPage.settings

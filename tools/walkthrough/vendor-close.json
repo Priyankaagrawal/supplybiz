@@ -1,0 +1,12 @@
+[
+ ["tap","Profile and account"],
+ ["scene","Profile","Account profile fields belong to the signed-in user. The recording uses only dummy identity data."],
+ ["back"],
+ ["back"],
+ ["tap","Help and FAQ"],
+ ["scene","Help and FAQ","Published help content appears in the running mobile app. The Admin recording demonstrates publishing a demo FAQ."],
+ ["back"],
+ ["tap","Vendor settings"],
+ ["tap","Logout"],
+ ["wait",2]
+]

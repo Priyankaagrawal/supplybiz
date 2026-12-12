@@ -7,6 +7,7 @@ import { CatalogService } from '../catalog/catalog.service';
 import { IdempotencyService } from '../idempotency/idempotency.service';
 import { LedgerService } from '../ledger/ledger.service';
 import { PlanEntitlementsService } from '../plans/plan-entitlements.service';
+import { stockTrackingEnabled } from '../plans/plan-policy';
 import { homeClock } from '../home/home.service';
 import { dateOnly,dayString } from '../subscriptions/subscription-policy';
 import { CompleteSaleInput,SaleQuery } from './sales.dto';
@@ -35,7 +36,7 @@ export class SalesService {
       const vendor=await this.vendor(tx,userId);
       const previous=await tx.sales.findUnique({where:{request_key:requestKey},include:read});
       if(previous){if(previous.vendor_id!==vendor.id||previous.request_hash!==hash)throw new UnprocessableEntityException({code:'IDEMPOTENCY_MISMATCH'});return this.present(previous);}
-      await this.plans.requireOperation(tx,vendor.id,'POS_SALE');await this.ledger.assertPrivileges(tx);
+      const entitlement=await this.plans.requireOperation(tx,vendor.id,'POS_SALE');await this.ledger.assertPrivileges(tx);
       const lines=input.items.map(i=>({...i,productId:i.productId.toLowerCase()}));
       const ids=lines.map(i=>i.productId);if(new Set(ids).size!==ids.length)throw new BadRequestException({code:'DUPLICATE_PRODUCT'});
       await tx.$queryRaw`SELECT id FROM products WHERE vendor_id=${vendor.id}::uuid AND id IN (${Prisma.join(ids.map(id=>Prisma.sql`${id}::uuid`))}) ORDER BY id FOR UPDATE`;
@@ -44,7 +45,7 @@ export class SalesService {
       let total=0n;
       const items=lines.map(line=>{
         const p=products.find(p=>p.id===line.productId)!,rate=line.ratePaise===undefined?BigInt(p.selling_price_paise):amount(line.ratePaise),sum=rate*BigInt(line.qty);
-        if(line.qty>p.stock_qty)throw new ConflictException({code:'INSUFFICIENT_STOCK'});
+        if(stockTrackingEnabled(entitlement.assignment?.plan.code)&&line.qty>p.stock_qty)throw new ConflictException({code:'INSUFFICIENT_STOCK'});
         total+=sum;if(sum>max||total>max)throw new BadRequestException({code:'AMOUNT_OVERFLOW'});
         const volumeKnown=p.product_type!=='MILK'||['L','ML'].includes(p.unit_type);
         const milk=p.product_type==='MILK'&&volumeKnown?p.unit_value.mul(line.qty).mul(p.unit_type==='L'?1000:1):new Prisma.Decimal(0);
@@ -64,7 +65,7 @@ export class SalesService {
       // Surface deferred source checks inside the callback, before side effects;
       // do not rely on the client's handling of a COMMIT-time constraint error.
       await tx.$executeRaw`SET CONSTRAINTS sales_total, sale_items_total IMMEDIATE`;
-      for(const line of [...items].sort((a,b)=>a.product_id.localeCompare(b.product_id)))await this.catalog.changeStock(tx,{vendorId:vendor.id,productId:line.product_id,actorId:userId,delta:-line.qty,reason:'SALE',refId:sale.id,note:'Quick sale'});
+      if(stockTrackingEnabled(entitlement.assignment?.plan.code))for(const line of [...items].sort((a,b)=>a.product_id.localeCompare(b.product_id)))await this.catalog.changeStock(tx,{vendorId:vendor.id,productId:line.product_id,actorId:userId,delta:-line.qty,reason:'SALE',refId:sale.id,note:'Quick sale'});
       if(input.vendorCustomerId){
         if(total>0n)await this.ledger.post(tx,{vendorId:vendor.id,customerId:input.vendorCustomerId,actorId:userId,type:'DEBIT',amountPaise:total,refType:'SALE',refId:sale.id,note:'Quick sale',entryDate:clock.day});
         if(paid>0n)await this.ledger.post(tx,{vendorId:vendor.id,customerId:input.vendorCustomerId,actorId:userId,type:'CREDIT',amountPaise:paid,refType:'SALE',refId:sale.id,note:'Payment recorded on quick sale',entryDate:clock.day});

@@ -1,0 +1,13 @@
+[
+ ["tap","Notifications",false],
+ ["scene","Customer notifications","The Customer's in-app notifications are loaded from the real API. Remote push delivery is not claimed in this local demonstration."],
+ ["back"],
+ ["tap","Orders"],
+ ["scene","Vendor update visible to Customer","The same order ORD00000001 now shows Preparing after the Vendor accepted and packed it. This demonstrates the shared persisted status."],
+ ["tap","View order"],
+ ["scene","Shared order timeline","The Customer sees the updated order details and timeline after signing back in. No real delivery or cash collection is claimed."],
+ ["back"],
+ ["tap","Profile"],
+ ["scene","Customer-owned profile persists","The Customer's own saved name and contact email persist independently of the Vendor's customer-contact record. Only dummy data is used."],
+ ["inspect"]
+]

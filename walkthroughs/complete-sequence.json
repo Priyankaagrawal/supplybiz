@@ -1,0 +1,38 @@
+[
+  {
+    "role": "Overview",
+    "source": "build/software-walkthrough/complete-intro.mp4",
+    "sourceStartSeconds": 0,
+    "sourceEndSeconds": 10.2
+  },
+  {
+    "role": "Admin",
+    "source": "walkthroughs/Admin_Workflow.mp4",
+    "sourceStartSeconds": 0,
+    "sourceEndSeconds": null
+  },
+  {
+    "role": "Vendor",
+    "source": "walkthroughs/Vendor_Workflow.mp4",
+    "sourceStartSeconds": 0,
+    "sourceEndSeconds": 304.99999999999994
+  },
+  {
+    "role": "Customer",
+    "source": "walkthroughs/Customer_Workflow.mp4",
+    "sourceStartSeconds": 0,
+    "sourceEndSeconds": 310.04999999999995
+  },
+  {
+    "role": "Vendor",
+    "source": "walkthroughs/Vendor_Workflow.mp4",
+    "sourceStartSeconds": 304.99999999999994,
+    "sourceEndSeconds": null
+  },
+  {
+    "role": "Customer",
+    "source": "walkthroughs/Customer_Workflow.mp4",
+    "sourceStartSeconds": 310.04999999999995,
+    "sourceEndSeconds": null
+  }
+]

@@ -9,6 +9,9 @@ export type PlanFeature = typeof business[number];
 export const PLAN_FEATURES: Record<plan_code, readonly PlanFeature[]> = {
   BASIC: common, STANDARD: standard, BUSINESS: business, PREMIUM: business,
 };
+/** ADR-039: base tiers sell without tracking inventory; stored stock is never fabricated. */
+export const stockTrackingEnabled = (code?: plan_code) =>
+  code !== undefined && PLAN_FEATURES[code].includes('STOCK_MANAGEMENT');
 export type PlanOperation = 'NEW_ORDER' | 'POS_SALE' | 'SUBSCRIPTION' | 'GENERATE_DELIVERY' |
   'READ_HISTORY' | 'RECORD_PAYMENT' | 'CONFIRM_PAYMENT' | 'COMPLETE_ORDER' | 'CANCEL_ORDER';
 export const OPERATION_FEATURES: Record<PlanOperation, PlanFeature> = {

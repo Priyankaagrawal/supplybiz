@@ -47,7 +47,7 @@ native('T-049 native delivery/stock/receipt/ledger atomicity',()=>{
   beforeEach(async()=>{
     owner=await actor('VENDOR');buyer=await actor('CUSTOMER');
     vendorId=(await db.vendors.create({data:{user_id:owner.id,category_id:categoryId,business_name:'Synthetic vendor',kyc_status:'VERIFIED',latitude:12.97,longitude:77.59,settings:{create:{service_radius_km:3,time_slots:['07:00-08:00'],delivery_charge_paise:500}}}})).id;
-    await db.$transaction(tx=>assignPlanFixture(tx,vendorId,'BASIC'));
+    await db.$transaction(tx=>assignPlanFixture(tx,vendorId,'BUSINESS'));
     productId=(await db.products.create({data:{vendor_id:vendorId,name:'Synthetic milk',product_type:'MILK',milk_type:'COW',unit_type:'L',unit_value:1,selling_price_paise:12345,stock_qty:12}})).id;
     addressId=(await db.addresses.create({data:{user_id:buyer.id,label:'Synthetic',line1:'Synthetic house',line2:'Synthetic street',city:'Synthetic city',state:'Synthetic state',pincode:'560001',latitude:12.97,longitude:77.59}})).id;
     const clock=await db.$transaction(tx=>homeClock(tx));day=new Date(new Date(clock.day).getTime()+86400000).toISOString().slice(0,10);

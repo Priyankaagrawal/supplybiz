@@ -5740,6 +5740,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry same confirmation'**
   String get deletionRetry;
+
+  /// No description provided for @subscriptionMoqError.
+  ///
+  /// In en, this message translates to:
+  /// **'This quantity is below the product minimum. Choose a larger quantity and try again.'**
+  String get subscriptionMoqError;
+
+  /// No description provided for @maintenanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Supply Biz maintenance'**
+  String get maintenanceTitle;
+
+  /// No description provided for @maintenanceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Supply Biz is temporarily unavailable for maintenance. Please try again later.'**
+  String get maintenanceMessage;
+
+  /// No description provided for @authConsentUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'The terms or privacy policy have changed. Change your number to return to sign-in, review the latest documents and request a new code.'**
+  String get authConsentUpdated;
+
+  /// No description provided for @stockNotTracked.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock is not tracked for this vendor.'**
+  String get stockNotTracked;
+
+  /// No description provided for @customersActivityNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get customersActivityNext;
+
+  /// No description provided for @customersActivityPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get customersActivityPrevious;
+
+  /// No description provided for @customersEmptyActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'No records to show.'**
+  String get customersEmptyActivity;
+
+  /// No description provided for @customersOrderCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Total orders: {count}'**
+  String customersOrderCount(int count);
+
+  /// No description provided for @customersPurchaseTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total purchases: {amount}'**
+  String customersPurchaseTotal(String amount);
+
+  /// No description provided for @customersBalanceDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance due: {amount}'**
+  String customersBalanceDue(String amount);
+
+  /// No description provided for @customersOrderOnBehalfPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Order creation on behalf of a customer is not available yet.'**
+  String get customersOrderOnBehalfPending;
+
+  /// No description provided for @customersActivityStale.
+  ///
+  /// In en, this message translates to:
+  /// **'Last loaded activity may be out of date.'**
+  String get customersActivityStale;
+
+  /// No description provided for @vendorOrderAddressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery address'**
+  String get vendorOrderAddressLabel;
+
+  /// No description provided for @vendorOrderAddressInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the customer\'s delivery address and coordinates. This is saved on the order and does not change their address book.'**
+  String get vendorOrderAddressInfo;
+
+  /// No description provided for @vendorOrderCheckAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Check delivery options'**
+  String get vendorOrderCheckAddress;
+
+  /// No description provided for @vendorOrderDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery date'**
+  String get vendorOrderDate;
+
+  /// No description provided for @vendorOrderSlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery slot'**
+  String get vendorOrderSlot;
+
+  /// No description provided for @vendorOrderAddProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Add product'**
+  String get vendorOrderAddProduct;
+
+  /// No description provided for @vendorOrderChooseProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one product.'**
+  String get vendorOrderChooseProduct;
+
+  /// No description provided for @vendorOrderQuantityError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole-pack quantity within the product limits.'**
+  String get vendorOrderQuantityError;
+
+  /// No description provided for @vendorOrderAddressError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid delivery address value.'**
+  String get vendorOrderAddressError;
+
+  /// No description provided for @vendorOrderCoordinatesError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter valid latitude and longitude coordinates.'**
+  String get vendorOrderCoordinatesError;
+
+  /// No description provided for @vendorOrderConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm order for customer'**
+  String get vendorOrderConfirm;
+
+  /// No description provided for @vendorOrderView.
+  ///
+  /// In en, this message translates to:
+  /// **'View order'**
+  String get vendorOrderView;
+
+  /// No description provided for @vendorOrderAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Start another order'**
+  String get vendorOrderAnother;
+
+  /// No description provided for @vendorOrderPlanRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'An active vendor plan is required to place orders.'**
+  String get vendorOrderPlanRequired;
+
+  /// No description provided for @vendorOrderRemoveProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String vendorOrderRemoveProduct(String name);
+
+  /// No description provided for @legalPendingContent.
+  ///
+  /// In en, this message translates to:
+  /// **'This document has not been published yet. The approved content will be provided later.'**
+  String get legalPendingContent;
 }
 
 class _AppLocalizationsDelegate

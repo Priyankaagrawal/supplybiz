@@ -16,8 +16,10 @@ describe("T-015 session security (TC-008–TC-010, FR-009)", () => {
   const db = {
     $queryRaw: jest.fn().mockResolvedValue([]),
     users: { findUnique: jest.fn(), findUniqueOrThrow: jest.fn(), create: jest.fn(), update: jest.fn() },
-    devices: { create: jest.fn() },
+    devices: { create: jest.fn(), updateMany: jest.fn() },
     user_roles: { upsert: jest.fn() },
+    app_config: { findUnique: jest.fn() },
+    consents: { findFirst: jest.fn(), create: jest.fn() },
     sessions: { findFirst: jest.fn(), findUnique: jest.fn(), findUniqueOrThrow: jest.fn(),
       create: jest.fn(), update: jest.fn(), updateMany: jest.fn() },
     $transaction: jest.fn(),
@@ -32,6 +34,10 @@ describe("T-015 session security (TC-008–TC-010, FR-009)", () => {
     db.users.findUniqueOrThrow.mockResolvedValue(user);
     db.users.create.mockResolvedValue(user);
     db.devices.create.mockResolvedValue({ id: randomUUID() });
+    db.app_config.findUnique.mockImplementation(async ({where}:{where:{key:string}}) => ({
+      value: {version: where.key.includes('TERMS') ? 'test-terms-v1' : 'test-privacy-v1'}
+    }));
+    db.consents.findFirst.mockResolvedValue({accepted_at:new Date()});
     db.sessions.findFirst.mockResolvedValue(session);
     db.sessions.findUniqueOrThrow.mockResolvedValue(session);
     db.sessions.findUnique.mockResolvedValue({ ...session, user });
@@ -57,6 +63,24 @@ describe("T-015 session security (TC-008–TC-010, FR-009)", () => {
         { doc_type: "PRIVACY", doc_version: "test-privacy-v1", ip: "127.0.0.1" },
       ] },
     } }));
+  });
+  it('TC-013 rejects unpublished consent versions before account/device/session creation', async () => {
+    db.users.findUnique.mockResolvedValue(null);
+    await expect(service.login('9000000000','123456',{platform:'ANDROID'},
+      {termsVersion:'unpublished',privacyVersion:'test-privacy-v1'}))
+      .rejects.toMatchObject({response:{code:'CONSENT_OUTDATED'}});
+    expect(db.users.create).not.toHaveBeenCalled();
+    expect(db.sessions.create).not.toHaveBeenCalled();
+  });
+  it('TC-013 requires fresh explicit consent on later login and appends newly accepted versions', async () => {
+    db.consents.findFirst.mockResolvedValue(null);
+    await expect(service.login('9000000000','123456',{platform:'ANDROID'}))
+      .rejects.toMatchObject({response:{code:'CONSENT_REQUIRED'}});
+    expect(db.devices.create).not.toHaveBeenCalled();
+    await service.login('9000000000','123456',{platform:'ANDROID'},
+      {termsVersion:'test-terms-v1',privacyVersion:'test-privacy-v1'});
+    expect(db.consents.create).toHaveBeenCalledTimes(2);
+    expect(db.consents.create).toHaveBeenCalledWith({data:{user_id:userId,doc_type:'TERMS',doc_version:'test-terms-v1',ip:undefined}});
   });
   it("failed OTP never accesses account/session storage", async () => {
     verifyOtp.mockRejectedValueOnce(new Error("fake-otp-failure"));

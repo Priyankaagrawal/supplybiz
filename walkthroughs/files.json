@@ -1,0 +1,62 @@
+[
+  {
+    "path": "Software_Flow_Document.pdf",
+    "bytes": 5547997,
+    "sha256": "83c95600342b81a22cbca65efc2c3629fe8f45f41617d88f9c887a28aedd4618"
+  },
+  {
+    "path": "Screen_Sequence.md",
+    "bytes": 50932,
+    "sha256": "a240fd6c1ad57d7287ce591ad2a6d593b19609af50d9e88ad077c441a1cbc111"
+  },
+  {
+    "path": "FINAL_SOFTWARE_DOCUMENTATION.md",
+    "bytes": 8527,
+    "sha256": "a7c2c1a017eb530a90a3d20b4573c87e2f9cc9b4cd425035d7576d5d97c6b679"
+  },
+  {
+    "path": "walkthroughs/Vendor_Workflow.mp4",
+    "bytes": 5479645,
+    "sha256": "a351f9ddb28360cdd2f8eb625e0610f57c53031606a091356e9cfacd548b99b7"
+  },
+  {
+    "path": "walkthroughs/Customer_Workflow.mp4",
+    "bytes": 4649212,
+    "sha256": "01b378d9b2dc446ad9ea5562933b021ea6e97eec6254a3c1c08add6df104d4f3"
+  },
+  {
+    "path": "walkthroughs/Admin_Workflow.mp4",
+    "bytes": 5215879,
+    "sha256": "4443d396b19deb6d3f2e374c08addf86f4c7604ee021a9ea7c49c40ce706112a"
+  },
+  {
+    "path": "walkthroughs/Complete_Software_Walkthrough.mp4",
+    "bytes": 33923003,
+    "sha256": "fde9f976bd5e7275042eeaebb5b825c7f44a88a005532ad1b509fb9fc47291c6"
+  },
+  {
+    "path": "walkthroughs/Vendor_Mobile_Walkthrough.mp4",
+    "bytes": 6812984,
+    "sha256": "87a0dc6e527545d73bcb5868658b142d4d960f777a62036ed5a0029b0ccf4d71"
+  },
+  {
+    "path": "walkthroughs/Customer_Mobile_Walkthrough.mp4",
+    "bytes": 5548502,
+    "sha256": "90ca4dabcdffd7000698570d3e4abbfd1ff5ffbb2f52601b00090085abf02239"
+  },
+  {
+    "path": "walkthroughs/Vendor_Workflow.srt",
+    "bytes": 5951,
+    "sha256": "f2b653d1d58eb8e512c9a78908a2cb987eb8497b68df32f1831f3bff324db2d6"
+  },
+  {
+    "path": "walkthroughs/Customer_Workflow.srt",
+    "bytes": 5851,
+    "sha256": "05b1c0aa4063a2eabe851f89ef6652ab4b5942833704976e8a7ac9a8c8425c7d"
+  },
+  {
+    "path": "walkthroughs/Admin_Workflow.srt",
+    "bytes": 4054,
+    "sha256": "c0d3303a00949d3e8194566149b71759d140faa431fd6e8c6714480840395de2"
+  }
+]

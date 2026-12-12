@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:ui_kit/ui_kit.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/router/routes.dart';
+import '../auth/session_controller.dart';
 import '../notifications/notifications_controller.dart';
 import '../customers/customer_links_controller.dart';
 import '../customers/customer_links_prompt.dart';
@@ -29,13 +30,32 @@ class CustomerHomePage extends ConsumerStatefulWidget {
   ConsumerState<CustomerHomePage> createState() => _CustomerHomePageState();
 }
 
-class _CustomerHomePageState extends ConsumerState<CustomerHomePage> {
+class _CustomerHomePageState extends ConsumerState<CustomerHomePage>
+    with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     Future.microtask(() {
       if (mounted) unawaited(ref.read(notificationsProvider).load('CUSTOMER'));
     });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // The link prompt may be collapsed/unmounted when its initial list is empty.
+    // Home must refresh independently when another device adds a matching contact.
+    if (state == AppLifecycleState.resumed &&
+        mounted &&
+        ref.read(sessionProvider).user?.activeRole?.value == 'CUSTOMER') {
+      unawaited(refresh());
+    }
   }
 
   Future<void> refresh() async {

@@ -1,0 +1,165 @@
+1
+00:00:00,000 --> 00:00:11,350
+VENDOR | Registration and sign-in
+The same mobile-number and OTP flow creates new accounts and signs in existing accounts. These are pre-created dummy recording accounts.
+
+2
+00:00:11,350 --> 00:00:26,700
+VENDOR | OTP verification
+A six-digit code is required. The demo captures OTP delivery locally; no real SMS delivery is claimed. Code entry is omitted from recording.
+
+3
+00:00:26,700 --> 00:00:34,950
+VENDOR | Vendor dashboard
+Sunrise Demo Dairy is a dummy business, manually verified and assigned an active BUSINESS plan by Admin.
+
+4
+00:00:34,950 --> 00:00:49,150
+VENDOR | Products
+The real catalogue starts empty. We will add a sample product using the app.
+
+5
+00:00:49,150 --> 00:00:55,000
+VENDOR | Add product
+Product details, pack sizes and pricing are maintained in the Vendor catalogue.
+
+6
+00:00:55,000 --> 00:01:09,050
+VENDOR | Product configuration
+Milk products include milk type, pack size, prices, stock and minimum order quantity.
+
+7
+00:01:09,050 --> 00:01:23,350
+VENDOR | Pack sizes and prices
+Set the pack unit, one-time selling price and optional recurring price.
+
+8
+00:01:23,350 --> 00:01:37,500
+VENDOR | Stock and minimum quantity
+BUSINESS plan vendors can track stock. This dummy product has 100 units, priced at INR 60 per litre; recurring price is INR 55.
+
+9
+00:01:37,500 --> 00:01:49,750
+VENDOR | Saved catalogue
+The sample product is saved through the actual API. Stock tools follow the active plan's entitlements.
+
+10
+00:01:49,750 --> 00:02:03,800
+VENDOR | Customers
+The pre-created Demo Customer contact is separate from the Customer's private account until explicit linking consent.
+
+11
+00:02:03,800 --> 00:02:17,850
+VENDOR | Vendor modules
+More opens operational modules and business settings.
+
+12
+00:02:17,850 --> 00:02:30,950
+VENDOR | Quick Sale / POS
+Record a walk-in sale and payment using the catalogue. This screen is shown before any sale is submitted.
+
+13
+00:02:30,950 --> 00:02:43,150
+VENDOR | Recurring subscriptions
+Vendor subscriptions show recurring supply requests and their approval status. No recurring request has been created in this recording yet.
+
+14
+00:02:43,150 --> 00:02:57,100
+VENDOR | Deliveries
+Select an IST delivery date and manage the day's generated deliveries. This demo currently has no generated recurring deliveries.
+
+15
+00:02:57,100 --> 00:03:11,200
+VENDOR | Customer Khata
+Khata tracks each customer's dues and recorded transactions. This is an operational screen tour, not a payment demonstration.
+
+16
+00:03:11,200 --> 00:03:25,300
+VENDOR | Payments and collection
+Review incoming payment claims and record permitted collections. No real money or payment credentials are used.
+
+17
+00:03:25,300 --> 00:03:39,300
+VENDOR | Availability and holidays
+Manage availability and holiday dates. Existing delivery commitments and server validation still apply.
+
+18
+00:03:39,300 --> 00:03:53,800
+VENDOR | Service area
+Choose the delivery service radius and settings. Customer discovery uses the saved business and customer coordinates.
+
+19
+00:03:53,800 --> 00:04:08,100
+VENDOR | Reports
+Business reporting offers permitted date filters and exports. Empty demo reports do not imply a completed sale.
+
+20
+00:04:08,100 --> 00:04:22,500
+VENDOR | Plans and entitlements
+This Vendor has an Admin-assigned BUSINESS plan. Manual assignment works without Cashfree keys; automatic paid checkout is not implemented.
+
+21
+00:04:22,500 --> 00:04:36,750
+VENDOR | Vendor settings
+Profile, business, delivery, subscription preferences and account actions are available here. Protected KYC data is not recorded.
+
+22
+00:04:36,750 --> 00:04:50,850
+VENDOR | Profile
+Account profile fields belong to the signed-in user. The recording uses only dummy identity data.
+
+23
+00:04:50,850 --> 00:05:05,000
+VENDOR | Help and FAQ
+Published help content appears in the running mobile app. The Admin recording demonstrates publishing a demo FAQ.
+
+24
+00:05:05,000 --> 00:05:15,400
+VENDOR | Registration and sign-in
+The same mobile-number and OTP flow creates new accounts and signs in existing accounts. These are pre-created dummy recording accounts.
+
+25
+00:05:15,400 --> 00:05:30,400
+VENDOR | OTP verification
+A six-digit code is required. The demo captures OTP delivery locally; no real SMS delivery is claimed. Code entry is omitted from recording.
+
+26
+00:05:30,400 --> 00:05:40,250
+VENDOR | Dashboard
+The demo Vendor is manually verified and has an Admin-assigned BUSINESS plan. Business/KYC entry is screen-protected and was prepared as a test fixture.
+
+27
+00:05:40,250 --> 00:05:54,550
+VENDOR | Shared order inbox
+The Vendor sees the Customer's actual cash-on-delivery order in the live order inbox.
+
+28
+00:05:54,550 --> 00:06:08,750
+VENDOR | Shared order details
+This is the same order ORD00000001 submitted by the Customer. The Vendor can take only the actions permitted for its current state.
+
+29
+00:06:08,750 --> 00:06:23,250
+VENDOR | Order accepted
+The Vendor accepted the real dummy order. The server persists the ACCEPTED state for both roles.
+
+30
+00:06:23,250 --> 00:06:37,450
+VENDOR | Order packed
+The same order now has PREPARING status. This is an actual saved Vendor action, not a simulated animation.
+
+31
+00:06:37,450 --> 00:06:51,750
+VENDOR | Linked Customer management
+The Vendor contact is now linked after explicit Customer consent. Customer-owned profile data remains separate.
+
+32
+00:06:51,750 --> 00:06:57,800
+VENDOR | Create Customer contact
+The Vendor can create an offline customer contact. App-account association still requires the Customer to authenticate and explicitly consent.
+
+33
+00:06:57,800 --> 00:07:12,200
+VENDOR | Customer contact created
+The Vendor saved a new offline dummy contact through the app. Creating a contact does not sign in that person or automatically link a private account.
+

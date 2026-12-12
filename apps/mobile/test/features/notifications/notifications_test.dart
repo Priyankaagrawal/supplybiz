@@ -154,6 +154,19 @@ void main() {
         notificationLocation(row('/vendor/onboarding/status', role: 'VENDOR')),
         '/vendor/onboarding/status');
   });
+  test('TC-104 stock alerts open the existing vendor product list only', () {
+    InboxItem row(String role, String path) =>
+        InboxItem.fromJson(notificationJson(role: role)
+          ..['type'] = 'STOCK_LOW'
+          ..['path'] = path);
+    expect(notificationLocation(row('VENDOR', '/vendor/products')),
+        '/vendor/products');
+    expect(notificationLocation(row('CUSTOMER', '/vendor/products')),
+        '/common/notifications');
+    expect(
+        notificationLocation(row('VENDOR', '/vendor/products?role=CUSTOMER')),
+        '/common/notifications');
+  });
   testWidgets('TC-100/102 Android pre-prompt only after action; 200% layout',
       (tester) async {
     final fixture = NotificationFixture(),

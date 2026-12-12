@@ -35,6 +35,30 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets(
+      'T-187 anonymous Terms and Privacy links show pending publication without accepting consent',
+      (tester) async {
+    final api = AuthFixture()..legalStatus = 404;
+    await launch(tester, api, MemoryAuthStorage());
+    await tap(tester, 'Terms, privacy and consent');
+    for (final pair in [('Terms', 'TERMS'), ('Privacy Policy', 'PRIVACY')]) {
+      await tap(tester, pair.$1);
+      expect(find.textContaining('approved content will be provided later'),
+          findsOneWidget);
+      expect(api.calls.last.uri.path, endsWith('/content/legal/${pair.$2}'));
+      expect(find.byType(Checkbox), findsNothing);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+    }
+    expect(
+        tester
+            .widget<FilledButton>(find.widgetWithText(FilledButton, 'Send OTP'))
+            .onPressed,
+        isNull);
+    expect(api.calls.where((c) => c.uri.path.endsWith('/otp/send')), isEmpty);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('TC-013 startup only offers recovery after loading fails',
       (tester) async {
     final storage = DelayedAuthStorage();
@@ -102,7 +126,8 @@ void main() {
     expect(
         tester.widget<TextField>(find.byType(TextField).first).controller!.text,
         '9000000000');
-    expect(api.calls, hasLength(1));
+    expect(api.calls.where((call) => call.uri.path.endsWith('/otp/send')),
+        hasLength(1));
     await tester.pumpWidget(const SizedBox());
   });
   testWidgets(
@@ -132,7 +157,8 @@ void main() {
     expect(find.text('Sign in'), findsOneWidget);
     expect(storage.wipes, 1);
     expect(storage.token, isNull);
-    expect(api.calls.last.uri.path, '/api/v1/auth/logout');
+    expect(api.calls.where((call) => call.uri.path.endsWith('/auth/logout')),
+        hasLength(1));
     await tester.pumpWidget(const SizedBox());
   });
   testWidgets(
@@ -142,7 +168,7 @@ void main() {
     addTearDown(
         tester.binding.platformDispatcher.clearTextScaleFactorTestValue);
     final semantics = tester.ensureSemantics();
-    await launch(tester, AuthFixture(), MemoryAuthStorage(),
+    await launch(tester, AuthFixture()..legalStatus = 503, MemoryAuthStorage(),
         config: const AuthConfig(baseUrl: 'https://api.example.test/api/v1'));
     expect(find.textContaining('Terms and Privacy Policy are unavailable'),
         findsOneWidget);

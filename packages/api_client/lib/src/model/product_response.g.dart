@@ -43,6 +43,8 @@ ProductResponse _$ProductResponseFromJson(Map<String, dynamic> json) =>
           subscriptionPricePaise: $checkedConvert(
               'subscriptionPricePaise', (v) => (v as num?)?.toInt()),
           stockQty: $checkedConvert('stockQty', (v) => (v as num).toInt()),
+          stockTracked:
+              $checkedConvert('stockTracked', (v) => v as bool? ?? true),
           moq: $checkedConvert('moq', (v) => (v as num).toInt()),
           description: $checkedConvert('description', (v) => v as String),
           imageMediaId: $checkedConvert('imageMediaId', (v) => v as String?),
@@ -64,6 +66,7 @@ Map<String, dynamic> _$ProductResponseToJson(ProductResponse instance) =>
       'sellingPricePaise': instance.sellingPricePaise,
       'subscriptionPricePaise': instance.subscriptionPricePaise,
       'stockQty': instance.stockQty,
+      if (instance.stockTracked case final value?) 'stockTracked': value,
       'moq': instance.moq,
       'description': instance.description,
       'imageMediaId': instance.imageMediaId,

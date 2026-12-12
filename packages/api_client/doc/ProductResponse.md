@@ -17,6 +17,7 @@ Name | Type | Description | Notes
 **sellingPricePaise** | **int** |  |
 **subscriptionPricePaise** | **int** |  |
 **stockQty** | **int** |  |
+**stockTracked** | **bool** | False on BASIC/STANDARD: stockQty is retained history, not an availability limit. Omission on older servers means tracked stock. | [optional] [default to true]
 **moq** | **int** |  |
 **description** | **String** |  |
 **imageMediaId** | **String** |  |

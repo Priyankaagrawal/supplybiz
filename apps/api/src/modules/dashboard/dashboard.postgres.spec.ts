@@ -10,6 +10,7 @@ import { PinoLogger } from '../../common/logging/pino.logger';
 import { PrismaService } from '../../prisma/prisma.service';
 import { digest } from '../admin-auth/admin-crypto';
 import { AdminDashboard } from './dashboard.dto';
+import { SessionTokensService } from '../auth/session-tokens.service';
 const databaseUrl = process.env.NATIVE_TEST_DATABASE_URL;
 const native = databaseUrl ? describe : describe.skip;
 native('T-154 FR-401 real dashboard snapshot and production Next.js', () => {
@@ -42,7 +43,7 @@ native('T-154 FR-401 real dashboard snapshot and production Next.js', () => {
  });
  it('counts stored accounts once and excludes undelivered value while preserving paise above Number precision',async()=>{
   const before=await snapshot();
-  const category=await db.categories.create({data:{code:`DASH-${randomUUID()}`,name_en:'Synthetic dashboard category',name_hi:'',type:'SUPPLY'}});
+  const category=await db.categories.create({data:{code:`DASH-${randomUUID()}`,name_en:'Synthetic dashboard category',name_hi:'',type:'SUPPLY',product_types:['OTHER']}});
   const user=await db.users.create({data:{mobile:`synthetic-dashboard-${randomUUID()}`,active_role:'VENDOR',status:'BLOCKED',roles:{create:[{role:'VENDOR'},{role:'CUSTOMER'}]}}});
   const vendor=await db.vendors.create({data:{user_id:user.id,category_id:category.id,kyc_status:'VERIFIED',is_suspended:true}});vendorId=vendor.id;
   const customer=await db.vendor_customers.create({data:{vendor_id:vendorId,user_id:user.id,name:'Synthetic linked',mobile:'+919000000001'}});customerId=customer.id;
@@ -51,12 +52,29 @@ native('T-154 FR-401 real dashboard snapshot and production Next.js', () => {
   const after=await snapshot();expect(after.vendorsTotal-before.vendorsTotal).toBe(1);expect(after.vendorsSuspended-before.vendorsSuspended).toBe(1);expect(after.kycVerified-before.kycVerified).toBe(1);expect(after.customersTotal-before.customersTotal).toBe(1);expect(after.customersBlocked-before.customersBlocked).toBe(1);
   expect(after.ordersTotal-before.ordersTotal).toBe(5);expect(after.ordersDelivered-before.ordersDelivered).toBe(1);expect(after.ordersFailed-before.ordersFailed).toBe(1);expect(BigInt(after.recordedGmvPaise)-BigInt(before.recordedGmvPaise)).toBe(9007199254741003n);
   await db.vendors.update({where:{id:vendorId},data:{kyc_status:'MANUAL_REVIEW'}});expect((await snapshot()).kycPending-before.kycPending).toBe(1);
+  await db.vendors.update({where:{id:vendorId},data:{kyc_status:'PENDING'}});expect((await snapshot()).kycPending-before.kycPending).toBe(1);
+  await db.vendors.update({where:{id:vendorId},data:{kyc_status:'REJECTED'}});expect((await snapshot()).kycPending-before.kycPending).toBe(0);
  });
  it('real audited manual plan grant changes grant count, never GMV or unavailable revenue',async()=>{
   await db.vendors.update({where:{id:vendorId},data:{is_suspended:false}});
   const before=await snapshot(),plan=await db.plans.findUniqueOrThrow({where:{code:'BASIC'}});
   await request(app.getHttpServer()).post(`/api/v1/admin/vendors/${vendorId}/plan-assignments`).set('Authorization',`Bearer ${root.token}`).set('X-CSRF-Token','synthetic').set('Idempotency-Key',randomUUID()).send({planId:plan.id,startsAt:new Date(Date.now()-60000).toISOString(),endsAt:new Date(Date.now()+86400000).toISOString(),reason:'Synthetic dashboard manual grant'}).expect(201);
   const after=await snapshot();expect(after.planAssignmentsTotal-before.planAssignmentsTotal).toBe(1);expect(after.recordedGmvPaise).toBe(before.recordedGmvPaise);expect(after.planRevenueStatus).toBe('UNAVAILABLE');
+ });
+ it('FR-401 includes actual POS sales in separate and combined metrics without changing legacy order GMV',async()=>{
+  const vendor=await db.vendors.findUniqueOrThrow({where:{id:vendorId}});
+  await db.users.update({where:{id:vendor.user_id},data:{status:'ACTIVE'}});
+  const session=await db.sessions.create({data:{user_id:vendor.user_id,family_id:randomUUID(),refresh_token_hash:'synthetic-unused',expires_at:new Date(Date.now()+86400000)}});
+  const token=app.get(SessionTokensService).issue(vendor.user_id,session.id,[]);
+  const post=(path:string,body:object)=>request(app.getHttpServer()).post(`/api/v1/${path}`).set('Authorization',`Bearer ${token}`).set('Idempotency-Key',randomUUID()).send(body);
+  const product=(await post('vendor/products',{name:'Synthetic dashboard POS',productType:'OTHER',unitValue:1,unitType:'PCS',sellingPricePaise:6500,stockQty:0}).expect(201)).body;
+  const before=await snapshot();
+  await post('vendor/sales',{items:[{productId:product.id,qty:2}],paidPaise:'13000',paymentMethod:'CASH'}).expect(201);
+  const after=await snapshot();
+  expect(after.recordedGmvPaise).toBe(before.recordedGmvPaise);
+  expect(BigInt(after.recordedPosSalesPaise!)-BigInt(before.recordedPosSalesPaise!)).toBe(13000n);
+  expect(BigInt(after.recordedPlatformSalesPaise!)).toBe(BigInt(after.recordedGmvPaise)+BigInt(after.recordedPosSalesPaise!));
+  expect(after.planRevenueStatus).toBe('UNAVAILABLE');
  });
  it('renders persisted values through production Next.js, denies restricted pages and recovers after real API outage',async()=>{
   await app.listen(0,'127.0.0.1');const apiPort=(app.getHttpServer().address() as AddressInfo).port;

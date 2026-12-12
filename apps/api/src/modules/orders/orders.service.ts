@@ -7,6 +7,7 @@ import { AddressesService } from '../addresses/addresses.service';
 import { CustomersService } from '../customers/customers.service';
 import { VendorsService } from '../vendors/vendors.service';
 import { PlanEntitlementsService } from '../plans/plan-entitlements.service';
+import { stockTrackingEnabled } from '../plans/plan-policy';
 import { IdempotencyService } from '../idempotency/idempotency.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { homeClock } from '../home/home.service';
@@ -14,7 +15,13 @@ import { OrderCancelInput, OrderPlaceInput, OrderQuery, OrderQuoteInput, OrderTr
 import { DeliveryQuery } from './orders.dto';
 import { DeliveryEffectsService } from './delivery-effects.service';
 import { OrderReorder } from './orders.dto';
+import { dayString, effectiveDay, SubscriptionClock } from '../subscriptions/subscription-policy';
+import { VendorOrderOptionsInput, VendorOrderPlaceInput, VendorOrderQuoteInput } from './orders.dto';
+import { AddressInput } from '../addresses/addresses.dto';
 type Tx = Prisma.TransactionClient;
+type ShippingAddress = Omit<AddressInput,'landmark'|'isDefault'> & {landmark:string|null;id?:string;is_default?:boolean};
+type PricingInput = Omit<OrderQuoteInput,'addressId'> & {addressId?:string};
+type VendorContext = {vendorId:string;customerId:string;customerUserId:string|null;address:ShippingAddress};
 const orderRead={items:{orderBy:{id:'asc' as const}},timeline:{orderBy:[{at:'asc' as const},{id:'asc' as const}]},customer:true,vendor:{include:{user:true}}} satisfies Prisma.ordersInclude;
 type OrderRead=Prisma.ordersGetPayload<{include:typeof orderRead}>;
 const digest = (value: string) => createHash('sha256').update(value).digest('hex');
@@ -36,7 +43,8 @@ export class OrdersService {
   constructor(private readonly db: PrismaService, private readonly addresses: AddressesService,
     private readonly customers: CustomersService, private readonly vendors: VendorsService,
     private readonly plans: PlanEntitlementsService, private readonly keys: IdempotencyService,
-    private readonly notifications: NotificationsService, private readonly deliveryEffects: DeliveryEffectsService) {}
+    private readonly notifications: NotificationsService, private readonly deliveryEffects: DeliveryEffectsService,
+    private readonly subscriptionClock: SubscriptionClock) {}
   private async actor(tx: Tx, userId: string, role: user_role_type) {
     const user = await tx.users.findUnique({where:{id:userId},include:{roles:true}});
     if (!user || user.status !== 'ACTIVE' || user.active_role !== role || !user.roles.some(r=>r.role===role)) throw new ForbiddenException({code:`${role}_ROLE_REQUIRED`});
@@ -67,9 +75,43 @@ export class OrdersService {
     return this.db.$transaction(async tx=>{
       await this.actor(tx,userId,'CUSTOMER');
       const address=await this.addresses.requireOwned(tx,userId,addressId);
+      return this.optionsFor(tx,vendorId,address,userId);
+    },{timeout:15000}).catch(unavailable);
+  }
+  private async vendorContext(tx:Tx,userId:string,input:VendorOrderOptionsInput):Promise<VendorContext> {
+    const vendor=await this.vendor(tx,userId);
+    await this.plans.resolve(tx,vendor.id);
+    const customer=await tx.vendor_customers.findFirst({where:{id:input.vendorCustomerId,vendor_id:vendor.id,deleted_at:null}});
+    if(!customer)throw new NotFoundException({code:'CUSTOMER_NOT_FOUND'});
+    if(customer.status!=='ACTIVE')throw new ForbiddenException({code:'CUSTOMER_INACTIVE'});
+    if(customer.user_id===userId)throw new UnprocessableEntityException({code:'SELF_ORDER_NOT_ALLOWED'});
+    return {vendorId:vendor.id,customerId:customer.id,customerUserId:customer.user_id,
+      address:{...input.address,landmark:input.address.landmark??null}};
+  }
+  vendorOptions(userId:string,input:VendorOrderOptionsInput) {
+    return this.db.$transaction(async tx=>{
+      const context=await this.vendorContext(tx,userId,input);
+      return this.optionsFor(tx,context.vendorId,context.address,context.customerUserId??undefined);
+    },{timeout:15000}).catch(unavailable);
+  }
+  vendorQuote(userId:string,input:VendorOrderQuoteInput) {
+    return this.db.$transaction(async tx=>{
+      const context=await this.vendorContext(tx,userId,input);
+      return (await this.price(tx,userId,{...input,vendorId:context.vendorId},context)).quote;
+    },{timeout:15000}).catch(unavailable);
+  }
+  vendorPlace(userId:string,key:string,input:VendorOrderPlaceInput) {
+    return this.mutate(userId,'VENDOR',key,'place-on-behalf',input,async tx=>{
+      const context=await this.vendorContext(tx,userId,input),pricing={...input,vendorId:context.vendorId};
+      const priced=await this.price(tx,userId,pricing,context);
+      if(priced.quote.totalPaise!==input.expectedTotalPaise)throw new BusinessRuleException(409,'PRICE_CHANGED',{quote:priced.quote});
+      return this.writeOrder(tx,pricing,priced,context.customerId,userId);
+    });
+  }
+  private async optionsFor(tx:Tx,vendorId:string,address:ShippingAddress,customerUserId?:string) {
       await this.plans.requireOperation(tx,vendorId,'NEW_ORDER');
       const vendor=await tx.vendors.findUniqueOrThrow({where:{id:vendorId},include:{settings:true,user:true,category:true}});
-      if (vendor.user_id===userId) throw new UnprocessableEntityException({code:'SELF_ORDER_NOT_ALLOWED'});
+      if (vendor.user_id===customerUserId) throw new UnprocessableEntityException({code:'SELF_ORDER_NOT_ALLOWED'});
       if (vendor.kyc_status!=='VERIFIED' || vendor.user.status!=='ACTIVE' || vendor.category.type!=='SUPPLY' || vendor.category.status!=='ENABLED' || !vendor.settings) throw new NotFoundException({code:'VENDOR_UNAVAILABLE'});
       if (!await this.vendors.covers(vendorId,address.latitude,address.longitude,address.pincode,tx)) throw new UnprocessableEntityException({code:'NOT_SERVICEABLE'});
       const clock=await homeClock(tx),settings=vendor.settings;
@@ -82,20 +124,19 @@ export class OrdersService {
         availableDates:dates.filter((d,i)=>(i>0 || settings.accepting_today && cutoff!==null && time<cutoff) &&
           !holidays.some(h=>h.date.toISOString().slice(0,10)===d) && (!settings.delivery_paused || pauseUntil!==null && d>pauseUntil)),
         timeSlots:Array.isArray(settings.time_slots)?settings.time_slots.filter((s):s is string=>typeof s==='string' && s.length>0 && s.length<=80):[]};
-    },{timeout:15000}).catch(unavailable);
   }
-  private async price(tx: Tx,userId: string,input: OrderQuoteInput) {
-    await this.actor(tx,userId,'CUSTOMER');
+  private async price(tx: Tx,userId: string,input: PricingInput,context?:VendorContext) {
+    await this.actor(tx,userId,context?'VENDOR':'CUSTOMER');
     if (!['POD_CASH','POD_UPI'].includes(input.paymentMode)) throw new BadRequestException({code:'PAYMENT_MODE_NOT_ALLOWED'});
     const vendor = await tx.vendors.findUnique({where:{id:input.vendorId},include:{settings:true,user:true,category:true}});
-    if (vendor?.user_id===userId) throw new UnprocessableEntityException({code:'SELF_ORDER_NOT_ALLOWED'});
+    if (!context && vendor?.user_id===userId) throw new UnprocessableEntityException({code:'SELF_ORDER_NOT_ALLOWED'});
     if (!vendor || vendor.is_suspended || vendor.kyc_status!=='VERIFIED' || vendor.user.status!=='ACTIVE' || vendor.category.status!=='ENABLED' || vendor.category.type!=='SUPPLY' || !vendor.settings) throw new NotFoundException({code:'VENDOR_UNAVAILABLE'});
     // Assignment/settings/customer writers use this vendor lock too; re-read after it.
-    await this.plans.requireOperation(tx,vendor.id,'NEW_ORDER');
+    const entitlement = await this.plans.requireOperation(tx,vendor.id,'NEW_ORDER');
     const current = await tx.vendors.findUniqueOrThrow({where:{id:vendor.id},include:{settings:true,user:true,category:true}});
     if (current.is_suspended || current.kyc_status!=='VERIFIED' || current.user.status!=='ACTIVE' || current.category.status!=='ENABLED' || current.category.type!=='SUPPLY') throw new NotFoundException({code:'VENDOR_UNAVAILABLE'});
     const settings = current.settings!;
-    const address = await this.addresses.requireOwned(tx,userId,input.addressId);
+    const address:ShippingAddress = context?.address ?? await this.addresses.requireOwned(tx,userId,input.addressId!);
     if (!await this.vendors.covers(vendor.id,address.latitude,address.longitude,address.pincode,tx)) throw new UnprocessableEntityException({code:'NOT_SERVICEABLE'});
     const clock = await homeClock(tx), date = orderDate(input.deliveryDate), today = orderDate(clock.day);
     if (date < today || date.getTime() > today.getTime()+7*86400000) throw new UnprocessableEntityException({code:'INVALID_DELIVERY_DATE'});
@@ -114,7 +155,7 @@ export class OrdersService {
       const product = products.find(p=>p.id===item.productId);
       if (!product) throw new BusinessRuleException(422,'PRODUCT_UNAVAILABLE',{productId:item.productId});
       if (!Number.isInteger(item.qty) || item.qty<product.moq) throw new BusinessRuleException(422,'BELOW_MOQ',{productId:product.id});
-      if (item.qty>product.stock_qty) throw new BusinessRuleException(422,'OUT_OF_STOCK',{productId:product.id});
+      if (stockTrackingEnabled(entitlement.assignment?.plan.code) && item.qty>product.stock_qty) throw new BusinessRuleException(422,'OUT_OF_STOCK',{productId:product.id});
       const total = BigInt(product.selling_price_paise)*BigInt(item.qty);
       const milk = product.product_type==='MILK' && ['L','ML'].includes(product.unit_type)
         ? product.unit_value.mul(product.unit_type==='L'?1000:1).mul(item.qty) : new Prisma.Decimal(0);
@@ -146,19 +187,23 @@ export class OrdersService {
         await this.customers.requireCapacity(tx,input.vendorId);
         customer = await tx.vendor_customers.create({data:{vendor_id:input.vendorId,user_id:userId,mobile:user.mobile,name:user.name ?? 'Customer',preferred_payment:input.paymentMode==='POD_UPI'?'UPI':'CASH'}});
       }
+      return this.writeOrder(tx,input,priced,customer.id);
+    });
+  }
+  private async writeOrder(tx:Tx,input:PricingInput,priced:Awaited<ReturnType<OrdersService['price']>>,customerId:string,onBehalfActor?:string) {
       const [number] = await tx.$queryRaw<{value:bigint}[]>`SELECT nextval('order_number_sequence') AS value`;
       const a=priced.address;
-      const order = await tx.orders.create({data:{order_no:`ORD${String(number!.value).padStart(8,'0')}`,vendor_id:input.vendorId,vendor_customer_id:customer.id,
+      const order = await tx.orders.create({data:{order_no:`ORD${String(number!.value).padStart(8,'0')}`,vendor_id:input.vendorId,vendor_customer_id:customerId,
         source:'APP',status:'NEW',delivery_date:priced.date,time_slot:input.timeSlot,
-        address_snapshot:{id:a.id,label:a.label,line1:a.line1,line2:a.line2,landmark:a.landmark,city:a.city,state:a.state,pincode:a.pincode,latitude:a.latitude,longitude:a.longitude,isDefault:a.is_default},
+        address_snapshot:{...(a.id?{id:a.id}:{}),label:a.label,line1:a.line1,line2:a.line2,landmark:a.landmark,city:a.city,state:a.state,pincode:a.pincode,latitude:a.latitude,longitude:a.longitude,...(a.is_default===undefined?{}:{isDefault:a.is_default})},
         subtotal_paise:BigInt(priced.quote.subtotalPaise),delivery_charge_paise:BigInt(priced.quote.deliveryChargePaise),total_paise:BigInt(priced.quote.totalPaise),
         payment_mode:input.paymentMode,payment_status:'UNPAID',items:{create:priced.lines.map(l=>({product_id:l.product.id,product_name_snapshot:l.product.name,
           unit_snapshot:{value:l.product.unit_value.toString(),type:l.product.unit_type},unit_price_paise:BigInt(l.product.selling_price_paise),qty:l.qty,line_total_paise:l.total,milk_quantity_ml:l.milk,
           milk_quantity_known:l.product.product_type!=='MILK'||['L','ML'].includes(l.product.unit_type)}))},
         timeline:{create:{status:'NEW'}}}});
+      if(onBehalfActor)await tx.audit_logs.create({data:{actor_type:'USER',actor_id:onBehalfActor,action:'ORDER_PLACED_ON_BEHALF',entity:'ORDER',entity_id:order.id,after:{vendorCustomerId:customerId}}});
       await this.notifications.enqueue(tx,{recipientId:priced.vendor.user_id,role:'VENDOR',type:'ORDER_NEW',sourceKey:`order:${order.id}:new`,entityId:order.id});
       return this.present(order);
-    });
   }
   list(userId: string,role: user_role_type,q: OrderQuery) {
     return this.db.$transaction(async tx=>{
@@ -176,7 +221,8 @@ export class OrdersService {
     return this.db.$transaction(async tx=>{
       const order=await this.owned(tx,userId,'CUSTOMER',id);
       if(!['DELIVERED','FAILED','CANCELLED','REJECTED'].includes(order.status)) throw new ConflictException({code:'INVALID_STATE_TRANSITION'});
-      await this.plans.requireOperation(tx,order.vendor_id,'NEW_ORDER');
+      const inventory=await this.plans.requireOperation(tx,order.vendor_id,'NEW_ORDER');
+      const stockTracked=stockTrackingEnabled(inventory.assignment?.plan.code);
       const vendor=await tx.vendors.findUniqueOrThrow({where:{id:order.vendor_id},include:{user:true,category:true}});
       if(vendor.kyc_status!=='VERIFIED' || vendor.user.status!=='ACTIVE' || vendor.category.status!=='ENABLED' || vendor.category.type!=='SUPPLY') throw new NotFoundException({code:'VENDOR_UNAVAILABLE'});
       const customer=await tx.vendor_customers.findUniqueOrThrow({where:{id:order.vendor_customer_id}});
@@ -191,10 +237,10 @@ export class OrdersService {
       const result:OrderReorder={vendorId:vendor.id,vendorName:vendor.business_name??'',items:[],unavailable:[]};
       for(const [productId,line] of quantities) {
         const p=products.find(p=>p.id===productId);
-        const reason=!p?'PRODUCT_UNAVAILABLE':line.qty<=0n || line.qty<BigInt(p.moq)?'BELOW_MOQ':line.qty>BigInt(p.stock_qty)?'INSUFFICIENT_STOCK':null;
+        const reason=!p?'PRODUCT_UNAVAILABLE':line.qty<=0n || line.qty<BigInt(p.moq)?'BELOW_MOQ':stockTracked&&line.qty>BigInt(p.stock_qty)?'INSUFFICIENT_STOCK':null;
         if(reason || !p) {result.unavailable.push({productId,name:line.name,reason:reason!});continue;}
         result.items.push({qty:Number(line.qty),product:{id:p.id,name:p.name,productType:p.product_type,milkType:p.milk_type,unitValue:p.unit_value.toNumber(),unitType:p.unit_type,
-          sellingPricePaise:p.selling_price_paise,subscriptionPricePaise:p.subscription_price_paise,stockQty:p.stock_qty,moq:p.moq,description:p.description,
+          sellingPricePaise:p.selling_price_paise,subscriptionPricePaise:p.subscription_price_paise,stockQty:p.stock_qty,stockTracked,moq:p.moq,description:p.description,
           imageMediaId:p.image_media_id,isActive:p.is_active,version:p.version}});
       }
       // Cart preview only: no order, stock, ledger, notice or replay writes.
@@ -265,6 +311,12 @@ export class OrdersService {
       const current=await tx.orders.findUniqueOrThrow({where:{id}});
       if (current.status!=='NEW') throw new ConflictException({code:'INVALID_STATE_TRANSITION'});
       if (current.version!==input.version) throw new ConflictException({code:'VERSION_CONFLICT'});
+      if (current.source === 'SUBSCRIPTION') {
+        const clock = await this.subscriptionClock.now(tx);
+        if (dayString(current.delivery_date) < effectiveDay(clock.now)) {
+          throw new UnprocessableEntityException({code:'PAST_CUTOFF',detail:'Subscription changes close at 21:00 IST on the previous day.'});
+        }
+      }
       const updated=await tx.orders.update({where:{id},data:{status:'CANCELLED',cancel_reason:'CUSTOMER_REQUEST',version:{increment:1}}});
       await tx.order_status_events.create({data:{order_id:id,status:'CANCELLED',reason:'CUSTOMER_REQUEST'}});
       const vendor=await tx.vendors.findUniqueOrThrow({where:{id:order.vendor_id}});

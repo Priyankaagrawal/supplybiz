@@ -12,10 +12,14 @@ import '../onboarding/onboarding_controller.dart';
 import '../discovery/cart_controller.dart';
 
 CustomerOrdersApi checkoutOrdersApi(Dio dio) {
+  configureOrderDates(dio);
+  return CustomerOrdersApi(dio);
+}
+
+void configureOrderDates(Dio dio) {
   if (!dio.interceptors.any((i) => i is _CheckoutDateInterceptor)) {
     dio.interceptors.add(_CheckoutDateInterceptor());
   }
-  return CustomerOrdersApi(dio);
 }
 
 // Generated date models serialize midnight timestamps. These two endpoints
@@ -24,8 +28,12 @@ class _CheckoutDateInterceptor extends Interceptor {
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     if (options.method == 'POST' &&
-        {'/api/v1/customer/orders/quote', '/api/v1/customer/orders'}
-            .contains(options.uri.path)) {
+        {
+          '/api/v1/customer/orders/quote',
+          '/api/v1/customer/orders',
+          '/api/v1/vendor/orders/quote',
+          '/api/v1/vendor/orders'
+        }.contains(options.uri.path)) {
       final raw = options.data;
       final body = Map<String, dynamic>.from(
           raw is String ? jsonDecode(raw) as Map : raw as Map);

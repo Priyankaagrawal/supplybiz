@@ -5,13 +5,16 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypt
 import { PrismaService } from '../../prisma/prisma.service';
 import { MediaService } from '../media/media.service';
 import { DiscoveryQuery, DiscoveredVendor } from './discovery.dto';
+import { PlanEntitlementsService } from '../plans/plan-entitlements.service';
+import { stockTrackingEnabled } from '../plans/plan-policy';
 type Tx = Prisma.TransactionClient;
 type Row = DiscoveredVendor & { priority: number; score: number };
 type Cursor = { context: string; at: string; priority: number; score: number; distanceMeters: number; id: string };
 @Injectable()
 export class DiscoveryService {
   private readonly cursorKey: Buffer;
-  constructor(private readonly db: PrismaService, private readonly media: MediaService, config: ConfigService) {
+  constructor(private readonly db: PrismaService, private readonly media: MediaService, config: ConfigService,
+    private readonly plans: PlanEntitlementsService) {
     this.cursorKey = createHash('sha256').update('discovery-cursor:').update(config.get<string>('AUTH_SIGNING_PRIVATE_KEY') ?? randomBytes(32)).digest();
   }
   private async customer(tx: Tx, userId: string) {
@@ -96,10 +99,12 @@ export class DiscoveryService {
   products(userId: string,id: string,q: DiscoveryQuery,productId?: string) {
     return this.db.$transaction(async tx=>{
       await this.eligible(tx,userId,id,q);
+      const entitlement = await this.plans.resolve(tx,id);
+      const stockTracked = stockTrackingEnabled(entitlement.assignment?.plan.code);
       const items = await tx.products.findMany({where:{vendor_id:id,id:productId,is_active:true,deleted_at:null,
         ...(q.q?{name:{contains:q.q,mode:'insensitive' as const}}:{})},orderBy:[{name:'asc'},{id:'asc'}]});
       const mapped = items.map(p=>({id:p.id,name:p.name,productType:p.product_type,milkType:p.milk_type,unitValue:p.unit_value.toNumber(),unitType:p.unit_type,
-        sellingPricePaise:p.selling_price_paise,subscriptionPricePaise:p.subscription_price_paise,stockQty:p.stock_qty,moq:p.moq,description:p.description,
+        sellingPricePaise:p.selling_price_paise,subscriptionPricePaise:p.subscription_price_paise,stockQty:p.stock_qty,stockTracked,moq:p.moq,description:p.description,
         imageMediaId:p.image_media_id,isActive:p.is_active,version:p.version}));
       if (productId && !mapped.length) throw new NotFoundException({code:'PRODUCT_NOT_FOUND'});
       return {items:mapped,total:mapped.length};

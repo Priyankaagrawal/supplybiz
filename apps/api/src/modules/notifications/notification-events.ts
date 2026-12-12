@@ -5,6 +5,7 @@ export const eventTemplates = {
   KYC_STATUS: ['VENDOR', 'SYSTEM', 'KYC status updated', '/vendor/onboarding/status'],
   SECURITY: [null, 'SYSTEM', 'Account security update', '/common/settings'],
   ORDER_NEW: ['VENDOR', 'ORDERS', 'New order', '/vendor/orders/'],
+  STOCK_LOW: ['VENDOR', 'SYSTEM', 'Stock running low', '/vendor/products'],
   ORDER_CANCELLED: ['VENDOR', 'ORDERS', 'Order cancelled', '/vendor/orders/'],
   SUBSCRIPTION_REQUEST: ['VENDOR', 'ORDERS', 'Subscription request', '/vendor/customers/subscriptions/'],
   PAYMENT_CLAIM: ['VENDOR', 'PAYMENTS', 'Payment claim received', '/vendor/khata/'],

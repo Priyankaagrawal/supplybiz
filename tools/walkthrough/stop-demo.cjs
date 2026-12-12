@@ -1,0 +1,6 @@
+// Close only the isolated recording runtime; existing normal services are untouched.
+const fs=require('fs'),path=require('path');const root=path.resolve(__dirname,'../..'),dir=path.join(root,'build/software-walkthrough/private');const cfg=JSON.parse(fs.readFileSync(path.join(dir,'runtime.json'),'utf8')),state=JSON.parse(fs.readFileSync(path.join(dir,'test-state.json'),'utf8'));
+const target=new URL(state.runtimeUrl);if(target.pathname!=='/supplybiz_walkthrough_20261210_test'||!['localhost','127.0.0.1'].includes(target.hostname))throw Error('Unsafe cleanup target');
+const {PrismaClient}=require(path.join(root,'apps/api/node_modules/@prisma/client'));
+(async()=>{const db=new PrismaClient({datasources:{db:{url:state.runtimeUrl}}});try{await db.sessions.updateMany({where:{status:'ACTIVE'},data:{status:'REVOKED',revoked_at:new Date()}});await db.admin_sessions.deleteMany({});}finally{await db.$disconnect()}
+ const r=await fetch('http://127.0.0.1:'+cfg.port+'/_walkthrough/stop',{method:'POST',headers:{'x-walkthrough-capability':cfg.capability}});if(!r.ok)throw Error('Isolated API stop failed');console.log('Dummy recording sessions revoked; isolated API stopped. Business/audit fixtures retained.');})().catch(()=>{console.error('Recording cleanup incomplete; no credentials printed.');process.exitCode=1});

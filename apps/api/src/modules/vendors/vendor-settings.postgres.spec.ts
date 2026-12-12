@@ -1,3 +1,4 @@
+import { nativeTestOperator } from '../../../test/native-test-operator';
 // T-106 / TC-130/131 / ADR-034. Real local PostgreSQL and HTTP, synthetic data only.
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
@@ -12,7 +13,8 @@ import { assignPlanFixture } from '../../../test/fixtures/plans';
 import { homeClock } from '../home/home.service';
 const url=process.env.NATIVE_TEST_DATABASE_URL,native=url?describe:describe.skip;
 native('T-106 vendor settings and re-verification',()=>{
- const db=new PrismaService({datasources:{db:{url}}}),env={...process.env},enc=randomBytes(32);
+ const operator = nativeTestOperator(url);
+  const db=new PrismaService({datasources:{db:{url}}}),env={...process.env},enc=randomBytes(32);
  let app:INestApplication,categoryId:string,owner:{id:string;token:string},buyer:typeof owner,other:typeof owner,vendorId:string,kycId:string,adminToken:string;
  let documents:string[];
  let serial=0;
@@ -29,7 +31,7 @@ native('T-106 vendor settings and re-verification',()=>{
  const bank=()=>({aadhaarFrontMediaId:documents[0],aadhaarBackMediaId:documents[1],panMediaId:documents[2],pan:'ABCDE1234F',holderName:'Synthetic holder',bankName:'Synthetic bank',accountNumber:'000000000001',accountNumberConfirmation:'000000000001',ifsc:'SBIN0001234'});
  const decision=(id:string)=>request(app.getHttpServer()).post(`/api/v1/admin/kyc/${id}/decision`).set('Authorization',`Bearer ${adminToken}`).set('X-CSRF-Token','synthetic').set('Idempotency-Key',randomUUID()).send({decision:'VERIFIED',reason:'Synthetic review approval'});
  beforeAll(async()=>{
-  const parsed=new URL(url!);if(parsed.pathname!=='/supplybiz_service_area_test'||!['localhost','127.0.0.1','[::1]'].includes(parsed.hostname))throw new Error('Dedicated local test DB required');
+  const parsed=new URL(url!);if(!['/supplybiz_service_area_test','/supplybiz_phase2_audit_20261209_test'].includes(parsed.pathname)||!['localhost','127.0.0.1','[::1]'].includes(parsed.hostname))throw new Error('Dedicated local test DB required');
   Object.assign(process.env,{NODE_ENV:'test',DATABASE_URL:url,OTP_DELIVERY_MODE:'disabled',RATE_LIMIT_MAX_REQUESTS:'10000',FIELD_ENCRYPTION_KEY:enc.toString('hex'),AUTH_SIGNING_PRIVATE_KEY:generateKeyPairSync('ed25519').privateKey.export({type:'pkcs8',format:'pem'}).toString()});
   await db.$connect();const{AppModule}=await import('../../app.module');
   const module=await Test.createTestingModule({imports:[AppModule]}).overrideProvider(PrismaService).useValue(db).overrideProvider(PinoLogger).useValue({log:jest.fn(),warn:jest.fn(),error:jest.fn()}).compile();
@@ -46,7 +48,7 @@ native('T-106 vendor settings and re-verification',()=>{
   documents=[];for(let i=0;i<3;i++){const id=randomUUID();await db.media_files.create({data:{id,owner_user_id:owner.id,purpose:'KYC_DOC',relative_storage_key:`synthetic-${id}`,mime:'image/png',size:100,sha256:'a'.repeat(64),request_key:randomBytes(32).toString('hex'),request_hash:'a'.repeat(64)}});documents.push(id);}
   kycId=(await post('vendor/kyc',bank()).expect(201)).body.id;await decision(kycId).expect(201);
  });
- afterAll(async()=>{if(categoryId)await db.categories.update({where:{id:categoryId},data:{status:'HIDDEN'}});await app?.close();await db.$disconnect();for(const k of Object.keys(process.env))if(!(k in env))delete process.env[k];Object.assign(process.env,env);});
+ afterAll(async()=>{if(categoryId)await db.categories.update({where:{id:categoryId},data:{status:'HIDDEN'}});await app?.close();await operator.$disconnect(); await db.$disconnect();for(const k of Object.keys(process.env))if(!(k in env))delete process.env[k];Object.assign(process.env,env);});
  it('rejects role/suspension/forged fields and validates exact money, cutoff and slots',async()=>{
   await get('vendor/settings/profile',buyer).expect(403);
   await put('vendor/settings/delivery',delivery(),'').expect(400);
@@ -100,8 +102,8 @@ native('T-106 vendor settings and re-verification',()=>{
   expect((await db.vendor_kyc.findUniqueOrThrow({where:{id:first.id}})).status).toBe('SUPERSEDED');await decision(first.id).expect(409);await decision(second.id).expect(201);
  });
  it('audit failure rolls business/KYC changes and replay back atomically',async()=>{
-  await db.$executeRaw`ALTER TABLE audit_logs ADD CONSTRAINT settings_test_reject CHECK (action <> 'VENDOR_BUSINESS_UPDATED') NOT VALID`;
-  try{await put('vendor/settings/business',{...business(),businessName:'Synthetic must rollback'}).expect(503);}finally{await db.$executeRaw`ALTER TABLE audit_logs DROP CONSTRAINT settings_test_reject`;}
+  await operator.$executeRaw`ALTER TABLE audit_logs ADD CONSTRAINT settings_test_reject CHECK (action <> 'VENDOR_BUSINESS_UPDATED') NOT VALID`;
+  try{await put('vendor/settings/business',{...business(),businessName:'Synthetic must rollback'}).expect(503);}finally{await operator.$executeRaw`ALTER TABLE audit_logs DROP CONSTRAINT settings_test_reject`;}
   expect((await get().expect(200)).body).toMatchObject({businessName:'Synthetic unchanged',kycStatus:'VERIFIED'});expect(await db.vendor_kyc.count({where:{vendor_id:vendorId}})).toBe(1);
  });
 });

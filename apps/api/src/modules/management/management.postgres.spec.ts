@@ -92,14 +92,27 @@ native('T-155 TC-404/405/408 native account/vendor administration', () => {
   expect(await db.sessions.count({ where: { user_id: a.id, status: 'ACTIVE' } })).toBe(0);
   expect((await db.devices.findFirstOrThrow({ where: { user_id: a.id } })).push_token).toBeNull();
   // Only OTP verification is simulated; account/session persistence and HTTP are real.
+  const pointers=await db.app_config.findMany({where:{key:{in:['cms:current:TERMS','cms:current:PRIVACY']}}});
+  const legalVersion='test-'+randomUUID();
+  for(const type of ['TERMS','PRIVACY']){
+   const value={type,version:legalVersion,title:'Synthetic management test',text:'Synthetic isolated consent fixture',sha256:'0'.repeat(64),publishedAt:new Date().toISOString()};
+   await db.app_config.create({data:{key:`cms:legal:${type}:${legalVersion}`,value}});
+   await db.app_config.upsert({where:{key:`cms:current:${type}`},create:{key:`cms:current:${type}`,value:{version:legalVersion}},update:{value:{version:legalVersion}}});
+  }
   const otp = jest.spyOn(app.get(OtpService), 'verify').mockResolvedValue(undefined);
-  const login = () => request(app.getHttpServer()).post('/api/v1/auth/otp/verify').set('Idempotency-Key', randomUUID()).send({ mobile: a.mobile, code: '123456', device: { platform: 'ANDROID' } });
+  const login = () => request(app.getHttpServer()).post('/api/v1/auth/otp/verify').set('Idempotency-Key', randomUUID()).send({ mobile: a.mobile, code: '123456', device: { platform: 'ANDROID' },consent:{termsVersion:legalVersion,privacyVersion:legalVersion} });
   try {
    expect((await login().expect(403)).body.code).toBe('ACCOUNT_BLOCKED');
    await change(`${path}/unblock`, await body('customers', a.id)).expect(200);
    await request(app.getHttpServer()).get('/api/v1/me').set('Authorization', `Bearer ${a.token}`).expect(401);
    const fresh = await login().expect(200); await request(app.getHttpServer()).get('/api/v1/me').set('Authorization', `Bearer ${fresh.body.accessToken}`).expect(200);
-  } finally { otp.mockRestore(); }
+  } finally {
+   otp.mockRestore();
+   for(const type of ['TERMS','PRIVACY']){const key=`cms:current:${type}`,old=pointers.find(p=>p.key===key);
+    if(old)await db.app_config.update({where:{key},data:{value:old.value!,updated_at:old.updated_at}});
+    else await db.app_config.deleteMany({where:{key}});
+   }
+  }
   await db.users.update({ where: { id: a.id }, data: { status: 'DELETED' } }); await change(`${path}/unblock`, await body('customers', a.id)).expect(409);
  });
  it('rolls audit/status/replay back together on failure and preserves immutable replay evidence', async () => {

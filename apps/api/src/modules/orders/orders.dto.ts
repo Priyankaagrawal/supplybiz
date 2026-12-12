@@ -1,8 +1,8 @@
 // T-045 / FR-040–046, FR-220–225 / ADR-032.
-import { ApiProperty, ApiPropertyOptional, PickType } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional, PickType, OmitType, IntersectionType } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsBoolean, IsDateString, IsIn, IsInt, IsString, IsUUID, Length, Matches, Max, Min, ValidateIf, ValidateNested } from 'class-validator';
-import { AddressResponse } from '../addresses/addresses.dto';
+import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsBoolean, IsDateString, IsDefined, IsIn, IsInt, IsString, IsUUID, Length, Matches, Max, Min, ValidateIf, ValidateNested } from 'class-validator';
+import { AddressInput, AddressResponse } from '../addresses/addresses.dto';
 import { ProductResponse } from '../catalog/catalog.dto';
 const defined = (_: unknown, value: unknown) => value !== undefined;
 const trim = ({ value }: { value: unknown }) => typeof value === 'string' ? value.trim() : value;
@@ -34,6 +34,14 @@ export class OrderPlaceInput extends OrderQuoteInput {
   @ApiProperty({ description: 'Reviewed quote total, exact integer paise as decimal string.' })
   @IsString() @Matches(/^(0|[1-9]\d{0,18})$/) expectedTotalPaise!: string;
 }
+export class VendorOrderAddress extends OmitType(AddressInput,['isDefault'] as const) {}
+export class VendorOrderOptionsInput {
+  @ApiProperty({format:'uuid'}) @IsUUID() vendorCustomerId!:string;
+  @ApiProperty({type:VendorOrderAddress,description:'Explicit delivery snapshot; does not read or change the customer account address book.'})
+  @IsDefined() @ValidateNested() @Type(()=>VendorOrderAddress) address!:VendorOrderAddress;
+}
+export class VendorOrderQuoteInput extends IntersectionType(OmitType(OrderQuoteInput,['vendorId','addressId'] as const),VendorOrderOptionsInput) {}
+export class VendorOrderPlaceInput extends IntersectionType(OmitType(OrderPlaceInput,['vendorId','addressId'] as const),VendorOrderOptionsInput) {}
 export class DeliveryPaymentInput {
   @ApiProperty() @IsBoolean() collected!: boolean;
   @ApiPropertyOptional({enum:['CASH','UPI','BANK','WALLET'],description:'Off-platform record only; no platform wallet or money movement.'})

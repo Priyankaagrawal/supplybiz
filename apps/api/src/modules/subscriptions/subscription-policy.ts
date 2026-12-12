@@ -33,8 +33,14 @@ export function revisionForDate(row:SubscriptionRead,day:string) {
   return [...row.revisions].filter(r=>['CREATE','EDIT','APPROVE','REJECT','CANCEL'].includes(r.action) && dayString(r.effective_from)<=day)
     .sort((a,b)=>dayString(b.effective_from).localeCompare(dayString(a.effective_from)) || b.version-a.version)[0];
 }
-export function pausedOn(row:SubscriptionRead,day:string) {
+export function pausedOn(row:Pick<SubscriptionRead,'pauses'>,day:string) {
   return row.pauses.some(p=>day>=dayString(p.from_date) && (!p.to_date || day<=dayString(p.to_date)) && (!p.resumed_from || day<dayString(p.resumed_from)));
+}
+export function subscriptionDisplayStatus(row:Pick<SubscriptionRead,'revisions'|'end_date'|'pauses'>,day:string) {
+  let status=row.revisions.at(-1)!.status;
+  if(status==='ACTIVE' && row.end_date && dayString(row.end_date)<day) status='COMPLETED';
+  if(status==='ACTIVE' && pausedOn(row,day)) status='PAUSED';
+  return status;
 }
 /** T-073 must pass current settings under the vendor lock, then enforce plan,
  * product, holiday and capacity rules. Omission supports calendar-only checks. */

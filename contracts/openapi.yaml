@@ -3158,7 +3158,140 @@ paths:
         - customer-orders
       security:
         - bearer: []
+  /api/v1/vendor/orders/checkout-options:
+    post:
+      operationId: VendorOrdersController_options
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VendorOrderOptionsInput'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutOptions'
+        '400':
+          description: >-
+            Invalid input/key/rejection/failure reason or delivery payment. DELIVERED requires explicit
+            collected=true/false.
+        '401':
+          description: Missing/revoked session.
+        '403':
+          description: VENDOR_ROLE_REQUIRED, VENDOR_SUSPENDED or PLAN_FEATURE_LOCKED.
+        '404':
+          description: ORDER_NOT_FOUND; foreign vendor IDs hidden.
+        '409':
+          description: INVALID_STATE_TRANSITION, VERSION_CONFLICT, INSUFFICIENT_STOCK or invalid/missing order source snapshots.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderProblem'
+        '422':
+          description: IDEMPOTENCY_MISMATCH.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderProblem'
+      tags:
+        - vendor-orders
+      security:
+        - bearer: []
+  /api/v1/vendor/orders/quote:
+    post:
+      operationId: VendorOrdersController_quote
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VendorOrderQuoteInput'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderQuote'
+        '400':
+          description: >-
+            Invalid input/key/rejection/failure reason or delivery payment. DELIVERED requires explicit
+            collected=true/false.
+        '401':
+          description: Missing/revoked session.
+        '403':
+          description: VENDOR_ROLE_REQUIRED, VENDOR_SUSPENDED or PLAN_FEATURE_LOCKED.
+        '404':
+          description: ORDER_NOT_FOUND; foreign vendor IDs hidden.
+        '409':
+          description: INVALID_STATE_TRANSITION, VERSION_CONFLICT, INSUFFICIENT_STOCK or invalid/missing order source snapshots.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderProblem'
+        '422':
+          description: IDEMPOTENCY_MISMATCH.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderProblem'
+      tags:
+        - vendor-orders
+      security:
+        - bearer: []
   /api/v1/vendor/orders:
+    post:
+      operationId: VendorOrdersController_create
+      parameters:
+        - name: Idempotency-Key
+          required: true
+          in: header
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VendorOrderPlaceInput'
+      responses:
+        '201':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResult'
+        '400':
+          description: >-
+            Invalid input/key/rejection/failure reason or delivery payment. DELIVERED requires explicit
+            collected=true/false.
+        '401':
+          description: Missing/revoked session.
+        '403':
+          description: VENDOR_ROLE_REQUIRED, VENDOR_SUSPENDED or PLAN_FEATURE_LOCKED.
+        '404':
+          description: ORDER_NOT_FOUND; foreign vendor IDs hidden.
+        '409':
+          description: INVALID_STATE_TRANSITION, VERSION_CONFLICT, INSUFFICIENT_STOCK or invalid/missing order source snapshots.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderProblem'
+        '422':
+          description: IDEMPOTENCY_MISMATCH.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderProblem'
+      tags:
+        - vendor-orders
+      security:
+        - bearer: []
     get:
       operationId: VendorOrdersController_list
       parameters:
@@ -4837,6 +4970,62 @@ paths:
                 $ref: '#/components/schemas/CurrentPlanResponse'
       tags:
         - vendor-plans
+      security:
+        - bearer: []
+  /api/v1/vendor/customers/{id}/activity:
+    get:
+      operationId: CustomersController_activity
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: ordersOffset
+          required: false
+          in: query
+          schema:
+            minimum: 0
+            maximum: 1000000
+            default: 0
+            type: integer
+        - name: paymentsOffset
+          required: false
+          in: query
+          schema:
+            minimum: 0
+            maximum: 1000000
+            default: 0
+            type: integer
+        - name: subscriptionsOffset
+          required: false
+          in: query
+          schema:
+            minimum: 0
+            maximum: 1000000
+            default: 0
+            type: integer
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerActivityResponse'
+        '400':
+          description: Invalid input or missing Idempotency-Key.
+        '401':
+          description: Missing, expired or revoked session.
+        '403':
+          description: VENDOR_ROLE_REQUIRED or VENDOR_SUSPENDED.
+        '404':
+          description: CUSTOMER_NOT_FOUND, including other vendors.
+        '409':
+          description: DUPLICATE, LINKED_MOBILE_IMMUTABLE or CATEGORY_REQUIRED.
+        '422':
+          description: PLAN_CUSTOMER_LIMIT or IDEMPOTENCY_MISMATCH.
+      tags:
+        - vendor-customers
       security:
         - bearer: []
   /api/v1/vendor/customers:
@@ -9358,6 +9547,12 @@ components:
           nullable: true
         stockQty:
           type: integer
+        stockTracked:
+          type: boolean
+          default: true
+          description: >-
+            False on BASIC/STANDARD: stockQty is retained history, not an availability limit. Omission on older servers
+            means tracked stock.
         moq:
           type: integer
         description:
@@ -9610,6 +9805,124 @@ components:
           maximum: 2147483647
       required:
         - version
+    VendorOrderAddress:
+      type: object
+      properties:
+        label:
+          type: string
+        line1:
+          type: string
+          description: House or flat.
+        line2:
+          type: string
+          description: Street or area.
+        landmark:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        pincode:
+          type: string
+          pattern: ^[1-9][0-9]{5}$
+        latitude:
+          type: number
+          minimum: -90
+          maximum: 90
+        longitude:
+          type: number
+          minimum: -180
+          maximum: 180
+      required:
+        - label
+        - line1
+        - line2
+        - city
+        - state
+        - pincode
+        - latitude
+        - longitude
+    VendorOrderOptionsInput:
+      type: object
+      properties:
+        vendorCustomerId:
+          type: string
+          format: uuid
+        address:
+          description: Explicit delivery snapshot; does not read or change the customer account address book.
+          allOf:
+            - $ref: '#/components/schemas/VendorOrderAddress'
+      required:
+        - vendorCustomerId
+        - address
+    VendorOrderQuoteInput:
+      type: object
+      properties:
+        deliveryDate:
+          type: string
+          format: date
+        timeSlot:
+          type: string
+        paymentMode:
+          type: string
+          enum:
+            - POD_CASH
+            - POD_UPI
+        items:
+          maxItems: 100
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderLineInput'
+        vendorCustomerId:
+          type: string
+          format: uuid
+        address:
+          description: Explicit delivery snapshot; does not read or change the customer account address book.
+          allOf:
+            - $ref: '#/components/schemas/VendorOrderAddress'
+      required:
+        - deliveryDate
+        - timeSlot
+        - paymentMode
+        - items
+        - vendorCustomerId
+        - address
+    VendorOrderPlaceInput:
+      type: object
+      properties:
+        deliveryDate:
+          type: string
+          format: date
+        timeSlot:
+          type: string
+        paymentMode:
+          type: string
+          enum:
+            - POD_CASH
+            - POD_UPI
+        items:
+          maxItems: 100
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderLineInput'
+        expectedTotalPaise:
+          type: string
+          description: Reviewed quote total, exact integer paise as decimal string.
+        vendorCustomerId:
+          type: string
+          format: uuid
+        address:
+          description: Explicit delivery snapshot; does not read or change the customer account address book.
+          allOf:
+            - $ref: '#/components/schemas/VendorOrderAddress'
+      required:
+        - deliveryDate
+        - timeSlot
+        - paymentMode
+        - items
+        - expectedTotalPaise
+        - vendorCustomerId
+        - address
     DeliveryPaymentInput:
       type: object
       properties:
@@ -9756,6 +10069,18 @@ components:
           enum:
             - DELIVERED_ORDERS_ONLY
           description: Full platform GMV also requires quick-sale value, unavailable before T-079/T-080.
+        recordedPosSalesPaise:
+          type: string
+          pattern: ^[0-9]+$
+          description: >-
+            All recorded POS sales, including walk-in and customer-linked sales; decimal integer paise, not cash
+            received.
+        recordedPlatformSalesPaise:
+          type: string
+          pattern: ^[0-9]+$
+          description: >-
+            Delivered orders plus recorded POS value. The existing recordedGmvPaise/DELIVERED_ORDERS_ONLY fields retain
+            their original meaning.
         planAssignmentsTotal:
           type: integer
           minimum: 0
@@ -10651,6 +10976,122 @@ components:
       required:
         - endsAt
         - reason
+    CustomerActivityOrder:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        orderNo:
+          type: string
+        status:
+          type: string
+        deliveryDate:
+          type: string
+          format: date
+        totalPaise:
+          type: string
+          pattern: ^[0-9]+$
+      required:
+        - id
+        - orderNo
+        - status
+        - deliveryDate
+        - totalPaise
+    CustomerActivityPayment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        receivedOn:
+          type: string
+          format: date
+        method:
+          type: string
+        source:
+          type: string
+          enum:
+            - PAYMENT
+            - POS
+            - CLAIM
+        amountPaise:
+          type: string
+          pattern: ^[0-9]+$
+      required:
+        - id
+        - receivedOn
+        - method
+        - source
+        - amountPaise
+    CustomerActivitySubscription:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        productName:
+          type: string
+        status:
+          type: string
+        qty:
+          type: integer
+        effectiveFrom:
+          type: string
+          format: date
+      required:
+        - id
+        - productName
+        - status
+        - qty
+        - effectiveFrom
+    CustomerActivityResponse:
+      type: object
+      properties:
+        ordersTotal:
+          type: integer
+        paymentsTotal:
+          type: integer
+        subscriptionsTotal:
+          type: integer
+        purchaseTotalPaise:
+          type: string
+          pattern: ^[0-9]+$
+          description: Delivered order value plus customer-linked POS sales. Not payments received.
+        duePaise:
+          type: string
+          pattern: ^-?[0-9]+$
+          description: Signed debit minus credit from the owned immutable ledger; negative means credit.
+        orders:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerActivityOrder'
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerActivityPayment'
+        subscriptions:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerActivitySubscription'
+        ordersHasMore:
+          type: boolean
+        paymentsHasMore:
+          type: boolean
+        subscriptionsHasMore:
+          type: boolean
+      required:
+        - ordersTotal
+        - paymentsTotal
+        - subscriptionsTotal
+        - purchaseTotalPaise
+        - duePaise
+        - orders
+        - payments
+        - subscriptions
+        - ordersHasMore
+        - paymentsHasMore
+        - subscriptionsHasMore
     CustomerResponse:
       type: object
       properties:

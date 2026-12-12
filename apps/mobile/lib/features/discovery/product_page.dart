@@ -1,3 +1,4 @@
+import '../products/product_inventory.dart';
 // S-C-08 / T-044: MOQ/stock controls and revalidated single-vendor cart intent.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,7 +36,8 @@ class _CustomerProductPageState extends ConsumerState<CustomerProductPage> {
           p.version != displayed.version ||
           p.sellingPricePaise != displayed.sellingPricePaise ||
           p.moq != displayed.moq ||
-          p.stockQty != displayed.stockQty;
+          p.stockQty != displayed.stockQty ||
+          p.stockTracked != displayed.stockTracked;
       if (changed(product)) {
         setState(() {
           qty = product!.moq;
@@ -125,7 +127,8 @@ class _CustomerProductPageState extends ConsumerState<CustomerProductPage> {
               })),
             Text(p.description),
             Text(l.discoveryMoq(p.moq)),
-            if (p.stockQty < p.moq) Text(l.discoveryOutOfStock),
+            if (p.tracksStock && p.stockQty < p.moq)
+              Text(l.discoveryOutOfStock),
             Wrap(
                 crossAxisAlignment: WrapCrossAlignment.center,
                 spacing: 12,
@@ -141,7 +144,7 @@ class _CustomerProductPageState extends ConsumerState<CustomerProductPage> {
                   SbIconButton(
                       icon: Icons.add,
                       semanticLabel: l.discoveryIncrease,
-                      onPressed: !checking && qty! < p.stockQty
+                      onPressed: !checking && qty! < p.quantityLimit
                           ? () => setState(() => qty = qty! + 1)
                           : null),
                 ]),
@@ -153,7 +156,7 @@ class _CustomerProductPageState extends ConsumerState<CustomerProductPage> {
                 loading: checking,
                 onPressed: cart.canEdit &&
                         !model.busy &&
-                        p.stockQty >= qty! &&
+                        p.quantityLimit >= qty! &&
                         qty! >= p.moq
                     ? () => add(model, p)
                     : null),

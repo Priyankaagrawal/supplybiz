@@ -1,0 +1,290 @@
+// Simulated HTTP/SDK only. Real four-tier/order/link/ledger evidence is in stock-policy.postgres.spec.ts.
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:ui_kit/ui_kit.dart';
+import 'package:supplybiz_mobile/core/l10n/l10n.dart';
+import 'package:supplybiz_mobile/core/network/network_client.dart';
+import 'package:supplybiz_mobile/features/customers/vendor_order_controller.dart';
+import 'package:supplybiz_mobile/features/customers/vendor_order_page.dart';
+import '../onboarding/onboarding_test.dart' show MemoryDrafts, TestSession;
+import '../products/catalog_fixture.dart' show productJson, syntheticProductId;
+import '../addresses/addresses_test.dart' show reveal;
+import 'customer_fixture.dart' show customerJson, syntheticCustomerId;
+
+Map<String, dynamic> vendorBody() => {
+      'vendorCustomerId': syntheticCustomerId,
+      'address': {
+        'label': 'Synthetic delivery',
+        'line1': 'Synthetic address',
+        'line2': 'Synthetic street',
+        'landmark': '',
+        'city': 'Synthetic',
+        'state': 'Synthetic',
+        'pincode': '560001',
+        'latitude': 12.97,
+        'longitude': 77.59
+      },
+      'deliveryDate': '2026-11-14',
+      'timeSlot': 'AM',
+      'paymentMode': 'POD_CASH',
+      'items': [
+        {'productId': syntheticProductId, 'qty': 2}
+      ]
+    };
+
+class VendorOrderFixture implements HttpClientAdapter {
+  final calls = <RequestOptions>[], receipts = <String, Map<String, dynamic>>{};
+  bool loseResponse = false;
+  String? reject;
+  int commits = 0;
+  Map<String, dynamic> parsed(RequestOptions o) => Map<String, dynamic>.from(
+      o.data is String ? jsonDecode(o.data as String) as Map : o.data as Map);
+  ResponseBody reply(Object value, [int status = 200]) =>
+      ResponseBody.fromString(jsonEncode(value), status, headers: {
+        Headers.contentTypeHeader: ['application/json']
+      });
+  Map<String, dynamic> bill(Map<String, dynamic> body) {
+    final lines = (body['items'] as List).map((raw) {
+      final line = raw as Map;
+      return {
+        'productId': line['productId'],
+        'name': 'Synthetic Cow Milk',
+        'unitValue': '1',
+        'unitType': 'L',
+        'qty': line['qty'],
+        'unitPricePaise': '6010',
+        'lineTotalPaise': '${6010 * (line['qty'] as int)}'
+      };
+    }).toList();
+    final total = lines.fold<int>(
+        0, (sum, line) => sum + int.parse(line['lineTotalPaise'] as String));
+    return {
+      'serverTime': '2026-11-13T10:00:00Z',
+      'businessDate': '2026-11-13',
+      'sameDayCutoff': null,
+      'items': lines,
+      'subtotalPaise': '$total',
+      'deliveryChargePaise': '0',
+      'discountPaise': '0',
+      'totalPaise': '$total'
+    };
+  }
+
+  @override
+  Future<ResponseBody> fetch(
+      RequestOptions o, Stream<Uint8List>? stream, Future<void>? cancel) async {
+    calls.add(o);
+    final path = o.uri.path;
+    if (o.method == 'GET' && path.endsWith('/products')) {
+      return reply({
+        'items': [productJson()],
+        'total': 1
+      });
+    }
+    if (o.method == 'GET' && path.contains('/vendor/customers/')) {
+      return reply(customerJson());
+    }
+    if (path.endsWith('/checkout-options')) {
+      return reply({
+        'serverTime': '2026-11-13T10:00:00Z',
+        'businessDate': '2026-11-13',
+        'sameDayCutoff': null,
+        'availableDates': ['2026-11-14'],
+        'timeSlots': ['AM']
+      });
+    }
+    if (path.endsWith('/quote')) return reply(bill(parsed(o)));
+    if (path.endsWith('/vendor/orders') && o.method == 'POST') {
+      if (reject != null) {
+        return reply(
+            {'code': reject}, reject == 'VENDOR_SUSPENDED' ? 403 : 409);
+      }
+      final key = o.headers['Idempotency-Key'] as String;
+      if (!receipts.containsKey(key)) {
+        commits++;
+        final body = parsed(o);
+        receipts[key] = {
+          'id': '77777777-7777-4777-8777-777777777777',
+          'orderNo': 'ORD00000001',
+          'vendorId': '22222222-2222-4222-8222-222222222222',
+          'status': 'NEW',
+          'version': 1,
+          'deliveryDate': body['deliveryDate'],
+          'timeSlot': body['timeSlot'],
+          'totalPaise': body['expectedTotalPaise'],
+          'paymentMode': body['paymentMode'],
+          'paymentStatus': 'UNPAID',
+          'source': 'APP',
+          'createdAt': '2026-11-13T10:00:00Z'
+        };
+      }
+      if (loseResponse) {
+        loseResponse = false;
+        throw DioException(
+            requestOptions: o, type: DioExceptionType.connectionError);
+      }
+      return reply(receipts[key]!, 201);
+    }
+    return reply({'code': 'NOT_FOUND'}, 404);
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+(VendorOrderController, VoidCallback) harness(
+    VendorOrderFixture fixture, MemoryDrafts store) {
+  final client = NetworkClient(
+      baseUrl: 'https://api.example.test',
+      session: TestSession(),
+      adapter: fixture,
+      delay: (_) async {});
+  final model = VendorOrderController(client, store,
+      'synthetic:VENDOR:on-behalf:$syntheticCustomerId', syntheticCustomerId);
+  var closed = false;
+  void close() {
+    if (closed) return;
+    closed = true;
+    model.dispose();
+    client.close();
+  }
+
+  addTearDown(close);
+  return (model, close);
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  test(
+      'T-187 response loss/restart repeats the same encrypted request, date and key exactly once',
+      () async {
+    final fixture = VendorOrderFixture()..loseResponse = true,
+        store = MemoryDrafts();
+    final (first, close) = harness(fixture, store);
+    await first.load();
+    final body = vendorBody();
+    await first.review(body);
+    await first.place(body);
+    expect(first.pending, isNotNull);
+    expect(fixture.commits, 1);
+    (body['items'] as List).first['qty'] = 9;
+    expect(((first.pending!['body'] as Map)['items'] as List).first['qty'], 2);
+    final saved = jsonEncode(first.pending);
+    close();
+    final (second, _) = harness(fixture, store);
+    await second.load();
+    expect(jsonEncode(second.pending), saved);
+    fixture.reject = 'VENDOR_SUSPENDED';
+    await second.retry();
+    expect(second.pending, isNotNull);
+    fixture.reject = null;
+    await second.retry();
+    expect(second.result!.orderNo, 'ORD00000001');
+    expect(second.pending, isNull);
+    expect(fixture.commits, 1);
+    final requests = fixture.calls
+        .where((r) => r.uri.path.endsWith('/vendor/orders'))
+        .toList();
+    expect(requests.map((r) => r.headers['Idempotency-Key']).toSet(),
+        hasLength(1));
+    expect(fixture.parsed(requests.first)['deliveryDate'], '2026-11-14');
+    expect(fixture.parsed(requests.first), fixture.parsed(requests.last));
+  });
+  test(
+      'T-187 storage failure prevents HTTP commit and price rejection allows a reviewed correction',
+      () async {
+    final fixture = VendorOrderFixture(), store = MemoryDrafts();
+    final (model, _) = harness(fixture, store);
+    await model.load();
+    await model.review(vendorBody());
+    store.fail = true;
+    await model.place(vendorBody());
+    expect(fixture.commits, 0);
+    expect(fixture.calls.where((r) => r.uri.path.endsWith('/vendor/orders')),
+        isEmpty);
+    store.fail = false;
+    fixture.reject = 'PRICE_CHANGED';
+    await model.retry();
+    expect(model.pending, isNull);
+    expect(model.quote, isNull);
+    expect(fixture.commits, 0);
+    fixture.reject = null;
+    await model.review(vendorBody());
+    await model.place(vendorBody());
+    expect(fixture.commits, 1);
+  });
+  testWidgets(
+      'T-187 Vendor reviews and confirms a multi-field order through generated APIs',
+      (tester) async {
+    final fixture = VendorOrderFixture(), store = MemoryDrafts();
+    final (model, _) = harness(fixture, store);
+    final router = GoRouter(routes: [
+      GoRoute(
+          path: '/',
+          builder: (_, __) =>
+              const VendorCustomerOrderPage(syntheticCustomerId)),
+      GoRoute(
+          path: '/vendor/orders/:id',
+          builder: (_, __) =>
+              const Scaffold(body: Text('Synthetic order detail')))
+    ]);
+    addTearDown(router.dispose);
+    await tester.pumpWidget(ProviderScope(
+        overrides: [
+          vendorOrderProvider(syntheticCustomerId).overrideWith((ref) => model)
+        ],
+        child: MaterialApp.router(
+            routerConfig: router,
+            theme: sbLightTheme(const Locale('en')),
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              ...SbLocalizations.delegates
+            ],
+            supportedLocales: AppLocalizations.supportedLocales)));
+    await tester.pumpAndSettle();
+    final l = tester.element(find.byType(VendorCustomerOrderPage)).l10n;
+    for (final entry in {
+      l.addressArea: 'Synthetic street',
+      l.onboardingCity: 'Synthetic',
+      l.onboardingState: 'Synthetic',
+      l.onboardingPincode: '560001',
+      l.onboardingLatitude: '12.97',
+      l.onboardingLongitude: '77.59'
+    }.entries) {
+      final field = find.widgetWithText(TextFormField, entry.key);
+      await reveal(tester, field);
+      await tester.enterText(field, entry.value);
+    }
+    await reveal(tester, find.text(l.vendorOrderCheckAddress));
+    await tester.tap(find.text(l.vendorOrderCheckAddress));
+    await tester.pumpAndSettle();
+    final chooser = find.widgetWithText(
+        DropdownButtonFormField<String>, l.vendorOrderAddProduct);
+    await reveal(tester, chooser);
+    await tester.tap(chooser);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Synthetic Cow Milk').last);
+    await tester.pumpAndSettle();
+    await reveal(tester, find.text(l.checkoutQuote));
+    await tester.tap(find.text(l.checkoutQuote));
+    await tester.pumpAndSettle();
+    expect(model.quote, isNotNull);
+    await reveal(tester, find.text(l.vendorOrderConfirm));
+    await tester.tap(find.text(l.vendorOrderConfirm));
+    await tester.pumpAndSettle();
+    expect(fixture.commits, 1);
+    expect(model.result, isNotNull);
+    expect(tester.takeException(), isNull);
+    await reveal(tester, find.text(l.vendorOrderView));
+    await tester.tap(find.text(l.vendorOrderView));
+    await tester.pumpAndSettle();
+    expect(find.text('Synthetic order detail'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+}

@@ -1,0 +1,17 @@
+[
+ ["tap","Availability & holidays"],
+ ["scene","Availability and holidays","Manage availability and holiday dates. Existing delivery commitments and server validation still apply."],
+ ["back"],
+ ["tap","Service area"],
+ ["scene","Service area","Choose the delivery service radius and settings. Customer discovery uses the saved business and customer coordinates."],
+ ["back"],
+ ["tap","Reports"],
+ ["scene","Reports","Business reporting offers permitted date filters and exports. Empty demo reports do not imply a completed sale."],
+ ["back"],
+ ["tap","Plans"],
+ ["scene","Plans and entitlements","This Vendor has an Admin-assigned BUSINESS plan. Manual assignment works without Cashfree keys; automatic paid checkout is not implemented."],
+ ["back"],
+ ["tap","Vendor settings"],
+ ["scene","Vendor settings","Profile, business, delivery, subscription preferences and account actions are available here. Protected KYC data is not recorded."],
+ ["inspect"]
+]

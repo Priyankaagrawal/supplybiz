@@ -1,0 +1,5 @@
+[
+ ["tap","Orders"],
+ ["scene","Customer orders","The new order is persisted in the Customer's order history. Status will change only when the Vendor takes the permitted action."],
+ ["inspect"]
+]

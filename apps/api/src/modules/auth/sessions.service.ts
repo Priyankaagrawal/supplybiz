@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, Injectable } from "@nestjs/common";
+import { BadRequestException, ForbiddenException, Injectable, ServiceUnavailableException } from "@nestjs/common";
 import { Prisma, user_role_type } from "@prisma/client";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { PrismaService } from "../../prisma/prisma.service";
@@ -22,8 +22,10 @@ export class SessionsService {
       // Serialize creation for the same verified mobile across API instances.
       await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${mobile}, 0))::text`;
       let user = await tx.users.findUnique({ where: { mobile }, include: userInclude });
+      const existing = user !== null;
       if (!user) {
         if (!consent) throw new BadRequestException({ code: "VALIDATION_FAILED", detail: "Terms and privacy consent are required." });
+        await this.publishedConsent(tx, consent);
         user = await tx.users.create({ data: { mobile, consents: { create: [
           { doc_type: "TERMS", doc_version: consent.termsVersion, ip },
           { doc_type: "PRIVACY", doc_version: consent.privacyVersion, ip },
@@ -33,12 +35,42 @@ export class SessionsService {
       // Roles or account status may change while login waits for the user lock.
       user = await tx.users.findUniqueOrThrow({ where: { id: user.id }, include: userInclude });
       this.assertActive(user);
+      if (existing) {
+        const published = await this.publishedConsent(tx, consent);
+        for (const [type, version] of published) {
+          const accepted = await tx.consents.findFirst({ where: { user_id: user.id, doc_type: type, doc_version: version } });
+          if (!accepted) {
+            if (!consent) throw new BadRequestException({ code: 'CONSENT_REQUIRED' });
+            await tx.consents.create({ data: { user_id: user.id, doc_type: type, doc_version: version, ip } });
+          }
+        }
+      }
       const registered = await tx.devices.create({ data: {
         user_id: user.id, platform: device.platform, app_version: device.appVersion,
         os_version: device.osVersion, last_seen_at: new Date(),
       } });
       return this.issue(tx, user, randomUUID(), registered.id);
     });
+  }
+
+  private async publishedConsent(tx: Prisma.TransactionClient, input?: ConsentInput) {
+    const result: ['TERMS' | 'PRIVACY', string][] = [];
+    for (const type of ['TERMS', 'PRIVACY'] as const) {
+      const pointer = await tx.app_config.findUnique({ where: { key: `cms:current:${type}` } });
+      const version = (pointer?.value as { version?: string } | undefined)?.version;
+      if (!version || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,49}$/.test(version)) {
+        throw new ServiceUnavailableException({ code: 'CONSENT_UNAVAILABLE' });
+      }
+      const document = await tx.app_config.findUnique({ where: { key: `cms:legal:${type}:${version}` } });
+      if (!document || (document.value as { version?: string }).version !== version) {
+        throw new ServiceUnavailableException({ code: 'CONSENT_UNAVAILABLE' });
+      }
+      if (input && (type === 'TERMS' ? input.termsVersion : input.privacyVersion) !== version) {
+        throw new BadRequestException({ code: 'CONSENT_OUTDATED' });
+      }
+      result.push([type, version]);
+    }
+    return result;
   }
 
   async refresh(token: string) {

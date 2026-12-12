@@ -142,7 +142,8 @@ native('T-070 TC-110/112/115/116 native financial integrity (requires applied op
       Prisma.sql`UPDATE ledger_balances SET due_paise = 0 WHERE vendor_customer_id = ${customerId}::uuid`]) {
       await expect(db.$executeRaw(statement)).rejects.toMatchObject({ meta: { code: '42501' } });
     }
-    await expect(admin.$executeRaw`UPDATE ledger_entries SET note = 'forbidden' WHERE id = ${entry.id}::uuid`).rejects.toMatchObject({ meta: { code: '42501' } });
+    // Privileged operator reaches the immutable trigger; runtime above is denied by grants.
+    await expect(admin.$executeRaw`UPDATE ledger_entries SET note = 'forbidden' WHERE id = ${entry.id}::uuid`).rejects.toMatchObject({ meta: { code: 'P0001' } });
     expect((await ledger.balance(owner,customerId)).duePaise).toBe('50000');
   });
   it('TC-115 rejects unsafe column-level grants as well as table-level permissions', async () => {

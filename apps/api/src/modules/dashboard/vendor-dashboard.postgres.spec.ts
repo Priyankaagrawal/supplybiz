@@ -104,7 +104,7 @@ native('T-030 native vendor dashboard',()=>{
     expect((await metrics()).milkStockLitres).toBe(`${microlitres/1000000n}.${String(microlitres%1000000n).padStart(6,'0')}`);
   });
   it('actual POS writer changes sale/stock/due once; payment and permanent replay are not extra earnings; expired history remains readable',async()=>{
-    await db.$transaction(tx=>assignPlanFixture(tx,vendorId,'BASIC'));
+    await db.$transaction(tx=>assignPlanFixture(tx,vendorId,'BUSINESS'));
     const p=await product('L','1',10),key=randomUUID();
     const input={vendorCustomerId:customerId,items:[{productId:p.id,qty:2,ratePaise:'10000'}],paidPaise:'0',paymentMethod:'CASH'};
     const post=()=>request(app.getHttpServer()).post('/api/v1/vendor/sales').set('Authorization',`Bearer ${owner.token}`).set('Idempotency-Key',key).send(input);

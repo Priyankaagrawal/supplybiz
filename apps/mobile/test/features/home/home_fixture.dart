@@ -65,6 +65,7 @@ class HomeFixture implements HttpClientAdapter {
       invalidCursor = false;
   String day = '2026-11-12', status = 'ACCEPTED';
   List<Map<String, dynamic>> addresses = [addressJson()];
+  final linkRequests = <Map<String, Object?>>[];
   Completer<void>? gate;
   ResponseBody reply(Object body, [int code = 200]) =>
       ResponseBody.fromString(jsonEncode(body), code, headers: {
@@ -82,6 +83,8 @@ class HomeFixture implements HttpClientAdapter {
     }
     if (deny) return reply({'code': 'CUSTOMER_ROLE_REQUIRED'}, 403);
     switch (options.uri.path) {
+      case '/api/v1/customer/link-requests':
+        return reply({'items': linkRequests, 'total': linkRequests.length});
       case '/api/v1/customer/home':
         if (invalidCursor && options.queryParameters['cursor'] != null) {
           return reply({'code': 'INVALID_CURSOR'}, 400);

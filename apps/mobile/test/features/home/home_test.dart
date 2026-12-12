@@ -92,6 +92,63 @@ Widget homeApp(HomeController model, HomeFixture fixture,
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets(
+      'TC-064 resumes an initially empty Home and reveals a newly added matching Vendor',
+      (tester) async {
+    final fixture = HomeFixture(), model = homeModel(fixture, MemoryDrafts());
+    await tester.runAsync(model.load);
+    await tester.pumpWidget(homeApp(model, fixture));
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+        tester.element(find.byType(CustomerHomePage)));
+    final links = container.read(customerLinksProvider);
+    await tester.runAsync(links.load);
+    await tester.pumpAndSettle();
+    expect(links.requests, isEmpty);
+    expect(find.text('Link account'), findsNothing);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    fixture.linkRequests.add({
+      'id': '77777777-7777-4777-8777-777777777777',
+      'vendorId': '88888888-8888-4888-8888-888888888888',
+      'businessName': 'Synthetic newly added vendor'
+    });
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.pumpAndSettle();
+
+    expect(links.requests.single.businessName, 'Synthetic newly added vendor');
+    expect(find.text('Synthetic newly added vendor'), findsOneWidget);
+    expect(find.text('Link account'), findsOneWidget);
+    expect(fixture.calls.where((request) => request.method != 'GET'), isEmpty);
+    await tester.pumpWidget(const SizedBox());
+  });
+  testWidgets(
+      'TC-064 Home resume does not read Customer data after a role change or logout',
+      (tester) async {
+    final fixture = HomeFixture(), model = homeModel(fixture, MemoryDrafts());
+    await tester.runAsync(model.load);
+    await tester.pumpWidget(homeApp(model, fixture));
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+        tester.element(find.byType(CustomerHomePage)));
+    final session =
+        container.read(sessionProvider.notifier) as NotificationSession;
+    await session.selectRole('VENDOR');
+    await tester.pumpAndSettle();
+    final reads = fixture.calls.length;
+    for (final signedOut in [false, true]) {
+      if (signedOut) session.signOut();
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.pumpAndSettle();
+      expect(fixture.calls.length, reads);
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
   test(
       'search authorization denial clears memory even if encrypted cache cleanup fails',
       () async {

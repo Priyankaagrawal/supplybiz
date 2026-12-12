@@ -1,3 +1,4 @@
+import { StockAlertsService } from './modules/notifications/stock-alerts.service';
 import { ExpiredRetentionService } from './modules/privacy/expired-retention.service';
 import { AdminPrivacyController } from './modules/privacy/admin-privacy.controller';
 import { AdminPrivacyService } from './modules/privacy/admin-privacy.service';
@@ -151,6 +152,7 @@ import { PostgresThrottlerStorage } from "./common/abuse/postgres-throttler.stor
     VendorsService,
     CatalogService,
     NotificationsService,
+    StockAlertsService,
     FcmService,
     KycService,
     AdminAuthService,

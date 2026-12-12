@@ -1,0 +1,99 @@
+{
+  "vendorKycStatus": "VERIFIED",
+  "planStatus": "ACTIVE",
+  "planTier": "BUSINESS",
+  "dummyDataOnly": true,
+  "fixturePreparation": "Actual API calls; not filmed registration/business/document UI",
+  "actualUiMutations": [
+    "Manual KYC approval",
+    "BUSINESS plan assignment",
+    "FAQ publication",
+    "Product creation",
+    "Customer link acceptance",
+    "Customer cash-on-delivery order submission",
+    "Customer profile save",
+    "Vendor order acceptance",
+    "Vendor order packing",
+    "Offline customer creation"
+  ],
+  "customerAssociationUi": "CAPTURED",
+  "recordingMode": "Actual Android application and built Next.js interface / isolated real API and PostgreSQL",
+  "testedSourceFilesCompared": 892,
+  "sourceChangesSinceTesting": [],
+  "media": {
+    "decodeExit": 0,
+    "bytes": 5215879,
+    "path": "walkthroughs/Admin_Workflow.mp4",
+    "durationSeconds": 191.6,
+    "resolution": "1920x1080",
+    "sha256": "4443d396b19deb6d3f2e374c08addf86f4c7604ee021a9ea7c49c40ce706112a"
+  },
+  "publishedDemoFaq": true,
+  "missingVideos": [],
+  "fullRequestedCoverage": "NOT_COMPLETE",
+  "nativeRuntime": "Supervised Android emulator with host graphics and Vulkan disabled; short real screenrecord segments. Earlier disconnect cause is unproven.",
+  "offlineCustomerCreationPersisted": true,
+  "customerAssociationPersisted": true,
+  "orders": [
+    {
+      "orderNo": "ORD00000001",
+      "status": "PREPARING",
+      "totalPaise": "12000"
+    }
+  ],
+  "nativeMedia": {
+    "Vendor": {
+      "decodeExit": 0,
+      "bytes": 5479645,
+      "path": "walkthroughs/Vendor_Workflow.mp4",
+      "durationSeconds": 432.2,
+      "resolution": "1920x1080",
+      "sha256": "a351f9ddb28360cdd2f8eb625e0610f57c53031606a091356e9cfacd548b99b7"
+    },
+    "Customer": {
+      "decodeExit": 0,
+      "bytes": 4649212,
+      "path": "walkthroughs/Customer_Workflow.mp4",
+      "durationSeconds": 403.2,
+      "resolution": "1920x1080",
+      "sha256": "01b378d9b2dc446ad9ea5562933b021ea6e97eec6254a3c1c08add6df104d4f3"
+    }
+  },
+  "completeMedia": {
+    "decodeExit": 0,
+    "bytes": 33923003,
+    "path": "walkthroughs/Complete_Software_Walkthrough.mp4",
+    "durationSeconds": 1037.2,
+    "resolution": "1920x1080",
+    "status": "CREATED_COMPILATION_WITH_COVERAGE_GAPS",
+    "sha256": "fde9f976bd5e7275042eeaebb5b825c7f44a88a005532ad1b509fb9fc47291c6"
+  },
+  "portraitMedia": {
+    "Vendor": {
+      "decodeExit": 0,
+      "bytes": 6812984,
+      "path": "walkthroughs/Vendor_Mobile_Walkthrough.mp4",
+      "durationSeconds": 432.2,
+      "resolution": "720x1600",
+      "sha256": "87a0dc6e527545d73bcb5868658b142d4d960f777a62036ed5a0029b0ccf4d71",
+      "status": "CREATED",
+      "format": "720x1600 portrait / 25fps / phone-readable English captions / actual Android footage"
+    },
+    "Customer": {
+      "decodeExit": 0,
+      "bytes": 5548502,
+      "path": "walkthroughs/Customer_Mobile_Walkthrough.mp4",
+      "durationSeconds": 403.2,
+      "resolution": "720x1600",
+      "sha256": "90ca4dabcdffd7000698570d3e4abbfd1ff5ffbb2f52601b00090085abf02239",
+      "status": "CREATED",
+      "format": "720x1600 portrait / 25fps / phone-readable English captions / actual Android footage"
+    }
+  },
+  "qualityReview": {
+    "representativeFrames": "Reviewed real encoded portrait/landscape frames, actual sign-in/empty OTP, order states and captions",
+    "coverage": "Not exhaustive frame-by-frame or full feature acceptance",
+    "sourceFilesUnchanged": true
+  },
+  "finalizedAt": "2026-12-10T19:00:12.617001+05:30"
+}

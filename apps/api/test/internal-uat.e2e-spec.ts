@@ -95,6 +95,7 @@ describe('T-178 internal synthetic order-to-settlement rehearsal', () => {
       const claim = (await post(`customer/khata/vendors/${vendorId}/claims`, claimBody, buyer, claimKey).expect(201)).body;
       expect((await post(`customer/khata/vendors/${vendorId}/claims`, claimBody, buyer, claimKey).expect(201)).body).toEqual(claim);
       expect((await get(customerEntries, buyer).expect(200)).body.duePaise).toBe('25190');
+      expect((await get(`vendor/customers/${customerId}/activity`).expect(200)).body.paymentsTotal).toBe(0);
       await post(`vendor/payment-claims/${claim.id}/confirm`, { version: 1 }, buyer).expect(403);
       const confirmKey = randomUUID();
       for (let i = 0; i < 2; i++) await post(`vendor/payment-claims/${claim.id}/confirm`, { version: 1 }, owner, confirmKey).expect(201);
@@ -103,6 +104,8 @@ describe('T-178 internal synthetic order-to-settlement rehearsal', () => {
       }
       expect((await get('vendor/reports/summary').expect(200)).body).toMatchObject({ totalSalesPaise: '25190',
         productSalesPaise: '24690', deliveryChargesPaise: '500', totalEarningsPaise: '25190', pendingPaymentsPaise: '0' });
+      expect((await get(`vendor/customers/${customerId}/activity`).expect(200)).body).toMatchObject({purchaseTotalPaise:'25190',duePaise:'0',paymentsTotal:1,
+        payments:[{source:'CLAIM',amountPaise:'25190'}]});
       expect((await db.products.findUniqueOrThrow({ where: { id: productId } })).stock_qty).toBe(10);
       expect(await db.stock_movements.count({ where: { ref_id: orderId, reason: 'ORDER' } })).toBe(1);
       expect(await db.ledger_entries.count({ where: { vendor_id: vendorId, type: 'DEBIT' } })).toBe(1);

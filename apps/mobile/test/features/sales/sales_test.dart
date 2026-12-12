@@ -60,6 +60,23 @@ Future<void> settleSales(WidgetTester tester, SalesController m) async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   test(
+      'ADR-039 untracked POS allows quantity beyond historical stock and never fabricates a decrement',
+      () async {
+    final f = SalesFixture();
+    f.products[0]['stockTracked'] = false;
+    f.products[0]['stockQty'] = 0;
+    final model = salesModel(f, MemoryDrafts());
+    addTearDown(() => closeSales(model));
+    await model.load();
+    expect(
+        await model.enqueue('untracked', saleItems(),
+            paidPaise: '6010', method: 'CASH'),
+        isTrue);
+    expect(model.products.single.stockQty, 0);
+    expect(model.products.single.stockTracked, isFalse);
+    expect(f.commits, 1);
+  });
+  test(
       'TC-058 exact currency rejects decimals/overflow/negative and never rounds',
       () {
     expect(saleRupees('90071992547409.93').toString(), '9007199254740993');

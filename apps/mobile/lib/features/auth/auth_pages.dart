@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import '../../core/l10n/l10n.dart';
@@ -33,6 +34,13 @@ class _AuthPageState extends ConsumerState<AuthPage> {
     super.initState();
     if (!ref.read(authEnabledProvider)) return;
     _mobile.text = ref.read(sessionProvider).mobile;
+    if (widget.title == RouteTitle.login) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && ref.read(sessionProvider).ready) {
+          unawaited(ref.read(sessionProvider.notifier).loadConsent());
+        }
+      });
+    }
     if (widget.title == RouteTitle.otp &&
         ref.read(sessionProvider).channel == 'SMS') {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -104,11 +112,21 @@ class _AuthPageState extends ConsumerState<AuthPage> {
     }
     final state = ref.watch(sessionProvider);
     final controller = ref.read(sessionProvider.notifier);
+    ref.listen(sessionProvider, (previous, next) {
+      if (widget.title == RouteTitle.login &&
+          next.ready &&
+          previous?.ready != true &&
+          !next.busy) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) unawaited(controller.loadConsent());
+        });
+      }
+    });
     final l10n = context.l10n;
     final otp = widget.title == RouteTitle.otp;
     final role = widget.title == RouteTitle.role ||
         widget.title == RouteTitle.switchRole;
-    final config = ref.read(authConfigProvider);
+    final config = controller.config;
     final remaining =
         state.retryAt?.difference(DateTime.now()).inMilliseconds ?? 0;
     final wait = remaining <= 0 ? 0 : (remaining + 999) ~/ 1000;
@@ -118,6 +136,10 @@ class _AuthPageState extends ConsumerState<AuthPage> {
       'OTP_EXPIRED' => l10n.authExpiredOtp,
       'OTP_ATTEMPTS_EXCEEDED' => l10n.authExhaustedOtp,
       'OTP_PROVIDER_UNAVAILABLE' => l10n.authDeliveryUnavailable,
+      'CONSENT_OUTDATED' || 'CONSENT_REQUIRED' => l10n.authConsentUpdated,
+      'CONSENT_UNAVAILABLE' ||
+      'LEGAL_NOT_PUBLISHED' =>
+        l10n.authLegalUnavailable,
       _ => failure?.toMessage(l10n),
     };
     if (widget.title == RouteTitle.loading && !state.ready) {
@@ -310,9 +332,17 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                             onChanged: (_) => setState(() {})),
                         if (!config.consentAvailable)
                           Text(l10n.authLegalUnavailable),
+                        if ((!config.consentAvailable ||
+                                !controller.hasPublishedConsent) &&
+                            !state.busy)
+                          SbButton(
+                              label: l10n.authRetry,
+                              onPressed: controller.loadConsent),
                         CheckboxListTile(
                             value: _consent,
-                            onChanged: config.consentAvailable && !state.busy
+                            onChanged: config.consentAvailable &&
+                                    controller.hasPublishedConsent &&
+                                    !state.busy
                                 ? (value) =>
                                     setState(() => _consent = value ?? false)
                                 : null,
@@ -346,13 +376,13 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                             children: [
                               SbButton(
                                   label: l10n.authTerms,
-                                  onPressed: () =>
-                                      _legal(l10n.authTerms, config.terms),
+                                  onPressed: () => context
+                                      .push<void>('/common/legal?type=TERMS'),
                                   variant: SbButtonVariant.tertiary),
                               SbButton(
                                   label: l10n.authPrivacy,
-                                  onPressed: () =>
-                                      _legal(l10n.authPrivacy, config.privacy),
+                                  onPressed: () => context
+                                      .push<void>('/common/legal?type=PRIVACY'),
                                   variant: SbButtonVariant.tertiary),
                               SbButton(
                                   label: l10n.helpPublishedLegal,
@@ -386,25 +416,4 @@ class _AuthPageState extends ConsumerState<AuthPage> {
       config.consentAvailable &&
       RegExp(r'^[6-9]\d{9}$')
           .hasMatch(_mobile.text.replaceAll(RegExp(r'\s'), ''));
-  void _legal(String title, String content) {
-    showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        builder: (context) => SafeArea(
-            child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Semantics(
-                          header: true,
-                          child: Text(title,
-                              style: Theme.of(context).textTheme.titleLarge)),
-                      const SizedBox(height: 16),
-                      Text(content.isEmpty
-                          ? context.l10n.authLegalUnavailable
-                          : content),
-                    ]))));
-  }
 }

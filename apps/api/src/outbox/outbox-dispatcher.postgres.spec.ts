@@ -39,11 +39,11 @@ databaseTests("T-181 durable worker native PostgreSQL smoke (TC-501)", () => {
     const handler = async () => { calls++; };
     first.register("SUCCESS", handler); second.register("SUCCESS", handler);
     const event = await enqueue("SUCCESS");
-    await Promise.all([first.dispatchPendingBatch(), second.dispatchPendingBatch()]);
+    await Promise.all([first.dispatchPendingBatch(1, event.id), second.dispatchPendingBatch(1, event.id)]);
     expect(calls).toBe(1);
     expect(await prisma.outbox_events.findUniqueOrThrow({ where: { id: event.id } }))
       .toMatchObject({ status: "DISPATCHED", attempt_count: 1, lease_token: null });
-    expect(await first.dispatchPendingBatch()).toBe(0);
+    expect(await first.dispatchPendingBatch(1, event.id)).toBe(0);
   });
   it("rolls back financial-style DB effects on failure, backs off, bounds retries and alerts without raw errors", async () => {
     first.register("FAIL", async (_event, tx) => {
@@ -54,19 +54,19 @@ databaseTests("T-181 durable worker native PostgreSQL smoke (TC-501)", () => {
     const event = await enqueue("FAIL");
     for (let attempt = 1; attempt <= 5; attempt++) {
       await due(event.id);
-      expect(await first.dispatchPendingBatch()).toBe(0);
+      expect(await first.dispatchPendingBatch(1, event.id)).toBe(0);
       const row = await prisma.outbox_events.findUniqueOrThrow({ where: { id: event.id } });
       expect(row).toMatchObject({ status: attempt === 5 ? "FAILED" : "PENDING",
         attempt_count: attempt, last_error: "WORKER_HANDLER_FAILED", lease_token: null });
       expect(row.available_at.getTime()).toBeGreaterThan(Date.now());
-      expect(await first.dispatchPendingBatch()).toBe(0);
+      expect(await first.dispatchPendingBatch(1, event.id)).toBe(0);
     }
     expect(await prisma.outbox_events.count({ where: { id: { in: effectIds } } })).toBe(0);
     expect(logger.error).toHaveBeenCalledWith("WORKER_DELIVERY_EXHAUSTED", undefined, "OutboxDispatcher");
   });
   it("does not acknowledge unknown consumers", async () => {
     const event = await enqueue("UNKNOWN");
-    await first.dispatchPendingBatch();
+    await first.dispatchPendingBatch(1, event.id);
     expect(await prisma.outbox_events.findUniqueOrThrow({ where: { id: event.id } }))
       .toMatchObject({ status: "PENDING", last_error: "WORKER_HANDLER_MISSING" });
     await prisma.outbox_events.update({ where: { id: event.id }, data: { status: "FAILED" } });
@@ -85,9 +85,9 @@ databaseTests("T-181 durable worker native PostgreSQL smoke (TC-501)", () => {
       effectIds.push(effect.id);
     });
     const event = await enqueue("LOCKED");
-    const running = first.dispatchPendingBatch(1);
+    const running = first.dispatchPendingBatch(1, event.id);
     await ready;
-    try { expect(await second.dispatchPendingBatch()).toBe(0); }
+    try { expect(await second.dispatchPendingBatch(1, event.id)).toBe(0); }
     finally { release(); await running; }
     expect(await prisma.outbox_events.count({ where: { id: { in: effectIds } } })).toBe(1);
     expect((await prisma.outbox_events.findUniqueOrThrow({ where: { id: event.id } })).status).toBe("DISPATCHED");
@@ -96,7 +96,7 @@ databaseTests("T-181 durable worker native PostgreSQL smoke (TC-501)", () => {
     const event = await enqueue("SUCCESS");
     await prisma.$executeRaw`UPDATE outbox_events SET lease_token = ${randomUUID()}::uuid,
       lease_until = clock_timestamp() - interval '1 second', attempt_count = 5 WHERE id = ${event.id}::uuid`;
-    expect(await second.dispatchPendingBatch()).toBe(0);
+    expect(await second.dispatchPendingBatch(1, event.id)).toBe(0);
     expect(await prisma.outbox_events.findUniqueOrThrow({ where: { id: event.id } }))
       .toMatchObject({ status: "FAILED", last_error: "WORKER_LEASE_EXHAUSTED", lease_token: null });
     expect(logger.error).toHaveBeenCalledWith("WORKER_DELIVERY_EXHAUSTED", undefined, "OutboxDispatcher");
@@ -108,10 +108,11 @@ databaseTests("T-181 durable worker native PostgreSQL smoke (TC-501)", () => {
     await prisma.$executeRaw`UPDATE outbox_events SET lease_token = ${randomUUID()}::uuid,
       lease_until = clock_timestamp() + interval '1 hour' WHERE id = ${active.id}::uuid`;
     await replica.$disconnect(); await replica.$connect();
-    expect(await second.dispatchPendingBatch()).toBe(1);
+    expect(await second.dispatchPendingBatch(1, expired.id)).toBe(1);
     expect(await prisma.outbox_events.findUniqueOrThrow({ where: { id: expired.id } }))
       .toMatchObject({ status: "DISPATCHED", attempt_count: 2 });
     for (const id of [active.id, future.id]) {
+      expect(await second.dispatchPendingBatch(1, id)).toBe(0);
       expect((await prisma.outbox_events.findUniqueOrThrow({ where: { id } })).status).toBe("PENDING");
       await prisma.outbox_events.update({ where: { id }, data: { status: "FAILED" } });
     }
@@ -124,17 +125,20 @@ databaseTests("T-181 durable worker native PostgreSQL smoke (TC-501)", () => {
     const id = results[0]!;
     ids.push(id);
     expect(new Set(results).size).toBe(1);
-    await second.dispatchPendingBatch();
+    await second.dispatchPendingBatch(1, id);
     expect(await prisma.job_runs.findUniqueOrThrow({ where: { event_id: id } }))
       .toMatchObject({ counts: { created: 3 }, finished_at: expect.any(Date) });
     expect(await first.schedule("DAILY_TEST", "2026-11-04", scope, new Date(), {})).toBe(id);
-    expect(await first.dispatchPendingBatch()).toBe(0);
+    expect(await first.dispatchPendingBatch(1, id)).toBe(0);
   });
   it("start immediately polls overdue persisted jobs and catches DB failures", async () => {
     const event = await enqueue("SUCCESS");
+    const dispatch = second.dispatchPendingBatch.bind(second);
+    const scopedPoll = jest.spyOn(second, "dispatchPendingBatch").mockImplementation(limit => dispatch(limit, event.id));
     second.start();
     await second.onModuleDestroy();
     expect((await prisma.outbox_events.findUniqueOrThrow({ where: { id: event.id } })).status).toBe("DISPATCHED");
+    scopedPoll.mockRestore();
     const broken = new OutboxDispatcherService({ $queryRaw: () => Promise.reject(new Error("secret")) } as unknown as PrismaService, logger);
     broken.start(); await broken.onModuleDestroy();
     expect(logger.error).toHaveBeenCalledWith("WORKER_POLL_FAILED", undefined, "OutboxDispatcher");

@@ -162,15 +162,15 @@ native('T-073 native bounded generation and worker recovery',()=>{
     expect(await db.stock_movements.count({where:{ref_id:order.id,reason:'ORDER'}})).toBe(1);
     expect(await db.payments.count({where:{order_id:order.id}})).toBe(0);
   });
-  it('TC-083 zero-priced subscriptions deliver stock once without an invalid zero ledger entry',async()=>{
+  it('TC-083 zero-priced STANDARD deliveries preserve untracked stock and avoid a zero ledger entry',async()=>{
     const id=await sub();await db.products.update({where:{id:productId},data:{subscription_price_paise:0}});await work(id);
     const order=(await orders(id))[0]!;expect(order.total_paise).toBe(0n);expect(order.payment_status).toBe('PAID');
     await post(`vendor/orders/${order.id}/transitions`,{to:'ACCEPTED',version:1}).expect(201);
     await post(`vendor/orders/${order.id}/transitions`,{to:'OUT_FOR_DELIVERY',version:2}).expect(201);
     const key=randomUUID(),body={to:'DELIVERED',version:3,payment:{collected:false}};
     await post(`vendor/orders/${order.id}/transitions`,body,owner,key).expect(201);await post(`vendor/orders/${order.id}/transitions`,body,owner,key).expect(201);
-    expect(await db.ledger_entries.count({where:{vendor_id:vendorId}})).toBe(0);expect(await db.stock_movements.count({where:{ref_id:order.id}})).toBe(1);
-    expect((await db.products.findUniqueOrThrow({where:{id:productId}})).stock_qty).toBe(99);
+    expect(await db.ledger_entries.count({where:{vendor_id:vendorId}})).toBe(0);expect(await db.stock_movements.count({where:{ref_id:order.id}})).toBe(0);
+    expect((await db.products.findUniqueOrThrow({where:{id:productId}})).stock_qty).toBe(100);
   });
   it('TC-081 late enrolment remains eligible and live shared caps serialize with checkout',async()=>{
     await drain(date);const id=await sub();expect((await db.subscription_generation_runs.findUniqueOrThrow({where:{delivery_date:dateOnly(date)}})).finished_at).toBeNull();

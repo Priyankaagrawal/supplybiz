@@ -5,6 +5,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { IdempotencyService } from '../idempotency/idempotency.service';
 import { ProductInput, ProductPatch, ProductQuery, StockAdjustment } from './catalog.dto';
 import { PlanEntitlementsService } from '../plans/plan-entitlements.service';
+import { stockTrackingEnabled } from '../plans/plan-policy';
 
 export const LOW_STOCK_THRESHOLD = 10;
 type Tx = Prisma.TransactionClient;
@@ -29,12 +30,15 @@ export class CatalogService {
         tx.products.findMany({ where, orderBy: [{ created_at: 'desc' }, { id: 'asc' }], take: query.limit ?? 50, skip: query.offset ?? 0 }),
         tx.products.count({ where }),
       ]);
-      return { items: rows.map(row => this.present(row)), total };
+      const entitlement = await this.plans.resolve(tx, vendor.id);
+      return { items: rows.map(row => this.present(row, stockTrackingEnabled(entitlement.assignment?.plan.code))), total };
     }, { isolationLevel: 'RepeatableRead' });
   }
   async get(userId: string, id: string) {
-    const vendor = await this.authorize(this.db, userId);
-    return this.present(await this.owned(this.db, vendor.id, id));
+    return this.db.$transaction(async tx => {
+      const vendor = await this.authorize(tx, userId);
+      return this.withInventory(tx, await this.owned(tx, vendor.id, id));
+    });
   }
   create(userId: string, key: string, input: ProductInput) {
     return this.mutate(userId, key, 'POST', 'create', input, async (tx, vendor) => {
@@ -45,7 +49,7 @@ export class CatalogService {
         unit_value: input.unitValue, selling_price_paise: input.sellingPricePaise, stock_qty: input.stockQty ?? 0 } });
       if (row.stock_qty) await tx.stock_movements.create({ data: { product_id: row.id, delta: row.stock_qty,
         reason: 'OPENING', note: 'Initial stock', created_by: userId } });
-      return this.present(row);
+      return this.withInventory(tx, row);
     });
   }
   patch(userId: string, key: string, id: string, input: ProductPatch) {
@@ -63,7 +67,7 @@ export class CatalogService {
       if (delta && !input.stockReason?.trim()) throw new BadRequestException({ code: 'STOCK_REASON_REQUIRED' });
       if (delta) await this.changeStock(tx, { vendorId: vendor.id, productId: id, actorId: userId,
         delta, reason: 'ADJUST', note: input.stockReason! });
-      return this.present(await tx.products.update({ where: { id }, data: { ...this.fields(input), version: { increment: 1 } } }));
+      return this.withInventory(tx, await tx.products.update({ where: { id }, data: { ...this.fields(input), version: { increment: 1 } } }));
     });
   }
   remove(userId: string, key: string, id: string) {
@@ -78,7 +82,7 @@ export class CatalogService {
   }
   adjust(userId: string, key: string, id: string, input: StockAdjustment) {
     return this.mutate(userId, key, 'POST', `${id}/stock-adjustments`, input, async (tx, vendor) =>
-      this.present(await this.changeStock(tx, { vendorId: vendor.id, productId: id, actorId: userId,
+      this.withInventory(tx, await this.changeStock(tx, { vendorId: vendor.id, productId: id, actorId: userId,
         delta: input.delta, reason: 'ADJUST', note: input.reason })));
   }
   /** T-049/T-079/T-071 call inside their authorized financial transaction, never after commit. */
@@ -153,10 +157,14 @@ export class CatalogService {
       subscription_price_paise: input.subscriptionPricePaise, moq: input.moq, description: input.description,
       image_media_id: input.imageMediaId, is_active: input.isActive };
   }
-  private present(row: products) {
+  private async withInventory(tx: Tx, row: products) {
+    const entitlement = await this.plans.resolve(tx, row.vendor_id);
+    return this.present(row, stockTrackingEnabled(entitlement.assignment?.plan.code));
+  }
+  private present(row: products, stockTracked = true) {
     return { id: row.id, name: row.name, productType: row.product_type, milkType: row.milk_type,
       unitValue: row.unit_value.toNumber(), unitType: row.unit_type, sellingPricePaise: row.selling_price_paise,
-      subscriptionPricePaise: row.subscription_price_paise, stockQty: row.stock_qty, moq: row.moq,
+      subscriptionPricePaise: row.subscription_price_paise, stockQty: row.stock_qty, stockTracked, moq: row.moq,
       description: row.description, imageMediaId: row.image_media_id, isActive: row.is_active, version: row.version };
   }
   private mutate(userId: string, key: string, method: string, path: string, input: object,
@@ -173,6 +181,8 @@ export class CatalogService {
         return cached.response_body;
       }
       if (cached) await tx.idempotency_keys.delete({ where: { idempotency_key: requestKey } });
+      // Lock Vendor before Product, matching assignment/checkout/delivery writers.
+      await this.plans.resolve(tx, vendor.id);
       const response = await write(tx, vendor);
       await tx.idempotency_keys.create({ data: { idempotency_key: requestKey, user_id: userId, method, path,
         request_hash: requestHash, response_status: method === 'POST' ? 201 : 200, response_body: response,

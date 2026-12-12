@@ -155,6 +155,22 @@ native('T-028 TC-060–TC-064 customer foundation over native PostgreSQL/HTTP', 
     await get().expect(403); await create(body, key).expect(403);
     await links(a.token).expect(403);
   });
+  it('TC-064 offers a link when a Vendor adds an already registered Customer, without linking before acceptance', async () => {
+    const number = (await db.users.findUniqueOrThrow({ where: { id: c.id } })).mobile;
+    const id = (await create(input(number)).expect(201)).body.id;
+    expect((await links(c.token).expect(200)).body.items).toEqual(expect.arrayContaining([
+      { id, vendorId: a.vendorId, businessName: null },
+    ]));
+    expect((await get(`/${id}`).expect(200)).body).toMatchObject({ userId: null, linkStatus: 'UNLINKED' });
+    await expect(db.$transaction(tx => service.requireLinked(tx, c.id, id))).rejects.toMatchObject({ response: { code: 'CUSTOMER_NOT_FOUND' } });
+    const unrelated = await account('CUSTOMER');
+    expect((await links(unrelated.token).expect(200)).body.items).toEqual([]);
+    await decide(id, 'accept', unrelated.token).expect(404);
+    await decide(id, 'accept', c.token).expect(201);
+    expect((await get(`/${id}`).expect(200)).body).toMatchObject({ userId: c.id, linkStatus: 'LINKED' });
+    expect((await db.$transaction(tx => service.requireLinked(tx, c.id, id))).id).toBe(id);
+    expect(await db.customer_link_decisions.count({ where: { vendor_customer_id: id, user_id: c.id } })).toBe(1);
+  });
   it('TC-064 derives prompts after registration; matching mobile never grants access until explicit consent', async () => {
     const number = phone(), id = (await create(input(number)).expect(201)).body.id;
     const person = await account('CUSTOMER', number);

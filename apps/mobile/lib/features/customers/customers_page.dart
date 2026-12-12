@@ -8,6 +8,7 @@ import '../../core/network/app_failure.dart';
 import '../../core/router/routes.dart';
 import '../../core/storage/customer_device.dart';
 import 'customers_controller.dart';
+import 'customer_activity.dart';
 import 'package:go_router/go_router.dart';
 
 String customerFailure(AppLocalizations l, AppFailure f) => switch (f.code) {
@@ -304,22 +305,24 @@ class CustomerDetailPage extends ConsumerWidget {
                       : null),
             ]),
             const SizedBox(height: 24),
-            // T-029 explicitly leaves activity tabs unavailable until M2/M3.
-            // Never invent zero financial totals or send Add Order to a placeholder.
-            Text(l.customersActivityUnavailable),
             Tooltip(
-                message: l.customersActivityUnavailable,
-                child: SbButton(label: l.customersAddOrder, onPressed: null)),
-            for (final label in [
-              l.customersOrders,
-              l.customersSubscriptions,
-              l.customersPayments
-            ])
-              ExpansionTile(title: Text(label), children: [
-                Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Text(l.customersActivityUnavailable))
-              ]),
+                message: customer.status.value == 'ACTIVE'
+                    ? l.vendorOrderAddressInfo
+                    : l.checkoutInactive,
+                child: SbButton(
+                    label: l.customersAddOrder,
+                    onPressed: model.canEdit &&
+                            customer.status.value == 'ACTIVE'
+                        ? () async {
+                            await context.push<void>(
+                                '/vendor/customers/${Uri.encodeComponent(id)}/order/new');
+                            if (context.mounted &&
+                                identical(model, ref.read(customersProvider))) {
+                              await model.loadActivity(id);
+                            }
+                          }
+                        : null)),
+            CustomerActivity(id),
           ],
         ])));
   }

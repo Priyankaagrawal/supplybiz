@@ -13,7 +13,7 @@ import { PlanEntitlementsService } from '../plans/plan-entitlements.service';
 import { PLAN_FEATURES } from '../plans/plan-policy';
 import { VendorsService } from '../vendors/vendors.service';
 import { CustomerSubscriptionInput, SubscriptionPatch, SubscriptionPause, SubscriptionQuery, SubscriptionReject, SubscriptionSkip, SubscriptionVersion, VendorSubscriptionInput } from './subscriptions.dto';
-import { addDays, dateOnly, dayString, effectiveDay, monthlyEstimate, pausedOn, SubscriptionClock, subscriptionRead, SubscriptionRead } from './subscription-policy';
+import { addDays, dateOnly, dayString, effectiveDay, monthlyEstimate, SubscriptionClock, subscriptionRead, SubscriptionRead, subscriptionDisplayStatus } from './subscription-policy';
 import { SubscriptionGenerationService } from './subscription-generation.service';
 import { KhataReadService } from '../khata/khata-read.service';
 import { KhataMonthQuery } from '../khata/khata.dto';
@@ -90,7 +90,8 @@ export class SubscriptionsService {
       await this.lockVendor(tx,vendorId);
       const {v,entitlement}=await this.available(tx,vendorId,role==='CUSTOMER');
       if(role==='CUSTOMER' && v.user_id===userId) throw new UnprocessableEntityException({code:'SELF_SUBSCRIPTION_NOT_ALLOWED'});
-      await this.product(tx,vendorId,input.productId,input.timeSlot);
+      const product = await this.product(tx,vendorId,input.productId,input.timeSlot);
+      if (input.qty < product.moq) throw new UnprocessableEntityException({code:'BELOW_MOQ',productId:product.id});
       const clock=await this.clock.now(tx),start=dateOnly(input.startDate),end=input.endDate?dateOnly(input.endDate):null;
       if(input.startDate<addDays(clock.day,1) || end && end<start) throw new UnprocessableEntityException({code:'INVALID_SUBSCRIPTION_DATES'});
       let customer;
@@ -160,7 +161,14 @@ export class SubscriptionsService {
         const last=await tx.orders.findFirst({where:{subscription_id:id},orderBy:{delivery_date:'desc'}});
         if(last) effective=[effective,addDays(dayString(last.delivery_date),1)].sort().at(-1)!;
       }
-      if(['EDIT','APPROVE','RESUME'].includes(action)) await this.product(tx,row.vendor_id,row.product_id,slot);
+      if(['EDIT','APPROVE','RESUME'].includes(action)) {
+        const product = await this.product(tx,row.vendor_id,row.product_id,slot);
+        // Preserve existing revisions on approval/resume after a Vendor raises MOQ.
+        // New quantities must satisfy today's MOQ; never rewrite historical supply.
+        if (action==='EDIT' && (input as SubscriptionPatch).qty!==undefined && qty < product.moq) {
+          throw new UnprocessableEntityException({code:'BELOW_MOQ',productId:product.id});
+        }
+      }
       if(action==='CANCEL') status='CANCELLED';
       if(action==='PAUSE') {
         const p=input as SubscriptionPause,from=p.fromDate??effective,to=p.toDate?dateOnly(p.toDate):null;
@@ -212,9 +220,7 @@ export class SubscriptionsService {
   }
   private present(row:SubscriptionRead,day:string) {
     const latest=row.revisions.at(-1)!;
-    let status=latest.status;
-    if(status==='ACTIVE' && row.end_date && dayString(row.end_date)<day) status='COMPLETED';
-    if(status==='ACTIVE' && pausedOn(row,day)) status='PAUSED';
+    const status=subscriptionDisplayStatus(row,day);
     return {id:row.id,vendorId:row.vendor_id,vendorCustomerId:row.vendor_customer_id,productId:row.product_id,productName:row.product.name,
       qty:latest.qty,weekdays:days(latest.weekdays),timeSlot:latest.time_slot,startDate:dayString(row.start_date),endDate:row.end_date?dayString(row.end_date):null,
       addressSnapshot:row.address_snapshot,paymentMethod:row.payment_method,createdBy:row.created_by,status,version:row.version,effectiveFrom:dayString(latest.effective_from),
@@ -258,8 +264,8 @@ export class SubscriptionsService {
       const products=await tx.products.findMany({where:{vendor_id:vendorId,is_active:true,deleted_at:null},orderBy:[{name:'asc'},{id:'asc'}]});
       const items=products.flatMap(p=>{
         const ml=p.unit_type==='L'?p.unit_value.mul(1000):p.unit_type==='ML'?p.unit_value:null;
-        const options=[{kind:'CUSTOM',qty:1},...(ml && ml.greaterThan(0)?[500,1000,2000].flatMap(size=>{
-          const qty=new Prisma.Decimal(size).div(ml);return qty.isInteger() && qty.greaterThanOrEqualTo(1) && qty.lessThanOrEqualTo(2147483647)?[{kind:`${size}_ML_DAILY`,qty:qty.toNumber()}]:[];
+        const options=[{kind:'CUSTOM',qty:p.moq},...(ml && ml.greaterThan(0)?[500,1000,2000].flatMap(size=>{
+          const qty=new Prisma.Decimal(size).div(ml);return qty.isInteger() && qty.greaterThanOrEqualTo(p.moq) && qty.lessThanOrEqualTo(2147483647)?[{kind:`${size}_ML_DAILY`,qty:qty.toNumber()}]:[];
         }):[])];
         return options.map(o=>({productId:p.id,productName:p.name,...o,mostPopular:null,
           ...monthlyEstimate(BigInt(p.subscription_price_paise??p.selling_price_paise),o.qty,127,start,null,clock.day.slice(0,7))}));

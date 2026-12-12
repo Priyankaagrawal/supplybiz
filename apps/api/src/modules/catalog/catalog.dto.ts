@@ -54,6 +54,7 @@ export class ProductResponse {
   @ApiProperty({ type: 'integer' }) sellingPricePaise!: number;
   @ApiProperty({ type: 'integer', nullable: true }) subscriptionPricePaise!: number | null;
   @ApiProperty({ type: 'integer' }) stockQty!: number;
+  @ApiPropertyOptional({ default: true, description: 'False on BASIC/STANDARD: stockQty is retained history, not an availability limit. Omission on older servers means tracked stock.' }) stockTracked?: boolean;
   @ApiProperty({ type: 'integer' }) moq!: number;
   @ApiProperty() description!: string;
   @ApiProperty({ type: String, format: 'uuid', nullable: true }) imageMediaId!: string | null;

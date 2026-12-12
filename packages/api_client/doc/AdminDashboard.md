@@ -20,6 +20,8 @@ Name | Type | Description | Notes
 **ordersFailed** | **int** |  |
 **recordedGmvPaise** | **String** | Delivered-order component of PRD GMV only; quick-sale value unavailable until T-079/T-080. All-time stored DELIVERED order totals, including delivery charges and discounts; not cash receipts. Decimal integer paise string preserves BigInt precision. |
 **gmvScope** | **String** | Full platform GMV also requires quick-sale value, unavailable before T-079/T-080. |
+**recordedPosSalesPaise** | **String** | All recorded POS sales, including walk-in and customer-linked sales; decimal integer paise, not cash received. | [optional]
+**recordedPlatformSalesPaise** | **String** | Delivered orders plus recorded POS value. The existing recordedGmvPaise/DELIVERED_ORDERS_ONLY fields retain their original meaning. | [optional]
 **planAssignmentsTotal** | **int** | All historical audited assignment rows, including superseded grants; never revenue. |
 **planRevenueStatus** | **String** | Automated plan billing is deferred; no inferred revenue. |
 

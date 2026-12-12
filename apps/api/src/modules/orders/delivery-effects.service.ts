@@ -4,6 +4,7 @@ import { orders, Prisma } from '@prisma/client';
 import { CatalogService } from '../catalog/catalog.service';
 import { LedgerService } from '../ledger/ledger.service';
 import { PlanEntitlementsService } from '../plans/plan-entitlements.service';
+import { stockTrackingEnabled } from '../plans/plan-policy';
 import { homeClock } from '../home/home.service';
 import { OrderTransitionInput } from './orders.dto';
 @Injectable()
@@ -27,9 +28,10 @@ export class DeliveryEffectsService {
     }
     const quantities=new Map<string,bigint>();
     for(const item of items) quantities.set(item.product_id,(quantities.get(item.product_id) ?? 0n)+BigInt(item.qty));
+    const inventory = await this.plans.resolve(tx,order.vendor_id);
     for(const [productId,qty] of quantities) {
       if(qty>2147483647n) throw new ConflictException({code:'INSUFFICIENT_STOCK'});
-      await this.catalog.changeStock(tx,{vendorId:order.vendor_id,productId,actorId,delta:-Number(qty),reason:'ORDER',note:'Delivered order',refId:order.id});
+      if(stockTrackingEnabled(inventory.assignment?.plan.code)) await this.catalog.changeStock(tx,{vendorId:order.vendor_id,productId,actorId,delta:-Number(qty),reason:'ORDER',note:'Delivered order',refId:order.id});
     }
     const clock=await homeClock(tx);
     // Snapshot total, including vendor charges, is authoritative; current prices are irrelevant.

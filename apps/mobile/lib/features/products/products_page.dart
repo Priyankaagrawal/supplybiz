@@ -1,3 +1,4 @@
+import '../products/product_inventory.dart';
 // S-V-06 / S-V-07 / S-V-35 / T-027
 import 'dart:typed_data';
 
@@ -134,7 +135,10 @@ class ProductsPage extends ConsumerWidget {
                                 Text(formatInr(product.sellingPricePaise),
                                     style:
                                         Theme.of(context).textTheme.titleSmall),
-                                Text(l.productsStockValue(product.stockQty),
+                                Text(
+                                    product.tracksStock
+                                        ? l.productsStockValue(product.stockQty)
+                                        : l.stockNotTracked,
                                     style:
                                         Theme.of(context).textTheme.bodySmall),
                                 SbStatusPill(
@@ -155,7 +159,7 @@ class ProductsPage extends ConsumerWidget {
                             SbIconButton(
                                 icon: Icons.inventory_2_outlined,
                                 semanticLabel: l.productsAdjust,
-                                onPressed: model.canEdit
+                                onPressed: model.canEdit && product.tracksStock
                                     ? () => _adjust(context, model, product)
                                     : null),
                             SbIconButton(

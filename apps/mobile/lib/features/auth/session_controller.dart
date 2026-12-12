@@ -82,6 +82,7 @@ class SessionController extends Notifier<AuthState> implements NetworkSession {
   late AuthStorage _storage;
   late AuthRepository repository;
   late AuthConfig config;
+  bool hasPublishedConsent = false;
   String? _access;
   int _generation = 0;
   bool _disposed = false;
@@ -160,6 +161,20 @@ class SessionController extends Notifier<AuthState> implements NetworkSession {
       }
     }
   }
+
+  Future<void> loadConsent() => _run((generation) async {
+        hasPublishedConsent = false;
+        config = AuthConfig(baseUrl: config.baseUrl);
+        final documents = await repository.legal();
+        if (!_current(generation)) return;
+        config = AuthConfig(
+            baseUrl: config.baseUrl,
+            termsVersion: documents[0].version,
+            terms: documents[0].text,
+            privacyVersion: documents[1].version,
+            privacy: documents[1].text);
+        hasPublishedConsent = config.consentAvailable;
+      });
 
   Future<void> send(String mobile, String channel,
           {required bool consentAccepted, String? appHash}) =>

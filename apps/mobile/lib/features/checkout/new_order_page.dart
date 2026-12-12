@@ -1,3 +1,4 @@
+import '../products/product_inventory.dart';
 // S-C-12 / T-046: one-time Milk & Dairy / Water Can products from a chosen vendor.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -89,7 +90,7 @@ class _NewOrderPageState extends ConsumerState<NewOrderPage> {
                                 icon: Icons.add,
                                 semanticLabel: l.checkoutMore,
                                 onPressed: (quantities[p.id] ?? p.moq) <
-                                        p.stockQty
+                                        p.quantityLimit
                                     ? () => setState(() => quantities[p.id] =
                                         (quantities[p.id] ?? p.moq) + 1)
                                     : null),
@@ -98,7 +99,7 @@ class _NewOrderPageState extends ConsumerState<NewOrderPage> {
                               label: l.discoveryAddCart,
                               onPressed: cart.canEdit &&
                                       !m.busy &&
-                                      p.stockQty >= p.moq
+                                      p.quantityLimit >= p.moq
                                   ? () async {
                                       final fresh = await m.fresh(p.id);
                                       if (fresh == null || !context.mounted) {

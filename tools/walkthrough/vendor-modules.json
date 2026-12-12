@@ -1,0 +1,19 @@
+[
+ ["tap","Quick Sale"],
+ ["scene","Quick Sale / POS","Record a walk-in sale and payment using the catalogue. This screen is shown before any sale is submitted."],
+ ["inspect"],
+ ["tap","More"],
+ ["tap","Subscriptions"],
+ ["scene","Recurring subscriptions","Vendor subscriptions show recurring supply requests and their approval status. No recurring request has been created in this recording yet."],
+ ["tap","More"],
+ ["tap","Deliveries"],
+ ["scene","Deliveries","Select an IST delivery date and manage the day's generated deliveries. This demo currently has no generated recurring deliveries."],
+ ["tap","More"],
+ ["tap","Customer Khata"],
+ ["scene","Customer Khata","Khata tracks each customer's dues and recorded transactions. This is an operational screen tour, not a payment demonstration."],
+ ["tap","More"],
+ ["tap","Payments & collection"],
+ ["scene","Payments and collection","Review incoming payment claims and record permitted collections. No real money or payment credentials are used."],
+ ["tap","More"],
+ ["inspect"]
+]
