@@ -325,6 +325,7 @@ Class | Method | HTTP request | Description
  - [DeliveryImpact](doc/DeliveryImpact.md)
  - [DeliveryList](doc/DeliveryList.md)
  - [DeliveryPaymentInput](doc/DeliveryPaymentInput.md)
+ - [DeliverySlotCutoff](doc/DeliverySlotCutoff.md)
  - [DeviceDto](doc/DeviceDto.md)
  - [DevicePushInput](doc/DevicePushInput.md)
  - [DevicePushResponse](doc/DevicePushResponse.md)

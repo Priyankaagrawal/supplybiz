@@ -8,6 +8,8 @@ import 'package:supplybiz_api_client/api.dart';
 ## Properties
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
+**sameDayTimeSlots** | **List&lt;String&gt;** | Slots still bookable today at serverTime. Future dates use timeSlots. | [optional]
+**slotCutoffs** | [**List&lt;DeliverySlotCutoff&gt;**](DeliverySlotCutoff.md) |  | [optional]
 **serverTime** | **String** |  |
 **businessDate** | **String** |  |
 **availableDates** | **List&lt;String&gt;** |  |

@@ -673,6 +673,7 @@ model vendor_settings {
   delivery_charge_paise Int @default(0)
   min_order_paise Int @default(0)
   time_slots Json @default("[]")
+    slot_cutoffs Json @default("[]")
   same_day_cutoff DateTime? @db.Time(0)
   auto_accept_subscriptions Boolean @default(false)
   subscription_delivery_available Boolean @default(true)

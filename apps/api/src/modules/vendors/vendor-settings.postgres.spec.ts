@@ -55,6 +55,23 @@ native('T-106 vendor settings and re-verification',()=>{
   for(const change of [{vendorId},{allowKhataOrders:true},{deliveryChargePaise:1.5},{deliveryChargePaise:-1},{acceptingToday:true,sameDayCutoff:null},{timeSlots:['08:00-07:00']},{timeSlots:['07:00-09:00','08:00-10:00']}])await put('vendor/settings/delivery',{...delivery(),...change}).expect(400);
   await db.vendors.update({where:{id:vendorId},data:{is_suspended:true}});await put('vendor/settings/delivery',delivery()).expect(403);
  });
+ it('T-192 persists owned per-slot cutoffs, rejects invalid overrides, and preserves omitted legacy fields',async()=>{
+  const slots=['07:00-09:00','17:00-19:00'];
+  const cutoffs=[{timeSlot:slots[0],cutoff:'06:00'},{timeSlot:slots[1],cutoff:'16:00'}];
+  const body={...delivery(),timeSlots:slots,sameDayCutoff:null,slotCutoffs:cutoffs};
+  for(const slotCutoffs of [[null],[cutoffs[0],cutoffs[0]],[{timeSlot:slots[0],cutoff:'07:00'}],[{timeSlot:'08:00-09:00',cutoff:'06:00'}],[cutoffs[0]]]){
+   await put('vendor/settings/delivery',{...body,slotCutoffs}).expect(400);
+  }
+  await put('vendor/settings/delivery',body,randomUUID(),buyer).expect(403);
+  const key=randomUUID(),first=(await put('vendor/settings/delivery',body,key).expect(200)).body;
+  expect(first.settings).toMatchObject({sameDayCutoff:null,slotCutoffs:cutoffs,version:2});
+  expect((await put('vendor/settings/delivery',body,key).expect(200)).body).toEqual(first);
+  expect((await get('vendor/settings/profile',other).expect(200)).body.settings.slotCutoffs).toEqual([]);
+  await put('vendor/settings/delivery',{...delivery(2),timeSlots:slots,sameDayCutoff:null}).expect(200);
+  expect((await get().expect(200)).body.settings.slotCutoffs).toEqual(cutoffs);
+  await put('vendor/settings/delivery',{...delivery(3),timeSlots:slots,slotCutoffs:[]}).expect(200);
+  expect((await get().expect(200)).body.settings).toMatchObject({slotCutoffs:[],sameDayCutoff:'21:00'});
+ });
  it('concurrent settings retries save and audit once; stale versions, changed body, and cross-owner snapshots cannot overwrite',async()=>{
   const key=randomUUID(),results=await Promise.all([put('vendor/settings/delivery',delivery(),key),put('vendor/settings/delivery',delivery(),key)]);
   expect(results.map(r=>r.status)).toEqual([200,200]);expect(results[0]!.body).toEqual(results[1]!.body);

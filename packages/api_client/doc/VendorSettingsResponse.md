@@ -8,6 +8,7 @@ import 'package:supplybiz_api_client/api.dart';
 ## Properties
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
+**slotCutoffs** | [**List&lt;DeliverySlotCutoff&gt;**](DeliverySlotCutoff.md) | Per-slot same-day cutoffs; legacy responses may omit this list. | [optional]
 **sameDayCutoff** | **String** | IST HH:mm; older replay snapshots may omit it. | [optional]
 **pincodes** | **List&lt;String&gt;** | Present on fresh reads/writes; older onboarding replay snapshots may omit it. | [optional]
 **serviceRadiusKm** | **int** |  |

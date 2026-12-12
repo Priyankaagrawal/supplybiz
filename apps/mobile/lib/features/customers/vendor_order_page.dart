@@ -5,6 +5,7 @@ import 'package:ui_kit/ui_kit.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/router/routes.dart';
 import '../checkout/checkout_page.dart' show checkoutError;
+import '../checkout/delivery_slots.dart';
 import '../products/product_inventory.dart';
 import '../subscriptions/vendor_subscriptions_pages.dart'
     show subscriptionMoney;
@@ -186,8 +187,8 @@ class _VendorCustomerOrderPageState
       if (!options.availableDates.contains(date)) {
         date = options.availableDates.firstOrNull;
       }
-      if (!options.timeSlots.contains(slot)) {
-        slot = options.timeSlots.firstOrNull;
+      if (!deliverySlotsForDate(options, date).contains(slot)) {
+        slot = deliverySlotsForDate(options, date).firstOrNull;
       }
     }
     final labels = {
@@ -243,8 +244,9 @@ class _VendorCustomerOrderPageState
             Text(money(receipt.totalPaise)),
             SbButton(
                 label: l.vendorOrderView,
-                onPressed: () =>
-                    VendorOrderRoute(receipt.id).push<void>(context)),
+                // Re-enter the existing Orders shell; pushing it above the
+                // creation route duplicates the shell's navigator page keys.
+                onPressed: () => VendorOrderRoute(receipt.id).go(context)),
             SbButton(
                 label: l.vendorOrderAnother,
                 variant: SbButtonVariant.secondary,
@@ -291,7 +293,8 @@ class _VendorCustomerOrderPageState
                       }
                     : null),
             if (options != null) ...[
-              if (options.availableDates.isEmpty || options.timeSlots.isEmpty)
+              if (options.availableDates.isEmpty ||
+                  deliverySlotsForDate(options, date).isEmpty)
                 Text(l.checkoutTiming),
               DropdownButtonFormField<String>(
                   initialValue: date,
@@ -303,14 +306,20 @@ class _VendorCustomerOrderPageState
                   onChanged: enabled
                       ? (v) {
                           date = v;
+                          if (!deliverySlotsForDate(options, date)
+                              .contains(slot)) {
+                            slot =
+                                deliverySlotsForDate(options, date).firstOrNull;
+                          }
                           changed(model);
                         }
                       : null),
               DropdownButtonFormField<String>(
+                  key: ValueKey('delivery-slot:$date:$slot'),
                   initialValue: slot,
                   isExpanded: true,
                   decoration: InputDecoration(labelText: l.vendorOrderSlot),
-                  items: options.timeSlots
+                  items: deliverySlotsForDate(options, date)
                       .map((s) => DropdownMenuItem(value: s, child: Text(s)))
                       .toList(),
                   onChanged: enabled
@@ -319,6 +328,8 @@ class _VendorCustomerOrderPageState
                           changed(model);
                         }
                       : null),
+              if (deliverySlotCutoff(options, slot) case final cutoff?)
+                Text(l.checkoutCutoff(cutoff)),
             ],
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(

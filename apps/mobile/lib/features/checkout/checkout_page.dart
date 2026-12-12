@@ -8,6 +8,7 @@ import '../../core/network/app_failure.dart';
 import '../../core/router/routes.dart';
 import '../discovery/cart_controller.dart';
 import 'checkout_controller.dart';
+import 'delivery_slots.dart';
 
 String checkoutError(AppFailure f, AppLocalizations l) => switch (f.code) {
       'BELOW_MOQ' => l.checkoutMoq,
@@ -145,7 +146,7 @@ class CheckoutPage extends ConsumerWidget {
                           }
                         : null),
               if (m.options case final options?) ...[
-                if (options.availableDates.isEmpty || options.timeSlots.isEmpty)
+                if (options.availableDates.isEmpty || m.availableSlots.isEmpty)
                   Text(l.checkoutNoSlots),
                 if (options.availableDates.isNotEmpty)
                   DropdownButtonFormField<String>(
@@ -161,13 +162,13 @@ class CheckoutPage extends ConsumerWidget {
                               if (v != null) m.choose(deliveryDate: v);
                             }
                           : null),
-                if (options.timeSlots.isNotEmpty)
+                if (m.availableSlots.isNotEmpty)
                   DropdownButtonFormField<String>(
                       key: ValueKey('slot:${m.slot}:${options.serverTime}'),
                       initialValue: m.slot,
                       isExpanded: true,
                       decoration: InputDecoration(labelText: l.checkoutSlot),
-                      items: options.timeSlots
+                      items: m.availableSlots
                           .map(
                               (s) => DropdownMenuItem(value: s, child: Text(s)))
                           .toList(),
@@ -176,8 +177,8 @@ class CheckoutPage extends ConsumerWidget {
                               if (v != null) m.choose(timeSlot: v);
                             }
                           : null),
-                if (options.sameDayCutoff != null)
-                  Text(l.checkoutCutoff(options.sameDayCutoff!)),
+                if (deliverySlotCutoff(options, m.slot) case final cutoff?)
+                  Text(l.checkoutCutoff(cutoff)),
               ],
               DropdownButtonFormField<String>(
                   initialValue: m.payment,

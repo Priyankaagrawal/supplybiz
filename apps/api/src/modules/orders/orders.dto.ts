@@ -4,6 +4,7 @@ import { Transform, Type } from 'class-transformer';
 import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsBoolean, IsDateString, IsDefined, IsIn, IsInt, IsString, IsUUID, Length, Matches, Max, Min, ValidateIf, ValidateNested } from 'class-validator';
 import { AddressInput, AddressResponse } from '../addresses/addresses.dto';
 import { ProductResponse } from '../catalog/catalog.dto';
+import { DeliverySlotCutoff } from '../vendors/vendors.dto';
 const defined = (_: unknown, value: unknown) => value !== undefined;
 const trim = ({ value }: { value: unknown }) => typeof value === 'string' ? value.trim() : value;
 export class OrderLineInput {
@@ -15,6 +16,8 @@ export class CheckoutOptionsQuery {
   @ApiProperty({format:'uuid'}) @IsUUID() addressId!: string;
 }
 export class CheckoutOptions {
+  @ApiPropertyOptional({ type: [String], description: 'Slots still bookable today at serverTime. Future dates use timeSlots.' }) sameDayTimeSlots?: string[];
+  @ApiPropertyOptional({ type: [DeliverySlotCutoff] }) slotCutoffs?: DeliverySlotCutoff[];
   @ApiProperty() serverTime!: string;
   @ApiProperty() businessDate!: string;
   @ApiProperty({type:[String]}) availableDates!: string[];

@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:supplybiz_api_client/src/model/delivery_slot_cutoff.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'checkout_options.g.dart';
@@ -16,12 +17,29 @@ part 'checkout_options.g.dart';
 class CheckoutOptions {
   /// Returns a new [CheckoutOptions] instance.
   CheckoutOptions({
+    this.sameDayTimeSlots,
+    this.slotCutoffs,
     required this.serverTime,
     required this.businessDate,
     required this.availableDates,
     required this.timeSlots,
     required this.sameDayCutoff,
   });
+
+  /// Slots still bookable today at serverTime. Future dates use timeSlots.
+  @JsonKey(
+    name: r'sameDayTimeSlots',
+    required: false,
+    includeIfNull: false,
+  )
+  final List<String>? sameDayTimeSlots;
+
+  @JsonKey(
+    name: r'slotCutoffs',
+    required: false,
+    includeIfNull: false,
+  )
+  final List<DeliverySlotCutoff>? slotCutoffs;
 
   @JsonKey(
     name: r'serverTime',
@@ -62,6 +80,8 @@ class CheckoutOptions {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is CheckoutOptions &&
+          other.sameDayTimeSlots == sameDayTimeSlots &&
+          other.slotCutoffs == slotCutoffs &&
           other.serverTime == serverTime &&
           other.businessDate == businessDate &&
           other.availableDates == availableDates &&
@@ -70,6 +90,8 @@ class CheckoutOptions {
 
   @override
   int get hashCode =>
+      sameDayTimeSlots.hashCode +
+      slotCutoffs.hashCode +
       serverTime.hashCode +
       businessDate.hashCode +
       availableDates.hashCode +

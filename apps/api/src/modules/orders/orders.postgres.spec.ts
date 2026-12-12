@@ -8,6 +8,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { SessionTokensService } from '../auth/session-tokens.service';
 import { assignPlanFixture } from '../../../test/fixtures/plans';
 import { homeClock } from '../home/home.service';
+import * as homeClockModule from '../home/home.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { FcmService } from '../notifications/fcm.service';
 import { OutboxDispatcherService } from '../../outbox/outbox-dispatcher.service';
@@ -302,6 +303,37 @@ native('T-045 native order HTTP/DB critical checks',()=>{
     expect(await db.vendor_customers.count({where:{vendor_id:vendorId}})).toBe(0);
     expect(await db.order_requests.count({where:{user_id:buyer.id}})).toBe(0);
     await place(input,key).expect(201);
+  });
+  it('T-192 enforces each same-day slot at its boundary for options, quotes and late submissions',async()=>{
+    const morning='07:00-09:00',evening='17:00-19:00';
+    await settings({time_slots:[morning,evening],accepting_today:true,same_day_cutoff:null,
+      slot_cutoffs:[{timeSlot:morning,cutoff:'06:00'},{timeSlot:evening,cutoff:'16:00'}]});
+    const actual=await db.$transaction(tx=>homeClock(tx)),day=actual.day;
+    const clock=jest.spyOn(homeClockModule,'homeClock');
+    const at=(utc:string)=>clock.mockResolvedValue({day,now:new Date(`${day}T${utc}Z`)});
+    const optionsPath=`customer/orders/options?vendorId=${vendorId}&addressId=${addressId}`;
+    const {expectedTotalPaise,...base}=input;
+    const quote={...base,deliveryDate:day,timeSlot:morning};
+    try {
+      at('00:29:59'); // 05:59:59 IST
+      expect((await get(optionsPath).expect(200)).body.sameDayTimeSlots).toEqual([morning,evening]);
+      await post('customer/orders/quote',quote).expect(201);
+      at('00:30:00'); // Exactly 06:00 IST
+      const afterMorning=(await get(optionsPath).expect(200)).body;
+      expect(afterMorning.sameDayTimeSlots).toEqual([evening]);
+      expect(afterMorning.availableDates).toContain(day);
+      await expectCode(post('customer/orders/quote',quote).expect(422),'PAST_CUTOFF');
+      await expectCode(place({...quote,expectedTotalPaise}).expect(422),'PAST_CUTOFF');
+      expect(await db.orders.count({where:{vendor_id:vendorId}})).toBe(0);
+      await post('customer/orders/quote',{...quote,timeSlot:evening}).expect(201);
+      at('10:30:00'); // Exactly 16:00 IST
+      const afterEvening=(await get(optionsPath).expect(200)).body;
+      expect(afterEvening.sameDayTimeSlots).toEqual([]);
+      expect(afterEvening.availableDates).not.toContain(day);
+      expect(afterEvening.timeSlots).toEqual([morning,evening]);
+      await expectCode(post('customer/orders/quote',{...quote,timeSlot:evening}).expect(422),'PAST_CUTOFF');
+      await post('customer/orders/quote',{...base,timeSlot:morning}).expect(201);
+    } finally {clock.mockRestore();}
   });
   it('T-046 TC-229 options expose configured server dates/slots and enforce address/role/plan/coverage',async()=>{
     const path=`customer/orders/options?vendorId=${vendorId}&addressId=${addressId}`;

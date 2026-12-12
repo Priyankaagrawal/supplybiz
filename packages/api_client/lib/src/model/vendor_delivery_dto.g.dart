@@ -32,6 +32,12 @@ VendorDeliveryDto _$VendorDeliveryDtoFromJson(Map<String, dynamic> json) =>
               (v) => (v as List<dynamic>).map((e) => e as String).toList()),
           acceptingToday: $checkedConvert('acceptingToday', (v) => v as bool),
           sameDayCutoff: $checkedConvert('sameDayCutoff', (v) => v as String?),
+          slotCutoffs: $checkedConvert(
+              'slotCutoffs',
+              (v) => (v as List<dynamic>?)
+                  ?.map((e) =>
+                      DeliverySlotCutoff.fromJson(e as Map<String, dynamic>))
+                  .toList()),
         );
         return val;
       },
@@ -45,4 +51,7 @@ Map<String, dynamic> _$VendorDeliveryDtoToJson(VendorDeliveryDto instance) =>
       'timeSlots': instance.timeSlots,
       'acceptingToday': instance.acceptingToday,
       'sameDayCutoff': instance.sameDayCutoff,
+      if (instance.slotCutoffs?.map((e) => e.toJson()).toList()
+          case final value?)
+        'slotCutoffs': value,
     };

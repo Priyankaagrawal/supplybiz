@@ -5363,6 +5363,30 @@ abstract class AppLocalizations {
   /// **'Same-day cutoff (HH:mm IST)'**
   String get settingsCutoff;
 
+  /// No description provided for @settingsPerSlotCutoffs.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a separate cutoff for each delivery slot'**
+  String get settingsPerSlotCutoffs;
+
+  /// No description provided for @settingsSlotCutoff.
+  ///
+  /// In en, this message translates to:
+  /// **'Order cutoff for {slot} (IST)'**
+  String settingsSlotCutoff(String slot);
+
+  /// No description provided for @settingsSlotCutoffBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an HH:mm cutoff earlier than the delivery slot starts.'**
+  String get settingsSlotCutoffBefore;
+
+  /// No description provided for @settingsSlotCutoffHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Same-day orders close at each slot\'s cutoff. Future delivery dates keep their configured slots.'**
+  String get settingsSlotCutoffHelp;
+
   /// No description provided for @settingsSave.
   ///
   /// In en, this message translates to:

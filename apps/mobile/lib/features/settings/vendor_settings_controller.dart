@@ -33,6 +33,12 @@ int? settingsPaise(String text) {
   return amount <= BigInt.from(2147483647) ? amount.toInt() : null;
 }
 
+bool settingsSlotCutoffValid(String slot, String cutoff) =>
+    RegExp(r'^(?:[01]\d|2[0-3]):[0-5]\d-(?:[01]\d|2[0-3]):[0-5]\d$')
+        .hasMatch(slot) &&
+    RegExp(r'^(?:[01]\d|2[0-3]):[0-5]\d$').hasMatch(cutoff) &&
+    cutoff.compareTo(slot.substring(0, 5)) < 0;
+
 class VendorSettingsController extends ChangeNotifier {
   VendorSettingsController(NetworkClient client, this.store, this.owner)
       : api = VendorOnboardingApi(client.dio);

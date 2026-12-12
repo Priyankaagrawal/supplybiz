@@ -53,6 +53,7 @@ import 'package:supplybiz_api_client/src/model/delivery_counts.dart';
 import 'package:supplybiz_api_client/src/model/delivery_impact.dart';
 import 'package:supplybiz_api_client/src/model/delivery_list.dart';
 import 'package:supplybiz_api_client/src/model/delivery_payment_input.dart';
+import 'package:supplybiz_api_client/src/model/delivery_slot_cutoff.dart';
 import 'package:supplybiz_api_client/src/model/device_dto.dart';
 import 'package:supplybiz_api_client/src/model/device_push_input.dart';
 import 'package:supplybiz_api_client/src/model/device_push_response.dart';
@@ -396,6 +397,9 @@ ReturnType deserialize<ReturnType, BaseType>(dynamic value, String targetType,
       return DeliveryList.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'DeliveryPaymentInput':
       return DeliveryPaymentInput.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'DeliverySlotCutoff':
+      return DeliverySlotCutoff.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'DeviceDto':
       return DeviceDto.fromJson(value as Map<String, dynamic>) as ReturnType;

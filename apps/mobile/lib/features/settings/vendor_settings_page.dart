@@ -23,6 +23,8 @@ class _SettingsState extends ConsumerState<VendorSettingsPage> {
   final form = GlobalKey<FormState>();
   final fields = <String, TextEditingController>{};
   bool sameDay = false;
+  bool perSlotCutoffs = false;
+  String? deliveryError;
   String? synced;
   @override
   void dispose() {
@@ -79,6 +81,9 @@ class _SettingsState extends ConsumerState<VendorSettingsPage> {
         'cutoff': p.settings.sameDayCutoff ?? ''
       };
       sameDay = p.settings.acceptingToday;
+      var slotCutoffs = (p.settings.slotCutoffs ?? const <DeliverySlotCutoff>[])
+          .map((entry) => entry.toJson())
+          .toList();
       final pending = m.pendingPayload;
       if (pending != null && m.pendingKind == 'business') {
         for (final key in [
@@ -101,9 +106,18 @@ class _SettingsState extends ConsumerState<VendorSettingsPage> {
         values['slots'] = (pending['timeSlots'] as List).join('\n');
         values['cutoff'] = pending['sameDayCutoff'] as String? ?? '';
         sameDay = pending['acceptingToday'] as bool;
+        if (pending.containsKey('slotCutoffs')) {
+          slotCutoffs = (pending['slotCutoffs'] as List)
+              .map((entry) => Map<String, dynamic>.from(entry as Map))
+              .toList();
+        }
       }
       for (final e in values.entries) {
         c(e.key).text = e.value;
+      }
+      perSlotCutoffs = slotCutoffs.isNotEmpty;
+      for (final entry in slotCutoffs) {
+        c('slotCutoff:${entry['timeSlot']}').text = entry['cutoff'] as String;
       }
     }
     final disabled = m.busy || m.stale || m.pending;
@@ -125,7 +139,9 @@ class _SettingsState extends ConsumerState<VendorSettingsPage> {
             bool optional = false,
             bool money = false,
             int? coordinate,
-            int lines = 1}) =>
+            int lines = 1,
+            ValueChanged<String>? onChanged,
+            String? cutoffSlot}) =>
         Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: TextFormField(
@@ -136,9 +152,14 @@ class _SettingsState extends ConsumerState<VendorSettingsPage> {
                 decoration: InputDecoration(
                     labelText: label, border: const OutlineInputBorder()),
                 autocorrect: false,
+                onChanged: onChanged,
                 validator: (v) {
                   final s = (v ?? '').trim();
                   if (optional && s.isEmpty) return null;
+                  if (cutoffSlot != null &&
+                      !settingsSlotCutoffValid(cutoffSlot, s)) {
+                    return l.settingsSlotCutoffBefore;
+                  }
                   if (s.isEmpty ||
                       pattern != null && !RegExp(pattern).hasMatch(s) ||
                       money && settingsPaise(s) == null) {
@@ -153,6 +174,7 @@ class _SettingsState extends ConsumerState<VendorSettingsPage> {
                   return null;
                 }));
     Future<void> save() async {
+      setState(() => deliveryError = null);
       if (!form.currentState!.validate() || p == null) return;
       if (section == 'business') {
         if (c('businessName').text.trim() != p.businessName &&
@@ -180,6 +202,13 @@ class _SettingsState extends ConsumerState<VendorSettingsPage> {
             .map((s) => s.trim())
             .where((s) => s.isNotEmpty)
             .toList();
+        if (perSlotCutoffs &&
+            (slots.isEmpty ||
+                slots.any((slot) => !settingsSlotCutoffValid(
+                    slot, c('slotCutoff:$slot').text.trim())))) {
+          setState(() => deliveryError = l.settingsSlotCutoffBefore);
+          return;
+        }
         await m.save(
             'delivery',
             VendorDeliveryDto(
@@ -188,10 +217,18 @@ class _SettingsState extends ConsumerState<VendorSettingsPage> {
                         settingsPaise(c('charge').text.trim())!,
                     minOrderPaise: settingsPaise(c('minimum').text.trim())!,
                     timeSlots: slots,
+                    slotCutoffs: perSlotCutoffs
+                        ? slots
+                            .map((slot) => DeliverySlotCutoff(
+                                timeSlot: slot,
+                                cutoff: c('slotCutoff:$slot').text.trim()))
+                            .toList()
+                        : const [],
                     acceptingToday: sameDay,
-                    sameDayCutoff: c('cutoff').text.trim().isEmpty
-                        ? null
-                        : c('cutoff').text.trim())
+                    sameDayCutoff:
+                        perSlotCutoffs || c('cutoff').text.trim().isEmpty
+                            ? null
+                            : c('cutoff').text.trim())
                 .toJson());
       }
     }
@@ -313,7 +350,10 @@ class _SettingsState extends ConsumerState<VendorSettingsPage> {
                                         money: true, max: 12),
                                     Text(l.settingsSlotHelp),
                                     input('slots', l.settingsSlots,
-                                        max: 200, optional: true, lines: 4),
+                                        max: 200,
+                                        optional: true,
+                                        lines: 4,
+                                        onChanged: (_) => setState(() {})),
                                     SwitchListTile(
                                         title: Text(l.settingsSameDay),
                                         value: sameDay,
@@ -321,11 +361,36 @@ class _SettingsState extends ConsumerState<VendorSettingsPage> {
                                             ? null
                                             : (v) =>
                                                 setState(() => sameDay = v)),
-                                    input('cutoff', l.settingsCutoff,
-                                        max: 5,
-                                        optional: !sameDay,
-                                        pattern:
-                                            r'^(?:[01]\d|2[0-3]):[0-5]\d$'),
+                                    SwitchListTile(
+                                        title: Text(l.settingsPerSlotCutoffs),
+                                        value: perSlotCutoffs,
+                                        onChanged: disabled
+                                            ? null
+                                            : (value) => setState(
+                                                () => perSlotCutoffs = value)),
+                                    if (perSlotCutoffs) ...[
+                                      Text(l.settingsSlotCutoffHelp),
+                                      for (final slot in c('slots')
+                                          .text
+                                          .split('\n')
+                                          .map((s) => s.trim())
+                                          .where((s) => RegExp(
+                                                  r'^(?:[01]\d|2[0-3]):[0-5]\d-(?:[01]\d|2[0-3]):[0-5]\d$')
+                                              .hasMatch(s))
+                                          .toSet())
+                                        input('slotCutoff:$slot',
+                                            l.settingsSlotCutoff(slot),
+                                            max: 5, cutoffSlot: slot),
+                                    ] else
+                                      input('cutoff', l.settingsCutoff,
+                                          max: 5,
+                                          optional: !sameDay,
+                                          pattern:
+                                              r'^(?:[01]\d|2[0-3]):[0-5]\d$'),
+                                    if (deliveryError != null)
+                                      Semantics(
+                                          liveRegion: true,
+                                          child: Text(deliveryError!)),
                                     row(l.availabilityTitle,
                                         '/vendor/availability'),
                                   ],

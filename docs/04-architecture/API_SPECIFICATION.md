@@ -1043,8 +1043,11 @@ existing subscription `GET/PATCH /vendor/settings`. `PUT /vendor/settings/busine
 accepts VendorBusinessEditDto (existing business fields plus required shared
 settings version); `PUT /vendor/settings/delivery` accepts version, integer paise
 charges/minimum, at most 12 explicit non-overlapping IST HH:mm-HH:mm timeSlots,
-acceptingToday and nullable IST HH:mm sameDayCutoff. Same-day enablement requires a
-cutoff; an empty slot list stays empty. Both return owned profile, increment the
+acceptingToday and nullable IST HH:mm sameDayCutoff. ADR-041 adds optional
+slotCutoffs entries `{timeSlot, cutoff}`: unique configured slots and HH:mm cutoffs
+strictly before slot start. Omission preserves overrides for retained slots;
+explicit `[]` selects the shared fallback. Each enabled same-day slot requires
+an override or shared cutoff; an empty slot list stays empty. Both return owned profile, increment the
 shared settings version and require Idempotency-Key with atomic audit/replay.
 Role/suspension/ownership is checked before replay. No input permits checkout
 Khata, entitlement changes, actor/vendor IDs or historical bill modification.
@@ -1063,6 +1066,13 @@ IDEMPOTENCY_MISMATCH. Responses never include raw PAN/account or stored cipherte
 
 KycResponse adds optional nullable businessName; VendorSettingsResponse adds
 optional nullable sameDayCutoff for compatibility with old replay snapshots.
+T-192 also adds optional slotCutoffs to settings/profile and CheckoutOptions, plus
+sameDayTimeSlots in CheckoutOptions. For today's date, mobile checkout and Vendor
+on-behalf ordering use the remaining sameDayTimeSlots; future dates use timeSlots.
+The server's IST clock closes each slot exactly at its effective cutoff and
+rechecks both quotes and submissions. OrderQuote.sameDayCutoff is the selected
+slot's effective cutoff. Pauses, holidays, eligibility, coverage, stock and
+recurring D-1 cutoff/generation rules remain unchanged.
 Existing operations remain unchanged. Re-verification continues manual review,
 provider checks NOT_RUN and existing production KMS fail-closed policy. The two
 T-106 migrations and focused check/manual handoff are recorded in mobile README.

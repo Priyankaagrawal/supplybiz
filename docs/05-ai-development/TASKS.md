@@ -252,3 +252,20 @@ No Day 8 implementation TODO remains. Verify the Android customer creation → v
 | ID | Task | Layer | Refs | Deps | Done when | Status |
 |---|---|---|---|---|---|---|
 | T-191 | Record actual role/complete walkthroughs and export flow documentation | DOC/VIDEO | Latest user recording request, FINAL_SOFTWARE_DOCUMENTATION, Screen_Sequence, tools/walkthrough/README | Stable native capture; protected-screen handling; actual implemented features | Real-screen footage/privacy/coverage reviewed, PDF and sequence exported; no mock substitutes or fabricated completion | READY_FOR_VERIFY / PARTIAL COVERAGE (2026-12-10: actual Vendor 33 chapters and Customer 30 chapters captured on Android, plus portrait phone exports; Admin 23 chapters retained. Ordered 17:17 actual-footage compilation and 103-page PDF with 86 actual images created. All movie decode checks, persisted linked Customer/PREPARING order/offline contact checks, and 892 tested source hashes pass. OTP entry omitted and FLAG_SECURE preserved. Native capture blocker resolved; full feature/provider/protected-screen coverage and manual acceptance remain pending. No DONE or full release certification.) |
+
+## 18. Vendor-owned delivery-slot cutoffs (2026-12-12)
+
+T-187 follow-up (12 December 2026), READY_FOR_VERIFY: reproduce the user-confirmed
+post-creation **View order** Navigator key crash through the actual app shell;
+use typed `go` to open the saved order in the existing Orders tab. Real-router
+creation/detail/Back and regular/dashboard acceptance checks pass alongside
+existing order recovery/navigation tests (20 cases). No backend or persistence
+change. Updated APK: `build/testing-20261212/SupplyBiz-debug-order-view-fix.apk`;
+signature/update certificate, embedded URL, changed kernel and archive checks
+pass. Physical-handset/manual PASS pending. Evidence:
+`docs/07-testing/T187_VENDOR_ORDER_NAVIGATION_FIX.md`.
+
+| ID | Task | Layer | Refs | Deps | Done when | Status |
+|---|---|---|---|---|---|---|
+| T-192 | Vendor-owned same-day cutoff for each delivery slot | API/MOB | User choice, ADR-041, FR-018/130/225 | T-106, T-045, T-046 | Vendor saves own slot cutoffs; date-sensitive checkout/server enforcement; legacy settings, permissions and recurring rules preserved; generated clients/checks and APK handoff | READY_FOR_VERIFY (2026-12-12: 29 API tests, 22 affected mobile tests, 18 subscription tests and final 9 settings rechecks pass; API lint/typecheck/build, Admin typecheck, mobile/client analysis pass. Approved local Vendor slots/cutoffs applied with audit; generated contracts/clients and additive migration complete. Updated debug APK archive, feature markers, URL, metadata/signature and update-certificate checks pass; public API/Admin reachable. See docs/07-testing/T192_SLOT_CUTOFF_VERIFICATION.md. Physical-handset/TalkBack/manual PASS pending; not DONE.) |
+

@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:supplybiz_api_client/src/model/delivery_slot_cutoff.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'vendor_delivery_dto.g.dart';
@@ -22,6 +23,7 @@ class VendorDeliveryDto {
     required this.timeSlots,
     required this.acceptingToday,
     required this.sameDayCutoff,
+    this.slotCutoffs,
   });
 
   // minimum: 1
@@ -65,13 +67,21 @@ class VendorDeliveryDto {
   )
   final bool acceptingToday;
 
-  /// IST HH:mm; required when acceptingToday is true.
+  /// Shared IST HH:mm fallback; nullable when every same-day slot has its own cutoff.
   @JsonKey(
     name: r'sameDayCutoff',
     required: true,
     includeIfNull: true,
   )
   final String? sameDayCutoff;
+
+  /// Per-slot overrides. Empty explicitly selects the shared cutoff; omission preserves existing matching overrides.
+  @JsonKey(
+    name: r'slotCutoffs',
+    required: false,
+    includeIfNull: false,
+  )
+  final List<DeliverySlotCutoff>? slotCutoffs;
 
   @override
   bool operator ==(Object other) =>
@@ -82,7 +92,8 @@ class VendorDeliveryDto {
           other.minOrderPaise == minOrderPaise &&
           other.timeSlots == timeSlots &&
           other.acceptingToday == acceptingToday &&
-          other.sameDayCutoff == sameDayCutoff;
+          other.sameDayCutoff == sameDayCutoff &&
+          other.slotCutoffs == slotCutoffs;
 
   @override
   int get hashCode =>
@@ -91,7 +102,8 @@ class VendorDeliveryDto {
       minOrderPaise.hashCode +
       timeSlots.hashCode +
       acceptingToday.hashCode +
-      (sameDayCutoff == null ? 0 : sameDayCutoff.hashCode);
+      (sameDayCutoff == null ? 0 : sameDayCutoff.hashCode) +
+      slotCutoffs.hashCode;
 
   factory VendorDeliveryDto.fromJson(Map<String, dynamic> json) =>
       _$VendorDeliveryDtoFromJson(json);

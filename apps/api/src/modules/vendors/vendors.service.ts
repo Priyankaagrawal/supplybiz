@@ -5,6 +5,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { IdempotencyService } from '../idempotency/idempotency.service';
 import { ServiceAreaDto, VendorBusinessDto, VendorCategoryDto, VendorBusinessEditDto, VendorDeliveryDto } from './vendors.dto';
 import { KycService } from '../kyc/kyc.service';
+import { cutoffForSlot, readSlotCutoffs, slotCutoffsValid } from './delivery-cutoffs';
 
 const include = { settings: true, service_pincodes: { orderBy: { pincode: 'asc' as const } } } satisfies Prisma.vendorsInclude;
 type Profile = Prisma.vendorsGetPayload<{ include: typeof include }>;
@@ -94,15 +95,20 @@ export class VendorsService {
   }
   deliverySettings(userId: string, key: string, input: VendorDeliveryDto) {
     const slots = [...input.timeSlots].sort();
-    if (input.acceptingToday && !input.sameDayCutoff || slots.some((s, i) => s.slice(0, 5) >= s.slice(6) || i > 0 && slots[i-1].slice(6) > s.slice(0, 5))) throw new BadRequestException({ code: 'DELIVERY_SETTINGS_INVALID' });
+    if (slots.some((s, i) => s.slice(0, 5) >= s.slice(6) || i > 0 && slots[i-1].slice(6) > s.slice(0, 5))) throw new BadRequestException({ code: 'DELIVERY_SETTINGS_INVALID' });
     return this.mutate(userId, key, 'settings-delivery', input, async tx => {
       const vendor = await tx.vendors.findUniqueOrThrow({ where: { user_id: userId }, include });
       if (vendor.settings?.version !== input.version) throw new ConflictException({ code: 'VERSION_CONFLICT' });
+      const slotCutoffs = input.slotCutoffs ?? readSlotCutoffs(vendor.settings.slot_cutoffs).filter(e => slots.includes(e.timeSlot));
+      if (!slotCutoffsValid(slots, slotCutoffs) || input.acceptingToday &&
+        (slots.length === 0 ? !input.sameDayCutoff : slots.some(slot => !cutoffForSlot(slot, slotCutoffs, input.sameDayCutoff)))) {
+        throw new BadRequestException({ code: 'DELIVERY_SETTINGS_INVALID' });
+      }
       await tx.vendor_settings.update({ where: { vendor_id: vendor.id }, data: { delivery_charge_paise: input.deliveryChargePaise,
-        min_order_paise: input.minOrderPaise, time_slots: slots, accepting_today: input.acceptingToday,
+        min_order_paise: input.minOrderPaise, time_slots: slots, slot_cutoffs: slotCutoffs, accepting_today: input.acceptingToday,
         same_day_cutoff: input.sameDayCutoff ? new Date(`1970-01-01T${input.sameDayCutoff}:00Z`) : null, version: { increment: 1 } } });
       await tx.audit_logs.create({ data: { actor_type: 'USER', actor_id: userId, action: 'VENDOR_DELIVERY_SETTINGS_UPDATED', entity: 'VENDOR', entity_id: vendor.id,
-        before: { version: input.version }, after: { version: input.version + 1, deliveryChargePaise: input.deliveryChargePaise, minOrderPaise: input.minOrderPaise, timeSlots: slots, acceptingToday: input.acceptingToday, sameDayCutoff: input.sameDayCutoff } } });
+        before: { version: input.version }, after: { version: input.version + 1, deliveryChargePaise: input.deliveryChargePaise, minOrderPaise: input.minOrderPaise, timeSlots: slots, slotCutoffs, acceptingToday: input.acceptingToday, sameDayCutoff: input.sameDayCutoff } } });
       return tx.vendors.findUniqueOrThrow({ where: { id: vendor.id }, include });
     });
   }
@@ -166,7 +172,7 @@ export class VendorsService {
       businessName: row.business_name, gstin: row.gstin, addressLine: row.address_line, city: row.city, state: row.state,
       pincode: row.pincode, latitude: row.latitude, longitude: row.longitude, shopPhotoMediaId: row.shop_photo_media_id,
       settings: { serviceRadiusKm: s.service_radius_km, pincodes: row.service_pincodes.map(p => p.pincode), deliveryChargePaise: s.delivery_charge_paise,
-        minOrderPaise: s.min_order_paise, timeSlots: s.time_slots, autoAcceptSubscriptions: s.auto_accept_subscriptions,
+        minOrderPaise: s.min_order_paise, timeSlots: s.time_slots, slotCutoffs: readSlotCutoffs(s.slot_cutoffs), autoAcceptSubscriptions: s.auto_accept_subscriptions,
         sameDayCutoff: s.same_day_cutoff?.toISOString().slice(11,16) ?? null,
         acceptingToday: s.accepting_today, deliveryPaused: s.delivery_paused, allowKhataOrders: s.allow_khata_orders, version: s.version } };
   }

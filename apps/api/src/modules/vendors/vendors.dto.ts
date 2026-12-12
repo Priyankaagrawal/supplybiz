@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Transform } from 'class-transformer';
-import { ArrayMaxSize, ArrayUnique, IsArray, IsBoolean, IsInt, Max, Min, IsNumber, IsLatitude, IsLongitude, IsOptional, IsString, IsUUID, Length, Matches, ValidateIf } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import { ArrayMaxSize, ArrayUnique, IsArray, IsBoolean, IsInt, Max, Min, IsNumber, IsLatitude, IsLongitude, IsOptional, IsString, IsUUID, Length, Matches, ValidateIf, ValidateNested } from 'class-validator';
 
 const trimmed = ({ value }: { value: unknown }) => typeof value === 'string' ? value.trim() : value;
 export class ServiceAreaDto {
@@ -35,6 +35,12 @@ export class VendorCategoryResponse {
 export class VendorBusinessEditDto extends VendorBusinessDto {
   @ApiProperty({ type: 'integer', minimum: 1 }) @IsInt() @Min(1) version!: number;
 }
+export class DeliverySlotCutoff {
+  @ApiProperty({ description: 'Configured IST HH:mm-HH:mm delivery slot.' })
+  @Matches(/^(?:[01]\d|2[0-3]):[0-5]\d-(?:[01]\d|2[0-3]):[0-5]\d$/) timeSlot!: string;
+  @ApiProperty({ description: 'IST HH:mm same-day order cutoff; must be before this slot starts.' })
+  @Matches(/^(?:[01]\d|2[0-3]):[0-5]\d$/) cutoff!: string;
+}
 export class VendorDeliveryDto {
   @ApiProperty({ type: 'integer', minimum: 1 }) @IsInt() @Min(1) version!: number;
   @ApiProperty({ type: 'integer', minimum: 0, maximum: 2147483647 }) @IsInt() @Min(0) @Max(2147483647) deliveryChargePaise!: number;
@@ -42,10 +48,15 @@ export class VendorDeliveryDto {
   @ApiProperty({ type: [String], description: 'Explicit IST HH:mm-HH:mm slots; no overnight/overlapping slots. Empty disables checkout slots.' })
   @IsArray() @ArrayMaxSize(12) @ArrayUnique() @Matches(/^(?:[01]\d|2[0-3]):[0-5]\d-(?:[01]\d|2[0-3]):[0-5]\d$/, { each: true }) timeSlots!: string[];
   @ApiProperty() @IsBoolean() acceptingToday!: boolean;
-  @ApiProperty({ type: String, nullable: true, description: 'IST HH:mm; required when acceptingToday is true.' })
+  @ApiProperty({ type: String, nullable: true, description: 'Shared IST HH:mm fallback; nullable when every same-day slot has its own cutoff.' })
   @ValidateIf((_o, v: unknown) => v !== null) @Matches(/^(?:[01]\d|2[0-3]):[0-5]\d$/) sameDayCutoff!: string | null;
+  @ApiPropertyOptional({ type: [DeliverySlotCutoff], description: 'Per-slot overrides. Empty explicitly selects the shared cutoff; omission preserves existing matching overrides.' })
+  @ValidateIf((_o, v: unknown) => v !== undefined) @IsArray() @ArrayMaxSize(12)
+  @ArrayUnique((row: DeliverySlotCutoff) => row?.timeSlot) @ValidateNested({ each: true }) @Type(() => DeliverySlotCutoff)
+  slotCutoffs?: DeliverySlotCutoff[];
 }
 export class VendorSettingsResponse {
+  @ApiPropertyOptional({ type: [DeliverySlotCutoff], description: 'Per-slot same-day cutoffs; legacy responses may omit this list.' }) slotCutoffs?: DeliverySlotCutoff[];
   @ApiPropertyOptional({ type: String, nullable: true, description: 'IST HH:mm; older replay snapshots may omit it.' }) sameDayCutoff?: string | null;
   @ApiPropertyOptional({ type: [String], description: 'Present on fresh reads/writes; older onboarding replay snapshots may omit it.' }) pincodes?: string[];
   @ApiProperty({ type: 'integer', nullable: true }) serviceRadiusKm!: number | null;

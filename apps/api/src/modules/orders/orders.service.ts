@@ -6,6 +6,7 @@ import { BusinessRuleException } from '../../common/business-rule.exception';
 import { AddressesService } from '../addresses/addresses.service';
 import { CustomersService } from '../customers/customers.service';
 import { VendorsService } from '../vendors/vendors.service';
+import { cutoffForSlot, readSlotCutoffs, sameDaySlots } from '../vendors/delivery-cutoffs';
 import { PlanEntitlementsService } from '../plans/plan-entitlements.service';
 import { stockTrackingEnabled } from '../plans/plan-policy';
 import { IdempotencyService } from '../idempotency/idempotency.service';
@@ -118,12 +119,15 @@ export class OrdersService {
       const holidays=await tx.vendor_holidays.findMany({where:{vendor_id:vendorId}});
       const cutoff=settings.same_day_cutoff?.toISOString().slice(11,19) ?? null;
       const time=new Date(clock.now.getTime()+19800000).toISOString().slice(11,19);
+      const timeSlots=Array.isArray(settings.time_slots)?settings.time_slots.filter((s):s is string=>typeof s==='string' && s.length>0 && s.length<=80):[];
+      const slotCutoffs=readSlotCutoffs(settings.slot_cutoffs);
+      const sameDayTimeSlots=settings.accepting_today?sameDaySlots(timeSlots,slotCutoffs,cutoff,time):[];
       const pauseUntil=settings.delivery_paused_until ? new Date(settings.delivery_paused_until.getTime()+19800000).toISOString().slice(0,10) : null;
       const dates=Array.from({length:8},(_,i)=>new Date(orderDate(clock.day).getTime()+i*86400000).toISOString().slice(0,10));
-      return {serverTime:clock.now.toISOString(),businessDate:clock.day,sameDayCutoff:cutoff,
-        availableDates:dates.filter((d,i)=>(i>0 || settings.accepting_today && cutoff!==null && time<cutoff) &&
+      return {serverTime:clock.now.toISOString(),businessDate:clock.day,sameDayCutoff:cutoff,slotCutoffs,sameDayTimeSlots,
+        availableDates:dates.filter((d,i)=>(i>0 || sameDayTimeSlots.length>0) &&
           !holidays.some(h=>h.date.toISOString().slice(0,10)===d) && (!settings.delivery_paused || pauseUntil!==null && d>pauseUntil)),
-        timeSlots:Array.isArray(settings.time_slots)?settings.time_slots.filter((s):s is string=>typeof s==='string' && s.length>0 && s.length<=80):[]};
+        timeSlots};
   }
   private async price(tx: Tx,userId: string,input: PricingInput,context?:VendorContext) {
     await this.actor(tx,userId,context?'VENDOR':'CUSTOMER');
@@ -140,7 +144,7 @@ export class OrdersService {
     if (!await this.vendors.covers(vendor.id,address.latitude,address.longitude,address.pincode,tx)) throw new UnprocessableEntityException({code:'NOT_SERVICEABLE'});
     const clock = await homeClock(tx), date = orderDate(input.deliveryDate), today = orderDate(clock.day);
     if (date < today || date.getTime() > today.getTime()+7*86400000) throw new UnprocessableEntityException({code:'INVALID_DELIVERY_DATE'});
-    const cutoff = settings.same_day_cutoff?.toISOString().slice(11,19) ?? null;
+    const cutoff = cutoffForSlot(input.timeSlot, readSlotCutoffs(settings.slot_cutoffs), settings.same_day_cutoff?.toISOString().slice(11,19) ?? null);
     const time = new Date(clock.now.getTime()+19800000).toISOString().slice(11,19);
     if (input.deliveryDate===clock.day && (!settings.accepting_today || !cutoff || time>=cutoff)) throw new UnprocessableEntityException({code:'PAST_CUTOFF'});
     if (settings.delivery_paused && (!settings.delivery_paused_until || date.getTime() <= orderDate(new Date(settings.delivery_paused_until.getTime()+19800000).toISOString().slice(0,10)).getTime())) throw new UnprocessableEntityException({code:'DELIVERY_PAUSED'});

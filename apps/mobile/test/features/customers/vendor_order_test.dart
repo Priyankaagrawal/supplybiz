@@ -6,7 +6,15 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
+import 'package:supplybiz_api_client/supplybiz_api_client.dart';
+import 'package:supplybiz_mobile/core/config/app_environment.dart';
+import 'package:supplybiz_mobile/core/router/app_router.dart';
+import 'package:supplybiz_mobile/core/router/guards.dart';
+import 'package:supplybiz_mobile/core/router/route_widgets.dart';
+import 'package:supplybiz_mobile/core/router/routing_controller.dart';
+import 'package:supplybiz_mobile/features/auth/auth_pages.dart';
+import 'package:supplybiz_mobile/features/orders/orders_controller.dart';
+import 'package:supplybiz_mobile/features/orders/orders_pages.dart';
 import 'package:ui_kit/ui_kit.dart';
 import 'package:supplybiz_mobile/core/l10n/l10n.dart';
 import 'package:supplybiz_mobile/core/network/network_client.dart';
@@ -16,6 +24,7 @@ import '../onboarding/onboarding_test.dart' show MemoryDrafts, TestSession;
 import '../products/catalog_fixture.dart' show productJson, syntheticProductId;
 import '../addresses/addresses_test.dart' show reveal;
 import 'customer_fixture.dart' show customerJson, syntheticCustomerId;
+import '../orders/orders_test.dart' show OrdersFixture, ordersClient;
 
 Map<String, dynamic> vendorBody() => {
       'vendorCustomerId': syntheticCustomerId,
@@ -224,29 +233,37 @@ void main() {
       (tester) async {
     final fixture = VendorOrderFixture(), store = MemoryDrafts();
     final (model, _) = harness(fixture, store);
-    final router = GoRouter(routes: [
-      GoRoute(
-          path: '/',
-          builder: (_, __) =>
-              const VendorCustomerOrderPage(syntheticCustomerId)),
-      GoRoute(
-          path: '/vendor/orders/:id',
-          builder: (_, __) =>
-              const Scaffold(body: Text('Synthetic order detail')))
-    ]);
+    final access = RoutingController(
+        access: const RouteAccess(
+            signedIn: true,
+            activeRole: AppRole.vendor,
+            onboardingComplete: true));
+    final orderNetwork = ordersClient(OrdersFixture());
+    final orders = VendorOrdersController(
+        VendorOrdersApi(orderNetwork.dio), store, 'synthetic:orders');
+    final router = createAppRouter(access, initialLocation: '/vendor/orders');
+    addTearDown(access.dispose);
+    addTearDown(orderNetwork.close);
     addTearDown(router.dispose);
     await tester.pumpWidget(ProviderScope(
         overrides: [
+          authEnabledProvider.overrideWithValue(true),
+          vendorOrdersProvider.overrideWith((ref) => orders),
           vendorOrderProvider(syntheticCustomerId).overrideWith((ref) => model)
         ],
-        child: MaterialApp.router(
-            routerConfig: router,
-            theme: sbLightTheme(const Locale('en')),
-            localizationsDelegates: const [
-              AppLocalizations.delegate,
-              ...SbLocalizations.delegates
-            ],
-            supportedLocales: AppLocalizations.supportedLocales)));
+        child: AppRoutingScope(
+            controller: access,
+            environment: AppEnvironment.dev,
+            child: MaterialApp.router(
+                routerConfig: router,
+                theme: sbLightTheme(const Locale('en')),
+                localizationsDelegates: const [
+                  AppLocalizations.delegate,
+                  ...SbLocalizations.delegates
+                ],
+                supportedLocales: AppLocalizations.supportedLocales))));
+    await tester.pumpAndSettle();
+    router.push<void>('/vendor/customers/$syntheticCustomerId/order/new');
     await tester.pumpAndSettle();
     final l = tester.element(find.byType(VendorCustomerOrderPage)).l10n;
     for (final entry in {
@@ -284,7 +301,16 @@ void main() {
     await reveal(tester, find.text(l.vendorOrderView));
     await tester.tap(find.text(l.vendorOrderView));
     await tester.pumpAndSettle();
-    expect(find.text('Synthetic order detail'), findsOneWidget);
+    expect(find.byType(VendorOrderPage), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    expect(router.routeInformationProvider.value.uri.path,
+        '/vendor/orders/${model.result!.id}');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(VendorOrdersPage), findsOneWidget);
+    expect(find.byType(VendorCustomerOrderPage), findsNothing);
+    expect(fixture.commits, 1);
+    expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
 }

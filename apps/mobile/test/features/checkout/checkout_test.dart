@@ -30,6 +30,7 @@ class CheckoutFixture implements HttpClientAdapter {
   final requests = <RequestOptions>[], keys = <String>{};
   bool lost = false, priceChange = false, offline = false, noSlots = false;
   int commits = 0;
+  Map<String, dynamic> optionOverrides = {};
   String? errorCode;
   Completer<void>? gate;
   Map<String, dynamic> bill = {
@@ -102,7 +103,8 @@ class CheckoutFixture implements HttpClientAdapter {
         'businessDate': '2026-11-13',
         'sameDayCutoff': null,
         'availableDates': ['2026-11-14', '2026-11-15'],
-        'timeSlots': noSlots ? [] : ['07:00-08:00']
+        'timeSlots': noSlots ? [] : ['07:00-08:00'],
+        ...optionOverrides
       });
     }
     if (r.path.endsWith('/quote')) return reply(bill, 201);
@@ -160,6 +162,41 @@ Widget checkoutApp(CheckoutController m, {double scale = 1}) => ProviderScope(
             home: const CheckoutPage()));
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  test('T-192 today filters expired slots; future dates retain all slots',
+      () async {
+    final f = CheckoutFixture()
+      ..optionOverrides = {
+        'availableDates': ['2026-11-13', '2026-11-14'],
+        'timeSlots': ['07:00-09:00', '17:00-19:00'],
+        'sameDayTimeSlots': ['17:00-19:00'],
+        'slotCutoffs': [
+          {'timeSlot': '07:00-09:00', 'cutoff': '06:00'},
+          {'timeSlot': '17:00-19:00', 'cutoff': '16:00'}
+        ]
+      };
+    final store = MemoryDrafts(), client = checkoutClient(f);
+    final cart = await checkoutCart(store);
+    final m = CheckoutController(checkoutOrdersApi(client.dio),
+        CustomerAddressesApi(client.dio), cart, store, 'slot:checkout');
+    addTearDown(() {
+      m.dispose();
+      cart.dispose();
+      client.close();
+    });
+    await m.load();
+    expect(m.date, '2026-11-13');
+    expect(m.availableSlots, ['17:00-19:00']);
+    expect(m.slot, '17:00-19:00');
+    m.choose(timeSlot: '07:00-09:00');
+    expect(m.slot, '17:00-19:00');
+    m.choose(deliveryDate: '2026-11-14');
+    expect(m.availableSlots, ['07:00-09:00', '17:00-19:00']);
+    m.choose(timeSlot: '07:00-09:00');
+    expect(m.slot, '07:00-09:00');
+    m.choose(deliveryDate: '2026-11-13');
+    expect(m.slot, '17:00-19:00');
+    expect(f.commits, 0);
+  });
   test('T-046 quantity changes retain choices and require a fresh bill',
       () async {
     final f = CheckoutFixture(),

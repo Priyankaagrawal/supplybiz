@@ -92,7 +92,7 @@ erDiagram
 | Table | Key columns | Notes |
 |---|---|---|
 | `vendors` | id, user_id, category_id, business_name, gstin, address_line, city, state, pincode, location geography, shop_photo_media_id, onboarding_step, kyc_status, is_suspended, rating_avg, rating_count, badges TEXT[], upi_vpa | UNIQUE(user_id); GIST(location); index(kyc_status) |
-| `vendor_settings` | vendor_id, service_radius_km (1–20), delivery_charge_paise, min_order_paise, time_slots JSONB, same_day_cutoff TIME, auto_accept_subscriptions, accepting_today, delivery_paused, delivery_paused_until, max_daily_orders, daily_milk_capacity_ml, low_stock_threshold, allow_khata_orders, version | PK(vendor_id) |
+| `vendor_settings` | vendor_id, service_radius_km (1–20), delivery_charge_paise, min_order_paise, time_slots JSONB, same_day_cutoff TIME, slot_cutoffs JSONB NOT NULL DEFAULT '[]' (ADR-041: unique configured timeSlot/cutoff overrides, fallback to same_day_cutoff), auto_accept_subscriptions, accepting_today, delivery_paused, delivery_paused_until, max_daily_orders, daily_milk_capacity_ml, low_stock_threshold, allow_khata_orders, version | PK(vendor_id) |
 | `vendor_service_pincodes` | vendor_id, pincode | PK(vendor_id, pincode) |
 
 T-075 adds subscription_delivery_available (default true), paired nullable

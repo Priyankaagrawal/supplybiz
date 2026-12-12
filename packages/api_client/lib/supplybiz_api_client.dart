@@ -106,6 +106,7 @@ export 'package:supplybiz_api_client/src/model/delivery_counts.dart';
 export 'package:supplybiz_api_client/src/model/delivery_impact.dart';
 export 'package:supplybiz_api_client/src/model/delivery_list.dart';
 export 'package:supplybiz_api_client/src/model/delivery_payment_input.dart';
+export 'package:supplybiz_api_client/src/model/delivery_slot_cutoff.dart';
 export 'package:supplybiz_api_client/src/model/device_dto.dart';
 export 'package:supplybiz_api_client/src/model/device_push_input.dart';
 export 'package:supplybiz_api_client/src/model/device_push_response.dart';

@@ -3588,7 +3588,16 @@ export interface components {
             /** Format: uuid */
             productId?: string;
         };
+        DeliverySlotCutoff: {
+            /** @description Configured IST HH:mm-HH:mm delivery slot. */
+            timeSlot: string;
+            /** @description IST HH:mm same-day order cutoff; must be before this slot starts. */
+            cutoff: string;
+        };
         CheckoutOptions: {
+            /** @description Slots still bookable today at serverTime. Future dates use timeSlots. */
+            sameDayTimeSlots?: string[];
+            slotCutoffs?: components["schemas"]["DeliverySlotCutoff"][];
             serverTime: string;
             businessDate: string;
             availableDates: string[];
@@ -4551,6 +4560,8 @@ export interface components {
             hasMore: boolean;
         };
         VendorSettingsResponse: {
+            /** @description Per-slot same-day cutoffs; legacy responses may omit this list. */
+            slotCutoffs?: components["schemas"]["DeliverySlotCutoff"][];
             /** @description IST HH:mm; older replay snapshots may omit it. */
             sameDayCutoff?: string | null;
             /** @description Present on fresh reads/writes; older onboarding replay snapshots may omit it. */
@@ -4605,8 +4616,10 @@ export interface components {
             /** @description Explicit IST HH:mm-HH:mm slots; no overnight/overlapping slots. Empty disables checkout slots. */
             timeSlots: string[];
             acceptingToday: boolean;
-            /** @description IST HH:mm; required when acceptingToday is true. */
+            /** @description Shared IST HH:mm fallback; nullable when every same-day slot has its own cutoff. */
             sameDayCutoff: string | null;
+            /** @description Per-slot overrides. Empty explicitly selects the shared cutoff; omission preserves existing matching overrides. */
+            slotCutoffs?: components["schemas"]["DeliverySlotCutoff"][];
         };
         ServiceAreaDto: {
             /** @description Null disables radius coverage. */

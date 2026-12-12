@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:supplybiz_api_client/src/model/delivery_slot_cutoff.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'vendor_settings_response.g.dart';
@@ -16,6 +17,7 @@ part 'vendor_settings_response.g.dart';
 class VendorSettingsResponse {
   /// Returns a new [VendorSettingsResponse] instance.
   VendorSettingsResponse({
+    this.slotCutoffs,
     this.sameDayCutoff,
     this.pincodes,
     required this.serviceRadiusKm,
@@ -28,6 +30,14 @@ class VendorSettingsResponse {
     required this.allowKhataOrders,
     required this.version,
   });
+
+  /// Per-slot same-day cutoffs; legacy responses may omit this list.
+  @JsonKey(
+    name: r'slotCutoffs',
+    required: false,
+    includeIfNull: false,
+  )
+  final List<DeliverySlotCutoff>? slotCutoffs;
 
   /// IST HH:mm; older replay snapshots may omit it.
   @JsonKey(
@@ -112,6 +122,7 @@ class VendorSettingsResponse {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is VendorSettingsResponse &&
+          other.slotCutoffs == slotCutoffs &&
           other.sameDayCutoff == sameDayCutoff &&
           other.pincodes == pincodes &&
           other.serviceRadiusKm == serviceRadiusKm &&
@@ -126,6 +137,7 @@ class VendorSettingsResponse {
 
   @override
   int get hashCode =>
+      slotCutoffs.hashCode +
       (sameDayCutoff == null ? 0 : sameDayCutoff.hashCode) +
       pincodes.hashCode +
       (serviceRadiusKm == null ? 0 : serviceRadiusKm.hashCode) +

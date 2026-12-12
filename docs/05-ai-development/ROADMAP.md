@@ -87,3 +87,7 @@ Run final role, combined and Admin regression and document all outcomes in root 
 
 ### T-191 actual-screen recording handoff (2026-12-10)
 The user requested actual recordings after regression and authorized the mobile retry. Native capture is now available: 33 Vendor chapters, 30 Customer chapters, separate phone-friendly portrait exports, the existing 23 Admin chapters, and a 17:17 ordered compilation with an actual-dashboard introduction. The root PDF contains 103 pages and 86 real screenshots. Final media decode, dummy relationship/order state, and all 892 tested application source hashes pass verification. Delivery is ready for user review with explicit coverage gaps; this is not full feature/release acceptance. Automatic KYC/payment, protected onboarding entry, fresh registration and exhaustive recurring/settlement/action branches are not all demonstrated. Preserve FLAG_SECURE and credential privacy. See FINAL_SOFTWARE_DOCUMENTATION.md, Screen_Sequence.md and walkthroughs/DELIVERABLES.json.
+
+### T-192 Vendor-owned delivery-slot cutoffs (2026-12-12)
+READY_FOR_VERIFY: separately editable same-day cutoff per Vendor delivery slot is implemented, retaining shared legacy fallback and recurring D-1 rules. Contract/schema, Vendor Settings, Customer/on-behalf checkout, boundary/isolation checks and updated testing APK are complete. The approved example Vendor configuration is saved with audit. See docs/07-testing/T192_SLOT_CUTOFF_VERIFICATION.md. ADR-041 is the accepted decision; physical-handset, TalkBack and manual acceptance remain pending.
+

@@ -283,3 +283,7 @@
 - User selected Cashfree-hosted DigiLocker for Aadhaar alongside PAN verification. Supply Biz must not collect/store the full Aadhaar number or unmasked document. Earlier method-pending entries are historical; the method is now settled.
 - Cashfree is the supplied payment/verification provider reference. Real account configuration and sandbox evidence remain unavailable; Android Play Billing versus external Cashfree web/admin checkout still needs resolution under ADR-015. KMS provider/key is unknown; production encryption remains fail-closed. Manual review/allotment remain available.
 - User asked for linked Terms/Privacy screens now and will supply approved content later. Reuse existing public legal/CMS viewers; show an honest unpublished state, do not invent legal text or consent versions. T-189 is TODO in TASKS/ROADMAP. New/current required consent remains unavailable until both approved versions are published; this is an explicitly tracked limitation, not a successful live signup claim.
+
+### ADR-041 Vendor-owned delivery-slot cutoffs - Accepted, 2026-12-12
+See [ADR-041_VENDOR_SLOT_CUTOFFS.md](ADR-041_VENDOR_SLOT_CUTOFFS.md). User selected separate cutoffs editable by each Vendor; legacy shared settings and recurring D-1 rules are preserved. T-192 owns implementation and verification.
+

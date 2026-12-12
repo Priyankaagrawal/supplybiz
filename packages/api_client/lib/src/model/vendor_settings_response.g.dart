@@ -27,6 +27,12 @@ VendorSettingsResponse _$VendorSettingsResponseFromJson(
           ],
         );
         final val = VendorSettingsResponse(
+          slotCutoffs: $checkedConvert(
+              'slotCutoffs',
+              (v) => (v as List<dynamic>?)
+                  ?.map((e) =>
+                      DeliverySlotCutoff.fromJson(e as Map<String, dynamic>))
+                  .toList()),
           sameDayCutoff: $checkedConvert('sameDayCutoff', (v) => v as String?),
           pincodes: $checkedConvert('pincodes',
               (v) => (v as List<dynamic>?)?.map((e) => e as String).toList()),
@@ -53,6 +59,9 @@ VendorSettingsResponse _$VendorSettingsResponseFromJson(
 Map<String, dynamic> _$VendorSettingsResponseToJson(
         VendorSettingsResponse instance) =>
     <String, dynamic>{
+      if (instance.slotCutoffs?.map((e) => e.toJson()).toList()
+          case final value?)
+        'slotCutoffs': value,
       if (instance.sameDayCutoff case final value?) 'sameDayCutoff': value,
       if (instance.pincodes case final value?) 'pincodes': value,
       'serviceRadiusKm': instance.serviceRadiusKm,

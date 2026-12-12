@@ -22,6 +22,7 @@ class Fixture extends OnboardingFixture {
     status = 'VERIFIED';
   }
   int version = 1;
+  Map<String, dynamic> savedDelivery = {};
   bool loseWrite = false, conflict = false, denied = false;
   Completer<void>? gate, started;
   @override
@@ -31,7 +32,8 @@ class Fixture extends OnboardingFixture {
         'settings': {
           ...super.profile['settings'] as Map,
           'sameDayCutoff': null,
-          'version': version
+          'version': version,
+          ...savedDelivery
         }
       };
   @override
@@ -59,6 +61,11 @@ class Fixture extends OnboardingFixture {
         });
       }
       version++;
+      if (o.path.endsWith('/delivery')) {
+        savedDelivery = {
+          ...jsonDecode(o.data as String) as Map<String, dynamic>
+        }..remove('version');
+      }
       return json(profile);
     }
     if (o.path.endsWith('/profile') && gate != null) {
@@ -98,6 +105,53 @@ Widget app(VendorSettingsController m, String section) => ProviderScope(
         home: VendorSettingsPage(section: section)));
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  test('T-192 cutoffs must precede their delivery slot', () {
+    expect(settingsSlotCutoffValid('07:00-09:00', '06:00'), isTrue);
+    for (final cutoff in ['07:00', '08:00', '24:00', '6:00', '']) {
+      expect(settingsSlotCutoffValid('07:00-09:00', cutoff), isFalse);
+    }
+  });
+  testWidgets('T-192 paired cutoffs render and save at 200% text', (t) async {
+    final f = Fixture()
+      ..savedDelivery = {
+        'timeSlots': ['07:00-09:00', '17:00-19:00'],
+        'acceptingToday': true,
+        'sameDayCutoff': null,
+        'slotCutoffs': [
+          {'timeSlot': '07:00-09:00', 'cutoff': '06:00'},
+          {'timeSlot': '17:00-19:00', 'cutoff': '16:00'}
+        ]
+      };
+    final store = MemoryDrafts(), a = client(f);
+    late VendorSettingsController m;
+    await t.runAsync(() async {
+      m = VendorSettingsController(a, store, 'paired');
+      await m.load();
+    });
+    await t.pumpWidget(app(m, 'delivery'));
+    await t.pumpAndSettle();
+    final morning = find.widgetWithText(
+        TextFormField, 'Order cutoff for 07:00-09:00 (IST)');
+    await reveal(t, morning);
+    await t.enterText(morning, '05:30');
+    final evening = find.widgetWithText(
+        TextFormField, 'Order cutoff for 17:00-19:00 (IST)');
+    await reveal(t, evening);
+    expect(t.widget<TextFormField>(evening).controller!.text, '16:00');
+    await reveal(t, find.text('Save settings'));
+    await t.tap(find.text('Save settings'));
+    await t.pumpAndSettle();
+    final body = jsonDecode(
+        f.calls.where((c) => c.method == 'PUT').single.data as String);
+    expect(body['sameDayCutoff'], isNull);
+    expect(body['slotCutoffs'], [
+      {'timeSlot': '07:00-09:00', 'cutoff': '05:30'},
+      {'timeSlot': '17:00-19:00', 'cutoff': '16:00'}
+    ]);
+    expect(t.takeException(), isNull);
+    await t.pumpWidget(const SizedBox());
+    a.close();
+  });
   test(
       'exact rupees to integer paise rejects fractional paise, overflow and exponent notation',
       () {
@@ -116,7 +170,13 @@ void main() {
         m = VendorSettingsController(a, store, 'one');
     await m.load();
     f.loseWrite = true;
-    await m.save('delivery', delivery());
+    await m.save('delivery', {
+      ...delivery(),
+      'sameDayCutoff': null,
+      'slotCutoffs': [
+        {'timeSlot': '07:00-08:00', 'cutoff': '06:00'}
+      ]
+    });
     expect(m.pending, isTrue);
     final first = f.calls.where((c) => c.method == 'PUT').single;
     m.dispose();
@@ -131,6 +191,9 @@ void main() {
         .save('business', {'businessName': 'Must not replace pending request'});
     final last = f.calls.where((c) => c.method == 'PUT').last;
     expect(last.data, first.data);
+    expect(jsonDecode(last.data as String)['slotCutoffs'], [
+      {'timeSlot': '07:00-08:00', 'cutoff': '06:00'}
+    ]);
     expect(last.headers['Idempotency-Key'], first.headers['Idempotency-Key']);
     expect(n.pending, isFalse);
   });
@@ -276,7 +339,12 @@ void main() {
     await t.pumpWidget(app(n, 'delivery'));
     await t.pumpAndSettle();
     await reveal(t, find.text('Accept same-day orders'));
-    expect(t.widget<Switch>(find.byType(Switch)).value, isTrue);
+    expect(
+        t
+            .widget<SwitchListTile>(
+                find.widgetWithText(SwitchListTile, 'Accept same-day orders'))
+            .value,
+        isTrue);
 
     await reveal(t, find.text('Save settings'));
     await t.tap(find.text('Save settings'));

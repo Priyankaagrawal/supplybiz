@@ -10,6 +10,7 @@ import '../auth/session_controller.dart';
 import '../home/home_controller.dart';
 import '../onboarding/onboarding_controller.dart';
 import '../discovery/cart_controller.dart';
+import 'delivery_slots.dart';
 
 CustomerOrdersApi checkoutOrdersApi(Dio dio) {
   configureOrderDates(dio);
@@ -86,6 +87,7 @@ class CheckoutController extends ChangeNotifier {
   String? productErrorId;
   String? addressId, date, slot;
   String payment = 'POD_CASH';
+  List<String> get availableSlots => deliverySlotsForDate(options, date);
   late String signature;
   String? _vendorId;
   bool _reloadChoices = false;
@@ -205,12 +207,15 @@ class CheckoutController extends ChangeNotifier {
         options?.availableDates.contains(deliveryDate) != true) {
       return;
     }
-    if (timeSlot != null && options?.timeSlots.contains(timeSlot) != true) {
+    if (timeSlot != null &&
+        !deliverySlotsForDate(options, deliveryDate ?? date)
+            .contains(timeSlot)) {
       return;
     }
     if (mode != null && !['POD_CASH', 'POD_UPI'].contains(mode)) return;
     date = deliveryDate ?? date;
     slot = timeSlot ?? slot;
+    if (!availableSlots.contains(slot)) slot = availableSlots.firstOrNull;
     payment = mode ?? payment;
     quote = null;
     priceChanged = false;
@@ -235,7 +240,7 @@ class CheckoutController extends ChangeNotifier {
     if (!data.availableDates.contains(date)) {
       date = data.availableDates.firstOrNull;
     }
-    if (!data.timeSlots.contains(slot)) slot = data.timeSlots.firstOrNull;
+    if (!availableSlots.contains(slot)) slot = availableSlots.firstOrNull;
   }
 
   Map<String, dynamic> _body() => {

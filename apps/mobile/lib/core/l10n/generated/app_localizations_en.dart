@@ -2976,6 +2976,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsCutoff => 'Same-day cutoff (HH:mm IST)';
 
   @override
+  String get settingsPerSlotCutoffs =>
+      'Use a separate cutoff for each delivery slot';
+
+  @override
+  String settingsSlotCutoff(String slot) {
+    return 'Order cutoff for $slot (IST)';
+  }
+
+  @override
+  String get settingsSlotCutoffBefore =>
+      'Enter an HH:mm cutoff earlier than the delivery slot starts.';
+
+  @override
+  String get settingsSlotCutoffHelp =>
+      'Same-day orders close at each slot\'s cutoff. Future delivery dates keep their configured slots.';
+
+  @override
   String get settingsSave => 'Save settings';
 
   @override
