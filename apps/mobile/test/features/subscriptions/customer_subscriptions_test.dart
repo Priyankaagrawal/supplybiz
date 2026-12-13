@@ -1,3 +1,4 @@
+import '../../support/form_finders.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -246,12 +247,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Most popular'), findsNothing);
     expect(find.textContaining('Cash is the only'), findsOneWidget);
-    await reveal(
-        tester,
-        find.widgetWithText(
-            DropdownButtonFormField<String>, 'Payment preference'));
-    await tester.tap(find.widgetWithText(
-        DropdownButtonFormField<String>, 'Payment preference'));
+    await reveal(tester,
+        labeledControl(DropdownButtonFormField<String>, 'Payment preference'));
+    await tester.tap(
+        labeledControl(DropdownButtonFormField<String>, 'Payment preference'));
     await tester.pumpAndSettle();
     expect(find.text('UPI'), findsNothing);
     await tester.tapAt(const Offset(10, 10));

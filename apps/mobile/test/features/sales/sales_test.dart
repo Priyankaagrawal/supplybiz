@@ -1,3 +1,4 @@
+import '../../support/form_finders.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -289,13 +290,12 @@ void main() {
     await tester.tap(find.widgetWithText(SbButton, 'Add product').first);
     await tester.pumpAndSettle();
     await reveal(
-        tester, find.widgetWithText(TextFormField, 'Quantity (whole packs)'));
+        tester, labeledControl(TextFormField, 'Quantity (whole packs)'));
     await tester.enterText(
-        find.widgetWithText(TextFormField, 'Quantity (whole packs)'), '2');
-    await reveal(
-        tester, find.widgetWithText(TextFormField, 'Rate per pack (₹)'));
+        labeledControl(TextFormField, 'Quantity (whole packs)'), '2');
+    await reveal(tester, labeledControl(TextFormField, 'Rate per pack (₹)'));
     await tester.enterText(
-        find.widgetWithText(TextFormField, 'Rate per pack (₹)'), '65.00');
+        labeledControl(TextFormField, 'Rate per pack (₹)'), '65.00');
     await tester.pumpAndSettle();
     expect(find.textContaining('₹130.00'), findsWidgets);
     await reveal(tester, find.byType(SwitchListTile));

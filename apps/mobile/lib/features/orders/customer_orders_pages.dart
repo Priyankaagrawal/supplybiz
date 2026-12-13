@@ -65,6 +65,7 @@ class _CustomerOrdersPageState extends ConsumerState<CustomerOrdersPage> {
             child: RefreshIndicator(
                 onRefresh: m.load,
                 child: SbListView(
+                    spacing: 8,
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(16),
                     children: [
@@ -77,49 +78,57 @@ class _CustomerOrdersPageState extends ConsumerState<CustomerOrdersPage> {
                         SbButton(
                             label: l.authRetry,
                             onPressed: m.busy ? null : m.load),
-                      DropdownButtonFormField<String>(
-                          key: ValueKey('customer-order-filter:${m.tab}'),
-                          initialValue: m.tab,
-                          isExpanded: true,
-                          isDense: false,
-                          itemHeight: null,
-                          borderRadius: BorderRadius.circular(SbRadius.input),
-                          alignment: AlignmentDirectional.centerStart,
-                          icon: const Icon(Icons.expand_more_rounded),
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodyLarge
-                              ?.copyWith(fontWeight: FontWeight.w600),
-                          decoration: InputDecoration(
-                              labelText: l.ordersFilter,
-                              contentPadding:
-                                  const EdgeInsetsDirectional.fromSTEB(
-                                      14, 12, 12, 12)),
-                          items: [
-                            for (final status in [
-                              'ALL',
-                              'ONGOING',
-                              'DELIVERED',
-                              'CANCELLED'
-                            ])
-                              DropdownMenuItem(
-                                  value: status,
-                                  alignment: AlignmentDirectional.centerStart,
-                                  child: Text(
-                                      status == 'ALL'
-                                          ? l.customersAll
-                                          : status == 'ONGOING'
-                                              ? l.customerOrdersOngoing
-                                              : homeStatus(l, status),
-                                      textAlign: TextAlign.start))
-                          ],
-                          onChanged: m.busy
-                              ? null
-                              : (status) {
-                                  if (status != null) m.load(filter: status);
-                                }),
+                      SbFieldLabel(
+                          label: l.ordersFilter,
+                          child: DropdownButtonFormField<String>(
+                              iconSize: 20,
+                              key: ValueKey('customer-order-filter:${m.tab}'),
+                              initialValue: m.tab,
+                              isExpanded: true,
+                              isDense: false,
+                              itemHeight: null,
+                              borderRadius:
+                                  BorderRadius.circular(SbRadius.input),
+                              alignment: AlignmentDirectional.centerStart,
+                              icon: const Icon(Icons.expand_more_rounded),
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodyLarge
+                                  ?.copyWith(fontWeight: FontWeight.w600),
+                              decoration: const InputDecoration(
+                                  contentPadding:
+                                      EdgeInsetsDirectional.fromSTEB(
+                                          14, 12, 12, 12)),
+                              items: [
+                                for (final status in [
+                                  'ALL',
+                                  'ONGOING',
+                                  'DELIVERED',
+                                  'CANCELLED'
+                                ])
+                                  DropdownMenuItem(
+                                      value: status,
+                                      alignment:
+                                          AlignmentDirectional.centerStart,
+                                      child: Text(
+                                          status == 'ALL'
+                                              ? l.customersAll
+                                              : status == 'ONGOING'
+                                                  ? l.customerOrdersOngoing
+                                                  : homeStatus(l, status),
+                                          textAlign: TextAlign.start))
+                              ],
+                              onChanged: m.busy
+                                  ? null
+                                  : (status) {
+                                      if (status != null) {
+                                        m.load(filter: status);
+                                      }
+                                    })),
                       if (m.ready && m.items.isEmpty)
-                        SbEmpty(message: l.ordersEmpty),
+                        SbEmpty(
+                            message: l.ordersEmpty,
+                            icon: Icons.receipt_long_outlined),
                       for (final o in m.items)
                         SbOrderCard(
                             number: o.orderNo,
@@ -174,7 +183,7 @@ class _CustomerOrderPageState extends ConsumerState<CustomerOrderPage> {
                               children: [
                             for (final i in preview.items)
                               Text(
-                                  '${i.product.name} × ${i.qty} · ${formatInr(i.product.sellingPricePaise)}'),
+                                  '${i.product.name} Ã— ${i.qty} Â· ${formatInr(i.product.sellingPricePaise)}'),
                             if (preview.unavailable.isNotEmpty)
                               Text(l.customerOrdersUnavailable),
                             for (final i in preview.unavailable)
@@ -251,7 +260,9 @@ class _CustomerOrderPageState extends ConsumerState<CustomerOrderPage> {
                             label: l.authRetry,
                             onPressed: m.busy ? null : () => m.open(widget.id)),
                       if (d == null && !m.busy && m.failure == null)
-                        SbEmpty(message: l.ordersEmpty),
+                        SbEmpty(
+                            message: l.ordersEmpty,
+                            icon: Icons.receipt_long_outlined),
                       if (d != null) ...[
                         SbPanel(children: [
                           Text(d.orderNo,
@@ -262,7 +273,7 @@ class _CustomerOrderPageState extends ConsumerState<CustomerOrderPage> {
                                   style:
                                       Theme.of(context).textTheme.titleLarge)),
                           Text(
-                              '${DateFormat('yyyy-MM-dd').format(d.deliveryDate)} · ${d.timeSlot}'),
+                              '${DateFormat('yyyy-MM-dd').format(d.deliveryDate)} Â· ${d.timeSlot}'),
                           Text(d.vendorName ?? l.ordersVendor),
                           if (d.vendorMobile != null)
                             SbButton(
@@ -291,7 +302,7 @@ class _CustomerOrderPageState extends ConsumerState<CustomerOrderPage> {
                         SbPanel(title: l.ordersItems, children: [
                           for (final i in d.items)
                             Text(
-                                '${i.name} (${i.unitValue} ${i.unitType})\n${formatInr(int.parse(i.unitPricePaise))} × ${i.qty} = ${formatInr(int.parse(i.lineTotalPaise))}'),
+                                '${i.name} (${i.unitValue} ${i.unitType})\n${formatInr(int.parse(i.unitPricePaise))} Ã— ${i.qty} = ${formatInr(int.parse(i.lineTotalPaise))}'),
                         ]),
                         const SizedBox(height: 12),
                         SbPanel(children: [
@@ -353,26 +364,28 @@ class _CustomerOrderPageState extends ConsumerState<CustomerOrderPage> {
                             Text(orderReason(l, reason)),
                         ]),
                         const SizedBox(height: 12),
-                        if (d.status == 'NEW')
-                          SbButton(
-                              label: l.customerOrdersCancel,
-                              variant: SbButtonVariant.destructive,
-                              onPressed: !can
-                                  ? null
-                                  : () async {
-                                      if (await discoveryConfirm(context,
-                                              l.customerOrdersCancelConfirm) &&
-                                          mounted &&
-                                          m.alive) {
-                                        await m.cancel(d.id);
-                                      }
-                                    }),
-                        if (['DELIVERED', 'FAILED', 'REJECTED', 'CANCELLED']
-                            .contains(d.status))
-                          SbButton(
-                              label: l.customerOrdersReorder,
-                              onPressed:
-                                  can && !adding ? () => reorder(m) : null),
+                        SbActionGroup(children: [
+                          if (d.status == 'NEW')
+                            SbButton(
+                                label: l.customerOrdersCancel,
+                                variant: SbButtonVariant.destructive,
+                                onPressed: !can
+                                    ? null
+                                    : () async {
+                                        if (await discoveryConfirm(context,
+                                                l.customerOrdersCancelConfirm) &&
+                                            mounted &&
+                                            m.alive) {
+                                          await m.cancel(d.id);
+                                        }
+                                      }),
+                          if (['DELIVERED', 'FAILED', 'REJECTED', 'CANCELLED']
+                              .contains(d.status))
+                            SbButton(
+                                label: l.customerOrdersReorder,
+                                onPressed:
+                                    can && !adding ? () => reorder(m) : null),
+                        ]),
                       ]
                     ]))));
   }
@@ -392,7 +405,7 @@ class _TimelineStep extends StatelessWidget {
     return Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Text(
-            '${status == 'ACCEPTED' ? l.customerOrdersConfirmed : status == 'PREPARING' ? l.customerOrdersPacked : homeStatus(l, status)} · $text',
+            '${status == 'ACCEPTED' ? l.customerOrdersConfirmed : status == 'PREPARING' ? l.customerOrdersPacked : homeStatus(l, status)} Â· $text',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: events.isEmpty
                     ? SbColors.onSurfaceVariant

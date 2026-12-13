@@ -143,13 +143,16 @@ class _CustomerHomePageState extends ConsumerState<CustomerHomePage>
             child: RefreshIndicator(
                 onRefresh: refresh,
                 child: SbListView(
+                    spacing: 8,
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(16),
                     children: [
-                      SbButton(
+                      SbWelcomeBanner(
+                          title: l.customerWelcomeTitle,
+                          description: l.customerWelcomeDescription,
+                          icon: Icons.home_outlined),
+                      SbSearchEntry(
                           label: l.homeSearchTitle,
-                          icon: Icons.search,
-                          variant: SbButtonVariant.secondary,
                           onPressed: () =>
                               const CustomerSearchRoute().push<void>(context)),
                       if (hasLinkNotice) const CustomerLinksPrompt(),
@@ -166,41 +169,28 @@ class _CustomerHomePageState extends ConsumerState<CustomerHomePage>
                                 style: Theme.of(context).textTheme.titleLarge)),
                         if (data.categories.isEmpty)
                           SbEmpty(message: l.homeNoCategories),
-                        LayoutBuilder(builder: (context, constraints) {
-                          final largeText =
-                              MediaQuery.textScalerOf(context).scale(16) >= 24;
-                          final columns = largeText ? 2 : 4;
-                          final width =
-                              (constraints.maxWidth - 8 * (columns - 1)) /
-                                  columns;
-                          return Wrap(spacing: 8, runSpacing: 8, children: [
-                            for (final category in data.categories)
-                              SizedBox(
-                                  width: width,
-                                  child: SbQuickAction(
-                                      icon: category.name
-                                              .toLowerCase()
-                                              .contains('water')
-                                          ? Icons.water_drop_outlined
-                                          : category.name
-                                                      .toLowerCase()
-                                                      .contains('milk') ||
-                                                  category.name
-                                                      .toLowerCase()
-                                                      .contains('dairy')
-                                              ? Icons.local_drink_outlined
-                                              : Icons.storefront_outlined,
-                                      label: category.available
-                                          ? category.name
-                                          : l.homeComingSoon(category.name),
-                                      onPressed:
-                                          category.available && !model.stale
-                                              ? () => CustomerSearchRoute(
-                                                      category: category.id)
-                                                  .push<void>(context)
-                                              : null)),
-                          ]);
-                        }),
+                        SbQuickActionGrid(
+                            maxColumns: 4,
+                            labelLines: 2,
+                            actions: [
+                              for (final category in data.categories)
+                                SbQuickAction(
+                                    icon:
+                                        SbCategoryVisual.forName(category.name)
+                                            .$1,
+                                    tint:
+                                        SbCategoryVisual.forName(category.name)
+                                            .$2,
+                                    label: category.available
+                                        ? category.name
+                                        : l.homeComingSoon(category.name),
+                                    onPressed:
+                                        category.available && !model.stale
+                                            ? () => CustomerSearchRoute(
+                                                    category: category.id)
+                                                .push<void>(context)
+                                            : null),
+                            ]),
                         SbButton(
                             label: l.discoveryVendors,
                             onPressed: () => const CustomerDiscoveryRoute()
@@ -212,9 +202,11 @@ class _CustomerHomePageState extends ConsumerState<CustomerHomePage>
                                 style: Theme.of(context).textTheme.titleLarge)),
                         Text(DateFormat.yMMMd('en').format(data.businessDate)),
                         if (data.deliveries.isEmpty)
-                          SbEmpty(message: l.homeNoDeliveries),
+                          SbEmpty(
+                              message: l.homeNoDeliveries,
+                              icon: Icons.local_shipping_outlined),
                         for (final row in data.deliveries)
-                          SbPanel(children: [
+                          SbPanel(padding: 12, gap: 6, children: [
                             Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [

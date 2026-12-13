@@ -1,3 +1,4 @@
+import '../../support/form_finders.dart';
 import 'dart:convert';
 import 'dart:ui' as ui;
 
@@ -346,7 +347,7 @@ void main() {
     await tester.runAsync(model.load);
     await launch(tester, model);
     Future<void> enter(String label, String value) async {
-      await tester.enterText(find.widgetWithText(TextFormField, label), value);
+      await tester.enterText(labeledControl(TextFormField, label), value);
     }
 
     await enter('Account number', '000000000');

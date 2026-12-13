@@ -1,3 +1,4 @@
+import 'sb_form_fields.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -18,6 +19,7 @@ class SbButton extends StatelessWidget {
     this.loading = false,
     this.icon,
     this.tile = false,
+    this.tileHorizontal = false,
     this.tint = SbColors.primaryContainer,
     super.key,
   }) : assert(size != SbButtonSize.small || variant != SbButtonVariant.primary);
@@ -28,6 +30,7 @@ class SbButton extends StatelessWidget {
   final bool loading;
   final IconData? icon;
   final bool tile;
+  final bool tileHorizontal;
   final Color tint;
 
   @override
@@ -36,35 +39,79 @@ class SbButton extends StatelessWidget {
       return TextButton(
           onPressed: loading ? null : onPressed,
           style: TextButton.styleFrom(
-              padding: const EdgeInsets.all(6),
+              minimumSize: const Size(48, 48),
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               foregroundColor: SbColors.onSurface),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            ExcludeSemantics(
-                child: Container(
-                    width: 52,
-                    height: 52,
-                    margin: const EdgeInsets.only(bottom: 6),
-                    decoration: BoxDecoration(
-                        color: tint, borderRadius: BorderRadius.circular(17)),
-                    child: Icon(icon,
-                        color: onPressed == null
-                            ? SbColors.onSurfaceVariant
-                            : SbColors.onSurface))),
-            Text(label,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.labelSmall),
-          ]));
+          child: tileHorizontal
+              ? Row(children: [
+                  ExcludeSemantics(
+                      child: Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                              color: tint,
+                              borderRadius: BorderRadius.circular(15)),
+                          child: Icon(icon,
+                              color: onPressed == null
+                                  ? SbColors.onSurfaceVariant
+                                  : SbColors.onSurface))),
+                  const SizedBox(width: 12),
+                  Expanded(
+                      child: Text(label,
+                          style: Theme.of(context)
+                              .textTheme
+                              .labelMedium
+                              ?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: onPressed == null
+                                      ? SbColors.onSurfaceVariant
+                                      : SbColors.onSurface))),
+                ])
+              : Column(mainAxisSize: MainAxisSize.min, children: [
+                  ExcludeSemantics(
+                      child: Container(
+                          width: 64,
+                          height: 64,
+                          margin: const EdgeInsets.only(bottom: 9),
+                          decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    tint,
+                                    Color.lerp(tint, SbColors.surface, .42)!
+                                  ]),
+                              border:
+                                  Border.all(color: SbColors.surface, width: 2),
+                              borderRadius: BorderRadius.circular(20)),
+                          child: Icon(icon,
+                              size: 30,
+                              color: onPressed == null
+                                  ? SbColors.onSurfaceVariant
+                                  : SbColors.onSurface))),
+                  Text(label,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: onPressed == null
+                              ? SbColors.onSurfaceVariant
+                              : SbColors.onSurface)),
+                ]));
     }
-    final minimum = switch (size) {
-      SbButtonSize.large => 52.0,
-      SbButtonSize.medium => 44.0,
-      SbButtonSize.small => 36.0,
-    };
+    final group = _SbActionScope.maybeOf(context);
+    final minimum = group != null
+        ? 48.0
+        : switch (size) {
+            SbButtonSize.large => 52.0,
+            SbButtonSize.medium => 44.0,
+            SbButtonSize.small => 36.0,
+          };
     final style = ButtonStyle(
       minimumSize: WidgetStatePropertyAll(Size(48, minimum)),
       padding: WidgetStatePropertyAll(
         EdgeInsets.symmetric(
-            horizontal: 16, vertical: size == SbButtonSize.small ? 8 : 12),
+            horizontal: group != null ? 12 : 16,
+            vertical: group != null || size == SbButtonSize.small ? 8 : 12),
       ),
       shape: WidgetStatePropertyAll(
         RoundedRectangleBorder(
@@ -139,7 +186,11 @@ class SbButton extends StatelessWidget {
       liveRegion: loading,
       value: loading ? SbLocalizations.of(context).text('loading') : null,
       child: SizedBox(
-        width: size == SbButtonSize.large ? double.infinity : null,
+        width: group != null
+            ? (group.stacked ? double.infinity : null)
+            : size == SbButtonSize.large
+                ? double.infinity
+                : null,
         child: variant == SbButtonVariant.primary && action != null
             ? DecoratedBox(
                 decoration: BoxDecoration(
@@ -156,6 +207,46 @@ class SbButton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Related actions share a row when readable, retaining their exact callbacks,
+/// disabled/busy states and at least 48dp targets. Large text stacks naturally.
+class SbActionGroup extends StatelessWidget {
+  const SbActionGroup({required this.children, super.key});
+  final List<Widget> children;
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        final stacked = box.maxWidth < 280 ||
+            MediaQuery.textScalerOf(context).scale(14) > 21;
+        return _SbActionScope(
+            stacked: stacked,
+            child: stacked
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 6,
+                    children: children)
+                : Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                        for (final child in children)
+                          ConstrainedBox(
+                              constraints:
+                                  BoxConstraints(maxWidth: box.maxWidth),
+                              child: child)
+                      ]));
+      });
+}
+
+class _SbActionScope extends InheritedWidget {
+  const _SbActionScope({required this.stacked, required super.child});
+  final bool stacked;
+  static _SbActionScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_SbActionScope>();
+  @override
+  bool updateShouldNotify(_SbActionScope oldWidget) =>
+      stacked != oldWidget.stacked;
 }
 
 /// Icon action with a required localized tooltip and 48dp target.
@@ -202,7 +293,11 @@ class SbTextField extends StatelessWidget {
   final FormFieldValidator<String>? validator;
   final SbTextFieldKind kind;
   @override
-  Widget build(BuildContext context) => TextFormField(
+  Widget build(BuildContext context) => SbFieldLabel(
+      label: label,
+      controller: controller,
+      maxLength: maxLength,
+      child: TextFormField(
         controller: controller,
         onChanged: onChanged,
         validator: validator,
@@ -217,12 +312,12 @@ class SbTextField extends StatelessWidget {
             ? [FilteringTextInputFormatter.digitsOnly]
             : null,
         decoration: InputDecoration(
-          labelText: label,
+          counterText: SbFieldLabel.counterText(controller),
           helperText: helper,
           errorText: error,
           prefixText: prefix ?? (kind == SbTextFieldKind.amount ? '₹ ' : null),
         ),
-      );
+      ));
 }
 
 /// The mockups' single six-digit numeric field; autofill and validation are retained.

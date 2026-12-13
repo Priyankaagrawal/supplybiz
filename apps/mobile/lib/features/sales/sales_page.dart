@@ -115,97 +115,120 @@ class _SalesState extends ConsumerState<SalesPage> with WidgetsBindingObserver {
     return SbScaffold(
         appBar: SbAppBar(title: Text(l.salesTitle)),
         body: SafeArea(
-            child: SbListView(padding: const EdgeInsets.all(16), children: [
-          if (m.busy) const SbSkeleton(lines: 2),
-          if (error != null) Semantics(liveRegion: true, child: Text(error)),
-          if (m.stale) Text(l.salesCached),
-          if (!m.busy)
-            SbButton(
-                label: m.failure != null || m.stale
-                    ? l.authRetry
-                    : l.notificationsRefresh,
-                variant: SbButtonVariant.secondary,
-                onPressed: m.load),
-          if (receipt != null) ...[
-            Text(l.salesConfirmed(receipt.saleNo)),
-            SbButton(label: l.salesReceipt, onPressed: () => _receipt(receipt))
-          ] else if (frozen)
-            Text(l.salesPending),
-          if (frozen)
-            SbButton(
-                label: l.salesNew,
-                onPressed: m.busy
-                    ? null
-                    : () => setState(() {
-                          draftKey = const Uuid().v4();
-                          lines.clear();
-                          customerId = null;
-                          paidFull = true;
-                          paid = '0.00';
-                        })),
-          if (!frozen) ...[
-            SegmentedButton<bool>(
-                segments: [
-                  ButtonSegment(value: false, label: Text(l.salesWalkin)),
-                  ButtonSegment(value: true, label: Text(l.salesCustomer))
+            child: SbListView(
+                spacing: 8,
+                padding: const EdgeInsets.all(16),
+                children: [
+              if (m.busy) const SbSkeleton(lines: 2),
+              if (error != null)
+                Semantics(liveRegion: true, child: Text(error)),
+              if (m.stale) Text(l.salesCached),
+              if (!m.busy)
+                SbButton(
+                    label: m.failure != null || m.stale
+                        ? l.authRetry
+                        : l.notificationsRefresh,
+                    variant: SbButtonVariant.secondary,
+                    onPressed: m.load),
+              if (receipt != null) ...[
+                Text(l.salesConfirmed(receipt.saleNo)),
+                SbButton(
+                    label: l.salesReceipt, onPressed: () => _receipt(receipt))
+              ] else if (frozen)
+                Text(l.salesPending),
+              if (frozen)
+                SbButton(
+                    label: l.salesNew,
+                    onPressed: m.busy
+                        ? null
+                        : () => setState(() {
+                              draftKey = const Uuid().v4();
+                              lines.clear();
+                              customerId = null;
+                              paidFull = true;
+                              paid = '0.00';
+                            })),
+              if (!frozen) ...[
+                SegmentedButton<bool>(
+                    segments: [
+                      ButtonSegment(value: false, label: Text(l.salesWalkin)),
+                      ButtonSegment(value: true, label: Text(l.salesCustomer))
+                    ],
+                    selected: {
+                      customerMode
+                    },
+                    onSelectionChanged: m.busy
+                        ? null
+                        : (v) => setState(() {
+                              customerMode = v.single;
+                              customerId = null;
+                            })),
+                if (customerMode) ...[
+                  SbFieldLabel(
+                      label: l.customersSearch,
+                      showLabel: false,
+                      child: TextField(
+                          decoration: InputDecoration(
+                            hintText: l.customersSearch,
+                          ),
+                          onChanged: (v) => setState(() => customerQuery = v))),
+                  SbFieldLabel(
+                      label: l.subCustomer,
+                      child: DropdownButtonFormField<String>(
+                          style: SbFieldLabel.valueStyle(context),
+                          iconSize: 20,
+                          key: ValueKey('$draftKey:$customerId:$customerQuery'),
+                          initialValue: customerId,
+                          isExpanded: true,
+                          decoration: const InputDecoration(),
+                          items: [
+                            for (final c in m.customers.where((c) =>
+                                c.status.value == 'ACTIVE' &&
+                                (c.id == customerId ||
+                                    '${c.name} ${c.mobile}'
+                                        .toLowerCase()
+                                        .contains(
+                                            customerQuery.toLowerCase()))))
+                              DropdownMenuItem(
+                                  value: c.id,
+                                  child: Text('${c.name} Â· ${c.mobile}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis))
+                          ],
+                          onChanged: m.busy
+                              ? null
+                              : (v) => setState(() => customerId = v))),
                 ],
-                selected: {
-                  customerMode
-                },
-                onSelectionChanged: m.busy
-                    ? null
-                    : (v) => setState(() {
-                          customerMode = v.single;
-                          customerId = null;
-                        })),
-            if (customerMode) ...[
-              TextField(
-                  decoration: InputDecoration(labelText: l.customersSearch),
-                  onChanged: (v) => setState(() => customerQuery = v)),
-              DropdownButtonFormField<String>(
-                  key: ValueKey('$draftKey:$customerId:$customerQuery'),
-                  initialValue: customerId,
-                  isExpanded: true,
-                  decoration: InputDecoration(labelText: l.subCustomer),
-                  items: [
-                    for (final c in m.customers.where((c) =>
-                        c.status.value == 'ACTIVE' &&
-                        (c.id == customerId ||
-                            '${c.name} ${c.mobile}'
-                                .toLowerCase()
-                                .contains(customerQuery.toLowerCase()))))
-                      DropdownMenuItem(
-                          value: c.id,
-                          child: Text('${c.name} · ${c.mobile}',
-                              maxLines: 1, overflow: TextOverflow.ellipsis))
-                  ],
-                  onChanged:
-                      m.busy ? null : (v) => setState(() => customerId = v)),
-            ],
-            TextField(
-                decoration: InputDecoration(labelText: l.salesSearch),
-                onChanged: (v) => setState(() {
-                      query = v;
-                      shown = 20;
-                    })),
-            Wrap(spacing: 8, children: [
-              for (final t in {'ALL', ...m.products.map((p) => p.productType)})
-                ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 48),
-                    child: ChoiceChip(
-                        label: Text(productTypeLabel(l, t)),
-                        selected: type == t,
-                        onSelected: (_) => setState(() {
-                              type = t;
+                SbFieldLabel(
+                    label: l.salesSearch,
+                    showLabel: false,
+                    child: TextField(
+                        decoration: InputDecoration(
+                          hintText: l.salesSearch,
+                        ),
+                        onChanged: (v) => setState(() {
+                              query = v;
                               shown = 20;
-                            })))
-            ]),
-            if (catalog.isEmpty) SbEmpty(message: l.discoveryNoProducts),
-            for (final p in catalog.take(shown))
-              Card(
-                  child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Column(
+                            }))),
+                Wrap(spacing: 8, children: [
+                  for (final t in {
+                    'ALL',
+                    ...m.products.map((p) => p.productType)
+                  })
+                    ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        child: ChoiceChip(
+                            label: Text(productTypeLabel(l, t)),
+                            selected: type == t,
+                            onSelected: (_) => setState(() {
+                                  type = t;
+                                  shown = 20;
+                                })))
+                ]),
+                if (catalog.isEmpty) SbEmpty(message: l.discoveryNoProducts),
+                for (final p in catalog.take(shown))
+                  SbCompactCard(
+                      content: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           spacing: 8,
                           children: [
@@ -216,151 +239,172 @@ class _SalesState extends ConsumerState<SalesPage> with WidgetsBindingObserver {
                             Text(p.tracksStock
                                 ? l.salesAvailable(m.available(p.id))
                                 : l.stockNotTracked),
-                            SbButton(
-                                label: l.salesAdd,
-                                onPressed: m.canCreate &&
-                                        !lines.containsKey(p.id) &&
-                                        lines.length < 100 &&
-                                        m.available(p.id) > 0
-                                    ? () => setState(
-                                        () => lines[p.id] = _SaleLine(p))
-                                    : null)
-                          ]))),
-            if (catalog.length > shown)
-              SbButton(
-                  label: l.customerSubMore,
-                  onPressed: () => setState(() => shown += 20)),
-            for (final line in lines.values) ...[
-              Text(line.product.name,
-                  style: Theme.of(context).textTheme.titleMedium),
-              TextFormField(
-                  key:
-                      ValueKey('$draftKey:${line.product.id}:${line.revision}'),
-                  initialValue: line.quantity,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(labelText: l.salesQty),
-                  onChanged: (v) => setState(() => line.quantity = v)),
-              Wrap(children: [
-                SbIconButton(
-                    icon: Icons.remove,
-                    semanticLabel: l.checkoutLess,
-                    onPressed: m.busy || line.qty == null || line.qty! <= 1
-                        ? null
-                        : () => setState(() {
-                              line.quantity = '${line.qty! - 1}';
-                              line.revision++;
-                            })),
-                SbIconButton(
-                    icon: Icons.add,
-                    semanticLabel: l.checkoutMore,
-                    onPressed: m.busy ||
-                            line.qty == null ||
-                            line.qty! >= m.available(line.product.id) ||
-                            line.qty! >= 2147483647
-                        ? null
-                        : () => setState(() {
-                              line.quantity = '${line.qty! + 1}';
-                              line.revision++;
-                            })),
-                SbIconButton(
-                    icon: Icons.delete_outline,
-                    semanticLabel: l.salesRemove(line.product.name),
-                    onPressed: m.busy
-                        ? null
-                        : () => setState(() => lines.remove(line.product.id)))
-              ]),
-              TextFormField(
-                  key: ValueKey('$draftKey:${line.product.id}:rate'),
-                  initialValue: line.rate,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  decoration: InputDecoration(labelText: l.salesRate),
-                  onChanged: (v) => setState(() => line.rate = v)),
-              Text(line.amount == null
-                  ? l.salesInvalid
-                  : subscriptionMoney(l, line.amount!)),
-            ],
-            Text(l.salesItemCount(
-                lines.values.fold<int>(0, (n, v) => n + (v.qty ?? 0)))),
-            Text(
-                '${l.salesTotal}: ${amount == null ? l.salesInvalid : subscriptionMoney(l, amount)}'),
-            SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(l.salesFullPaid),
-                value: paidFull,
-                onChanged: m.busy ? null : (v) => setState(() => paidFull = v)),
-            DropdownButtonFormField<String>(
-                initialValue: method,
-                isExpanded: true,
-                decoration: InputDecoration(labelText: l.subPayment),
-                items: [
-                  DropdownMenuItem(value: 'CASH', child: Text(l.checkoutCash)),
-                  DropdownMenuItem(value: 'UPI', child: Text(l.checkoutUpi)),
-                  DropdownMenuItem(value: 'OTHER', child: Text(l.productsOther))
+                          ]),
+                      actions: SbActionGroup(children: [
+                        SbButton(
+                            label: l.salesAdd,
+                            onPressed: m.canCreate &&
+                                    !lines.containsKey(p.id) &&
+                                    lines.length < 100 &&
+                                    m.available(p.id) > 0
+                                ? () =>
+                                    setState(() => lines[p.id] = _SaleLine(p))
+                                : null)
+                      ])),
+                if (catalog.length > shown)
+                  SbButton(
+                      label: l.customerSubMore,
+                      onPressed: () => setState(() => shown += 20)),
+                for (final line in lines.values) ...[
+                  Text(line.product.name,
+                      style: Theme.of(context).textTheme.titleMedium),
+                  SbFieldLabel(
+                      label: l.salesQty,
+                      child: TextFormField(
+                          key: ValueKey(
+                              '$draftKey:${line.product.id}:${line.revision}'),
+                          initialValue: line.quantity,
+                          keyboardType: TextInputType.number,
+                          decoration: const InputDecoration(),
+                          onChanged: (v) => setState(() => line.quantity = v))),
+                  Wrap(children: [
+                    SbIconButton(
+                        icon: Icons.remove,
+                        semanticLabel: l.checkoutLess,
+                        onPressed: m.busy || line.qty == null || line.qty! <= 1
+                            ? null
+                            : () => setState(() {
+                                  line.quantity = '${line.qty! - 1}';
+                                  line.revision++;
+                                })),
+                    SbIconButton(
+                        icon: Icons.add,
+                        semanticLabel: l.checkoutMore,
+                        onPressed: m.busy ||
+                                line.qty == null ||
+                                line.qty! >= m.available(line.product.id) ||
+                                line.qty! >= 2147483647
+                            ? null
+                            : () => setState(() {
+                                  line.quantity = '${line.qty! + 1}';
+                                  line.revision++;
+                                })),
+                    SbIconButton(
+                        icon: Icons.delete_outline,
+                        semanticLabel: l.salesRemove(line.product.name),
+                        onPressed: m.busy
+                            ? null
+                            : () =>
+                                setState(() => lines.remove(line.product.id)))
+                  ]),
+                  SbFieldLabel(
+                      label: l.salesRate,
+                      child: TextFormField(
+                          key: ValueKey('$draftKey:${line.product.id}:rate'),
+                          initialValue: line.rate,
+                          keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true),
+                          decoration: const InputDecoration(),
+                          onChanged: (v) => setState(() => line.rate = v))),
+                  Text(line.amount == null
+                      ? l.salesInvalid
+                      : subscriptionMoney(l, line.amount!)),
                 ],
-                onChanged: m.busy ? null : (v) => setState(() => method = v!)),
-            if (!paidFull)
-              TextFormField(
-                  key: ValueKey('$draftKey:paid'),
-                  initialValue: paid,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  decoration: InputDecoration(labelText: l.salesPaid),
-                  onChanged: (v) => setState(() => paid = v)),
-            Text(
-                '${l.salesPaid}: ${paidAmount == null ? l.salesInvalid : subscriptionMoney(l, paidAmount)}'),
-            Text(
-                '${l.salesBalance}: ${amount == null || paidAmount == null || paidAmount > amount ? l.salesInvalid : subscriptionMoney(l, amount - paidAmount)}'),
-            if (!customerMode) Text(l.salesWalkinPaid),
-            if (!valid && lines.isNotEmpty) Text(l.salesInvalid),
-            Text(l.salesExternal),
-            SbButton(
-                label: l.salesComplete,
-                onPressed: m.canCreate && valid
-                    ? () => _complete(m, paidAmount)
-                    : null),
-          ],
-          Text(l.salesQueue, style: Theme.of(context).textTheme.titleLarge),
-          Text(l.salesQueueInfo),
-          SbButton(
-              label: l.salesRetry,
-              onPressed: m.busy || m.queue.isEmpty
-                  ? null
-                  : () => m.flush(retry: true)),
-          if (m.queue.isEmpty) Text(l.salesQueueEmpty),
-          for (final a in m.queue)
-            Card(
-                child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: 8,
-                        children: [
-                          Text(a.rejected
-                              ? l.salesRejected
-                              : a.retryable
-                                  ? l.salesNeedsRetry
-                                  : l.salesPending),
-                          Text(
-                              '${l.salesPaid}: ${subscriptionMoney(l, BigInt.parse(a.body['paidPaise'] as String))}'),
-                          if (a.code == 'INSUFFICIENT_STOCK')
-                            Text(l.productsInsufficient),
-                          if (a.code == 'PLAN_FEATURE_LOCKED')
-                            Text(l.salesLocked),
-                          if (m.canDiscard(a))
-                            SbButton(
-                                label: l.salesDiscard,
-                                onPressed: m.busy ? null : () => _discard(m, a))
-                        ]))),
-          Text(l.salesReceipts, style: Theme.of(context).textTheme.titleLarge),
-          for (final r in m.receipts.values.toList().reversed)
-            ListTile(
-                minVerticalPadding: 16,
-                title: Text(r.saleNo),
-                subtitle:
-                    Text(subscriptionMoney(l, BigInt.parse(r.totalPaise))),
-                onTap: () => _receipt(r)),
-        ])));
+                Text(l.salesItemCount(
+                    lines.values.fold<int>(0, (n, v) => n + (v.qty ?? 0)))),
+                Text(
+                    '${l.salesTotal}: ${amount == null ? l.salesInvalid : subscriptionMoney(l, amount)}'),
+                SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l.salesFullPaid),
+                    value: paidFull,
+                    onChanged:
+                        m.busy ? null : (v) => setState(() => paidFull = v)),
+                SbFieldLabel(
+                    label: l.subPayment,
+                    child: DropdownButtonFormField<String>(
+                        style: SbFieldLabel.valueStyle(context),
+                        iconSize: 20,
+                        initialValue: method,
+                        isExpanded: true,
+                        decoration: const InputDecoration(),
+                        items: [
+                          DropdownMenuItem(
+                              value: 'CASH', child: Text(l.checkoutCash)),
+                          DropdownMenuItem(
+                              value: 'UPI', child: Text(l.checkoutUpi)),
+                          DropdownMenuItem(
+                              value: 'OTHER', child: Text(l.productsOther))
+                        ],
+                        onChanged: m.busy
+                            ? null
+                            : (v) => setState(() => method = v!))),
+                if (!paidFull)
+                  SbFieldLabel(
+                      label: l.salesPaid,
+                      child: TextFormField(
+                          key: ValueKey('$draftKey:paid'),
+                          initialValue: paid,
+                          keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true),
+                          decoration: const InputDecoration(),
+                          onChanged: (v) => setState(() => paid = v))),
+                Text(
+                    '${l.salesPaid}: ${paidAmount == null ? l.salesInvalid : subscriptionMoney(l, paidAmount)}'),
+                Text(
+                    '${l.salesBalance}: ${amount == null || paidAmount == null || paidAmount > amount ? l.salesInvalid : subscriptionMoney(l, amount - paidAmount)}'),
+                if (!customerMode) Text(l.salesWalkinPaid),
+                if (!valid && lines.isNotEmpty) Text(l.salesInvalid),
+                Text(l.salesExternal),
+                SbButton(
+                    label: l.salesComplete,
+                    onPressed: m.canCreate && valid
+                        ? () => _complete(m, paidAmount)
+                        : null),
+              ],
+              Text(l.salesQueue, style: Theme.of(context).textTheme.titleLarge),
+              Text(l.salesQueueInfo),
+              SbButton(
+                  label: l.salesRetry,
+                  onPressed: m.busy || m.queue.isEmpty
+                      ? null
+                      : () => m.flush(retry: true)),
+              if (m.queue.isEmpty) Text(l.salesQueueEmpty),
+              for (final a in m.queue)
+                Card(
+                    child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: 8,
+                            children: [
+                              Text(a.rejected
+                                  ? l.salesRejected
+                                  : a.retryable
+                                      ? l.salesNeedsRetry
+                                      : l.salesPending),
+                              Text(
+                                  '${l.salesPaid}: ${subscriptionMoney(l, BigInt.parse(a.body['paidPaise'] as String))}'),
+                              if (a.code == 'INSUFFICIENT_STOCK')
+                                Text(l.productsInsufficient),
+                              if (a.code == 'PLAN_FEATURE_LOCKED')
+                                Text(l.salesLocked),
+                              if (m.canDiscard(a))
+                                SbButton(
+                                    label: l.salesDiscard,
+                                    onPressed:
+                                        m.busy ? null : () => _discard(m, a))
+                            ]))),
+              Text(l.salesReceipts,
+                  style: Theme.of(context).textTheme.titleLarge),
+              for (final r in m.receipts.values.toList().reversed)
+                ListTile(
+                    minVerticalPadding: 16,
+                    title: Text(r.saleNo),
+                    subtitle:
+                        Text(subscriptionMoney(l, BigInt.parse(r.totalPaise))),
+                    onTap: () => _receipt(r)),
+            ])));
   }
 
   Future<void> _complete(SalesController m, BigInt paidAmount) async {
@@ -436,9 +480,9 @@ class _SalesState extends ConsumerState<SalesPage> with WidgetsBindingObserver {
                   Text(r.saleNo, style: Theme.of(c).textTheme.titleLarge),
                   Text(subscriptionDate(r.businessDate)),
                   for (final i in r.items) ...[
-                    Text('${i.name} · ${i.unitValue} ${i.unitType}'),
+                    Text('${i.name} Â· ${i.unitValue} ${i.unitType}'),
                     Text(
-                        '${i.qty} × ${subscriptionMoney(l, BigInt.parse(i.ratePaise))}'),
+                        '${i.qty} Ã— ${subscriptionMoney(l, BigInt.parse(i.ratePaise))}'),
                     Text(subscriptionMoney(l, BigInt.parse(i.amountPaise)))
                   ],
                   Text(

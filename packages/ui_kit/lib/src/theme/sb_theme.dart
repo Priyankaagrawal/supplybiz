@@ -115,12 +115,39 @@ ThemeData sbLightTheme(Locale locale) => ThemeData(
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
+        isDense: true,
+        constraints: const BoxConstraints(minHeight: 48),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        prefixIconConstraints:
+            const BoxConstraints(minWidth: 48, minHeight: 48),
+        suffixIconConstraints:
+            const BoxConstraints(minWidth: 48, minHeight: 48),
         filled: true,
         fillColor: SbColors.surface,
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(SbRadius.input),
-          borderSide: const BorderSide(color: SbColors.outline, width: 1.5),
+          borderRadius: BorderRadius.circular(SbRadius.field),
+          borderSide: BorderSide(
+              color: SbColors.onSurfaceVariant.withValues(alpha: .8)),
         ),
+        focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(SbRadius.field),
+            borderSide:
+                const BorderSide(color: SbColors.primaryStrong, width: 2)),
+        disabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(SbRadius.field),
+            borderSide: const BorderSide(color: SbColors.outline)),
+        errorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(SbRadius.field),
+            borderSide: const BorderSide(color: SbColors.error, width: 1.5)),
+        focusedErrorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(SbRadius.field),
+            borderSide: const BorderSide(color: SbColors.error, width: 2)),
+        helperMaxLines: 10,
+        errorMaxLines: 10,
+        hintStyle: SbTypography.textTheme(locale)
+            .bodyLarge
+            ?.copyWith(color: SbColors.onSurfaceVariant),
         helperStyle: SbTypography.textTheme(locale)
             .bodyMedium
             ?.copyWith(color: SbColors.onSurface, fontWeight: FontWeight.w600),
@@ -128,10 +155,17 @@ ThemeData sbLightTheme(Locale locale) => ThemeData(
             .bodyMedium
             ?.copyWith(color: SbColors.error, fontWeight: FontWeight.w600),
         counterStyle: SbTypography.textTheme(locale)
-            .bodyMedium
+            .bodySmall
             ?.copyWith(color: SbColors.onSurface, fontWeight: FontWeight.w600),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(SbRadius.input),
+          borderRadius: BorderRadius.circular(SbRadius.field),
         ),
+      ),
+      dialogTheme: DialogThemeData(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+        constraints: const BoxConstraints(minWidth: 280, maxWidth: 560),
+        actionsPadding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        contentTextStyle: SbTypography.textTheme(locale).bodyMedium,
       ),
     );

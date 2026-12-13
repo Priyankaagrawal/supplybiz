@@ -2297,6 +2297,24 @@ abstract class AppLocalizations {
   /// **'Customers'**
   String get navCustomers;
 
+  /// No description provided for @navClientsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Clients'**
+  String get navClientsShort;
+
+  /// No description provided for @navCatalogShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalog'**
+  String get navCatalogShort;
+
+  /// No description provided for @dashPaymentsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get dashPaymentsShort;
+
   /// No description provided for @navMore.
   ///
   /// In en, this message translates to:
@@ -2504,7 +2522,7 @@ abstract class AppLocalizations {
   /// No description provided for @authTrust.
   ///
   /// In en, this message translates to:
-  /// **'Secure Registration • Quick & Easy Setup • Start Supplying Today'**
+  /// **'Secure sign-in for customers and vendors.'**
   String get authTrust;
 
   /// No description provided for @updateRequired.
@@ -5938,6 +5956,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This document has not been published yet. The approved content will be provided later.'**
   String get legalPendingContent;
+
+  /// No description provided for @customerWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyday needs, closer to home'**
+  String get customerWelcomeTitle;
+
+  /// No description provided for @customerWelcomeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Find local suppliers and keep your deliveries in one place.'**
+  String get customerWelcomeDescription;
+
+  /// No description provided for @vendorWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your business, at a glance'**
+  String get vendorWelcomeTitle;
+
+  /// No description provided for @vendorWelcomeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A clear view of your orders, customers and daily deliveries.'**
+  String get vendorWelcomeDescription;
 }
 
 class _AppLocalizationsDelegate

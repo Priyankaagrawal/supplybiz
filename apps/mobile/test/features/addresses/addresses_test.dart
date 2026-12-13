@@ -324,7 +324,9 @@ void main() {
     fixture.loseResponse = true;
     await tester.runAsync(() async {
       await tester.tap(find.text('Save address'));
-      await Future<void>.delayed(const Duration(milliseconds: 100));
+      for (var attempt = 0; attempt < 200 && model.busy; attempt++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
     });
     await tester.pumpAndSettle();
     expect(find.byType(AddressForm), findsOneWidget);
@@ -332,7 +334,9 @@ void main() {
     await reveal(tester, find.text('Retry saved request'), delta: -200);
     await tester.runAsync(() async {
       await tester.tap(find.text('Retry saved request'));
-      await Future<void>.delayed(const Duration(milliseconds: 100));
+      for (var attempt = 0; attempt < 200 && model.busy; attempt++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
     });
     await tester.pumpAndSettle();
     expect(find.byType(AddressForm), findsNothing);

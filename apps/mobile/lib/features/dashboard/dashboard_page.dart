@@ -142,6 +142,7 @@ class _DashboardState extends ConsumerState<VendorDashboardPage>
             child: RefreshIndicator(
                 onRefresh: m.load,
                 child: SbListView(
+                    spacing: 8,
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(16),
                     children: [
@@ -151,6 +152,10 @@ class _DashboardState extends ConsumerState<VendorDashboardPage>
                           m.cacheUnavailable)
                         DashboardFeedback(model: m),
                       if (v != null) ...[
+                        SbWelcomeBanner(
+                            title: l.vendorWelcomeTitle,
+                            description: l.vendorWelcomeDescription,
+                            icon: Icons.storefront_outlined),
                         SbHeroMetric(
                             label: l.dashSales,
                             value: money(v.todaySalesPaise),
@@ -163,7 +168,7 @@ class _DashboardState extends ConsumerState<VendorDashboardPage>
                           final count = c.maxWidth >= 320 &&
                                       MediaQuery.textScalerOf(ctx).scale(14) <=
                                           20
-                                  ? 3
+                                  ? 2
                                   : 1,
                               width = (c.maxWidth - (count - 1) * 12) / count;
                           Widget tile(String label, String value, IconData icon,
@@ -186,10 +191,6 @@ class _DashboardState extends ConsumerState<VendorDashboardPage>
                             tile(l.dashCompleted, '${v.completedOrders}',
                                 Icons.check_circle_outline,
                                 tap: () => orders(m, 'DELIVERED')),
-                            tile(l.dashSales, money(v.todaySalesPaise),
-                                Icons.point_of_sale,
-                                tap: () => open(m,
-                                    '/vendor/reports?date=${m.selectedDate}')),
                             tile(l.dashLifetime, money(v.totalEarningsPaise),
                                 Icons.bar_chart,
                                 tap: () => open(m, '/vendor/reports'),
@@ -209,11 +210,7 @@ class _DashboardState extends ConsumerState<VendorDashboardPage>
                         Text(l.dashActions,
                             style: Theme.of(context).textTheme.titleLarge),
                         LayoutBuilder(builder: (context, constraints) {
-                          final columns =
-                              MediaQuery.textScalerOf(context).scale(14) >= 24
-                                  ? 2
-                                  : 4;
-                          final actions = <Widget>[
+                          final actions = <SbQuickAction>[
                             SbQuickAction(
                                 icon: Icons.add_circle_outline,
                                 label: l.productsAdd,
@@ -221,46 +218,46 @@ class _DashboardState extends ConsumerState<VendorDashboardPage>
                                     open(m, '/vendor/products/new')),
                             SbQuickAction(
                                 icon: Icons.receipt_long_outlined,
+                                tint: SbColors.infoContainer,
                                 label: l.navOrders,
                                 onPressed: () => orders(m, 'ALL')),
                             SbQuickAction(
                                 icon: Icons.people_outline,
+                                tint: SbColors.successContainer,
                                 label: l.navCustomers,
                                 onPressed: () =>
                                     const VendorCustomersRoute().go(context)),
                             SbQuickAction(
                                 icon: Icons.payments_outlined,
-                                label: l.khataPayments,
+                                tint: SbColors.warningContainer,
+                                label: l.dashPaymentsShort,
                                 onPressed: () => open(m, '/vendor/payments')),
                             SbQuickAction(
                                 icon: Icons.point_of_sale,
+                                tint: SbColors.peach,
                                 label: l.salesTitle,
                                 onPressed: () => open(m, '/vendor/sales')),
                             SbQuickAction(
                                 icon: Icons.bar_chart,
+                                tint: SbColors.neutralContainer,
                                 label: l.dashReports,
                                 onPressed: () => open(m, '/vendor/reports')),
                           ];
-                          return Wrap(spacing: 8, runSpacing: 12, children: [
-                            for (final action in actions)
-                              SizedBox(
-                                  width: (constraints.maxWidth -
-                                          8 * (columns - 1)) /
-                                      columns,
-                                  child: action)
-                          ]);
+                          return SbQuickActionGrid(
+                              actions: actions, maxColumns: 6);
                         }),
                         ExpansionTile(
                             title: Text(l.ordersDate),
                             childrenPadding: const EdgeInsets.only(bottom: 12),
                             children: [
                               Text(l.dashSelectedDate(m.selectedDate ?? '')),
-                              TextField(
-                                  controller: date,
-                                  enabled: !m.busy,
-                                  decoration: InputDecoration(
-                                      labelText: l.ordersDate,
-                                      errorText: error)),
+                              SbFieldLabel(
+                                  label: l.ordersDate,
+                                  child: TextField(
+                                      controller: date,
+                                      enabled: !m.busy,
+                                      decoration:
+                                          InputDecoration(errorText: error))),
                               Wrap(spacing: 8, runSpacing: 8, children: [
                                 SbButton(
                                     label: l.dashApplyDate,
@@ -382,6 +379,10 @@ class _Metric extends StatelessWidget {
       onTap: onTap,
       child: ExcludeSemantics(
           child: Card(
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(SbRadius.card),
+                  side: const BorderSide(color: SbColors.surface)),
               color: switch (icon) {
                 Icons.receipt_long_outlined ||
                 Icons.bar_chart =>
@@ -396,16 +397,32 @@ class _Metric extends StatelessWidget {
               },
               child: InkWell(
                   onTap: onTap,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(SbRadius.card),
                   child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 112),
+                      constraints: const BoxConstraints(minHeight: 88),
                       child: Padding(
-                          padding: const EdgeInsets.all(16),
+                          padding: const EdgeInsets.all(12),
                           child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
-                              spacing: 8,
+                              spacing: 6,
                               children: [
-                                Icon(icon),
+                                Row(children: [
+                                  Container(
+                                      padding: const EdgeInsets.all(6),
+                                      decoration: BoxDecoration(
+                                          color: SbColors.surface
+                                              .withValues(alpha: .8),
+                                          borderRadius:
+                                              BorderRadius.circular(13)),
+                                      child: Icon(icon,
+                                          size: 23,
+                                          color: SbColors.primaryStrong)),
+                                  const Spacer(),
+                                  if (onTap != null)
+                                    const Icon(Icons.arrow_outward_rounded,
+                                        size: 17,
+                                        color: SbColors.onSurfaceVariant)
+                                ]),
                                 FittedBox(
                                     fit: BoxFit.scaleDown,
                                     alignment: AlignmentDirectional.centerStart,

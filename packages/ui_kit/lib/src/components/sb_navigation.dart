@@ -30,97 +30,109 @@ class SbBottomNav extends StatelessWidget {
                         blurRadius: 24,
                         offset: const Offset(0, 8))
                   ]),
-              child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (var index = 0; index < items.length; index++)
-                      Expanded(
-                          child: Semantics(
-                              selected: index == selectedIndex,
-                              button: true,
-                              child: Tooltip(
-                                  message: items[index].label,
-                                  child: InkWell(
+              child: LayoutBuilder(builder: (context, box) {
+                final style = Theme.of(context)
+                    .textTheme
+                    .labelSmall
+                    ?.copyWith(fontSize: 12, fontWeight: FontWeight.w700);
+                var minimum = 56.0;
+                for (final item in items) {
+                  final painter = TextPainter(
+                      text: TextSpan(text: item.label, style: style),
+                      textDirection: Directionality.of(context),
+                      textScaler: MediaQuery.textScalerOf(context),
+                      maxLines: 1)
+                    ..layout();
+                  minimum = math.max(minimum, painter.width + 1);
+                  painter.dispose();
+                }
+                var columns =
+                    (box.maxWidth / minimum).floor().clamp(1, items.length);
+                if (columns > 2 &&
+                    columns < items.length &&
+                    items.length % columns == 1) {
+                  columns--;
+                }
+                final width = box.maxWidth / columns;
+                return Wrap(alignment: WrapAlignment.center, children: [
+                  for (var index = 0; index < items.length; index++)
+                    SizedBox(
+                        width: width,
+                        child: Semantics(
+                            label: items[index].tooltip ?? items[index].label,
+                            selected: index == selectedIndex,
+                            button: true,
+                            onTap: () => onSelected(index),
+                            excludeSemantics: true,
+                            child: Tooltip(
+                                message:
+                                    items[index].tooltip ?? items[index].label,
+                                child: InkWell(
                                     borderRadius: BorderRadius.circular(20),
                                     onTap: () => onSelected(index),
                                     child: Padding(
                                         padding: const EdgeInsets.symmetric(
-                                            horizontal: 2, vertical: 8),
+                                            horizontal: 0, vertical: 8),
                                         child: Column(
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
-                                              Transform.translate(
-                                                  offset: Offset(
-                                                      0,
-                                                      raisedIndex == index
-                                                          ? -18
-                                                          : 0),
-                                                  child: Container(
-                                                      width: raisedIndex == index
-                                                          ? 56
-                                                          : 48,
-                                                      height: raisedIndex == index
-                                                          ? 56
-                                                          : 32,
-                                                      decoration: BoxDecoration(
-                                                          gradient:
-                                                              raisedIndex == index
-                                                                  ? SbColors
-                                                                      .buttonGradient
-                                                                  : null,
-                                                          color: raisedIndex ==
-                                                                  index
-                                                              ? null
-                                                              : index ==
-                                                                      selectedIndex
-                                                                  ? SbColors
-                                                                      .primaryContainer
-                                                                  : Colors
-                                                                      .transparent,
-                                                          borderRadius:
-                                                              BorderRadius.circular(
-                                                                  raisedIndex ==
-                                                                          index
-                                                                      ? 28
-                                                                      : 16)),
-                                                      child: IconTheme(
-                                                          data: IconThemeData(
-                                                              size: 22,
-                                                              color: raisedIndex ==
-                                                                      index
-                                                                  ? SbColors
-                                                                      .onSurface
-                                                                  : index ==
-                                                                          selectedIndex
-                                                                      ? SbColors
-                                                                          .primaryStrong
-                                                                      : SbColors
-                                                                          .onSurfaceVariant),
-                                                          child: index ==
-                                                                  selectedIndex
-                                                              ? items[index]
-                                                                      .selectedIcon ??
-                                                                  items[index].icon
-                                                              : items[index].icon))),
+                                              SizedBox(
+                                                  height: 56,
+                                                  child: Center(
+                                                      child: Transform.translate(
+                                                          offset: Offset(0, raisedIndex == index ? -10 : 0),
+                                                          child: Container(
+                                                              width: raisedIndex == index ? 56 : 48,
+                                                              height: raisedIndex == index ? 56 : 32,
+                                                              decoration: BoxDecoration(
+                                                                  gradient: raisedIndex == index ? SbColors.buttonGradient : null,
+                                                                  color: raisedIndex == index
+                                                                      ? null
+                                                                      : index == selectedIndex
+                                                                          ? SbColors.primaryContainer
+                                                                          : Colors.transparent,
+                                                                  borderRadius: BorderRadius.circular(raisedIndex == index ? 28 : 16)),
+                                                              child: IconTheme(
+                                                                  data: IconThemeData(
+                                                                      size: 22,
+                                                                      color: raisedIndex == index
+                                                                          ? SbColors.onSurface
+                                                                          : index == selectedIndex
+                                                                              ? SbColors.primaryStrong
+                                                                              : SbColors.onSurfaceVariant),
+                                                                  child: index == selectedIndex ? items[index].selectedIcon ?? items[index].icon : items[index].icon))))),
                                               const SizedBox(height: 6),
-                                              Text(items[index].label,
-                                                  textAlign: TextAlign.center,
-                                                  style: Theme.of(context)
-                                                      .textTheme
-                                                      .labelSmall
-                                                      ?.copyWith(
-                                                          fontSize: 12,
-                                                          fontWeight:
-                                                              FontWeight.w700,
+                                              Padding(
+                                                  padding: EdgeInsets.zero,
+                                                  child: Text(
+                                                      items[index].label,
+                                                      textAlign:
+                                                          TextAlign.center,
+                                                      maxLines: 1,
+                                                      softWrap: false,
+                                                      style: style?.copyWith(
                                                           color: index ==
                                                                   selectedIndex
                                                               ? SbColors
                                                                   .primaryStrong
                                                               : SbColors
-                                                                  .onSurfaceVariant)),
-                                            ])),
-                                  )))),
-                  ]))));
+                                                                  .onSurfaceVariant))),
+                                              const SizedBox(height: 5),
+                                              Container(
+                                                  width: 18,
+                                                  height: 3,
+                                                  decoration: BoxDecoration(
+                                                      color: index ==
+                                                              selectedIndex
+                                                          ? SbColors
+                                                              .primaryStrong
+                                                          : Colors.transparent,
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              2))),
+                                            ])))))),
+                ]);
+              }))));
 }
 
 /// Ordered steps; vertical layout allows labels to wrap at large text scales.

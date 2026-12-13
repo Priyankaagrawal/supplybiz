@@ -68,27 +68,36 @@ class ProductsPage extends ConsumerWidget {
                 label: l.authRetry,
                 variant: SbButtonVariant.secondary,
                 onPressed: model.busy ? null : model.load),
-          TextField(
-              decoration: InputDecoration(labelText: l.productsSearch),
-              maxLength: 120,
-              onChanged: (value) => model.query(value, model.filter)),
-          DropdownButtonFormField<String>(
-              key: ValueKey(model.filter),
-              initialValue: model.filter,
-              isExpanded: true,
-              decoration: InputDecoration(labelText: l.productsFilter),
-              items: [
-                for (final type in {
-                  'ALL',
-                  ...model.types,
-                  ...model.products.map((p) => p.productType)
-                })
-                  DropdownMenuItem(
-                      value: type, child: Text(productTypeLabel(l, type)))
-              ],
-              onChanged: (value) {
-                if (value != null) model.query(model.search, value);
-              }),
+          SbFieldLabel(
+              label: l.productsSearch,
+              showLabel: false,
+              child: TextField(
+                  decoration: InputDecoration(
+                    hintText: l.productsSearch,
+                  ),
+                  maxLength: 120,
+                  onChanged: (value) => model.query(value, model.filter))),
+          SbFieldLabel(
+              label: l.productsFilter,
+              child: DropdownButtonFormField<String>(
+                  style: SbFieldLabel.valueStyle(context),
+                  iconSize: 20,
+                  key: ValueKey(model.filter),
+                  initialValue: model.filter,
+                  isExpanded: true,
+                  decoration: const InputDecoration(),
+                  items: [
+                    for (final type in {
+                      'ALL',
+                      ...model.types,
+                      ...model.products.map((p) => p.productType)
+                    })
+                      DropdownMenuItem(
+                          value: type, child: Text(productTypeLabel(l, type)))
+                  ],
+                  onChanged: (value) {
+                    if (value != null) model.query(model.search, value);
+                  })),
           const SizedBox(height: 12),
           if (model.ready && model.types.isEmpty) Text(l.productsNoTypes),
           if (model.ready && visible.isEmpty)
@@ -233,31 +242,43 @@ class _StockAdjustmentDialogState extends State<StockAdjustmentDialog> {
         content: SingleChildScrollView(
             child: Form(
                 key: form,
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Text(l.productsStockValue(widget.stock)),
-                  TextFormField(
-                      controller: delta,
-                      decoration: InputDecoration(labelText: l.productsDelta),
-                      keyboardType:
-                          const TextInputType.numberWithOptions(signed: true),
-                      validator: (text) {
-                        final n = int.tryParse(text?.trim() ?? '');
-                        return n != null &&
-                                n != 0 &&
-                                n.abs() <= 2147483647 &&
-                                widget.stock + n >= 0 &&
-                                widget.stock + n <= 2147483647
-                            ? null
-                            : l.productsInvalid;
-                      }),
-                  TextFormField(
-                      controller: reason,
-                      maxLength: 200,
-                      decoration: InputDecoration(labelText: l.productsReason),
-                      validator: (text) => (text ?? '').trim().isEmpty
-                          ? l.productsInvalid
-                          : null),
-                ]))),
+                child: Column(
+                    spacing: 4,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(l.productsStockValue(widget.stock)),
+                      SbFieldLabel(
+                          label: l.productsDelta,
+                          child: TextFormField(
+                              controller: delta,
+                              decoration: const InputDecoration(),
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                      signed: true),
+                              validator: (text) {
+                                final n = int.tryParse(text?.trim() ?? '');
+                                return n != null &&
+                                        n != 0 &&
+                                        n.abs() <= 2147483647 &&
+                                        widget.stock + n >= 0 &&
+                                        widget.stock + n <= 2147483647
+                                    ? null
+                                    : l.productsInvalid;
+                              })),
+                      SbFieldLabel(
+                          label: l.productsReason,
+                          controller: reason,
+                          maxLength: 200,
+                          child: TextFormField(
+                              controller: reason,
+                              maxLength: 200,
+                              decoration: InputDecoration(
+                                counterText: SbFieldLabel.counterText(reason),
+                              ),
+                              validator: (text) => (text ?? '').trim().isEmpty
+                                  ? l.productsInvalid
+                                  : null)),
+                    ]))),
         actions: [
           SbButton(
               label: l.productsCancel,
@@ -452,37 +473,46 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
     Widget field(String key, String label,
             {bool numeric = false, int max = 120}) =>
         Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: TextFormField(
-                key: ValueKey('product-$key'),
+            padding: const EdgeInsets.symmetric(vertical: 0),
+            child: SbFieldLabel(
+                label: label,
                 controller: fields[key],
-                enabled: enabled,
-                onChanged: (_) => setState(() {}),
                 maxLength: max,
-                decoration: InputDecoration(
-                    labelText: label, border: const OutlineInputBorder()),
-                keyboardType: numeric
-                    ? const TextInputType.numberWithOptions(decimal: true)
-                    : TextInputType.text,
-                validator: (_) => valid() ? null : l.productsInvalid));
+                child: TextFormField(
+                    key: ValueKey('product-$key'),
+                    controller: fields[key],
+                    enabled: enabled,
+                    onChanged: (_) => setState(() {}),
+                    maxLength: max,
+                    decoration: InputDecoration(
+                        counterText: SbFieldLabel.counterText(fields[key]),
+                        border: const OutlineInputBorder()),
+                    keyboardType: numeric
+                        ? const TextInputType.numberWithOptions(decimal: true)
+                        : TextInputType.text,
+                    validator: (_) => valid() ? null : l.productsInvalid)));
     Widget choice(String label, String value, Map<String, String> values,
             ValueChanged<String> select) =>
         Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: DropdownButtonFormField<String>(
-                key: ValueKey('$label:$value'),
-                initialValue: values.containsKey(value) ? value : null,
-                isExpanded: true,
-                decoration: InputDecoration(labelText: label),
-                items: [
-                  for (final e in values.entries)
-                    DropdownMenuItem(value: e.key, child: Text(e.value))
-                ],
-                onChanged: enabled
-                    ? (v) {
-                        if (v != null) setState(() => select(v));
-                      }
-                    : null));
+            padding: const EdgeInsets.symmetric(vertical: 0),
+            child: SbFieldLabel(
+                label: label,
+                child: DropdownButtonFormField<String>(
+                    style: SbFieldLabel.valueStyle(context),
+                    iconSize: 20,
+                    key: ValueKey('$label:$value'),
+                    initialValue: values.containsKey(value) ? value : null,
+                    isExpanded: true,
+                    decoration: const InputDecoration(),
+                    items: [
+                      for (final e in values.entries)
+                        DropdownMenuItem(value: e.key, child: Text(e.value))
+                    ],
+                    onChanged: enabled
+                        ? (v) {
+                            if (v != null) setState(() => select(v));
+                          }
+                        : null)));
     return SbScaffold(
         appBar: SbAppBar(
             title:

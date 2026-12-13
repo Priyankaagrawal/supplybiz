@@ -41,35 +41,26 @@ class ServicesPage extends ConsumerWidget {
                           categories != null &&
                           categories.isEmpty)
                         SbEmpty(message: l.homeNoCategories),
-                      LayoutBuilder(
-                          builder: (context, constraints) =>
-                              Wrap(spacing: 12, runSpacing: 12, children: [
-                                for (final category
-                                    in categories ?? <HomeCategory>[])
-                                  SizedBox(
-                                      width: (constraints.maxWidth - 12) / 2,
-                                      child: SbPanel(children: [
-                                        SbQuickAction(
-                                            icon: Icons.storefront_outlined,
-                                            label: category.available &&
-                                                    category.status ==
-                                                        HomeCategoryStatusEnum
-                                                            .ENABLED
-                                                ? category.name
-                                                : l.homeComingSoon(
-                                                    category.name),
-                                            onPressed: category.available &&
-                                                    category.status ==
-                                                        HomeCategoryStatusEnum
-                                                            .ENABLED &&
-                                                    !model.stale &&
-                                                    !model.busy
-                                                ? () => CustomerDiscoveryRoute(
-                                                        category: category.id)
-                                                    .push<void>(context)
-                                                : null)
-                                      ])),
-                              ])),
+                      SbQuickActionGrid(maxColumns: 2, labelLines: 2, actions: [
+                        for (final category in categories ?? <HomeCategory>[])
+                          SbQuickAction(
+                              icon: SbCategoryVisual.forName(category.name).$1,
+                              tint: SbCategoryVisual.forName(category.name).$2,
+                              label: category.available &&
+                                      category.status ==
+                                          HomeCategoryStatusEnum.ENABLED
+                                  ? category.name
+                                  : l.homeComingSoon(category.name),
+                              onPressed: category.available &&
+                                      category.status ==
+                                          HomeCategoryStatusEnum.ENABLED &&
+                                      !model.stale &&
+                                      !model.busy
+                                  ? () => CustomerDiscoveryRoute(
+                                          category: category.id)
+                                      .push<void>(context)
+                                  : null),
+                      ]),
                     ]))));
   }
 }

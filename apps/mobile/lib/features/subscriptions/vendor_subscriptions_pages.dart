@@ -155,41 +155,51 @@ class _VendorSubscriptionsState extends ConsumerState<VendorSubscriptionsPage>
             child: RefreshIndicator(
                 onRefresh: m.load,
                 child: SbListView(
+                    spacing: 8,
                     padding: const EdgeInsets.all(16),
                     physics: const AlwaysScrollableScrollPhysics(),
                     children: [
                       SubscriptionFeedback(m),
                       if (widget.id == null) ...[
-                        TextField(
-                            decoration:
-                                InputDecoration(labelText: l.customersSearch),
-                            onChanged: (v) => m.query(v, m.filter)),
-                        DropdownButtonFormField<String>(
-                            initialValue: m.filter,
-                            isExpanded: true,
-                            decoration:
-                                InputDecoration(labelText: l.customersFilter),
-                            items: [
-                              for (final s in [
-                                'ALL',
-                                'ACTIVE',
-                                'PAUSED',
-                                'PENDING_APPROVAL',
-                                'CANCELLED',
-                                'REJECTED',
-                                'COMPLETED'
-                              ])
-                                DropdownMenuItem(
-                                    value: s,
-                                    child: Text(subscriptionStatus(l, s)))
-                            ],
-                            onChanged: (s) {
-                              if (s != null) m.query(m.search, s);
-                            }),
+                        SbFieldLabel(
+                            label: l.customersSearch,
+                            showLabel: false,
+                            child: TextField(
+                                decoration: InputDecoration(
+                                  hintText: l.customersSearch,
+                                ),
+                                onChanged: (v) => m.query(v, m.filter))),
+                        SbFieldLabel(
+                            label: l.customersFilter,
+                            child: DropdownButtonFormField<String>(
+                                style: SbFieldLabel.valueStyle(context),
+                                iconSize: 20,
+                                initialValue: m.filter,
+                                isExpanded: true,
+                                decoration: const InputDecoration(),
+                                items: [
+                                  for (final s in [
+                                    'ALL',
+                                    'ACTIVE',
+                                    'PAUSED',
+                                    'PENDING_APPROVAL',
+                                    'CANCELLED',
+                                    'REJECTED',
+                                    'COMPLETED'
+                                  ])
+                                    DropdownMenuItem(
+                                        value: s,
+                                        child: Text(subscriptionStatus(l, s)))
+                                ],
+                                onChanged: (s) {
+                                  if (s != null) m.query(m.search, s);
+                                })),
                         if (m.ready && m.visible.isEmpty)
-                          SbEmpty(message: l.subEmpty),
+                          SbEmpty(
+                              message: l.subEmpty,
+                              icon: Icons.event_repeat_outlined),
                         for (final s in m.visible)
-                          SbPanel(children: [
+                          SbPanel(padding: 12, gap: 6, children: [
                             Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -282,21 +292,23 @@ class _VendorSubscriptionsState extends ConsumerState<VendorSubscriptionsPage>
           subscriptionMoney(l, BigInt.parse(r.monthlyEstimatePaise)),
           r.estimateMonth)),
       Text(l.subCutoff),
-      if (live)
-        SbButton(
-            label: l.customersEdit,
-            onPressed: m.canEdit ? () => _editor(context, m, row: r) : null),
-      for (final action in [
-        if (r.status == 'PENDING_APPROVAL') ...'APPROVE REJECT'.split(' '),
-        if (live) ...['PAUSE', 'RESUME', 'SKIP', 'CANCEL']
-      ])
-        SbButton(
-            label: subscriptionAction(l, action),
-            onPressed: (['APPROVE', 'RESUME'].contains(action)
-                    ? m.canEdit
-                    : m.canReduce)
-                ? () => _action(context, m, r, action)
-                : null),
+      SbActionGroup(children: [
+        if (live)
+          SbButton(
+              label: l.customersEdit,
+              onPressed: m.canEdit ? () => _editor(context, m, row: r) : null),
+        for (final action in [
+          if (r.status == 'PENDING_APPROVAL') ...'APPROVE REJECT'.split(' '),
+          if (live) ...['PAUSE', 'RESUME', 'SKIP', 'CANCEL']
+        ])
+          SbButton(
+              label: subscriptionAction(l, action),
+              onPressed: (['APPROVE', 'RESUME'].contains(action)
+                      ? m.canEdit
+                      : m.canReduce)
+                  ? () => _action(context, m, r, action)
+                  : null),
+      ]),
       for (final p in r.pauses)
         Text(l.subPausedDates(subscriptionDate(p.fromDate),
             p.toDate == null ? l.subNoEnd : subscriptionDate(p.toDate!))),
@@ -320,44 +332,62 @@ class _VendorSubscriptionsState extends ConsumerState<VendorSubscriptionsPage>
                 content: SingleChildScrollView(
                     child: Form(
                         key: form,
-                        child:
-                            Column(mainAxisSize: MainAxisSize.min, children: [
-                          Text(l.subCutoff),
-                          if (action == 'CANCEL') Text(l.subCancelInfo),
-                          if (action == 'SKIP' || action == 'PAUSE')
-                            TextFormField(
-                                controller: start,
-                                decoration:
-                                    InputDecoration(labelText: l.subFrom),
-                                validator: (v) {
-                                  final d = subscriptionParseDate(v ?? '');
-                                  return d == null || d.isBefore(businessDay)
-                                      ? l.subInvalid
-                                      : null;
-                                }),
-                          if (action == 'PAUSE')
-                            TextFormField(
-                                controller: end,
-                                decoration:
-                                    InputDecoration(labelText: l.subEnd),
-                                validator: (v) {
-                                  if (v == null || v.isEmpty) return null;
-                                  final d = subscriptionParseDate(v),
-                                      s = subscriptionParseDate(start.text);
-                                  return d == null || s == null || d.isBefore(s)
-                                      ? l.subInvalid
-                                      : null;
-                                }),
-                          if (action == 'REJECT')
-                            TextFormField(
-                                controller: reason,
-                                maxLength: 100,
-                                decoration:
-                                    InputDecoration(labelText: l.subReason),
-                                validator: (v) => v == null || v.trim().isEmpty
-                                    ? l.subInvalid
-                                    : null)
-                        ]))),
+                        child: Column(
+                            spacing: 4,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(l.subCutoff),
+                              if (action == 'CANCEL') Text(l.subCancelInfo),
+                              if (action == 'SKIP' || action == 'PAUSE')
+                                SbFieldLabel(
+                                    label: l.subFrom,
+                                    child: TextFormField(
+                                        controller: start,
+                                        decoration: const InputDecoration(),
+                                        validator: (v) {
+                                          final d =
+                                              subscriptionParseDate(v ?? '');
+                                          return d == null ||
+                                                  d.isBefore(businessDay)
+                                              ? l.subInvalid
+                                              : null;
+                                        })),
+                              if (action == 'PAUSE')
+                                SbFieldLabel(
+                                    label: l.subEnd,
+                                    child: TextFormField(
+                                        controller: end,
+                                        decoration: const InputDecoration(),
+                                        validator: (v) {
+                                          if (v == null || v.isEmpty) {
+                                            return null;
+                                          }
+                                          final d = subscriptionParseDate(v),
+                                              s = subscriptionParseDate(
+                                                  start.text);
+                                          return d == null ||
+                                                  s == null ||
+                                                  d.isBefore(s)
+                                              ? l.subInvalid
+                                              : null;
+                                        })),
+                              if (action == 'REJECT')
+                                SbFieldLabel(
+                                    label: l.subReason,
+                                    controller: reason,
+                                    maxLength: 100,
+                                    child: TextFormField(
+                                        controller: reason,
+                                        maxLength: 100,
+                                        decoration: InputDecoration(
+                                          counterText:
+                                              SbFieldLabel.counterText(reason),
+                                        ),
+                                        validator: (v) =>
+                                            v == null || v.trim().isEmpty
+                                                ? l.subInvalid
+                                                : null))
+                            ]))),
                 actions: [
                   TextButton(
                       onPressed: () => Navigator.pop(dialog, false),
@@ -461,34 +491,44 @@ class _SubscriptionEditorState extends State<VendorSubscriptionEditor> {
                         padding: const EdgeInsets.all(16),
                         child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
-                            spacing: 12,
+                            spacing: 4,
                             children: [
                               SubscriptionFeedback(m),
                               if (!editing) ...[
-                                TextField(
-                                    decoration: InputDecoration(
-                                        labelText: l.customersSearch),
-                                    onChanged: (v) => setState(
-                                        () => customerQuery = v.toLowerCase())),
-                                DropdownButtonFormField<String>(
-                                    initialValue: customer,
-                                    isExpanded: true,
-                                    decoration: InputDecoration(
-                                        labelText: l.subCustomer),
-                                    items: [
-                                      for (final c in m.customers.where((c) =>
-                                          c.status.value == 'ACTIVE' &&
-                                          (c.id == customer ||
-                                              '${c.name} ${c.mobile}'
-                                                  .toLowerCase()
-                                                  .contains(customerQuery))))
-                                        DropdownMenuItem(
-                                            value: c.id, child: Text(c.name))
-                                    ],
-                                    onChanged: (v) =>
-                                        setState(() => customer = v),
-                                    validator: (v) =>
-                                        v == null ? l.subInvalid : null),
+                                SbFieldLabel(
+                                    label: l.customersSearch,
+                                    showLabel: false,
+                                    child: TextField(
+                                        decoration: InputDecoration(
+                                          hintText: l.customersSearch,
+                                        ),
+                                        onChanged: (v) => setState(() =>
+                                            customerQuery = v.toLowerCase()))),
+                                SbFieldLabel(
+                                    label: l.subCustomer,
+                                    child: DropdownButtonFormField<String>(
+                                        style: SbFieldLabel.valueStyle(context),
+                                        iconSize: 20,
+                                        initialValue: customer,
+                                        isExpanded: true,
+                                        decoration: const InputDecoration(),
+                                        items: [
+                                          for (final c in m.customers.where(
+                                              (c) =>
+                                                  c.status.value == 'ACTIVE' &&
+                                                  (c.id == customer ||
+                                                      '${c.name} ${c.mobile}'
+                                                          .toLowerCase()
+                                                          .contains(
+                                                              customerQuery))))
+                                            DropdownMenuItem(
+                                                value: c.id,
+                                                child: Text(c.name))
+                                        ],
+                                        onChanged: (v) =>
+                                            setState(() => customer = v),
+                                        validator: (v) =>
+                                            v == null ? l.subInvalid : null)),
                                 SbButton(
                                     label: l.customersAdd,
                                     onPressed: m.canEdit
@@ -499,40 +539,46 @@ class _SubscriptionEditorState extends State<VendorSubscriptionEditor> {
                                             if (mounted) setState(() {});
                                           }
                                         : null),
-                                DropdownButtonFormField<String>(
-                                    initialValue: product,
-                                    isExpanded: true,
-                                    decoration: InputDecoration(
-                                        labelText: l.subProduct),
-                                    items: [
-                                      for (final p in m.products
-                                          .where((p) => p.isActive))
-                                        DropdownMenuItem(
-                                            value: p.id,
-                                            child: Text(
-                                                '${p.name} (${p.unitValue} ${p.unitType.value}) — ${subscriptionMoney(l, BigInt.from(p.subscriptionPricePaise ?? p.sellingPricePaise))}',
-                                                maxLines: 1,
-                                                overflow:
-                                                    TextOverflow.ellipsis))
-                                    ],
-                                    onChanged: (v) =>
-                                        setState(() => product = v),
-                                    validator: (v) =>
-                                        v == null ? l.subInvalid : null),
+                                SbFieldLabel(
+                                    label: l.subProduct,
+                                    child: DropdownButtonFormField<String>(
+                                        style: SbFieldLabel.valueStyle(context),
+                                        iconSize: 20,
+                                        initialValue: product,
+                                        isExpanded: true,
+                                        decoration: const InputDecoration(),
+                                        items: [
+                                          for (final p in m.products
+                                              .where((p) => p.isActive))
+                                            DropdownMenuItem(
+                                                value: p.id,
+                                                child: Text(
+                                                    '${p.name} (${p.unitValue} ${p.unitType.value}) â€” ${subscriptionMoney(l, BigInt.from(p.subscriptionPricePaise ?? p.sellingPricePaise))}',
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis))
+                                        ],
+                                        onChanged: (v) =>
+                                            setState(() => product = v),
+                                        validator: (v) =>
+                                            v == null ? l.subInvalid : null)),
                               ] else
                                 Text(widget.row!.productName),
-                              TextFormField(
-                                  controller: qty,
-                                  keyboardType: TextInputType.number,
-                                  decoration:
-                                      InputDecoration(labelText: l.subQty),
-                                  onChanged: (_) => setState(() {}),
-                                  validator: (v) {
-                                    final n = int.tryParse(v ?? '');
-                                    return n == null || n < 1 || n > 2147483647
-                                        ? l.subInvalid
-                                        : null;
-                                  }),
+                              SbFieldLabel(
+                                  label: l.subQty,
+                                  child: TextFormField(
+                                      controller: qty,
+                                      keyboardType: TextInputType.number,
+                                      decoration: const InputDecoration(),
+                                      onChanged: (_) => setState(() {}),
+                                      validator: (v) {
+                                        final n = int.tryParse(v ?? '');
+                                        return n == null ||
+                                                n < 1 ||
+                                                n > 2147483647
+                                            ? l.subInvalid
+                                            : null;
+                                      })),
                               Row(children: [
                                 IconButton(
                                     tooltip: l.subLess,
@@ -580,72 +626,85 @@ class _SubscriptionEditorState extends State<VendorSubscriptionEditor> {
                                   onPressed: () => setState(
                                       () => days = {1, 2, 3, 4, 5, 6, 7})),
                               if (!editing) ...[
-                                TextFormField(
-                                    controller: start,
-                                    decoration:
-                                        InputDecoration(labelText: l.subStart),
-                                    onChanged: (_) => setState(() {}),
-                                    validator: (v) {
-                                      final d = subscriptionParseDate(v ?? '');
-                                      return d == null ||
-                                              d.isBefore(m.tomorrow!)
-                                          ? l.subInvalid
-                                          : null;
-                                    }),
-                                TextFormField(
-                                    controller: end,
-                                    decoration:
-                                        InputDecoration(labelText: l.subEnd),
-                                    onChanged: (_) => setState(() {}),
-                                    validator: (v) {
-                                      if (v == null || v.isEmpty) return null;
-                                      final d = subscriptionParseDate(v),
-                                          s = subscriptionParseDate(start.text);
-                                      return d == null ||
-                                              s == null ||
-                                              d.isBefore(s)
-                                          ? l.subInvalid
-                                          : null;
-                                    }),
+                                SbFieldLabel(
+                                    label: l.subStart,
+                                    child: TextFormField(
+                                        controller: start,
+                                        decoration: const InputDecoration(),
+                                        onChanged: (_) => setState(() {}),
+                                        validator: (v) {
+                                          final d =
+                                              subscriptionParseDate(v ?? '');
+                                          return d == null ||
+                                                  d.isBefore(m.tomorrow!)
+                                              ? l.subInvalid
+                                              : null;
+                                        })),
+                                SbFieldLabel(
+                                    label: l.subEnd,
+                                    child: TextFormField(
+                                        controller: end,
+                                        decoration: const InputDecoration(),
+                                        onChanged: (_) => setState(() {}),
+                                        validator: (v) {
+                                          if (v == null || v.isEmpty) {
+                                            return null;
+                                          }
+                                          final d = subscriptionParseDate(v),
+                                              s = subscriptionParseDate(
+                                                  start.text);
+                                          return d == null ||
+                                                  s == null ||
+                                                  d.isBefore(s)
+                                              ? l.subInvalid
+                                              : null;
+                                        })),
                               ],
-                              DropdownButtonFormField<String>(
-                                  initialValue:
-                                      m.slots.contains(slot) ? slot : null,
-                                  isExpanded: true,
-                                  decoration:
-                                      InputDecoration(labelText: l.subSlot),
-                                  items: [
-                                    for (final value in m.slots)
-                                      DropdownMenuItem(
-                                          value: value, child: Text(value))
-                                  ],
-                                  onChanged: (v) => setState(() => slot = v),
-                                  validator: (v) =>
-                                      v == null ? l.subInvalid : null),
+                              SbFieldLabel(
+                                  label: l.subSlot,
+                                  child: DropdownButtonFormField<String>(
+                                      style: SbFieldLabel.valueStyle(context),
+                                      iconSize: 20,
+                                      initialValue:
+                                          m.slots.contains(slot) ? slot : null,
+                                      isExpanded: true,
+                                      decoration: const InputDecoration(),
+                                      items: [
+                                        for (final value in m.slots)
+                                          DropdownMenuItem(
+                                              value: value, child: Text(value))
+                                      ],
+                                      onChanged: (v) =>
+                                          setState(() => slot = v),
+                                      validator: (v) =>
+                                          v == null ? l.subInvalid : null)),
                               if (!editing)
-                                DropdownButtonFormField<String>(
-                                    initialValue: payment,
-                                    isExpanded: true,
-                                    decoration: InputDecoration(
-                                        labelText: l.subPayment),
-                                    items: [
-                                      for (final value in [
-                                        'CASH',
-                                        'UPI',
-                                        'BANK',
-                                        'WALLET'
-                                      ])
-                                        DropdownMenuItem(
-                                            value: value,
-                                            child: Text(switch (value) {
-                                              'UPI' => l.customersUpi,
-                                              'BANK' => l.customersBank,
-                                              'WALLET' => l.customersWallet,
-                                              _ => l.customersCash
-                                            }))
-                                    ],
-                                    onChanged: (v) =>
-                                        setState(() => payment = v!)),
+                                SbFieldLabel(
+                                    label: l.subPayment,
+                                    child: DropdownButtonFormField<String>(
+                                        style: SbFieldLabel.valueStyle(context),
+                                        iconSize: 20,
+                                        initialValue: payment,
+                                        isExpanded: true,
+                                        decoration: const InputDecoration(),
+                                        items: [
+                                          for (final value in [
+                                            'CASH',
+                                            'UPI',
+                                            'BANK',
+                                            'WALLET'
+                                          ])
+                                            DropdownMenuItem(
+                                                value: value,
+                                                child: Text(switch (value) {
+                                                  'UPI' => l.customersUpi,
+                                                  'BANK' => l.customersBank,
+                                                  'WALLET' => l.customersWallet,
+                                                  _ => l.customersCash
+                                                }))
+                                        ],
+                                        onChanged: (v) =>
+                                            setState(() => payment = v!))),
                               if (estimate != null) ...[
                                 Text(l.subDaily(
                                     subscriptionMoney(l, estimate.daily))),
@@ -821,52 +880,61 @@ class _LimitsState extends State<SubscriptionLimitsForm> {
         key: form,
         child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 8,
+            spacing: 4,
             children: [
               Text(l.subLimitsInfo),
-              TextFormField(
-                  controller: orders,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(labelText: l.subOrderCap),
-                  validator: (v) {
-                    if (v == null || v.isEmpty) return null;
-                    final n = int.tryParse(v);
-                    return n == null || n <= 0 || n > 2147483647
-                        ? l.subInvalid
-                        : null;
-                  }),
-              TextFormField(
-                  controller: milk,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  decoration: InputDecoration(labelText: l.subMilkCap),
-                  validator: (v) {
-                    if (v == null || v.isEmpty) return null;
-                    if (!RegExp(r'^(0|[1-9]\d{0,6})(\.\d{1,3})?$')
-                        .hasMatch(v)) {
-                      return l.subInvalid;
-                    }
-                    final parts = v.split('.'),
-                        ml = BigInt.parse(parts[0]) * BigInt.from(1000) +
-                            BigInt.parse((parts.length == 1 ? '' : parts[1])
-                                .padRight(3, '0'));
-                    return ml <= BigInt.zero || ml > BigInt.from(2147483647)
-                        ? l.subInvalid
-                        : null;
-                  }),
-              TextFormField(
-                  controller: start,
-                  decoration: InputDecoration(labelText: l.subWindowStart),
-                  validator: time),
-              TextFormField(
-                  controller: end,
-                  decoration: InputDecoration(labelText: l.subWindowEnd),
-                  validator: (v) =>
-                      time(v) ??
-                      (start.text.isEmpty != end.text.isEmpty ||
-                              start.text.isNotEmpty && start.text == end.text
-                          ? l.subInvalid
-                          : null)),
+              SbFieldLabel(
+                  label: l.subOrderCap,
+                  child: TextFormField(
+                      controller: orders,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(),
+                      validator: (v) {
+                        if (v == null || v.isEmpty) return null;
+                        final n = int.tryParse(v);
+                        return n == null || n <= 0 || n > 2147483647
+                            ? l.subInvalid
+                            : null;
+                      })),
+              SbFieldLabel(
+                  label: l.subMilkCap,
+                  child: TextFormField(
+                      controller: milk,
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
+                      decoration: const InputDecoration(),
+                      validator: (v) {
+                        if (v == null || v.isEmpty) return null;
+                        if (!RegExp(r'^(0|[1-9]\d{0,6})(\.\d{1,3})?$')
+                            .hasMatch(v)) {
+                          return l.subInvalid;
+                        }
+                        final parts = v.split('.'),
+                            ml = BigInt.parse(parts[0]) * BigInt.from(1000) +
+                                BigInt.parse((parts.length == 1 ? '' : parts[1])
+                                    .padRight(3, '0'));
+                        return ml <= BigInt.zero || ml > BigInt.from(2147483647)
+                            ? l.subInvalid
+                            : null;
+                      })),
+              SbFieldLabel(
+                  label: l.subWindowStart,
+                  child: TextFormField(
+                      controller: start,
+                      decoration: const InputDecoration(),
+                      validator: time)),
+              SbFieldLabel(
+                  label: l.subWindowEnd,
+                  child: TextFormField(
+                      controller: end,
+                      decoration: const InputDecoration(),
+                      validator: (v) =>
+                          time(v) ??
+                          (start.text.isEmpty != end.text.isEmpty ||
+                                  start.text.isNotEmpty &&
+                                      start.text == end.text
+                              ? l.subInvalid
+                              : null))),
               SbButton(
                   label: l.subSave,
                   onPressed: m.canEdit

@@ -137,29 +137,34 @@ class _AddressFormState extends ConsumerState<AddressForm> {
                         onPressed: model.busy || locating ? null : model.load),
                   for (final entry in labels.entries)
                     Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: TextFormField(
-                            key: ValueKey('address-${entry.key}'),
+                        padding: const EdgeInsets.symmetric(vertical: 0),
+                        child: SbFieldLabel(
+                            label: entry.value,
                             controller: fields[entry.key],
-                            enabled: enabled,
-                            decoration: InputDecoration(
-                                labelText: entry.value,
-                                border: const OutlineInputBorder()),
-                            autocorrect: false,
-                            minLines: 1,
-                            maxLines: 2,
                             maxLength: addressMax(entry.key),
-                            keyboardType:
-                                {'latitude', 'longitude'}.contains(entry.key)
+                            child: TextFormField(
+                                key: ValueKey('address-${entry.key}'),
+                                controller: fields[entry.key],
+                                enabled: enabled,
+                                decoration: InputDecoration(
+                                    counterText: SbFieldLabel.counterText(
+                                        fields[entry.key]),
+                                    border: const OutlineInputBorder()),
+                                autocorrect: false,
+                                minLines: 1,
+                                maxLines: 2,
+                                maxLength: addressMax(entry.key),
+                                keyboardType: {'latitude', 'longitude'}
+                                        .contains(entry.key)
                                     ? const TextInputType.numberWithOptions(
                                         decimal: true, signed: true)
                                     : entry.key == 'pincode'
                                         ? TextInputType.number
                                         : TextInputType.text,
-                            validator: (value) =>
-                                validAddressField(entry.key, value ?? '')
-                                    ? null
-                                    : l.customersInvalid)),
+                                validator: (value) =>
+                                    validAddressField(entry.key, value ?? '')
+                                        ? null
+                                        : l.customersInvalid))),
                   if (gpsError)
                     Semantics(liveRegion: true, child: Text(l.areaGpsError)),
                   SbButton(

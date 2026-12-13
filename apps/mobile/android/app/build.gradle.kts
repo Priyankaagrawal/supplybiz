@@ -77,6 +77,20 @@ flutter {
     source = "../.."
 }
 
+// Opt-in transfer-size optimization for shared debug APKs. Keep all native
+// libraries (including Flutter validation/debug tooling); Android extracts
+// compressed libraries at install time. Release packaging stays unchanged.
+val compactDebugApk = providers.gradleProperty("supplybiz.compactDebugApk")
+    .map { it.toBooleanStrict() }
+    .orElse(false)
+androidComponents {
+    onVariants(selector().withBuildType("debug")) { variant ->
+        if (compactDebugApk.get()) {
+            variant.packaging.jniLibs.useLegacyPackaging.set(true)
+        }
+    }
+}
+
 dependencies {
     implementation("com.google.android.gms:play-services-auth-api-phone:18.2.0")
 }

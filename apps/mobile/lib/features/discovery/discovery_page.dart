@@ -47,6 +47,7 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
             child: RefreshIndicator(
                 onRefresh: m.load,
                 child: SbListView(
+                    spacing: 8,
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(16),
                     children: [
@@ -57,25 +58,28 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
                             onPressed: () => const CustomerLocationRoute()
                                 .push<void>(context))
                       else ...[
-                        DropdownButtonFormField<String>(
-                            key: ValueKey(m),
-                            initialValue: m.sort,
-                            decoration:
-                                InputDecoration(labelText: l.discoverySort),
-                            isExpanded: true,
-                            items: [
-                              DropdownMenuItem(
-                                  value: 'NEARBY',
-                                  child: Text(l.discoveryNearby)),
-                              DropdownMenuItem(
-                                  value: 'POPULAR',
-                                  child: Text(l.discoveryPopular))
-                            ],
-                            onChanged: m.busy
-                                ? null
-                                : (value) {
-                                    if (value != null) m.load(order: value);
-                                  }),
+                        SbFieldLabel(
+                            label: l.discoverySort,
+                            child: DropdownButtonFormField<String>(
+                                style: SbFieldLabel.valueStyle(context),
+                                iconSize: 20,
+                                key: ValueKey(m),
+                                initialValue: m.sort,
+                                decoration: const InputDecoration(),
+                                isExpanded: true,
+                                items: [
+                                  DropdownMenuItem(
+                                      value: 'NEARBY',
+                                      child: Text(l.discoveryNearby)),
+                                  DropdownMenuItem(
+                                      value: 'POPULAR',
+                                      child: Text(l.discoveryPopular))
+                                ],
+                                onChanged: m.busy
+                                    ? null
+                                    : (value) {
+                                        if (value != null) m.load(order: value);
+                                      })),
                         if (m.busy) const SbSkeleton(),
                         if (m.failure != null)
                           Semantics(
@@ -98,19 +102,6 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
                                   crossAxisAlignment:
                                       CrossAxisAlignment.stretch,
                                   children: [
-                                    Container(
-                                        height: 84,
-                                        decoration: const BoxDecoration(
-                                            gradient: LinearGradient(colors: [
-                                          SbColors.peach,
-                                          SbColors.primaryContainer
-                                        ])),
-                                        child: const ExcludeSemantics(
-                                            child: Icon(
-                                                Icons.storefront_outlined,
-                                                size: 48,
-                                                color:
-                                                    SbColors.primaryStrong))),
                                     Padding(
                                         padding: const EdgeInsets.all(14),
                                         child: Column(
@@ -119,6 +110,17 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
                                             spacing: 8,
                                             children: [
                                               Row(children: [
+                                                const ExcludeSemantics(
+                                                    child: CircleAvatar(
+                                                        radius: 20,
+                                                        backgroundColor: SbColors
+                                                            .primaryContainer,
+                                                        child: Icon(
+                                                            Icons
+                                                                .storefront_outlined,
+                                                            color: SbColors
+                                                                .primaryStrong))),
+                                                const SizedBox(width: 10),
                                                 Expanded(
                                                     child: Semantics(
                                                         header: true,
@@ -162,14 +164,18 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
                                                               VisualDensity
                                                                   .compact)
                                                   ]),
-                                              SbButton(
-                                                  label: l.discoveryOpenVendor,
-                                                  variant:
-                                                      SbButtonVariant.secondary,
-                                                  onPressed: () =>
-                                                      CustomerVendorRoute(
-                                                              row.id)
-                                                          .push<void>(context)),
+                                              SbActionGroup(children: [
+                                                SbButton(
+                                                    label:
+                                                        l.discoveryOpenVendor,
+                                                    variant: SbButtonVariant
+                                                        .secondary,
+                                                    onPressed: () =>
+                                                        CustomerVendorRoute(
+                                                                row.id)
+                                                            .push<void>(
+                                                                context))
+                                              ]),
                                             ])),
                                   ])),
                         if (m.cursor != null)

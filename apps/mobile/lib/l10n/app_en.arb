@@ -395,6 +395,9 @@
   "navOrders": "Orders",
   "navProducts": "Products",
   "navCustomers": "Customers",
+  "navClientsShort": "Clients",
+  "navCatalogShort": "Catalog",
+  "dashPaymentsShort": "Payments",
   "navMore": "More",
   "navKhata": "Khata",
   "navServices": "Services",
@@ -436,7 +439,7 @@
   "authLogout": "Logout",
   "authLogoutAll": "Logout from all devices",
   "authRetry": "Retry",
-  "authTrust": "Secure Registration • Quick & Easy Setup • Start Supplying Today",
+  "authTrust": "Secure sign-in for customers and vendors.",
   "updateRequired": "Update Supply Biz to continue.",
   "updateAction": "Update",
   "updateStoreUnavailable": "The store could not be opened. Try again when it is available.",
@@ -1200,5 +1203,9 @@
   "vendorOrderPlanRequired": "An active vendor plan is required to place orders.",
   "vendorOrderRemoveProduct": "Remove {name}",
   "@vendorOrderRemoveProduct": {"placeholders":{"name":{"type":"String"}}},
-  "legalPendingContent": "This document has not been published yet. The approved content will be provided later."
+  "legalPendingContent": "This document has not been published yet. The approved content will be provided later.",
+  "customerWelcomeTitle": "Everyday needs, closer to home",
+  "customerWelcomeDescription": "Find local suppliers and keep your deliveries in one place.",
+  "vendorWelcomeTitle": "Your business, at a glance",
+  "vendorWelcomeDescription": "A clear view of your orders, customers and daily deliveries."
 }

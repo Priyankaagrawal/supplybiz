@@ -8,9 +8,12 @@ import 'package:supplybiz_mobile/app.dart';
 import 'package:supplybiz_mobile/core/config/app_environment.dart';
 import 'package:supplybiz_mobile/features/auth/session_controller.dart';
 import 'auth_fixture.dart';
+import '../../../../../packages/ui_kit/test/src/test_app.dart'
+    show loadTestLocalizations;
 
 void main() {
   setUpAll(() async {
+    await loadTestLocalizations();
     for (final delegate in SbLocalizations.delegates) {
       await delegate.load(const Locale('en'));
     }
@@ -33,6 +36,57 @@ void main() {
     await tester.ensureVisible(find.text(text).last);
     await tester.tap(find.text(text).last);
     await tester.pumpAndSettle();
+  }
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets(
+        'login keeps consent and actions separate at ${scale * 100}% with keyboard',
+        (tester) async {
+      tester.view.physicalSize = const Size(360, 720);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetViewInsets);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final api = AuthFixture();
+      await launch(tester, api, MemoryAuthStorage());
+      final phone = find.byType(TextField).first;
+      final consent = find.byKey(const ValueKey('login-consent'));
+      final send = find.widgetWithText(SbButton, 'Send OTP');
+      if (scale == 1) {
+        expect(
+            tester
+                .getSize(find.byKey(const ValueKey('login-introduction')))
+                .height,
+            lessThan(130));
+        expect(tester.getTopLeft(phone).dy, lessThan(300));
+      }
+      expect(tester.getBottomLeft(consent).dy,
+          lessThan(tester.getTopLeft(send).dy));
+      final material = tester.widget<Material>(consent);
+      expect(material.type, MaterialType.transparency);
+      await tester.enterText(phone, '9000000000');
+      tester.view.viewInsets = const FakeViewPadding(bottom: 260);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(phone);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.ensureVisible(find.byType(Checkbox));
+      await tester.tap(find.byType(Checkbox));
+      await tester.pumpAndSettle();
+      expect(
+          tester
+              .widget<FilledButton>(
+                  find.widgetWithText(FilledButton, 'Send OTP'))
+              .onPressed,
+          isNotNull);
+      expect(tester.getBottomLeft(consent).dy,
+          lessThan(tester.getTopLeft(send).dy));
+      expect(api.calls.where((r) => r.uri.path.endsWith('/otp/send')), isEmpty);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    });
   }
 
   testWidgets(

@@ -37,41 +37,47 @@ class _ServiceAreaPageState extends ConsumerState<ServiceAreaPage> {
           bool coordinate = false,
           bool coverage = false}) =>
       Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: TextFormField(
-          controller: fields[key],
-          enabled: !ref.read(serviceAreaProvider).busy && !locating,
-          decoration: InputDecoration(
-              labelText: label, border: const OutlineInputBorder()),
-          maxLength: max,
-          autocorrect: false,
-          keyboardType: coordinate
-              ? const TextInputType.numberWithOptions(
-                  decimal: true, signed: true)
-              : TextInputType.text,
-          validator: (raw) {
-            final value = (raw ?? '').trim();
-            if (coverage) {
-              return validCoverage(text('radius'), text('pincodes'))
-                  ? null
-                  : context.l10n.areaInvalid;
-            }
-            if (coordinate) {
-              final number = double.tryParse(value);
-              return number != null &&
-                      number.isFinite &&
-                      number.abs() <= (key == 'latitude' ? 90 : 180)
-                  ? null
-                  : context.l10n.onboardingInvalid;
-            }
-            if (key == 'pincode' && !RegExp(r'^[1-9]\d{5}$').hasMatch(value)) {
-              return context.l10n.onboardingInvalid;
-            }
-            return value.length >= min && value.length <= max
-                ? null
-                : context.l10n.onboardingInvalid;
-          },
-        ),
+        padding: const EdgeInsets.symmetric(vertical: 0),
+        child: SbFieldLabel(
+            label: label,
+            controller: fields[key],
+            maxLength: max,
+            child: TextFormField(
+              controller: fields[key],
+              enabled: !ref.read(serviceAreaProvider).busy && !locating,
+              decoration: InputDecoration(
+                  counterText: SbFieldLabel.counterText(fields[key]),
+                  border: const OutlineInputBorder()),
+              maxLength: max,
+              autocorrect: false,
+              keyboardType: coordinate
+                  ? const TextInputType.numberWithOptions(
+                      decimal: true, signed: true)
+                  : TextInputType.text,
+              validator: (raw) {
+                final value = (raw ?? '').trim();
+                if (coverage) {
+                  return validCoverage(text('radius'), text('pincodes'))
+                      ? null
+                      : context.l10n.areaInvalid;
+                }
+                if (coordinate) {
+                  final number = double.tryParse(value);
+                  return number != null &&
+                          number.isFinite &&
+                          number.abs() <= (key == 'latitude' ? 90 : 180)
+                      ? null
+                      : context.l10n.onboardingInvalid;
+                }
+                if (key == 'pincode' &&
+                    !RegExp(r'^[1-9]\d{5}$').hasMatch(value)) {
+                  return context.l10n.onboardingInvalid;
+                }
+                return value.length >= min && value.length <= max
+                    ? null
+                    : context.l10n.onboardingInvalid;
+              },
+            )),
       );
 
   Future<void> gps() async {

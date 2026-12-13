@@ -142,7 +142,7 @@ class _ProfileState extends ConsumerState<AccountProfilePage> {
                       ],
                       if (edit && p != null) ...[
                         avatar(),
-                        Wrap(spacing: 8, runSpacing: 8, children: [
+                        SbActionGroup(children: [
                           SbButton(
                               label: l.profileChoosePhoto,
                               onPressed: disabled ? null : () => photo(m)),
@@ -158,33 +158,47 @@ class _ProfileState extends ConsumerState<AccountProfilePage> {
                             key: form,
                             child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                                spacing: 8,
+                                spacing: 4,
                                 children: [
-                                  TextFormField(
+                                  SbFieldLabel(
+                                      label: l.profileName,
                                       controller: name,
-                                      enabled: !disabled,
                                       maxLength: 120,
-                                      decoration: InputDecoration(
-                                          labelText: l.profileName),
-                                      validator: (s) => (s ?? '').trim().isEmpty
-                                          ? l.onboardingInvalid
-                                          : null),
-                                  TextFormField(
+                                      child: TextFormField(
+                                          controller: name,
+                                          enabled: !disabled,
+                                          maxLength: 120,
+                                          decoration: InputDecoration(
+                                            counterText:
+                                                SbFieldLabel.counterText(name),
+                                          ),
+                                          validator: (s) =>
+                                              (s ?? '').trim().isEmpty
+                                                  ? l.onboardingInvalid
+                                                  : null)),
+                                  SbFieldLabel(
+                                      label: l.profileEmail,
                                       controller: email,
-                                      enabled: !disabled,
                                       maxLength: 254,
-                                      keyboardType: TextInputType.emailAddress,
-                                      autocorrect: false,
-                                      decoration: InputDecoration(
-                                          labelText: l.profileEmail),
-                                      validator: (s) {
-                                        final v = (s ?? '').trim();
-                                        return v.isEmpty ||
-                                                RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
-                                                    .hasMatch(v)
-                                            ? null
-                                            : l.onboardingInvalid;
-                                      }),
+                                      child: TextFormField(
+                                          controller: email,
+                                          enabled: !disabled,
+                                          maxLength: 254,
+                                          keyboardType:
+                                              TextInputType.emailAddress,
+                                          autocorrect: false,
+                                          decoration: InputDecoration(
+                                            counterText:
+                                                SbFieldLabel.counterText(email),
+                                          ),
+                                          validator: (s) {
+                                            final v = (s ?? '').trim();
+                                            return v.isEmpty ||
+                                                    RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
+                                                        .hasMatch(v)
+                                                ? null
+                                                : l.onboardingInvalid;
+                                          })),
                                   Text(l.profileMobile),
                                   SelectableText(p.mobile),
                                   Text(l.profileMobileReadOnly),
@@ -347,7 +361,7 @@ class _LegalState extends ConsumerState<ProfileLegalPage> {
         body: SafeArea(
             child: SbListView(padding: const EdgeInsets.all(16), children: [
           if (widget.allowSwitch)
-            Wrap(spacing: 8, runSpacing: 8, children: [
+            SbActionGroup(children: [
               SbButton(
                   label: l.authTerms,
                   onPressed: m.busy || type == 'TERMS'

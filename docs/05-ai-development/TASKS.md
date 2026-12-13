@@ -269,3 +269,106 @@ pass. Physical-handset/manual PASS pending. Evidence:
 |---|---|---|---|---|---|---|
 | T-192 | Vendor-owned same-day cutoff for each delivery slot | API/MOB | User choice, ADR-041, FR-018/130/225 | T-106, T-045, T-046 | Vendor saves own slot cutoffs; date-sensitive checkout/server enforcement; legacy settings, permissions and recurring rules preserved; generated clients/checks and APK handoff | READY_FOR_VERIFY (2026-12-12: 29 API tests, 22 affected mobile tests, 18 subscription tests and final 9 settings rechecks pass; API lint/typecheck/build, Admin typecheck, mobile/client analysis pass. Approved local Vendor slots/cutoffs applied with audit; generated contracts/clients and additive migration complete. Updated debug APK archive, feature markers, URL, metadata/signature and update-certificate checks pass; public API/Admin reachable. See docs/07-testing/T192_SLOT_CUTOFF_VERIFICATION.md. Physical-handset/TalkBack/manual PASS pending; not DONE.) |
 
+## 19. Reference-inspired mobile visual polish (2026-12-13)
+
+T-186 follow-up, READY_FOR_VERIFY: use the user's SupplyMate reference as inspiration
+within Supply Biz branding. Improve Customer category/service visuals and search,
+role-specific welcome panels, Vendor metric hierarchy, quick actions, status
+icons, contextual empty states and selected navigation indicators. Local vector
+glyphs and existing palettes/Manrope only; no backend, API, schema, controller,
+permission, navigation-flow or feature-scope changes. Verify affected role
+journeys and responsive/200% text behavior, then rebuild the requested testing
+APK against a healthy replacement tunnel. Implemented with 105 affected mobile
+tests, 11 component tests, mobile/UI-kit analysis and six one-off normal/200%
+widget review renders passing. The universal Android APK build, embedded URL,
+ZIP, package, signature and update-certificate checks pass. Handoff:
+`docs/07-testing/T186_REFERENCE_ENHANCEMENT.md` and
+`build/testing-20261213/SupplyBiz-debug-20261213-ui.apk`. Manual visual/device PASS remains
+required; the reference does not restore deferred Money/billing features.
+
+## 20. Application-wide compact UI audit (2026-12-13, source only)
+
+T-186 follow-up, READY_FOR_VERIFY: review every active Vendor/Customer/shared view and
+Admin layout; record proposed changes and intentional exclusions in root
+`COMPACT_UI_AUDIT.md`. Improve only inefficient record/card/action arrangements,
+retain 48dp targets and readable financial/form/legal content, and verify phone,
+tablet and large-text fallbacks. Preserve controllers, validation, callbacks,
+routes, APIs, schemas and account data. **User explicitly prohibits all APK
+build/export/packaging commands for this task**, including debug/release and
+testing APKs; use static analysis and host-side Flutter tests/review only. Any
+later APK requires a separate user request after design review. Existing APKs
+predate these source changes. Manual visual/device PASS remains pending.
+
+Evidence: 100 reviewed screen/route-mode entries (80 mobile, 20 Admin), 41 improved
+and 59 intentionally retained in COMPACT_UI_AUDIT.md. Full 396 mobile host tests,
+14 component tests, final 64 alignment/role/navigation/accessibility rechecks,
+mobile/UI-kit analysis and eight one-off normal/large-text/phone/tablet review
+renders pass. Customer financial-summary spacing retained after a contrast
+failure and clean reruns; no tests disabled. 828 protected source hashes unchanged;
+prior APK unchanged. Logs: build/compact-ui-review-20261213/. No APK build/export,
+package or install performed. User visual/device approval and separate later APK
+request remain required; no DONE/manual PASS claim.
+
+## 21. Screenshot-reported login layout flaws (2026-12-13, source only)
+
+T-186 follow-up, READY_FOR_VERIFY: compact the login-only welcome graphic;
+isolate consent/legal Material surfaces to remove stray white painting; center
+the +91 prefix, clarify SMS/chat actions and use role-neutral footer copy.
+Existing phone/consent/channel/cooldown/OTP/session/routes remain unchanged.
+26 auth/session/router tests, normal/200% keyboard and geometry cases, two
+actual-widget review renders and clean mobile analysis pass. See
+`docs/07-testing/T186_LOGIN_LAYOUT_FIX.md`; evidence in
+`build/login-layout-20261213/`. No APK build/export/package or native install.
+Existing APKs unchanged; separate later APK request and manual/device PASS
+remain required. This direct request supersedes the prior compact audit's
+intentional exclusion of the login screen; no DONE/manual PASS claim.
+
+## 22. Dashboard/navigation icon-label wrapping (2026-12-13, source only)
+
+T-186 follow-up, READY_FOR_VERIFY: shorten the payments shortcut and Vendor nav
+labels; retain original full destination names in nav tooltips/accessibility.
+Measure quick-action/category labels at the user's font scale, adapt columns,
+use horizontal tiles when only one column fits and align nav icon/label slots.
+Both role navs keep the same five destinations/order/callbacks and reflow when
+one line cannot fit. See docs/07-testing/T186_ICON_LABELS.md and
+build/icon-labels-20261213/ for source/host-test/review evidence. No API, controller,
+data or navigation-flow changes; no APK generation/export/package/install.
+Manual visual/device PASS and any later APK request remain pending.
+
+Final evidence: 40 affected mobile and 25 component tests pass, including
+320/360/840dp at 100/130/200% text, explicit Customer navigation, retained
+callbacks and baseline alignment. Mobile/UI-kit analysis has no issues; three
+actual-widget/real-router review renders pass. No APK generated or packaged.
+
+
+## 23. Compact external-label form controls (2026-12-13, source only)
+
+T-186 follow-up, READY_FOR_VERIFY: use the supplied compact Record payment
+reference across Vendor/Customer forms. Migrate 103 labeled declarations in
+26 mobile and two shared component files to reusable external labels, compact
+48dp-minimum controls, consistent borders/icon alignment and header counters.
+Reorder the payment notice above its fields; retain the existing date picker
+and use a filled Confirm. Preserve all control validation, callbacks, input
+limits, keys and workflows. All 104 native control declarations pass argument
+comparison; protected backend/client/router/controller source hashes unchanged.
+398 mobile and 32 component host tests and both analyses pass. See
+`docs/07-testing/T186_COMPACT_FORM_CONTROLS.md` and ignored evidence under
+`build/form-controls-20261213/`. No APK build/export/package/install or golden
+baseline update. Physical-device/manual review pending; no DONE claim.
+
+## 24. T-170 ARM64 debug APK/build-cache optimization (2026-12-13)
+
+READY_FOR_VERIFY: analyze the existing 206,474,811-byte universal APK before
+implementation. Add an ARM64-only cached debug build wrapper, opt-in native
+library compression for debug variants and local Gradle task caching/parallel
+work. Retain debug runtime, logging, validation/SQLCipher libraries, assets,
+dependencies and current API configuration. Current-source ARM64 builds:
+93,814,782 bytes uncompressed versus 59,065,998 bytes compact; 71.39% smaller
+than the historical universal APK. Compact/repeated builds pass (10.53/7.64s
+end to end); identical repeated APK hash. ARM64-only/debug flags, signature,
+update certificate, ZIP integrity/alignment and unchanged uncompressed payloads
+verified. No UI/business/native source, API or config change; no clean/cache
+deletion or release build. Latest request explicitly authorizes this APK,
+superseding prior source-only packaging restrictions for this task. See
+`docs/07-testing/T170_DEBUG_APK_OPTIMIZATION.md`; physical-device/manual PASS
+pending, no DONE claim.

@@ -242,44 +242,49 @@ class _VendorCustomerOrderPageState
                 liveRegion: true,
                 child: Text(l.checkoutPlaced(receipt.orderNo))),
             Text(money(receipt.totalPaise)),
-            SbButton(
-                label: l.vendorOrderView,
-                // Re-enter the existing Orders shell; pushing it above the
-                // creation route duplicates the shell's navigator page keys.
-                onPressed: () => VendorOrderRoute(receipt.id).go(context)),
-            SbButton(
-                label: l.vendorOrderAnother,
-                variant: SbButtonVariant.secondary,
-                onPressed: model.canStartAnother
-                    ? () async {
-                        await model.another();
-                        if (current(model)) {
-                          _hydrate(model);
+            SbActionGroup(children: [
+              SbButton(
+                  label: l.vendorOrderView,
+                  // Re-enter the existing Orders shell; pushing it above the
+                  // creation route duplicates the shell's navigator page keys.
+                  onPressed: () => VendorOrderRoute(receipt.id).go(context)),
+              SbButton(
+                  label: l.vendorOrderAnother,
+                  variant: SbButtonVariant.secondary,
+                  onPressed: model.canStartAnother
+                      ? () async {
+                          await model.another();
+                          if (current(model)) {
+                            _hydrate(model);
+                          }
                         }
-                      }
-                    : null),
+                      : null),
+            ]),
           ] else if (model.pending == null && model.ready) ...[
             Text(l.vendorOrderAddressInfo),
             Form(
                 key: _addressForm,
-                child: Column(children: [
+                child: Column(spacing: 4, children: [
                   for (final e in labels.entries)
                     Padding(
                         padding: const EdgeInsets.only(bottom: 12),
-                        child: TextFormField(
-                            controller: fields[e.key],
-                            enabled: enabled,
-                            decoration: InputDecoration(labelText: e.value),
-                            keyboardType:
-                                e.key == 'latitude' || e.key == 'longitude'
-                                    ? const TextInputType.numberWithOptions(
-                                        decimal: true, signed: true)
-                                    : e.key == 'pincode'
-                                        ? TextInputType.number
-                                        : TextInputType.streetAddress,
-                            validator: (text) =>
-                                addressError(e.key, text ?? ''),
-                            onChanged: (_) => changed(model, address: true)))
+                        child: SbFieldLabel(
+                            label: e.value,
+                            child: TextFormField(
+                                controller: fields[e.key],
+                                enabled: enabled,
+                                decoration: const InputDecoration(),
+                                keyboardType:
+                                    e.key == 'latitude' || e.key == 'longitude'
+                                        ? const TextInputType.numberWithOptions(
+                                            decimal: true, signed: true)
+                                        : e.key == 'pincode'
+                                            ? TextInputType.number
+                                            : TextInputType.streetAddress,
+                                validator: (text) =>
+                                    addressError(e.key, text ?? ''),
+                                onChanged: (_) =>
+                                    changed(model, address: true))))
                 ])),
             SbButton(
                 label: l.vendorOrderCheckAddress,
@@ -296,62 +301,77 @@ class _VendorCustomerOrderPageState
               if (options.availableDates.isEmpty ||
                   deliverySlotsForDate(options, date).isEmpty)
                 Text(l.checkoutTiming),
-              DropdownButtonFormField<String>(
-                  initialValue: date,
-                  isExpanded: true,
-                  decoration: InputDecoration(labelText: l.vendorOrderDate),
-                  items: options.availableDates
-                      .map((d) => DropdownMenuItem(value: d, child: Text(d)))
-                      .toList(),
-                  onChanged: enabled
-                      ? (v) {
-                          date = v;
-                          if (!deliverySlotsForDate(options, date)
-                              .contains(slot)) {
-                            slot =
-                                deliverySlotsForDate(options, date).firstOrNull;
-                          }
-                          changed(model);
-                        }
-                      : null),
-              DropdownButtonFormField<String>(
-                  key: ValueKey('delivery-slot:$date:$slot'),
-                  initialValue: slot,
-                  isExpanded: true,
-                  decoration: InputDecoration(labelText: l.vendorOrderSlot),
-                  items: deliverySlotsForDate(options, date)
-                      .map((s) => DropdownMenuItem(value: s, child: Text(s)))
-                      .toList(),
-                  onChanged: enabled
-                      ? (v) {
-                          slot = v;
-                          changed(model);
-                        }
-                      : null),
+              SbFieldLabel(
+                  label: l.vendorOrderDate,
+                  child: DropdownButtonFormField<String>(
+                      style: SbFieldLabel.valueStyle(context),
+                      iconSize: 20,
+                      initialValue: date,
+                      isExpanded: true,
+                      decoration: const InputDecoration(),
+                      items: options.availableDates
+                          .map(
+                              (d) => DropdownMenuItem(value: d, child: Text(d)))
+                          .toList(),
+                      onChanged: enabled
+                          ? (v) {
+                              date = v;
+                              if (!deliverySlotsForDate(options, date)
+                                  .contains(slot)) {
+                                slot = deliverySlotsForDate(options, date)
+                                    .firstOrNull;
+                              }
+                              changed(model);
+                            }
+                          : null)),
+              SbFieldLabel(
+                  label: l.vendorOrderSlot,
+                  child: DropdownButtonFormField<String>(
+                      style: SbFieldLabel.valueStyle(context),
+                      iconSize: 20,
+                      key: ValueKey('delivery-slot:$date:$slot'),
+                      initialValue: slot,
+                      isExpanded: true,
+                      decoration: const InputDecoration(),
+                      items: deliverySlotsForDate(options, date)
+                          .map(
+                              (s) => DropdownMenuItem(value: s, child: Text(s)))
+                          .toList(),
+                      onChanged: enabled
+                          ? (v) {
+                              slot = v;
+                              changed(model);
+                            }
+                          : null)),
               if (deliverySlotCutoff(options, slot) case final cutoff?)
                 Text(l.checkoutCutoff(cutoff)),
             ],
             const SizedBox(height: 16),
-            DropdownButtonFormField<String>(
-                key: ValueKey(quantities.keys.join(',')),
-                isExpanded: true,
-                decoration: InputDecoration(labelText: l.vendorOrderAddProduct),
-                items: model.products
-                    .where((p) => !quantities.containsKey(p.id))
-                    .map((p) => DropdownMenuItem(
-                        value: p.id,
-                        child: Text(p.name,
-                            maxLines: 1, overflow: TextOverflow.ellipsis)))
-                    .toList(),
-                onChanged: enabled
-                    ? (id) {
-                        if (id == null) return;
-                        final p = model.products.firstWhere((p) => p.id == id);
-                        quantities[id] =
-                            TextEditingController(text: '${p.moq}');
-                        changed(model);
-                      }
-                    : null),
+            SbFieldLabel(
+                label: l.vendorOrderAddProduct,
+                child: DropdownButtonFormField<String>(
+                    style: SbFieldLabel.valueStyle(context),
+                    iconSize: 20,
+                    key: ValueKey(quantities.keys.join(',')),
+                    isExpanded: true,
+                    decoration: const InputDecoration(),
+                    items: model.products
+                        .where((p) => !quantities.containsKey(p.id))
+                        .map((p) => DropdownMenuItem(
+                            value: p.id,
+                            child: Text(p.name,
+                                maxLines: 1, overflow: TextOverflow.ellipsis)))
+                        .toList(),
+                    onChanged: enabled
+                        ? (id) {
+                            if (id == null) return;
+                            final p =
+                                model.products.firstWhere((p) => p.id == id);
+                            quantities[id] =
+                                TextEditingController(text: '${p.moq}');
+                            changed(model);
+                          }
+                        : null)),
             Form(
                 key: _itemsForm,
                 child: Column(children: [
@@ -363,6 +383,7 @@ class _VendorCustomerOrderPageState
                       return Padding(
                           padding: const EdgeInsets.symmetric(vertical: 8),
                           child: Column(
+                              spacing: 4,
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 Text(p?.name ?? l.checkoutStock),
@@ -375,28 +396,31 @@ class _VendorCustomerOrderPageState
                                         CrossAxisAlignment.start,
                                     children: [
                                       Expanded(
-                                          child: TextFormField(
-                                              controller: entry.value,
-                                              enabled: enabled,
-                                              keyboardType:
-                                                  TextInputType.number,
-                                              inputFormatters: [
-                                                FilteringTextInputFormatter
-                                                    .digitsOnly
-                                              ],
-                                              decoration: InputDecoration(
-                                                  labelText: l.subQty),
-                                              validator: (v) {
-                                                final n = int.tryParse(v ?? '');
-                                                return p == null ||
-                                                        n == null ||
-                                                        n < p.moq ||
-                                                        n > p.quantityLimit
-                                                    ? l.vendorOrderQuantityError
-                                                    : null;
-                                              },
-                                              onChanged: (_) =>
-                                                  changed(model))),
+                                          child: SbFieldLabel(
+                                              label: l.subQty,
+                                              child: TextFormField(
+                                                  controller: entry.value,
+                                                  enabled: enabled,
+                                                  keyboardType:
+                                                      TextInputType.number,
+                                                  inputFormatters: [
+                                                    FilteringTextInputFormatter
+                                                        .digitsOnly
+                                                  ],
+                                                  decoration:
+                                                      const InputDecoration(),
+                                                  validator: (v) {
+                                                    final n =
+                                                        int.tryParse(v ?? '');
+                                                    return p == null ||
+                                                            n == null ||
+                                                            n < p.moq ||
+                                                            n > p.quantityLimit
+                                                        ? l.vendorOrderQuantityError
+                                                        : null;
+                                                  },
+                                                  onChanged: (_) =>
+                                                      changed(model)))),
                                       SbIconButton(
                                           icon: Icons.delete_outline,
                                           semanticLabel:
@@ -416,21 +440,26 @@ class _VendorCustomerOrderPageState
                     })
                 ])),
             if (quantities.isEmpty) Text(l.vendorOrderChooseProduct),
-            DropdownButtonFormField<String>(
-                initialValue: payment,
-                isExpanded: true,
-                decoration: InputDecoration(labelText: l.customersPayment),
-                items: [
-                  DropdownMenuItem(
-                      value: 'POD_CASH', child: Text(l.checkoutCash)),
-                  DropdownMenuItem(value: 'POD_UPI', child: Text(l.checkoutUpi))
-                ],
-                onChanged: enabled
-                    ? (v) {
-                        payment = v!;
-                        changed(model);
-                      }
-                    : null),
+            SbFieldLabel(
+                label: l.customersPayment,
+                child: DropdownButtonFormField<String>(
+                    style: SbFieldLabel.valueStyle(context),
+                    iconSize: 20,
+                    initialValue: payment,
+                    isExpanded: true,
+                    decoration: const InputDecoration(),
+                    items: [
+                      DropdownMenuItem(
+                          value: 'POD_CASH', child: Text(l.checkoutCash)),
+                      DropdownMenuItem(
+                          value: 'POD_UPI', child: Text(l.checkoutUpi))
+                    ],
+                    onChanged: enabled
+                        ? (v) {
+                            payment = v!;
+                            changed(model);
+                          }
+                        : null)),
             const SizedBox(height: 16),
             SbButton(
                 label: l.checkoutQuote,

@@ -1,3 +1,4 @@
+import '../../support/form_finders.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -266,7 +267,7 @@ void main() {
     await reveal(tester, find.widgetWithText(SbButton, 'Mark holiday'));
     await tester.tap(find.widgetWithText(SbButton, 'Mark holiday'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextFormField, 'Holiday date'));
+    await tester.tap(labeledControl(TextFormField, 'Holiday date'));
     await tester.pumpAndSettle();
     expect(
         tester
@@ -275,8 +276,8 @@ void main() {
         DateTime(2026, 11, 18));
     await tester.tap(find.text('Cancel').last);
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextFormField, 'Reason'),
-        'Synthetic picker return');
+    await tester.enterText(
+        labeledControl(TextFormField, 'Reason'), 'Synthetic picker return');
     await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
     await tester.pumpAndSettle();
     expect(f.writes, isEmpty);
@@ -300,7 +301,7 @@ void main() {
     expect(f.writes, isEmpty);
     expect(find.textContaining('Check the required'), findsOneWidget);
     await tester.enterText(
-        find.widgetWithText(TextFormField, 'Reason'), 'Synthetic holiday');
+        labeledControl(TextFormField, 'Reason'), 'Synthetic holiday');
     await tester.runAsync(() async {
       await tester.tap(find.widgetWithText(TextButton, 'Continue'));
       await Future<void>.delayed(const Duration(milliseconds: 50));

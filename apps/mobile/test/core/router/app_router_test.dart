@@ -95,7 +95,7 @@ void main() {
     await tester.tap(find.text('Back to home'));
     await tester.pumpAndSettle();
     expect(title(tester), RouteTitle.home);
-    expect(tab('Products'), findsOneWidget);
+    expect(tab('Catalog'), findsOneWidget);
   });
 
   testWidgets(

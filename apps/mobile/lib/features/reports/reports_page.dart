@@ -48,6 +48,8 @@ class _ReportsState extends ConsumerState<ReportsPage> {
     final disabled = m.busy || m.exporting;
     String money(String value) => subscriptionMoney(l, BigInt.parse(value));
     Widget metric(String label, String value) => SbPanel(
+            padding: 12,
+            gap: 4,
             key: ValueKey('reports-metric-$label'),
             color: SbColors.metricTints[0],
             children: [
@@ -70,6 +72,7 @@ class _ReportsState extends ConsumerState<ReportsPage> {
             child: RefreshIndicator(
                 onRefresh: m.load,
                 child: SbListView(
+                    spacing: 8,
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(16),
                     children: [
@@ -85,7 +88,7 @@ class _ReportsState extends ConsumerState<ReportsPage> {
                             label: l.authRetry,
                             onPressed: disabled ? null : m.load),
                       Text(l.reportsRangeHelp),
-                      Wrap(spacing: 8, runSpacing: 8, children: [
+                      SbActionGroup(children: [
                         SbButton(
                             label: l.dashToday,
                             onPressed:
@@ -101,16 +104,19 @@ class _ReportsState extends ConsumerState<ReportsPage> {
                                 ? null
                                 : () => preset(2)),
                       ]),
-                      TextField(
-                          controller: from,
-                          enabled: !disabled,
-                          decoration:
-                              InputDecoration(labelText: l.reportsFrom)),
-                      TextField(
-                          controller: to,
-                          enabled: !disabled,
-                          decoration: InputDecoration(
-                              labelText: l.reportsTo, errorText: validation)),
+                      SbFieldLabel(
+                          label: l.reportsFrom,
+                          child: TextField(
+                              controller: from,
+                              enabled: !disabled,
+                              decoration: const InputDecoration())),
+                      SbFieldLabel(
+                          label: l.reportsTo,
+                          child: TextField(
+                              controller: to,
+                              enabled: !disabled,
+                              decoration:
+                                  InputDecoration(errorText: validation))),
                       SbButton(
                           label: l.dashApplyDate,
                           onPressed: disabled
@@ -214,7 +220,7 @@ class _ReportsState extends ConsumerState<ReportsPage> {
                                           DataCell(Text(money(row.salesPaise)))
                                         ]))
                                     .toList())),
-                        Wrap(spacing: 8, runSpacing: 8, children: [
+                        SbActionGroup(children: [
                           SbButton(
                               label: l.reportsPrevious,
                               onPressed: disabled || m.offset == 0

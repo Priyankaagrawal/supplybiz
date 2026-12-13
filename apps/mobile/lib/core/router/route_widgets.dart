@@ -242,7 +242,13 @@ class RoleShell extends StatelessWidget {
           items: [
             for (var i = 0; i < tabs.length; i++)
               NavigationDestination(
-                  icon: Icon(icons[i]), label: routeLabel(context, tabs[i]))
+                  icon: Icon(icons[i]),
+                  tooltip: routeLabel(context, tabs[i]),
+                  label: switch (tabs[i]) {
+                    RouteTitle.products => context.l10n.navCatalogShort,
+                    RouteTitle.customers => context.l10n.navClientsShort,
+                    _ => routeLabel(context, tabs[i]),
+                  })
           ],
         ),
       ),

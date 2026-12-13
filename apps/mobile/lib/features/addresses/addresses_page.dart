@@ -78,6 +78,7 @@ class AddressesPage extends ConsumerWidget {
             child: RefreshIndicator(
                 onRefresh: model.load,
                 child: SbListView(
+                    spacing: 8,
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(16),
                     children: [
@@ -111,7 +112,7 @@ class AddressCard extends StatelessWidget {
     final l = context.l10n;
     return Card(
         child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(12),
             child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 8,
@@ -131,32 +132,36 @@ class AddressCard extends StatelessWidget {
                   ].where((v) => v.isNotEmpty).join(', ')),
                   Text(l.addressCoordinates(
                       '${row.latitude}', '${row.longitude}')),
-                  SbButton(
-                      label: l.addressEdit,
-                      variant: SbButtonVariant.secondary,
-                      onPressed: model.canEdit
-                          ? () => CustomerAddressEditRoute(row.id)
-                              .push<void>(context)
-                          : null),
-                  if (!row.isDefault)
+                  SbActionGroup(children: [
                     SbButton(
-                        label: l.addressMakeDefault,
+                        label: l.addressEdit,
                         variant: SbButtonVariant.secondary,
                         onPressed: model.canEdit
-                            ? () => model.makeDefault(row.id)
+                            ? () => CustomerAddressEditRoute(row.id)
+                                .push<void>(context)
                             : null),
-                  SbButton(
-                      label: l.addressDelete,
-                      variant: SbButtonVariant.secondary,
-                      onPressed: model.canEdit
-                          ? () async {
-                              if (await addressConfirm(context, l.addressDelete,
-                                      l.addressDeleteConfirm(row.label)) &&
-                                  context.mounted) {
-                                await model.remove(row.id);
+                    if (!row.isDefault)
+                      SbButton(
+                          label: l.addressMakeDefault,
+                          variant: SbButtonVariant.secondary,
+                          onPressed: model.canEdit
+                              ? () => model.makeDefault(row.id)
+                              : null),
+                    SbButton(
+                        label: l.addressDelete,
+                        variant: SbButtonVariant.secondary,
+                        onPressed: model.canEdit
+                            ? () async {
+                                if (await addressConfirm(
+                                        context,
+                                        l.addressDelete,
+                                        l.addressDeleteConfirm(row.label)) &&
+                                    context.mounted) {
+                                  await model.remove(row.id);
+                                }
                               }
-                            }
-                          : null),
+                            : null),
+                  ]),
                 ])));
   }
 }

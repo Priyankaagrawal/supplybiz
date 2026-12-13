@@ -1,3 +1,4 @@
+import 'sb_form_fields.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../sb_localizations.dart';
@@ -69,9 +70,12 @@ class _SbSearchBarState extends State<SbSearchBar> {
   }
 
   @override
-  Widget build(BuildContext context) => TextField(
+  Widget build(BuildContext context) => SbFieldLabel(
+      label: SbLocalizations.of(context).text('search'),
+      showLabel: false,
+      child: TextField(
         decoration: InputDecoration(
-          labelText: SbLocalizations.of(context).text('search'),
+          hintText: SbLocalizations.of(context).text('search'),
           prefixIcon: const Icon(Icons.search_rounded),
         ),
         onChanged: (value) {
@@ -81,5 +85,5 @@ class _SbSearchBarState extends State<SbSearchBar> {
             () => widget.onChanged(value),
           );
         },
-      );
+      ));
 }

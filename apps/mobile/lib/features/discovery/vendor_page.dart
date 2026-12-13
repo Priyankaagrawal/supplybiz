@@ -39,6 +39,7 @@ class _CustomerVendorPageState extends ConsumerState<CustomerVendorPage> {
             child: RefreshIndicator(
                 onRefresh: m.load,
                 child: SbListView(
+                    spacing: 8,
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(16),
                     children: [
@@ -132,30 +133,29 @@ class _CustomerVendorPageState extends ConsumerState<CustomerVendorPage> {
                           for (final p in m.products.where((p) =>
                               tab != 'subscription' ||
                               p.subscriptionPricePaise != null))
-                            Card(
-                                child: Padding(
-                                    padding: const EdgeInsets.all(16),
-                                    child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.stretch,
-                                        spacing: 8,
-                                        children: [
-                                          Text(p.name,
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .titleMedium),
-                                          Text(formatInr(tab == 'subscription'
-                                              ? p.subscriptionPricePaise!
-                                              : p.sellingPricePaise)),
-                                          Text(l.discoveryPack('${p.unitValue}',
-                                              p.unitType.value)),
-                                          SbButton(
-                                              label: l.discoveryOpenProduct,
-                                              onPressed: () =>
-                                                  CustomerProductRoute(
-                                                          widget.id, p.id)
-                                                      .push<void>(context)),
-                                        ]))),
+                            SbCompactCard(
+                                content: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    spacing: 8,
+                                    children: [
+                                      Text(p.name,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .titleMedium),
+                                      Text(formatInr(tab == 'subscription'
+                                          ? p.subscriptionPricePaise!
+                                          : p.sellingPricePaise)),
+                                      Text(l.discoveryPack(
+                                          '${p.unitValue}', p.unitType.value)),
+                                    ]),
+                                actions: SbActionGroup(children: [
+                                  SbButton(
+                                      label: l.discoveryOpenProduct,
+                                      onPressed: () =>
+                                          CustomerProductRoute(widget.id, p.id)
+                                              .push<void>(context))
+                                ])),
                         ]
                       ]
                     ]))));

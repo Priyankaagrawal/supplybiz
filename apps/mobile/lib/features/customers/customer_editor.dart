@@ -140,59 +140,78 @@ class _CustomerFormState extends ConsumerState<CustomerForm> {
               key: form,
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 8,
+                  spacing: 4,
                   children: [
                     for (final field in fields.keys)
                       Padding(
                           padding: const EdgeInsets.only(bottom: 12),
-                          child: TextFormField(
-                              key: ValueKey(field),
+                          child: SbFieldLabel(
+                              label: switch (field) {
+                                'name' => l.customersName,
+                                'mobile' => l.customersMobile,
+                                'email' => l.customersEmail,
+                                _ => l.customersAddress
+                              },
                               controller: fields[field],
-                              focusNode: focuses[field],
-                              enabled: enabled &&
-                                  (field != 'mobile' ||
-                                      widget.customer?.userId == null),
                               maxLength: switch (field) {
                                 'name' => 120,
                                 'mobile' => 13,
                                 'email' => 254,
                                 _ => 500
                               },
-                              maxLines: field == 'address' ? 3 : 1,
-                              keyboardType: switch (field) {
-                                'mobile' => TextInputType.phone,
-                                'email' => TextInputType.emailAddress,
-                                _ => TextInputType.text
-                              },
-                              autovalidateMode:
-                                  AutovalidateMode.onUserInteraction,
-                              decoration: InputDecoration(
-                                  labelText: switch (field) {
-                                    'name' => l.customersName,
-                                    'mobile' => l.customersMobile,
-                                    'email' => l.customersEmail,
-                                    _ => l.customersAddress
+                              child: TextFormField(
+                                  key: ValueKey(field),
+                                  controller: fields[field],
+                                  focusNode: focuses[field],
+                                  enabled: enabled &&
+                                      (field != 'mobile' ||
+                                          widget.customer?.userId == null),
+                                  maxLength: switch (field) {
+                                    'name' => 120,
+                                    'mobile' => 13,
+                                    'email' => 254,
+                                    _ => 500
                                   },
-                                  helperText: field == 'mobile' &&
-                                          widget.customer?.userId != null
-                                      ? l.customersLinkedMobile
-                                      : null),
-                              validator: (_) =>
-                                  valid(field) ? null : l.customersInvalid)),
-                    DropdownButtonFormField<String>(
-                        initialValue: payment,
-                        isExpanded: true,
-                        decoration:
-                            InputDecoration(labelText: l.customersPayment),
-                        items: [
-                          for (final value in ['CASH', 'UPI', 'BANK', 'WALLET'])
-                            DropdownMenuItem(
-                                value: value,
-                                child: Text(customerPayment(l, value)))
-                        ],
-                        onChanged: enabled
-                            ? (value) => setState(() => payment = value!)
-                            : null),
+                                  maxLines: field == 'address' ? 3 : 1,
+                                  keyboardType: switch (field) {
+                                    'mobile' => TextInputType.phone,
+                                    'email' => TextInputType.emailAddress,
+                                    _ => TextInputType.text
+                                  },
+                                  autovalidateMode:
+                                      AutovalidateMode.onUserInteraction,
+                                  decoration: InputDecoration(
+                                      counterText: SbFieldLabel.counterText(
+                                          fields[field]),
+                                      helperText: field == 'mobile' &&
+                                              widget.customer?.userId != null
+                                          ? l.customersLinkedMobile
+                                          : null),
+                                  validator: (_) => valid(field)
+                                      ? null
+                                      : l.customersInvalid))),
+                    SbFieldLabel(
+                        label: l.customersPayment,
+                        child: DropdownButtonFormField<String>(
+                            style: SbFieldLabel.valueStyle(context),
+                            iconSize: 20,
+                            initialValue: payment,
+                            isExpanded: true,
+                            decoration: const InputDecoration(),
+                            items: [
+                              for (final value in [
+                                'CASH',
+                                'UPI',
+                                'BANK',
+                                'WALLET'
+                              ])
+                                DropdownMenuItem(
+                                    value: value,
+                                    child: Text(customerPayment(l, value)))
+                            ],
+                            onChanged: enabled
+                                ? (value) => setState(() => payment = value!)
+                                : null)),
                     const SizedBox(height: 16),
                     SbButton(
                         label: l.customersSave,

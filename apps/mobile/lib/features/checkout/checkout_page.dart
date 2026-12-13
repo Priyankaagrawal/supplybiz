@@ -82,25 +82,27 @@ class CheckoutPage extends ConsumerWidget {
                                 style: Theme.of(context).textTheme.titleMedium),
                             Text(row.vendorName),
                             Text(l.checkoutQuantity(row.qty)),
-                            Wrap(spacing: 8, children: [
-                              SbIconButton(
-                                  icon: Icons.remove,
-                                  semanticLabel: l.checkoutLess,
-                                  onPressed: cart.canEdit &&
-                                          !m.busy &&
-                                          row.qty > row.product.moq
-                                      ? () => cart.quantity(
-                                          row.product.id, row.qty - 1)
-                                      : null),
-                              SbIconButton(
-                                  icon: Icons.add,
-                                  semanticLabel: l.checkoutMore,
-                                  onPressed: cart.canEdit &&
-                                          !m.busy &&
-                                          row.qty < row.product.quantityLimit
-                                      ? () => cart.quantity(
-                                          row.product.id, row.qty + 1)
-                                      : null),
+                            SbActionGroup(children: [
+                              Wrap(children: [
+                                SbIconButton(
+                                    icon: Icons.remove,
+                                    semanticLabel: l.checkoutLess,
+                                    onPressed: cart.canEdit &&
+                                            !m.busy &&
+                                            row.qty > row.product.moq
+                                        ? () => cart.quantity(
+                                            row.product.id, row.qty - 1)
+                                        : null),
+                                SbIconButton(
+                                    icon: Icons.add,
+                                    semanticLabel: l.checkoutMore,
+                                    onPressed: cart.canEdit &&
+                                            !m.busy &&
+                                            row.qty < row.product.quantityLimit
+                                        ? () => cart.quantity(
+                                            row.product.id, row.qty + 1)
+                                        : null),
+                              ]),
                               SbButton(
                                   label: l.checkoutRemove,
                                   variant: SbButtonVariant.secondary,
@@ -128,77 +130,94 @@ class CheckoutPage extends ConsumerWidget {
                         }
                       : null),
               if (m.addresses.isNotEmpty)
-                DropdownButtonFormField<String>(
-                    key: ValueKey(
-                        'address:${m.addressId}:${m.addresses.length}'),
-                    initialValue: m.addressId,
-                    isExpanded: true,
-                    decoration: InputDecoration(labelText: l.checkoutAddress),
-                    items: m.addresses
-                        .map((a) => DropdownMenuItem(
-                            value: a.id,
-                            child: Text('${a.label}: ${a.line1}, ${a.city}',
-                                overflow: TextOverflow.ellipsis)))
-                        .toList(),
-                    onChanged: m.canChoose
-                        ? (id) {
-                            if (id != null) m.chooseAddress(id);
-                          }
-                        : null),
+                SbFieldLabel(
+                    label: l.checkoutAddress,
+                    child: DropdownButtonFormField<String>(
+                        style: SbFieldLabel.valueStyle(context),
+                        iconSize: 20,
+                        key: ValueKey(
+                            'address:${m.addressId}:${m.addresses.length}'),
+                        initialValue: m.addressId,
+                        isExpanded: true,
+                        decoration: const InputDecoration(),
+                        items: m.addresses
+                            .map((a) => DropdownMenuItem(
+                                value: a.id,
+                                child: Text('${a.label}: ${a.line1}, ${a.city}',
+                                    overflow: TextOverflow.ellipsis)))
+                            .toList(),
+                        onChanged: m.canChoose
+                            ? (id) {
+                                if (id != null) m.chooseAddress(id);
+                              }
+                            : null)),
               if (m.options case final options?) ...[
                 if (options.availableDates.isEmpty || m.availableSlots.isEmpty)
                   Text(l.checkoutNoSlots),
                 if (options.availableDates.isNotEmpty)
-                  DropdownButtonFormField<String>(
-                      key: ValueKey('date:${m.date}:${options.serverTime}'),
-                      initialValue: m.date,
-                      decoration: InputDecoration(labelText: l.checkoutDate),
-                      items: options.availableDates
-                          .map(
-                              (d) => DropdownMenuItem(value: d, child: Text(d)))
-                          .toList(),
-                      onChanged: m.canChoose
-                          ? (v) {
-                              if (v != null) m.choose(deliveryDate: v);
-                            }
-                          : null),
+                  SbFieldLabel(
+                      label: l.checkoutDate,
+                      child: DropdownButtonFormField<String>(
+                          style: SbFieldLabel.valueStyle(context),
+                          isExpanded: true,
+                          iconSize: 20,
+                          key: ValueKey('date:${m.date}:${options.serverTime}'),
+                          initialValue: m.date,
+                          decoration: const InputDecoration(),
+                          items: options.availableDates
+                              .map((d) =>
+                                  DropdownMenuItem(value: d, child: Text(d)))
+                              .toList(),
+                          onChanged: m.canChoose
+                              ? (v) {
+                                  if (v != null) m.choose(deliveryDate: v);
+                                }
+                              : null)),
                 if (m.availableSlots.isNotEmpty)
-                  DropdownButtonFormField<String>(
-                      key: ValueKey('slot:${m.slot}:${options.serverTime}'),
-                      initialValue: m.slot,
-                      isExpanded: true,
-                      decoration: InputDecoration(labelText: l.checkoutSlot),
-                      items: m.availableSlots
-                          .map(
-                              (s) => DropdownMenuItem(value: s, child: Text(s)))
-                          .toList(),
-                      onChanged: m.canChoose
-                          ? (v) {
-                              if (v != null) m.choose(timeSlot: v);
-                            }
-                          : null),
+                  SbFieldLabel(
+                      label: l.checkoutSlot,
+                      child: DropdownButtonFormField<String>(
+                          style: SbFieldLabel.valueStyle(context),
+                          iconSize: 20,
+                          key: ValueKey('slot:${m.slot}:${options.serverTime}'),
+                          initialValue: m.slot,
+                          isExpanded: true,
+                          decoration: const InputDecoration(),
+                          items: m.availableSlots
+                              .map((s) =>
+                                  DropdownMenuItem(value: s, child: Text(s)))
+                              .toList(),
+                          onChanged: m.canChoose
+                              ? (v) {
+                                  if (v != null) m.choose(timeSlot: v);
+                                }
+                              : null)),
                 if (deliverySlotCutoff(options, m.slot) case final cutoff?)
                   Text(l.checkoutCutoff(cutoff)),
               ],
-              DropdownButtonFormField<String>(
-                  initialValue: m.payment,
-                  isExpanded: true,
-                  decoration: InputDecoration(labelText: l.checkoutPayment),
-                  items: [
-                    DropdownMenuItem(
-                        value: 'POD_CASH',
-                        child: Text(l.checkoutCash,
-                            overflow: TextOverflow.ellipsis)),
-                    DropdownMenuItem(
-                        value: 'POD_UPI',
-                        child: Text(l.checkoutUpi,
-                            overflow: TextOverflow.ellipsis)),
-                  ],
-                  onChanged: m.canChoose
-                      ? (v) {
-                          if (v != null) m.choose(mode: v);
-                        }
-                      : null),
+              SbFieldLabel(
+                  label: l.checkoutPayment,
+                  child: DropdownButtonFormField<String>(
+                      style: SbFieldLabel.valueStyle(context),
+                      iconSize: 20,
+                      initialValue: m.payment,
+                      isExpanded: true,
+                      decoration: const InputDecoration(),
+                      items: [
+                        DropdownMenuItem(
+                            value: 'POD_CASH',
+                            child: Text(l.checkoutCash,
+                                overflow: TextOverflow.ellipsis)),
+                        DropdownMenuItem(
+                            value: 'POD_UPI',
+                            child: Text(l.checkoutUpi,
+                                overflow: TextOverflow.ellipsis)),
+                      ],
+                      onChanged: m.canChoose
+                          ? (v) {
+                              if (v != null) m.choose(mode: v);
+                            }
+                          : null)),
               SbButton(
                   label: l.checkoutQuote,
                   onPressed: m.canQuote ? m.refreshQuote : null),

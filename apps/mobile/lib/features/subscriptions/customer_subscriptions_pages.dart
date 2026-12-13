@@ -40,7 +40,7 @@ class CustomerSubscriptionFeedback extends StatelessWidget {
             Semantics(
                 liveRegion: true,
                 child: Text(
-                    '${subscriptionStatus(l, model.result!.status)} · ${l.subEffective(subscriptionDate(model.result!.effectiveFrom))}')),
+                    '${subscriptionStatus(l, model.result!.status)} Â· ${l.subEffective(subscriptionDate(model.result!.effectiveFrom))}')),
           if (model.pending != null) ...[
             Text(l.subSaved),
             SbButton(
@@ -111,6 +111,7 @@ class _CustomerSubscriptionsState
             child: RefreshIndicator(
                 onRefresh: () => m.load(id: widget.id),
                 child: SbListView(
+                    spacing: 8,
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(16),
                     children: [
@@ -126,14 +127,16 @@ class _CustomerSubscriptionsState
                             onPressed: () => const CustomerDiscoveryRoute()
                                 .push<void>(context)),
                         if (m.ready && m.rows.isEmpty)
-                          SbEmpty(message: l.subEmpty),
+                          SbEmpty(
+                              message: l.subEmpty,
+                              icon: Icons.event_repeat_outlined),
                         for (final r in m.visible)
                           Card(
                               child: ListTile(
-                                  minVerticalPadding: 16,
+                                  minVerticalPadding: 8,
                                   title: Text(r.productName),
                                   subtitle: Text(
-                                      '${subscriptionStatus(l, r.status)} · ${l.subQuantityValue(r.qty, r.timeSlot)}'),
+                                      '${subscriptionStatus(l, r.status)} Â· ${l.subQuantityValue(r.qty, r.timeSlot)}'),
                                   onTap: () => CustomerSubscriptionRoute(r.id)
                                       .push<void>(context))),
                         if (m.visible.length < m.rows.length)
@@ -165,31 +168,33 @@ class _CustomerSubscriptionsState
                         Text(l.subPostpaid),
                         Text(l.subCutoff),
                         if (['ACTIVE', 'PAUSED'].contains(row.status)) ...[
-                          SbButton(
-                              label: l.customersEdit,
-                              onPressed: m.canWrite
-                                  ? () async {
-                                      await m.prepare(row.vendorId);
-                                      if (context.mounted && m.canCreate) {
-                                        await Navigator.of(context).push<void>(
-                                            MaterialPageRoute(
-                                                builder: (_) =>
-                                                    CustomerSubscriptionEditor(
-                                                        model: m, row: row)));
-                                      }
-                                    }
-                                  : null),
-                          for (final action in [
-                            'PAUSE',
-                            'RESUME',
-                            'SKIP',
-                            'CANCEL'
-                          ])
+                          SbActionGroup(children: [
                             SbButton(
-                                label: subscriptionAction(l, action),
+                                label: l.customersEdit,
                                 onPressed: m.canWrite
-                                    ? () => _action(m, row, action)
+                                    ? () async {
+                                        await m.prepare(row.vendorId);
+                                        if (context.mounted && m.canCreate) {
+                                          await Navigator.of(context)
+                                              .push<void>(MaterialPageRoute(
+                                                  builder: (_) =>
+                                                      CustomerSubscriptionEditor(
+                                                          model: m, row: row)));
+                                        }
+                                      }
                                     : null),
+                            for (final action in [
+                              'PAUSE',
+                              'RESUME',
+                              'SKIP',
+                              'CANCEL'
+                            ])
+                              SbButton(
+                                  label: subscriptionAction(l, action),
+                                  onPressed: m.canWrite
+                                      ? () => _action(m, row, action)
+                                      : null),
+                          ]),
                         ],
                         for (final p in row.pauses)
                           Text(l.subPausedDates(
@@ -200,11 +205,12 @@ class _CustomerSubscriptionsState
                         for (final d in row.skips) Text(l.subSkippedDate(d)),
                         Text(l.customerSubStatement,
                             style: Theme.of(context).textTheme.titleLarge),
-                        TextField(
-                            controller: month,
-                            decoration:
-                                InputDecoration(labelText: l.customerSubMonth),
-                            onChanged: (_) => setState(() {})),
+                        SbFieldLabel(
+                            label: l.customerSubMonth,
+                            child: TextField(
+                                controller: month,
+                                decoration: const InputDecoration(),
+                                onChanged: (_) => setState(() {}))),
                         SbButton(
                             label: l.customerSubStatement,
                             onPressed: !m.busy &&
@@ -277,31 +283,37 @@ class _CustomerSubscriptionsState
                 content: SingleChildScrollView(
                     child: Form(
                         key: form,
-                        child:
-                            Column(mainAxisSize: MainAxisSize.min, children: [
-                          Text(l.subCutoff),
-                          if (action == 'CANCEL') Text(l.subCancelInfo),
-                          if (action == 'PAUSE' || action == 'SKIP')
-                            TextFormField(
-                                controller: start,
-                                decoration:
-                                    InputDecoration(labelText: l.subFrom),
-                                validator: (v) =>
-                                    subscriptionParseDate(v ?? '') == null
-                                        ? l.subInvalid
-                                        : null),
-                          if (action == 'PAUSE')
-                            TextFormField(
-                                controller: end,
-                                decoration:
-                                    InputDecoration(labelText: l.subEnd),
-                                validator: (v) => v == null || v.isEmpty
-                                    ? null
-                                    : subscriptionParseDate(v) == null ||
-                                            v.compareTo(start.text) < 0
-                                        ? l.subInvalid
-                                        : null)
-                        ]))),
+                        child: Column(
+                            spacing: 4,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(l.subCutoff),
+                              if (action == 'CANCEL') Text(l.subCancelInfo),
+                              if (action == 'PAUSE' || action == 'SKIP')
+                                SbFieldLabel(
+                                    label: l.subFrom,
+                                    child: TextFormField(
+                                        controller: start,
+                                        decoration: const InputDecoration(),
+                                        validator: (v) =>
+                                            subscriptionParseDate(v ?? '') ==
+                                                    null
+                                                ? l.subInvalid
+                                                : null)),
+                              if (action == 'PAUSE')
+                                SbFieldLabel(
+                                    label: l.subEnd,
+                                    child: TextFormField(
+                                        controller: end,
+                                        decoration: const InputDecoration(),
+                                        validator: (v) => v == null || v.isEmpty
+                                            ? null
+                                            : subscriptionParseDate(v) ==
+                                                        null ||
+                                                    v.compareTo(start.text) < 0
+                                                ? l.subInvalid
+                                                : null))
+                            ]))),
                 actions: [
                   TextButton(
                       onPressed: () => Navigator.pop(ctx, false),
@@ -377,24 +389,28 @@ class _PlansState extends ConsumerState<CustomerSubscriptionPlansPage> {
                 if (mounted) setState(() => selected = null);
               }),
           if (m.addresses.isNotEmpty)
-            DropdownButtonFormField<String>(
-                key: ValueKey(m.addressId),
-                initialValue: m.addressId,
-                isExpanded: true,
-                decoration: InputDecoration(labelText: l.customerSubAddress),
-                items: [
-                  for (final a in m.addresses)
-                    DropdownMenuItem(
-                        value: a.id,
-                        child: Text('${a.label}: ${a.line1}',
-                            maxLines: 1, overflow: TextOverflow.ellipsis))
-                ],
-                onChanged: m.busy || m.pending != null
-                    ? null
-                    : (id) async {
-                        setState(() => selected = null);
-                        await m.prepare(widget.vendorId, address: id);
-                      }),
+            SbFieldLabel(
+                label: l.customerSubAddress,
+                child: DropdownButtonFormField<String>(
+                    style: SbFieldLabel.valueStyle(context),
+                    iconSize: 20,
+                    key: ValueKey(m.addressId),
+                    initialValue: m.addressId,
+                    isExpanded: true,
+                    decoration: const InputDecoration(),
+                    items: [
+                      for (final a in m.addresses)
+                        DropdownMenuItem(
+                            value: a.id,
+                            child: Text('${a.label}: ${a.line1}',
+                                maxLines: 1, overflow: TextOverflow.ellipsis))
+                    ],
+                    onChanged: m.busy || m.pending != null
+                        ? null
+                        : (id) async {
+                            setState(() => selected = null);
+                            await m.prepare(widget.vendorId, address: id);
+                          })),
           if (m.plans != null) ...[
             if (m.plans!.freeDelivery) Text(l.customerSubFree),
             Text(l.customerSubFeatures),
@@ -418,7 +434,7 @@ class _PlansState extends ConsumerState<CustomerSubscriptionPlansPage> {
                             value: '${p.productId}:${p.kind}',
                             enabled: m.canCreate,
                             title: Text(
-                                '${p.productName} · ${p.kind == 'CUSTOM' ? l.customerSubCustom : p.kind.replaceAll('_ML_DAILY', ' ml')}'),
+                                '${p.productName} Â· ${p.kind == 'CUSTOM' ? l.customerSubCustom : p.kind.replaceAll('_ML_DAILY', ' ml')}'),
                             subtitle: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 spacing: 8,
@@ -510,36 +526,42 @@ class _EditorState extends ConsumerState<CustomerSubscriptionEditor> {
               key: form,
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 8,
+                  spacing: 4,
                   children: [
                     if (r == null && widget.plan?.kind == 'CUSTOM')
-                      DropdownButtonFormField<String>(
-                          initialValue: product,
-                          isExpanded: true,
-                          decoration: InputDecoration(labelText: l.subProduct),
-                          items: [
-                            for (final p in m.plans!.items
-                                .where((p) => p.kind == 'CUSTOM'))
-                              DropdownMenuItem(
-                                  value: p.productId,
-                                  child: Text(p.productName,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis))
-                          ],
-                          onChanged: (v) => setState(() => product = v))
+                      SbFieldLabel(
+                          label: l.subProduct,
+                          child: DropdownButtonFormField<String>(
+                              style: SbFieldLabel.valueStyle(context),
+                              iconSize: 20,
+                              initialValue: product,
+                              isExpanded: true,
+                              decoration: const InputDecoration(),
+                              items: [
+                                for (final p in m.plans!.items
+                                    .where((p) => p.kind == 'CUSTOM'))
+                                  DropdownMenuItem(
+                                      value: p.productId,
+                                      child: Text(p.productName,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis))
+                              ],
+                              onChanged: (v) => setState(() => product = v)))
                     else
                       Text(r?.productName ?? widget.plan!.productName),
-                    TextFormField(
-                        controller: qty,
-                        keyboardType: TextInputType.number,
-                        decoration: InputDecoration(labelText: l.subQty),
-                        onChanged: (_) => setState(() {}),
-                        validator: (v) {
-                          final n = int.tryParse(v ?? '');
-                          return n == null || n < 1 || n > 2147483647
-                              ? l.subInvalid
-                              : null;
-                        }),
+                    SbFieldLabel(
+                        label: l.subQty,
+                        child: TextFormField(
+                            controller: qty,
+                            keyboardType: TextInputType.number,
+                            decoration: const InputDecoration(),
+                            onChanged: (_) => setState(() {}),
+                            validator: (v) {
+                              final n = int.tryParse(v ?? '');
+                              return n == null || n < 1 || n > 2147483647
+                                  ? l.subInvalid
+                                  : null;
+                            })),
                     Wrap(spacing: 8, children: [
                       for (var d = 1; d <= 7; d++)
                         ConstrainedBox(
@@ -553,55 +575,68 @@ class _EditorState extends ConsumerState<CustomerSubscriptionEditor> {
                                     })))
                     ]),
                     if (r == null) ...[
-                      TextFormField(
-                          controller: start,
-                          decoration: InputDecoration(labelText: l.subStart),
-                          onChanged: (_) => setState(() {}),
-                          validator: (v) {
-                            final d = subscriptionParseDate(v ?? '');
-                            return d == null ||
-                                    d.isBefore(m.plans!.earliestStartDate)
-                                ? l.subInvalid
-                                : null;
-                          }),
-                      TextFormField(
-                          controller: end,
-                          decoration: InputDecoration(labelText: l.subEnd),
-                          onChanged: (_) => setState(() {}),
-                          validator: (v) => v == null || v.isEmpty
-                              ? null
-                              : subscriptionParseDate(v) == null ||
-                                      s == null ||
-                                      subscriptionParseDate(v)!.isBefore(s)
-                                  ? l.subInvalid
-                                  : null),
+                      SbFieldLabel(
+                          label: l.subStart,
+                          child: TextFormField(
+                              controller: start,
+                              decoration: const InputDecoration(),
+                              onChanged: (_) => setState(() {}),
+                              validator: (v) {
+                                final d = subscriptionParseDate(v ?? '');
+                                return d == null ||
+                                        d.isBefore(m.plans!.earliestStartDate)
+                                    ? l.subInvalid
+                                    : null;
+                              })),
+                      SbFieldLabel(
+                          label: l.subEnd,
+                          child: TextFormField(
+                              controller: end,
+                              decoration: const InputDecoration(),
+                              onChanged: (_) => setState(() {}),
+                              validator: (v) => v == null || v.isEmpty
+                                  ? null
+                                  : subscriptionParseDate(v) == null ||
+                                          s == null ||
+                                          subscriptionParseDate(v)!.isBefore(s)
+                                      ? l.subInvalid
+                                      : null)),
                       if (!m.upiAvailable) Text(l.customerSubCashOnly),
-                      DropdownButtonFormField<String>(
-                          initialValue: payment,
-                          isExpanded: true,
-                          decoration: InputDecoration(labelText: l.subPayment),
-                          items: [
-                            DropdownMenuItem(
-                                value: 'CASH', child: Text(l.checkoutCash)),
-                            if (m.upiAvailable)
-                              DropdownMenuItem(
-                                  value: 'UPI', child: Text(l.checkoutUpi))
-                          ],
-                          onChanged: (v) => setState(() => payment = v!)),
+                      SbFieldLabel(
+                          label: l.subPayment,
+                          child: DropdownButtonFormField<String>(
+                              style: SbFieldLabel.valueStyle(context),
+                              iconSize: 20,
+                              initialValue: payment,
+                              isExpanded: true,
+                              decoration: const InputDecoration(),
+                              items: [
+                                DropdownMenuItem(
+                                    value: 'CASH', child: Text(l.checkoutCash)),
+                                if (m.upiAvailable)
+                                  DropdownMenuItem(
+                                      value: 'UPI', child: Text(l.checkoutUpi))
+                              ],
+                              onChanged: (v) => setState(() => payment = v!))),
                     ],
-                    DropdownButtonFormField<String>(
-                        initialValue: slot,
-                        isExpanded: true,
-                        decoration: InputDecoration(labelText: l.subSlot),
-                        items: [
-                          for (final value in {
-                            ...?m.plans?.timeSlots,
-                            if (r != null) r.timeSlot
-                          })
-                            DropdownMenuItem(value: value, child: Text(value))
-                        ],
-                        onChanged: (v) => setState(() => slot = v),
-                        validator: (v) => v == null ? l.subInvalid : null),
+                    SbFieldLabel(
+                        label: l.subSlot,
+                        child: DropdownButtonFormField<String>(
+                            style: SbFieldLabel.valueStyle(context),
+                            iconSize: 20,
+                            initialValue: slot,
+                            isExpanded: true,
+                            decoration: const InputDecoration(),
+                            items: [
+                              for (final value in {
+                                ...?m.plans?.timeSlots,
+                                if (r != null) r.timeSlot
+                              })
+                                DropdownMenuItem(
+                                    value: value, child: Text(value))
+                            ],
+                            onChanged: (v) => setState(() => slot = v),
+                            validator: (v) => v == null ? l.subInvalid : null)),
                     if (estimate != null) ...[
                       Text(l.subDaily(subscriptionMoney(l, estimate.daily))),
                       Text(l.subMonthly(subscriptionMoney(l, estimate.monthly),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:math' as math;
 import '../tokens/sb_tokens.dart';
 import 'sb_controls.dart';
 
@@ -148,6 +149,7 @@ class SbListView extends StatelessWidget {
       this.shrinkWrap = false,
       this.primary,
       this.scrollDirection = Axis.vertical,
+      this.spacing = 12,
       super.key});
   final List<Widget> children;
   final ScrollPhysics? physics;
@@ -156,6 +158,7 @@ class SbListView extends StatelessWidget {
   final bool shrinkWrap;
   final bool? primary;
   final Axis scrollDirection;
+  final double spacing;
   @override
   Widget build(BuildContext context) =>
       Form.maybeOf(context) != null && scrollDirection == Axis.vertical
@@ -165,7 +168,7 @@ class SbListView extends StatelessWidget {
               padding: padding,
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 12,
+                  spacing: spacing,
                   children: children))
           : ListView.separated(
               physics: physics,
@@ -175,12 +178,12 @@ class SbListView extends StatelessWidget {
               primary: primary,
               scrollDirection: scrollDirection,
               itemCount: children.length,
-              separatorBuilder: (_, index) =>
-                  children[index] is SizedBox || children[index + 1] is SizedBox
-                      ? const SizedBox.shrink()
-                      : SizedBox(
-                          height: scrollDirection == Axis.vertical ? 12 : 0,
-                          width: scrollDirection == Axis.horizontal ? 12 : 0),
+              separatorBuilder: (_, index) => children[index] is SizedBox ||
+                      children[index + 1] is SizedBox
+                  ? const SizedBox.shrink()
+                  : SizedBox(
+                      height: scrollDirection == Axis.vertical ? spacing : 0,
+                      width: scrollDirection == Axis.horizontal ? spacing : 0),
               itemBuilder: (_, index) => children[index]);
 }
 
@@ -287,7 +290,7 @@ class SbHeroMetric extends StatelessWidget {
       child: InkWell(
           onTap: onTap,
           child: Container(
-              padding: const EdgeInsets.all(18),
+              padding: const EdgeInsets.all(14),
               decoration: const BoxDecoration(
                   gradient: LinearGradient(
                       colors: [SbColors.onSurface, Color(0xFF38505F)],
@@ -295,7 +298,7 @@ class SbHeroMetric extends StatelessWidget {
                       end: Alignment.bottomRight)),
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 8,
+                  spacing: 4,
                   children: [
                     Text(label,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -307,7 +310,7 @@ class SbHeroMetric extends StatelessWidget {
                             .headlineSmall
                             ?.copyWith(
                                 color: SbColors.surface,
-                                fontSize: 32,
+                                fontSize: 28,
                                 fontWeight: FontWeight.w700)),
                     if (caption != null)
                       Text(caption!,
@@ -336,7 +339,67 @@ class SbQuickAction extends StatelessWidget {
       icon: icon,
       tint: tint,
       tile: true,
+      tileHorizontal: _QuickActionLayout.maybeOf(context)?.horizontal ?? false,
       size: SbButtonSize.medium);
+}
+
+/// Choose columns from the actual labels and user's font scale, rather than
+/// forcing words into four narrow cells. Multiword category labels may wrap;
+/// each complete word still receives enough space.
+class SbQuickActionGrid extends StatelessWidget {
+  const SbQuickActionGrid(
+      {required this.actions,
+      this.maxColumns = 4,
+      this.labelLines = 1,
+      super.key})
+      : assert(maxColumns > 0 && labelLines > 0);
+  final List<SbQuickAction> actions;
+  final int maxColumns, labelLines;
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        final style = Theme.of(context)
+            .textTheme
+            .labelMedium
+            ?.copyWith(fontWeight: FontWeight.w700);
+        double widthOf(String label) {
+          final painter = TextPainter(
+              text: TextSpan(text: label, style: style),
+              textDirection: Directionality.of(context),
+              textScaler: MediaQuery.textScalerOf(context),
+              maxLines: 1)
+            ..layout();
+          final width = painter.width;
+          painter.dispose();
+          return width;
+        }
+
+        var minimum = 88.0;
+        for (final action in actions) {
+          minimum = math.max(minimum, widthOf(action.label) / labelLines + 12);
+          for (final word in action.label.split(RegExp(r'\s+|—'))) {
+            minimum = math.max(minimum, widthOf(word) + 12);
+          }
+        }
+        final columns =
+            ((box.maxWidth + 8) / (minimum + 8)).floor().clamp(1, maxColumns);
+        final width = (box.maxWidth - 8 * (columns - 1)) / columns;
+        return _QuickActionLayout(
+            horizontal: columns == 1,
+            child: Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final action in actions)
+                SizedBox(width: width, child: action),
+            ]));
+      });
+}
+
+class _QuickActionLayout extends InheritedWidget {
+  const _QuickActionLayout({required this.horizontal, required super.child});
+  final bool horizontal;
+  static _QuickActionLayout? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_QuickActionLayout>();
+  @override
+  bool updateShouldNotify(_QuickActionLayout oldWidget) =>
+      horizontal != oldWidget.horizontal;
 }
 
 class SbStatusPill extends StatelessWidget {
@@ -344,18 +407,45 @@ class SbStatusPill extends StatelessWidget {
   final String label, status;
   @override
   Widget build(BuildContext context) {
-    final (foreground, background) = switch (status) {
+    final (foreground, background, icon) = switch (status) {
       'DELIVERED' || 'ACTIVE' || 'VERIFIED' || 'PAID' || 'SETTLED' => (
           SbColors.success,
-          SbColors.successContainer
+          SbColors.successContainer,
+          Icons.check_circle_outline_rounded
         ),
       'CANCELLED' || 'REJECTED' || 'FAILED' || 'INACTIVE' => (
           SbColors.error,
-          SbColors.errorContainer
+          SbColors.errorContainer,
+          Icons.cancel_outlined
         ),
-      _ => (SbColors.primaryStrong, SbColors.metricTints[0]),
+      'OUT_FOR_DELIVERY' || 'SCHEDULED' => (
+          SbColors.info,
+          SbColors.infoContainer,
+          Icons.local_shipping_outlined
+        ),
+      'ACCEPTED' => (
+          SbColors.info,
+          SbColors.infoContainer,
+          Icons.task_alt_rounded
+        ),
+      'PREPARING' => (
+          SbColors.info,
+          SbColors.infoContainer,
+          Icons.inventory_2_outlined
+        ),
+      'PAUSED' => (
+          SbColors.onSurfaceVariant,
+          SbColors.neutralContainer,
+          Icons.pause_circle_outline
+        ),
+      _ => (
+          SbColors.warning,
+          SbColors.warningContainer,
+          Icons.schedule_rounded
+        ),
     };
     return Align(
+        widthFactor: 1,
         alignment: Alignment.centerLeft,
         child: DecoratedBox(
             decoration: BoxDecoration(
@@ -363,9 +453,21 @@ class SbStatusPill extends StatelessWidget {
             child: Padding(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                child: Text(label,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: foreground, fontWeight: FontWeight.w700)))));
+                child: Wrap(
+                    spacing: 5,
+                    runSpacing: 2,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      ExcludeSemantics(
+                          child: Icon(icon, size: 17, color: foreground)),
+                      Text(label,
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodyMedium
+                              ?.copyWith(
+                                  color: foreground,
+                                  fontWeight: FontWeight.w700))
+                    ]))));
   }
 }
 
@@ -450,55 +552,89 @@ class SbOrderCard extends StatelessWidget {
       _ => 0.0,
     };
     return Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: SbPanel(children: [
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: SbStatusPill(label: statusLabel, status: status)),
-            const ExcludeSemantics(
-                child:
-                    Icon(Icons.delivery_dining, color: SbColors.primaryStrong)),
-          ]),
-          Text(number, style: Theme.of(context).textTheme.titleMedium),
+        padding: const EdgeInsets.only(bottom: 4),
+        child: SbPanel(padding: 12, gap: 6, children: [
+          SbAdaptiveRow(
+              content:
+                  Text(number, style: Theme.of(context).textTheme.titleMedium),
+              trailing: SbStatusPill(label: statusLabel, status: status)),
           Text(date,
               style: Theme.of(context)
                   .textTheme
                   .bodyMedium
                   ?.copyWith(color: SbColors.onSurfaceVariant)),
-          Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: DecoratedBox(
-                  decoration: BoxDecoration(
-                      color: SbColors.primaryContainer,
-                      borderRadius: BorderRadius.circular(10)),
-                  child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 6),
-                      child: Text(amount,
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleMedium
-                              ?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  fontFeatures: const [
-                                FontFeature.tabularFigures()
-                              ]))))),
+          SbAdaptiveRow(
+              content: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: DecoratedBox(
+                      decoration: BoxDecoration(
+                          color: SbColors.primaryContainer,
+                          borderRadius: BorderRadius.circular(10)),
+                      child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 6),
+                          child: Text(amount,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleMedium
+                                  ?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                      fontFeatures: const [
+                                    FontFeature.tabularFigures()
+                                  ]))))),
+              trailing: SbActionGroup(children: [
+                SbButton(
+                    label: openLabel,
+                    onPressed: onOpen,
+                    size: SbButtonSize.medium,
+                    variant: SbButtonVariant.secondary)
+              ])),
           ExcludeSemantics(
               child: ClipRRect(
                   borderRadius: BorderRadius.circular(6),
                   child: LinearProgressIndicator(
                       value: progress,
-                      minHeight: 7,
+                      minHeight: 3,
                       backgroundColor: SbColors.neutralContainer,
                       color: status == 'DELIVERED'
                           ? SbColors.success
                           : SbColors.primary))),
-          Align(
-              alignment: Alignment.centerRight,
-              child: SbButton(
-                  label: openLabel,
-                  onPressed: onOpen,
-                  size: SbButtonSize.medium,
-                  variant: SbButtonVariant.secondary)),
         ]));
   }
+}
+
+/// Related information/action stays inline without clipping long text or money.
+class SbAdaptiveRow extends StatelessWidget {
+  const SbAdaptiveRow(
+      {required this.content, required this.trailing, super.key});
+  final Widget content, trailing;
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        if (box.maxWidth < 300 ||
+            MediaQuery.textScalerOf(context).scale(14) > 21) {
+          return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 6,
+              children: [content, trailing]);
+        }
+        return Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+          Expanded(child: content),
+          const SizedBox(width: 8),
+          ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: box.maxWidth * .5),
+              child: trailing),
+        ]);
+      });
+}
+
+/// Repeated list records need a compact surface, not a separate action section.
+class SbCompactCard extends StatelessWidget {
+  const SbCompactCard(
+      {required this.content, required this.actions, super.key});
+  final Widget content, actions;
+  @override
+  Widget build(BuildContext context) => SbPanel(
+      padding: 12,
+      gap: 6,
+      children: [SbAdaptiveRow(content: content, trailing: actions)]);
 }

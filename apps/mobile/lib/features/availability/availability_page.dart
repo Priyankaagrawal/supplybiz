@@ -101,16 +101,18 @@ class _AvailabilityState extends ConsumerState<AvailabilityPage>
                                   s.deliveryPausedUntil!.toUtc().add(
                                       const Duration(hours: 5, minutes: 30))))),
                         Text(l.availabilityPauseInfo),
-                        SbButton(
-                            label: l.availabilityPause,
-                            onPressed: m.canReduce && !s.deliveryPaused
-                                ? () => _pause(m)
-                                : null),
-                        SbButton(
-                            label: l.availabilityResume,
-                            onPressed: m.canResume && s.deliveryPaused
-                                ? () => _resume(m)
-                                : null),
+                        SbActionGroup(children: [
+                          SbButton(
+                              label: l.availabilityPause,
+                              onPressed: m.canReduce && !s.deliveryPaused
+                                  ? () => _pause(m)
+                                  : null),
+                          SbButton(
+                              label: l.availabilityResume,
+                              onPressed: m.canResume && s.deliveryPaused
+                                  ? () => _resume(m)
+                                  : null),
+                        ]),
                         if (!s.canResume) Text(l.availabilityPlanLocked),
                         SbButton(
                             label: l.availabilityMarkHoliday,
@@ -258,45 +260,63 @@ class _HolidayEditorState extends State<_HolidayEditor> {
         content: SingleChildScrollView(
             child: Form(
                 key: form,
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  TextFormField(
-                      controller: date,
-                      readOnly: true,
-                      decoration:
-                          InputDecoration(labelText: l.availabilityDate),
-                      onTap: () async {
-                        if (!widget.canChoose()) return;
-                        final first = DateTime(
-                                widget.businessDate.year,
-                                widget.businessDate.month,
-                                widget.businessDate.day),
-                            selected = subscriptionParseDate(date.text)!;
-                        final chosen = await showDatePicker(
-                            context: context,
-                            initialDate: DateTime(
-                                selected.year, selected.month, selected.day),
-                            firstDate: first,
-                            lastDate: DateTime(9999, 12, 31));
-                        if (chosen != null && mounted && widget.canChoose()) {
-                          date.text = subscriptionDate(chosen);
-                        }
-                      },
-                      validator: (v) => subscriptionParseDate(v ?? '') ==
-                                  null ||
-                              v!.compareTo(
-                                      subscriptionDate(widget.businessDate)) <
-                                  0
-                          ? l.subInvalid
-                          : null),
-                  TextFormField(
-                      controller: reason,
-                      maxLength: 100,
-                      decoration: InputDecoration(labelText: l.subReason),
-                      validator: (v) =>
-                          v == null || v.trim().isEmpty || v.trim().length > 100
-                              ? l.subInvalid
-                              : null),
-                ]))),
+                child: Column(
+                    spacing: 4,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SbFieldLabel(
+                          label: l.availabilityDate,
+                          child: TextFormField(
+                              controller: date,
+                              readOnly: true,
+                              decoration: const InputDecoration(
+                                suffixIcon: ExcludeSemantics(
+                                    child: Icon(Icons.calendar_today_outlined,
+                                        size: 20)),
+                              ),
+                              onTap: () async {
+                                if (!widget.canChoose()) return;
+                                final first = DateTime(
+                                        widget.businessDate.year,
+                                        widget.businessDate.month,
+                                        widget.businessDate.day),
+                                    selected =
+                                        subscriptionParseDate(date.text)!;
+                                final chosen = await showDatePicker(
+                                    context: context,
+                                    initialDate: DateTime(selected.year,
+                                        selected.month, selected.day),
+                                    firstDate: first,
+                                    lastDate: DateTime(9999, 12, 31));
+                                if (chosen != null &&
+                                    mounted &&
+                                    widget.canChoose()) {
+                                  date.text = subscriptionDate(chosen);
+                                }
+                              },
+                              validator: (v) =>
+                                  subscriptionParseDate(v ?? '') == null ||
+                                          v!.compareTo(subscriptionDate(
+                                                  widget.businessDate)) <
+                                              0
+                                      ? l.subInvalid
+                                      : null)),
+                      SbFieldLabel(
+                          label: l.subReason,
+                          controller: reason,
+                          maxLength: 100,
+                          child: TextFormField(
+                              controller: reason,
+                              maxLength: 100,
+                              decoration: InputDecoration(
+                                counterText: SbFieldLabel.counterText(reason),
+                              ),
+                              validator: (v) => v == null ||
+                                      v.trim().isEmpty ||
+                                      v.trim().length > 100
+                                  ? l.subInvalid
+                                  : null)),
+                    ]))),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context),

@@ -107,11 +107,10 @@ class _HomeLocationFormState extends ConsumerState<HomeLocationForm> {
                         child: Text(model.failure!.toMessage(l))),
                   for (final entry in labels.entries)
                     Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: TextFormField(
-                            key: ValueKey('home-${entry.key}'),
+                        padding: const EdgeInsets.symmetric(vertical: 0),
+                        child: SbFieldLabel(
+                            label: entry.value,
                             controller: fields[entry.key],
-                            enabled: enabled,
                             maxLength: entry.key == 'address'
                                 ? 200
                                 : entry.key == 'city'
@@ -119,21 +118,33 @@ class _HomeLocationFormState extends ConsumerState<HomeLocationForm> {
                                     : entry.key == 'pincode'
                                         ? 6
                                         : 25,
-                            decoration: InputDecoration(
-                                labelText: entry.value,
-                                border: const OutlineInputBorder()),
-                            autocorrect: false,
-                            keyboardType:
-                                {'latitude', 'longitude'}.contains(entry.key)
+                            child: TextFormField(
+                                key: ValueKey('home-${entry.key}'),
+                                controller: fields[entry.key],
+                                enabled: enabled,
+                                maxLength: entry.key == 'address'
+                                    ? 200
+                                    : entry.key == 'city'
+                                        ? 100
+                                        : entry.key == 'pincode'
+                                            ? 6
+                                            : 25,
+                                decoration: InputDecoration(
+                                    counterText: SbFieldLabel.counterText(
+                                        fields[entry.key]),
+                                    border: const OutlineInputBorder()),
+                                autocorrect: false,
+                                keyboardType: {'latitude', 'longitude'}
+                                        .contains(entry.key)
                                     ? const TextInputType.numberWithOptions(
                                         decimal: true, signed: true)
                                     : entry.key == 'pincode'
                                         ? TextInputType.number
                                         : TextInputType.text,
-                            validator: (value) =>
-                                validHomeLocationField(entry.key, value ?? '')
+                                validator: (value) => validHomeLocationField(
+                                        entry.key, value ?? '')
                                     ? null
-                                    : l.customersInvalid)),
+                                    : l.customersInvalid))),
                   if (gpsError)
                     Semantics(liveRegion: true, child: Text(l.areaGpsError)),
                   SbButton(

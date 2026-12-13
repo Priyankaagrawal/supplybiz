@@ -87,6 +87,7 @@ class _DeliveriesPageState extends ConsumerState<DeliveriesPage> {
             child: RefreshIndicator(
                 onRefresh: m.load,
                 child: SbListView(
+                    spacing: 8,
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(16),
                     children: [
@@ -105,20 +106,24 @@ class _DeliveriesPageState extends ConsumerState<DeliveriesPage> {
                             label: '${l.deliveryQueue} (${m.queue.length})',
                             onPressed: () =>
                                 context.push('/vendor/sync-queue')),
-                        TextFormField(
-                            key: ValueKey(m.date),
-                            initialValue: m.date,
-                            enabled: !m.busy,
-                            decoration:
-                                InputDecoration(labelText: l.ordersDate),
-                            autovalidateMode:
-                                AutovalidateMode.onUserInteraction,
-                            validator: (s) => orderFilterDate(s ?? '') == null
-                                ? l.ordersInvalidDate
-                                : null,
-                            onFieldSubmitted: (s) {
-                              if (orderFilterDate(s) != null) m.load(day: s);
-                            }),
+                        SbFieldLabel(
+                            label: l.ordersDate,
+                            child: TextFormField(
+                                key: ValueKey(m.date),
+                                initialValue: m.date,
+                                enabled: !m.busy,
+                                decoration: const InputDecoration(),
+                                autovalidateMode:
+                                    AutovalidateMode.onUserInteraction,
+                                validator: (s) =>
+                                    orderFilterDate(s ?? '') == null
+                                        ? l.ordersInvalidDate
+                                        : null,
+                                onFieldSubmitted: (s) {
+                                  if (orderFilterDate(s) != null) {
+                                    m.load(day: s);
+                                  }
+                                })),
                         Wrap(spacing: 8, children: [
                           for (final tab in [
                             'ALL',
@@ -219,7 +224,7 @@ class _DeliveriesPageState extends ConsumerState<DeliveriesPage> {
                 children: [
                   Text(row.orderNo,
                       style: Theme.of(context).textTheme.titleMedium),
-                  Text('${row.timeSlot} · ${homeStatus(l, status)}'),
+                  Text('${row.timeSlot} Â· ${homeStatus(l, status)}'),
                   if (m.pending(row.id))
                     Semantics(
                         liveRegion: true, child: Text(l.deliveryPendingSync)),
@@ -233,39 +238,44 @@ class _DeliveriesPageState extends ConsumerState<DeliveriesPage> {
                     row.address.pincode
                   ].where((s) => s.isNotEmpty).join(', ')),
                   for (final i in row.items)
-                    Text('${i.name} (${i.unitValue} ${i.unitType}) × ${i.qty}'),
+                    Text(
+                        '${i.name} (${i.unitValue} ${i.unitType}) Ã— ${i.qty}'),
                   Text(formatInr(int.parse(row.totalPaise))),
-                  SbButton(
-                      label: l.customersCall,
-                      onPressed: () async {
-                        final ok = await const CustomerDevice()
-                            .dial(row.customerMobile);
-                        if (!ok && context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                              content: Text(l.customersDialUnavailable)));
-                        }
-                      }),
-                  if (status == 'ACCEPTED')
+                  SbActionGroup(children: [
                     SbButton(
-                        label: l.ordersPacked,
-                        onPressed:
-                            can ? () => m.enqueue(row, 'PREPARING') : null),
-                  if (['ACCEPTED', 'PREPARING'].contains(status))
-                    SbButton(
-                        label: l.ordersStartDelivery,
-                        onPressed: can
-                            ? () => m.enqueue(row, 'OUT_FOR_DELIVERY')
-                            : null),
-                  if (status == 'OUT_FOR_DELIVERY') ...[
-                    SbButton(
-                        label: l.deliveryDelivered,
-                        onPressed:
-                            can ? () => _action(context, m, row, false) : null),
-                    SbButton(
-                        label: l.deliveryFailed,
-                        onPressed:
-                            can ? () => _action(context, m, row, true) : null),
-                  ],
+                        label: l.customersCall,
+                        onPressed: () async {
+                          final ok = await const CustomerDevice()
+                              .dial(row.customerMobile);
+                          if (!ok && context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                                content: Text(l.customersDialUnavailable)));
+                          }
+                        }),
+                    if (status == 'ACCEPTED')
+                      SbButton(
+                          label: l.ordersPacked,
+                          onPressed:
+                              can ? () => m.enqueue(row, 'PREPARING') : null),
+                    if (['ACCEPTED', 'PREPARING'].contains(status))
+                      SbButton(
+                          label: l.ordersStartDelivery,
+                          onPressed: can
+                              ? () => m.enqueue(row, 'OUT_FOR_DELIVERY')
+                              : null),
+                    if (status == 'OUT_FOR_DELIVERY') ...[
+                      SbButton(
+                          label: l.deliveryDelivered,
+                          onPressed: can
+                              ? () => _action(context, m, row, false)
+                              : null),
+                      SbButton(
+                          label: l.deliveryFailed,
+                          onPressed: can
+                              ? () => _action(context, m, row, true)
+                              : null),
+                    ],
+                  ]),
                 ])));
   }
 
@@ -316,6 +326,7 @@ class _DeliveryActionSheetState extends State<DeliveryActionSheet> {
                 child: Form(
                     key: form,
                     child: Column(
+                        spacing: 4,
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -325,14 +336,16 @@ class _DeliveryActionSheetState extends State<DeliveryActionSheet> {
                                   : l.deliveryDelivered,
                               style: Theme.of(context).textTheme.titleLarge),
                           if (widget.failed)
-                            TextFormField(
-                                maxLength: 200,
-                                decoration: InputDecoration(
-                                    labelText: l.deliveryReason),
-                                onChanged: (v) => reason = v.trim(),
-                                validator: (v) => (v?.trim().isEmpty ?? true)
-                                    ? l.deliveryReasonRequired
-                                    : null)
+                            SbFieldLabel(
+                                label: l.deliveryReason,
+                                child: TextFormField(
+                                    maxLength: 200,
+                                    decoration: const InputDecoration(),
+                                    onChanged: (v) => reason = v.trim(),
+                                    validator: (v) =>
+                                        (v?.trim().isEmpty ?? true)
+                                            ? l.deliveryReasonRequired
+                                            : null))
                           else ...[
                             SwitchListTile(
                                 title: Text(l.deliveryCollected),
@@ -340,30 +353,35 @@ class _DeliveryActionSheetState extends State<DeliveryActionSheet> {
                                 onChanged: (v) =>
                                     setState(() => collected = v)),
                             if (collected) ...[
-                              DropdownButtonFormField<String>(
-                                  initialValue: method,
-                                  decoration: InputDecoration(
-                                      labelText: l.deliveryMethod),
-                                  items: [
-                                    DropdownMenuItem(
-                                        value: 'CASH',
-                                        child: Text(l.checkoutCash)),
-                                    DropdownMenuItem(
-                                        value: 'UPI',
-                                        child: Text(l.checkoutUpi))
-                                  ],
-                                  onChanged: (v) => method = v ?? 'CASH'),
-                              TextFormField(
-                                  keyboardType:
-                                      const TextInputType.numberWithOptions(
-                                          decimal: true),
-                                  decoration: InputDecoration(
-                                      labelText: l.deliveryAmount),
-                                  maxLength: 22,
-                                  onChanged: (v) => amount = v,
-                                  validator: (v) => paise(v ?? '') == null
-                                      ? l.deliveryAmountInvalid
-                                      : null),
+                              SbFieldLabel(
+                                  label: l.deliveryMethod,
+                                  child: DropdownButtonFormField<String>(
+                                      style: SbFieldLabel.valueStyle(context),
+                                      isExpanded: true,
+                                      iconSize: 20,
+                                      initialValue: method,
+                                      decoration: const InputDecoration(),
+                                      items: [
+                                        DropdownMenuItem(
+                                            value: 'CASH',
+                                            child: Text(l.checkoutCash)),
+                                        DropdownMenuItem(
+                                            value: 'UPI',
+                                            child: Text(l.checkoutUpi))
+                                      ],
+                                      onChanged: (v) => method = v ?? 'CASH')),
+                              SbFieldLabel(
+                                  label: l.deliveryAmount,
+                                  child: TextFormField(
+                                      keyboardType:
+                                          const TextInputType.numberWithOptions(
+                                              decimal: true),
+                                      decoration: const InputDecoration(),
+                                      maxLength: 22,
+                                      onChanged: (v) => amount = v,
+                                      validator: (v) => paise(v ?? '') == null
+                                          ? l.deliveryAmountInvalid
+                                          : null)),
                             ],
                           ],
                           SbButton(

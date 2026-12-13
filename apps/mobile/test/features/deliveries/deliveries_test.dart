@@ -1,3 +1,4 @@
+import '../../support/form_finders.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:dio/dio.dart';
@@ -490,7 +491,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
-    final field = find.widgetWithText(TextFormField, 'Amount collected (₹)');
+    final field = labeledControl(TextFormField, 'Amount collected (₹)');
     await tester.enterText(field, '120.201');
     await reveal(tester, find.text('Confirm'));
     await tester.tap(find.text('Confirm'));

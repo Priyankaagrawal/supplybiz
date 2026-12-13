@@ -1,3 +1,4 @@
+import '../../support/form_finders.dart';
 // T-106 / TC-130/131: exact amounts, persisted intent, denial, secure-revision reuse and UI smoke.
 import 'dart:async';
 import 'dart:convert';
@@ -130,12 +131,12 @@ void main() {
     });
     await t.pumpWidget(app(m, 'delivery'));
     await t.pumpAndSettle();
-    final morning = find.widgetWithText(
-        TextFormField, 'Order cutoff for 07:00-09:00 (IST)');
+    final morning =
+        labeledControl(TextFormField, 'Order cutoff for 07:00-09:00 (IST)');
     await reveal(t, morning);
     await t.enterText(morning, '05:30');
-    final evening = find.widgetWithText(
-        TextFormField, 'Order cutoff for 17:00-19:00 (IST)');
+    final evening =
+        labeledControl(TextFormField, 'Order cutoff for 17:00-19:00 (IST)');
     await reveal(t, evening);
     expect(t.widget<TextFormField>(evening).controller!.text, '16:00');
     await reveal(t, find.text('Save settings'));

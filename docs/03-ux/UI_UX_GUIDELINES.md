@@ -13,6 +13,36 @@
 Source of truth for design tokens, components, accessibility and platform conventions. Derived from DOC §6 and `Wireframe.png`. Final brand assets (logo, illustrations) are **TBD**.
 
 ## 2. Principles
+
+Icon-label follow-up (2026-12-13, T-186): size shortcut/category grids using
+rendered labels and the user's text scale, rather than a fixed narrow column
+count. Category compounds may wrap at word boundaries; single-column layouts
+use horizontal icon/text tiles. Navigation reserves an equal icon slot for
+raised and ordinary icons, uses readable one-line labels and balanced reflow
+when all destinations cannot fit. Keep original full destination names in
+tooltips/accessibility when displaying short labels (Catalog/Clients). Do not
+clip words, add ellipsis to these labels or clamp user font scaling.
+
+Compact layout follow-up (2026-12-13, T-186): record-oriented pages may opt into
+8dp item gaps; forms keep their default spacing. Repeated cards use 12dp padding
+and 6dp internal gaps where appropriate. Group related actions with
+`SbActionGroup` and information/actions with `SbAdaptiveRow`/`SbCompactCard`:
+wrap naturally at ordinary widths, stack below 280/300dp content width or above
+150% text, retain all labels and at least 48dp interactive targets. Never truncate
+amounts, reduce text scaling or remove field/error/consent content to save space.
+Financial summary spacing takes precedence where accessibility checks require
+it. Already compact product rows, settings menus, forms and Admin tables are not
+redesigned. Full dispositions: [compact audit](../../COMPACT_UI_AUDIT.md).
+
+2026-12-13 user-approved reference-inspired follow-up (T-186): the attached
+SupplyMate example informs icon-led categories, restrained pastel cards,
+role-specific welcome panels, clearer search/actions and state illustrations.
+Supply Biz keeps its existing coral/cream branding, Manrope, navigation and
+functional data. Use local outlined vector glyphs, consistent 64dp action tiles,
+wrapping labels and text-plus-icon status communication. Decorative welcome art
+may collapse at large text; never reduce font scaling or hide functional content.
+The reference's Money/bills/promotions do not imply new features. Implementation
+and acceptance: [reference enhancement review](../07-testing/T186_REFERENCE_ENHANCEMENT.md).
 1. **Clarity over density** — one primary action per screen, large numerals for money and quantities.
 2. **Readable English layouts** — layouts tolerate 30–40% longer strings; never truncate amounts.
 3. **Status at a glance** — consistent colour + icon + text for every status (never colour alone).
@@ -137,3 +167,17 @@ Portrait-only on phones. Safe areas respected (notches, gesture bars). Keyboard 
 
 ## 9. Open Items
 Logo/illustrations, dark mode, final CTA wording "Place Order".
+
+## 10. Compact mobile forms (T-186, 2026-12-13)
+
+Use `SbFieldLabel` above text fields and dropdowns instead of outline floating
+labels. Reuse original localized labels and original field behavior. The shared
+theme provides a 48dp minimum, 12dp inset/radius and aligned 48dp icon slots;
+allow natural growth for text scale, multiline input and validation messages.
+Use the wrapper's spacing rather than adding repeated field padding. Place
+controlled character counts beside labels with accessible contrast; retain
+native counters when no controller exists. Search controls use inline hints.
+Keep date icons on existing date-picker controls only. Dialogs should scroll
+at enlarged text/keyboard sizes and keep actions usable. Preserve specialized
+OTP and multiline selection sizing. Reference/verification:
+`../07-testing/T186_COMPACT_FORM_CONTROLS.md`.

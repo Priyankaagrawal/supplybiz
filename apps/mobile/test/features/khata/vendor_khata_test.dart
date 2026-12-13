@@ -1,3 +1,4 @@
+import '../../support/form_finders.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -261,16 +262,16 @@ void main() {
     await reveal(tester, find.widgetWithText(SbButton, 'Opening balance'));
     await tester.tap(find.widgetWithText(SbButton, 'Opening balance'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextButton, 'Confirm'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Confirm'));
     await tester.pumpAndSettle();
     expect(f.writes, isEmpty);
     expect(find.textContaining('Check the required'), findsWidgets);
     await tester.enterText(
-        find.widgetWithText(TextFormField, 'Amount (₹)'), '50.00');
+        labeledControl(TextFormField, 'Amount (₹)'), '50.00');
     await tester.enterText(
-        find.widgetWithText(TextFormField, 'Reason'), 'Synthetic opening');
+        labeledControl(TextFormField, 'Reason'), 'Synthetic opening');
     await tester.runAsync(() async {
-      await tester.tap(find.widgetWithText(TextButton, 'Confirm'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Confirm'));
       for (var i = 0; i < 100 && m.busy; i++) {
         await Future<void>.delayed(const Duration(milliseconds: 10));
       }

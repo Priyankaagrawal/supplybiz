@@ -47,6 +47,7 @@ abstract final class SbSpacing {
 
 /// Shared component radii.
 abstract final class SbRadius {
+  static const double field = 12;
   static const card = 18.0, button = 16.0, input = 14.0;
   static const chip = 20.0, sheet = 24.0;
 }

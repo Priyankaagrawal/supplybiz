@@ -179,16 +179,21 @@ class _DeletionPageState extends ConsumerState<AccountDeletionPage> {
                     : null),
             if (m.sent) ...[
               Text(l.deletionOtpNotice),
-              TextField(
+              SbFieldLabel(
+                  label: l.deletionOtp,
                   controller: code,
-                  enabled: !m.busy && !m.uncertain,
                   maxLength: 6,
-                  keyboardType: TextInputType.number,
-                  autofillHints: const [],
-                  onChanged: (_) => setState(() => invalidCode = false),
-                  decoration: InputDecoration(
-                      labelText: l.deletionOtp,
-                      errorText: invalidCode ? l.networkValidation : null)),
+                  child: TextField(
+                      controller: code,
+                      enabled: !m.busy && !m.uncertain,
+                      maxLength: 6,
+                      keyboardType: TextInputType.number,
+                      autofillHints: const [],
+                      onChanged: (_) => setState(() => invalidCode = false),
+                      decoration: InputDecoration(
+                          counterText: SbFieldLabel.counterText(code),
+                          errorText:
+                              invalidCode ? l.networkValidation : null))),
               if (m.uncertain) Text(l.deletionUncertain),
               SbButton(
                   label: m.uncertain ? l.deletionRetry : l.deletionConfirm,

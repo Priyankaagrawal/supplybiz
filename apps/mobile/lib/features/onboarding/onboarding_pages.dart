@@ -71,48 +71,54 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       bool numeric = false,
       bool decimal = false}) {
     return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: TextFormField(
-          controller: controller(key, model),
-          enabled: !model.busy && !model.revisionPending && !picking && secure,
-          decoration: InputDecoration(
-              labelText: label, border: const OutlineInputBorder()),
-          obscureText: secret,
-          enableSuggestions: !secret,
-          autocorrect: false,
-          keyboardType: decimal
-              ? const TextInputType.numberWithOptions(
-                  decimal: true, signed: true)
-              : numeric
-                  ? TextInputType.number
-                  : TextInputType.text,
-          maxLength: max,
-          onChanged: (value) => model.edit(key, value),
-          validator: (value) {
-            final text = (value ?? '').trim();
-            if (optional && text.isEmpty) return null;
-            if (text.length < min ||
-                text.length > max ||
-                (pattern != null && !RegExp(pattern).hasMatch(text))) {
-              return context.l10n.onboardingInvalid;
-            }
-            if (decimal) {
-              final number = num.tryParse(text);
-              final limit = key == 'latitude' ? 90 : 180;
-              if (number == null ||
-                  !number.isFinite ||
-                  number < -limit ||
-                  number > limit) {
-                return context.l10n.onboardingInvalid;
-              }
-            }
-            if (key == 'accountNumberConfirmation' &&
-                text != model.values['accountNumber']?.trim()) {
-              return context.l10n.onboardingAccountMismatch;
-            }
-            return null;
-          },
-        ));
+        padding: const EdgeInsets.symmetric(vertical: 0),
+        child: SbFieldLabel(
+            label: label,
+            controller: controller(key, model),
+            maxLength: max,
+            child: TextFormField(
+              controller: controller(key, model),
+              enabled:
+                  !model.busy && !model.revisionPending && !picking && secure,
+              decoration: InputDecoration(
+                  counterText: SbFieldLabel.counterText(controller(key, model)),
+                  border: const OutlineInputBorder()),
+              obscureText: secret,
+              enableSuggestions: !secret,
+              autocorrect: false,
+              keyboardType: decimal
+                  ? const TextInputType.numberWithOptions(
+                      decimal: true, signed: true)
+                  : numeric
+                      ? TextInputType.number
+                      : TextInputType.text,
+              maxLength: max,
+              onChanged: (value) => model.edit(key, value),
+              validator: (value) {
+                final text = (value ?? '').trim();
+                if (optional && text.isEmpty) return null;
+                if (text.length < min ||
+                    text.length > max ||
+                    (pattern != null && !RegExp(pattern).hasMatch(text))) {
+                  return context.l10n.onboardingInvalid;
+                }
+                if (decimal) {
+                  final number = num.tryParse(text);
+                  final limit = key == 'latitude' ? 90 : 180;
+                  if (number == null ||
+                      !number.isFinite ||
+                      number < -limit ||
+                      number > limit) {
+                    return context.l10n.onboardingInvalid;
+                  }
+                }
+                if (key == 'accountNumberConfirmation' &&
+                    text != model.values['accountNumber']?.trim()) {
+                  return context.l10n.onboardingAccountMismatch;
+                }
+                return null;
+              },
+            )));
   }
 
   Future<void> _preview(

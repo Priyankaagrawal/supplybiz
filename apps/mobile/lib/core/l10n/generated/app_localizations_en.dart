@@ -1245,6 +1245,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navCustomers => 'Customers';
 
   @override
+  String get navClientsShort => 'Clients';
+
+  @override
+  String get navCatalogShort => 'Catalog';
+
+  @override
+  String get dashPaymentsShort => 'Payments';
+
+  @override
   String get navMore => 'More';
 
   @override
@@ -1356,8 +1365,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authRetry => 'Retry';
 
   @override
-  String get authTrust =>
-      'Secure Registration • Quick & Easy Setup • Start Supplying Today';
+  String get authTrust => 'Secure sign-in for customers and vendors.';
 
   @override
   String get updateRequired => 'Update Supply Biz to continue.';
@@ -3313,4 +3321,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get legalPendingContent =>
       'This document has not been published yet. The approved content will be provided later.';
+
+  @override
+  String get customerWelcomeTitle => 'Everyday needs, closer to home';
+
+  @override
+  String get customerWelcomeDescription =>
+      'Find local suppliers and keep your deliveries in one place.';
+
+  @override
+  String get vendorWelcomeTitle => 'Your business, at a glance';
+
+  @override
+  String get vendorWelcomeDescription =>
+      'A clear view of your orders, customers and daily deliveries.';
 }

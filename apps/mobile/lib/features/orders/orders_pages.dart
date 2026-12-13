@@ -1,4 +1,4 @@
-// S-V-08–10 / T-048. Completion/payment collection belongs to T-049/T-050.
+// S-V-08â€“10 / T-048. Completion/payment collection belongs to T-049/T-050.
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -116,49 +116,60 @@ class _VendorOrdersPageState extends ConsumerState<VendorOrdersPage> {
                                         label: l.authRetry,
                                         variant: SbButtonVariant.secondary,
                                         onPressed: m.busy ? null : m.load),
-                                  TextFormField(
-                                      key: ValueKey('search:${m.search}'),
-                                      initialValue: m.search,
-                                      enabled: !m.busy,
-                                      maxLength: 120,
-                                      textInputAction: TextInputAction.search,
-                                      decoration: InputDecoration(
-                                          labelText: l.ordersSearch,
-                                          counterText: '',
-                                          prefixIcon:
-                                              const Icon(Icons.search_rounded)),
-                                      onFieldSubmitted: (q) =>
-                                          m.load(query: q)),
+                                  SbFieldLabel(
+                                      label: l.ordersSearch,
+                                      showLabel: false,
+                                      child: TextFormField(
+                                          key: ValueKey('search:${m.search}'),
+                                          initialValue: m.search,
+                                          enabled: !m.busy,
+                                          maxLength: 120,
+                                          textInputAction:
+                                              TextInputAction.search,
+                                          decoration: InputDecoration(
+                                              hintText: l.ordersSearch,
+                                              counterText: '',
+                                              prefixIcon: const Icon(
+                                                  Icons.search_rounded)),
+                                          onFieldSubmitted: (q) =>
+                                              m.load(query: q))),
                                   ExpansionTile(
                                       title: Text(l.ordersFilters),
                                       tilePadding: EdgeInsets.zero,
                                       childrenPadding:
                                           const EdgeInsets.only(bottom: 12),
                                       children: [
-                                        TextFormField(
-                                            key: ValueKey('day:${m.date}'),
-                                            initialValue: m.date == null
-                                                ? ''
-                                                : DateFormat('yyyy-MM-dd')
-                                                    .format(m.date!),
-                                            enabled: !m.busy,
-                                            decoration: InputDecoration(
-                                                labelText: l.ordersDate),
-                                            autovalidateMode: AutovalidateMode
-                                                .onUserInteraction,
-                                            validator: (v) => v == null ||
-                                                    v.isEmpty ||
-                                                    orderFilterDate(v) != null
-                                                ? null
-                                                : l.ordersInvalidDate,
-                                            onFieldSubmitted: (v) {
-                                              if (v.isEmpty) {
-                                                m.load(clearDate: true);
-                                              } else if (orderFilterDate(v) !=
-                                                  null) {
-                                                m.load(day: orderFilterDate(v));
-                                              }
-                                            }),
+                                        SbFieldLabel(
+                                            label: l.ordersDate,
+                                            child: TextFormField(
+                                                key: ValueKey('day:${m.date}'),
+                                                initialValue: m.date == null
+                                                    ? ''
+                                                    : DateFormat('yyyy-MM-dd')
+                                                        .format(m.date!),
+                                                enabled: !m.busy,
+                                                decoration:
+                                                    const InputDecoration(),
+                                                autovalidateMode:
+                                                    AutovalidateMode
+                                                        .onUserInteraction,
+                                                validator: (v) => v == null ||
+                                                        v.isEmpty ||
+                                                        orderFilterDate(v) !=
+                                                            null
+                                                    ? null
+                                                    : l.ordersInvalidDate,
+                                                onFieldSubmitted: (v) {
+                                                  if (v.isEmpty) {
+                                                    m.load(clearDate: true);
+                                                  } else if (orderFilterDate(
+                                                          v) !=
+                                                      null) {
+                                                    m.load(
+                                                        day:
+                                                            orderFilterDate(v));
+                                                  }
+                                                })),
                                         if (m.date != null)
                                           SbButton(
                                               label: l.ordersAllDates,
@@ -200,7 +211,9 @@ class _VendorOrdersPageState extends ConsumerState<VendorOrdersPage> {
                                                           filter: status))),
                                       ])),
                                   if (m.ready && m.items.isEmpty)
-                                    SbEmpty(message: l.ordersEmpty),
+                                    SbEmpty(
+                                        message: l.ordersEmpty,
+                                        icon: Icons.receipt_long_outlined),
                                 ])),
                             SliverList.builder(
                                 itemCount: m.items.length +
@@ -254,6 +267,7 @@ class _VendorOrderPageState extends ConsumerState<VendorOrderPage> {
         appBar: SbAppBar(title: Text(l.ordersDetails)),
         body: SafeArea(
             child: SbListView(
+                spacing: 8,
                 padding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
                 children: [
               OrderFeedback(m),
@@ -263,7 +277,8 @@ class _VendorOrderPageState extends ConsumerState<VendorOrderPage> {
                     variant: SbButtonVariant.secondary,
                     onPressed: m.busy ? null : () => m.open(widget.id)),
               if (d == null && !m.busy && m.failure == null)
-                SbEmpty(message: l.ordersEmpty),
+                SbEmpty(
+                    message: l.ordersEmpty, icon: Icons.receipt_long_outlined),
               if (d != null) ...[
                 SbPanel(children: [
                   Text(d.orderNo,
@@ -377,33 +392,35 @@ class _VendorOrderPageState extends ConsumerState<VendorOrderPage> {
                         ].indexOf(d.status).clamp(0, 4)),
                   for (final e in d.timeline)
                     Text(
-                        '${homeStatus(l, e.status)} · ${DateFormat('dd MMM yyyy, HH:mm').format(DateTime.parse(e.at).toUtc().add(const Duration(hours: 5, minutes: 30)))} ${l.ordersIst}${e.reason == null ? '' : '\n${orderReason(l, e.reason!)}'}'),
+                        '${homeStatus(l, e.status)} Â· ${DateFormat('dd MMM yyyy, HH:mm').format(DateTime.parse(e.at).toUtc().add(const Duration(hours: 5, minutes: 30)))} ${l.ordersIst}${e.reason == null ? '' : '\n${orderReason(l, e.reason!)}'}'),
                 ]),
                 const SizedBox(height: 12),
-                if (d.status == 'NEW') ...[
-                  SbButton(
-                      label: l.ordersAccept,
-                      onPressed: can ? () => m.act(d.id, 'ACCEPTED') : null),
-                  SbButton(
-                      label: l.ordersReject,
-                      variant: SbButtonVariant.destructive,
-                      onPressed: can
-                          ? () => showModalBottomSheet<void>(
-                              context: context,
-                              isScrollControlled: true,
-                              builder: (_) =>
-                                  RejectOrderSheet(model: m, id: d.id))
-                          : null)
-                ],
-                if (d.status == 'ACCEPTED')
-                  SbButton(
-                      label: l.ordersPacked,
-                      onPressed: can ? () => m.act(d.id, 'PREPARING') : null),
-                if (['ACCEPTED', 'PREPARING'].contains(d.status))
-                  SbButton(
-                      label: l.ordersStartDelivery,
-                      onPressed:
-                          can ? () => m.act(d.id, 'OUT_FOR_DELIVERY') : null),
+                SbActionGroup(children: [
+                  if (d.status == 'NEW') ...[
+                    SbButton(
+                        label: l.ordersAccept,
+                        onPressed: can ? () => m.act(d.id, 'ACCEPTED') : null),
+                    SbButton(
+                        label: l.ordersReject,
+                        variant: SbButtonVariant.destructive,
+                        onPressed: can
+                            ? () => showModalBottomSheet<void>(
+                                context: context,
+                                isScrollControlled: true,
+                                builder: (_) =>
+                                    RejectOrderSheet(model: m, id: d.id))
+                            : null)
+                  ],
+                  if (d.status == 'ACCEPTED')
+                    SbButton(
+                        label: l.ordersPacked,
+                        onPressed: can ? () => m.act(d.id, 'PREPARING') : null),
+                  if (['ACCEPTED', 'PREPARING'].contains(d.status))
+                    SbButton(
+                        label: l.ordersStartDelivery,
+                        onPressed:
+                            can ? () => m.act(d.id, 'OUT_FOR_DELIVERY') : null),
+                ]),
               ],
             ])));
   }
@@ -437,30 +454,35 @@ class _RejectOrderSheetState extends State<RejectOrderSheet> {
                           .textTheme
                           .titleLarge
                           ?.copyWith(fontWeight: FontWeight.w700)),
-                  DropdownButtonFormField<String>(
-                      isExpanded: true,
-                      decoration: InputDecoration(labelText: l.ordersReason),
-                      items: [
-                        'CUSTOMER_UNAVAILABLE',
-                        'OUT_OF_STOCK',
-                        'NOT_SERVICEABLE',
-                        'CUSTOMER_REQUEST',
-                        'OTHER'
-                      ]
-                          .map((r) => DropdownMenuItem(
-                              value: r,
-                              child: Text(orderReason(l, r),
-                                  overflow: TextOverflow.ellipsis)))
-                          .toList(),
-                      onChanged: (v) => setState(() => reason = v)),
+                  SbFieldLabel(
+                      label: l.ordersReason,
+                      child: DropdownButtonFormField<String>(
+                          style: SbFieldLabel.valueStyle(context),
+                          iconSize: 20,
+                          isExpanded: true,
+                          decoration: const InputDecoration(),
+                          items: [
+                            'CUSTOMER_UNAVAILABLE',
+                            'OUT_OF_STOCK',
+                            'NOT_SERVICEABLE',
+                            'CUSTOMER_REQUEST',
+                            'OTHER'
+                          ]
+                              .map((r) => DropdownMenuItem(
+                                  value: r,
+                                  child: Text(orderReason(l, r),
+                                      overflow: TextOverflow.ellipsis)))
+                              .toList(),
+                          onChanged: (v) => setState(() => reason = v))),
                   if (reason == 'OTHER')
-                    TextField(
-                        maxLength: 200,
-                        minLines: 2,
-                        maxLines: 4,
-                        decoration:
-                            InputDecoration(labelText: l.ordersReasonHelp),
-                        onChanged: (v) => setState(() => text = v)),
+                    SbFieldLabel(
+                        label: l.ordersReasonHelp,
+                        child: TextField(
+                            maxLength: 200,
+                            minLines: 2,
+                            maxLines: 4,
+                            decoration: const InputDecoration(),
+                            onChanged: (v) => setState(() => text = v))),
                   SbButton(
                       label: l.ordersReject,
                       variant: SbButtonVariant.destructive,

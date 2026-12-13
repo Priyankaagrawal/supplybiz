@@ -91,3 +91,59 @@ The user requested actual recordings after regression and authorized the mobile 
 ### T-192 Vendor-owned delivery-slot cutoffs (2026-12-12)
 READY_FOR_VERIFY: separately editable same-day cutoff per Vendor delivery slot is implemented, retaining shared legacy fallback and recurring D-1 rules. Contract/schema, Vendor Settings, Customer/on-behalf checkout, boundary/isolation checks and updated testing APK are complete. The approved example Vendor configuration is saved with audit. See docs/07-testing/T192_SLOT_CUTOFF_VERIFICATION.md. ADR-041 is the accepted decision; physical-handset, TalkBack and manual acceptance remain pending.
 
+### T-186 reference-inspired mobile enhancement (2026-12-13)
+User-priority presentation follow-up: modernize Vendor and Customer dashboard,
+category/service, search, status, empty-state and navigation visuals using the
+supplied SupplyMate image as inspiration, retaining Supply Biz branding and all
+existing behavior. Keep the existing visual/manual gate; supply a refreshed
+testing APK after affected-layer checks. Admin and deferred feature scope are
+unchanged.
+
+READY_FOR_VERIFY: reference-inspired mobile updates implemented; 105 affected
+mobile and 11 component tests, both analysis checks and normal/200% widget
+review pass. New tunnel-connected universal debug APK built and verified on
+13 December. Visual/device/manual acceptance remains pending; no DONE claim.
+
+### T-186 compact layout audit: source-only review (2026-12-13)
+
+Current user priority supersedes earlier APK handoffs: audit all existing mobile
+roles and active Admin layouts; implement genuine card/action/spacing savings
+with responsive and accessible fallbacks. Root COMPACT_UI_AUDIT.md lists every
+reviewed entry, specific improvements and deliberate exclusions. **Do not build,
+export or package any APK for this task.** Only source/static/host-widget review
+is authorized; a later testing APK requires a separate user request after review.
+
+READY_FOR_VERIFY: 100 active entries reviewed, 41 improved and 59 retained;
+396 mobile and 14 component tests plus final alignment/accessibility checks
+pass. Full per-screen decisions, intentional exclusions and source-only review
+evidence are in COMPACT_UI_AUDIT.md. Existing APKs are unchanged; no new APK may
+be produced until separately requested. Physical-device/manual PASS pending.
+
+### T-186 icon-label wrapping follow-up (2026-12-13, source only)
+
+READY_FOR_VERIFY: shorter Vendor shortcut/nav labels, measured Vendor/Customer
+icon grids and aligned single-line navigation labels implemented. Keep full
+original destination names in nav tooltips/accessibility; routes and actions
+unchanged. 40 mobile and 25 component tests, mobile/UI-kit analysis and normal/
+130%/200% widget/real-router review pass. See docs/07-testing/T186_ICON_LABELS.md.
+No APK build/export/packaging/install; separate later user request required.
+
+
+### T-186 compact form controls (2026-12-13, source only)
+
+READY_FOR_VERIFY: apply the compact Record payment reference to 103 labeled
+control declarations across Vendor/Customer forms through shared external
+labels and compact input/dialog tokens. Keep validators, callbacks and
+business behavior intact. 398 mobile and 32 component host tests and both
+analyses pass. Evidence and inventory:
+`docs/07-testing/T186_COMPACT_FORM_CONTROLS.md`. Existing APKs unchanged;
+no APK generation until separately requested. Device/manual PASS pending.
+
+### T-170 ARM64 debug packaging optimization (2026-12-13)
+
+READY_FOR_VERIFY: explicit APK-build request handled after prior source-only
+UI changes. Historical universal debug 206.47 MB -> ARM64 debug 93.81 MB ->
+compact ARM64 debug 59.07 MB. Cached repeat build 7.64s; signature, native
+payloads, debug flags and unchanged app/API source verified. No clean or
+functional changes. Reusable command and limitations in
+`docs/07-testing/T170_DEBUG_APK_OPTIMIZATION.md`. Device/manual PASS pending.

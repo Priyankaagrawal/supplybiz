@@ -1,3 +1,4 @@
+import '../../support/form_finders.dart';
 // Simulated HTTP/SDK only. Real four-tier/order/link/ledger evidence is in stock-policy.postgres.spec.ts.
 import 'dart:async';
 import 'dart:convert';
@@ -274,14 +275,14 @@ void main() {
       l.onboardingLatitude: '12.97',
       l.onboardingLongitude: '77.59'
     }.entries) {
-      final field = find.widgetWithText(TextFormField, entry.key);
+      final field = labeledControl(TextFormField, entry.key);
       await reveal(tester, field);
       await tester.enterText(field, entry.value);
     }
     await reveal(tester, find.text(l.vendorOrderCheckAddress));
     await tester.tap(find.text(l.vendorOrderCheckAddress));
     await tester.pumpAndSettle();
-    final chooser = find.widgetWithText(
+    final chooser = labeledControl(
         DropdownButtonFormField<String>, l.vendorOrderAddProduct);
     await reveal(tester, chooser);
     await tester.tap(chooser);

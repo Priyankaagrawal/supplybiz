@@ -121,19 +121,21 @@ class _CustomerLinksPromptState extends ConsumerState<CustomerLinksPrompt>
                     Text(l.linkEmpty),
                   for (final row in model.requests) ...[
                     Text(row.businessName ?? l.homeVendor),
-                    SbButton(
-                        label: l.linkAccept,
-                        onPressed: model.canDecide
-                            ? () => decide(
-                                row.id, row.businessName ?? l.homeVendor, true)
-                            : null),
-                    SbButton(
-                        label: l.linkDecline,
-                        variant: SbButtonVariant.secondary,
-                        onPressed: model.canDecide
-                            ? () => decide(
-                                row.id, row.businessName ?? l.homeVendor, false)
-                            : null),
+                    SbActionGroup(children: [
+                      SbButton(
+                          label: l.linkAccept,
+                          onPressed: model.canDecide
+                              ? () => decide(row.id,
+                                  row.businessName ?? l.homeVendor, true)
+                              : null),
+                      SbButton(
+                          label: l.linkDecline,
+                          variant: SbButtonVariant.secondary,
+                          onPressed: model.canDecide
+                              ? () => decide(row.id,
+                                  row.businessName ?? l.homeVendor, false)
+                              : null),
+                    ]),
                   ],
                   SbButton(
                       label: l.linkRefresh,

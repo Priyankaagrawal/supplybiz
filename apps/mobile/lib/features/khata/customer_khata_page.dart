@@ -1,4 +1,4 @@
-// T-083 / S-C-17–20. Vendor ledger is read-only; personal entries are owned CRUD.
+// T-083 / S-C-17â€“20. Vendor ledger is read-only; personal entries are owned CRUD.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -96,38 +96,48 @@ class _CustomerKhataState extends ConsumerState<CustomerKhataPage>
                           '${l.customerKhataPayable}: ${money(m.summary!.totalPayablePaise)}'),
                       Text(
                           '${l.customerKhataNet}: ${money(m.summary!.netBalancePaise)}'),
-                      TextField(
-                          decoration:
-                              InputDecoration(labelText: l.customersSearch),
-                          onChanged: (q) => m.filter(q, m.tab)),
-                      DropdownButtonFormField<String>(
-                          initialValue: m.tab,
-                          isExpanded: true,
-                          decoration:
-                              InputDecoration(labelText: l.customersFilter),
-                          items: ['ALL', 'CUSTOMERS', 'VENDORS']
-                              .map((v) => DropdownMenuItem(
-                                  value: v,
-                                  child: Text(v == 'ALL'
-                                      ? l.customersAll
-                                      : v == 'CUSTOMERS'
-                                          ? l.customerKhataPersonal
-                                          : l.customerKhataVendors)))
-                              .toList(),
-                          onChanged: (v) => m.filter(m.query, v!)),
+                      SbFieldLabel(
+                          label: l.customersSearch,
+                          showLabel: false,
+                          child: TextField(
+                              decoration: InputDecoration(
+                                hintText: l.customersSearch,
+                              ),
+                              onChanged: (q) => m.filter(q, m.tab))),
+                      SbFieldLabel(
+                          label: l.customersFilter,
+                          child: DropdownButtonFormField<String>(
+                              style: SbFieldLabel.valueStyle(context),
+                              iconSize: 20,
+                              initialValue: m.tab,
+                              isExpanded: true,
+                              decoration: const InputDecoration(),
+                              items: ['ALL', 'CUSTOMERS', 'VENDORS']
+                                  .map((v) => DropdownMenuItem(
+                                      value: v,
+                                      child: Text(v == 'ALL'
+                                          ? l.customersAll
+                                          : v == 'CUSTOMERS'
+                                              ? l.customerKhataPersonal
+                                              : l.customerKhataVendors)))
+                                  .toList(),
+                              onChanged: (v) => m.filter(m.query, v!))),
                       SbButton(
                           label: l.customerKhataAdd,
                           onPressed: m.canWrite
                               ? () => _edit(m, 'CONTACT_CREATE')
                               : null),
-                      if (m.filtered.isEmpty) SbEmpty(message: l.khataEmpty),
+                      if (m.filtered.isEmpty)
+                        SbEmpty(
+                            message: l.khataEmpty,
+                            icon: Icons.account_balance_wallet_outlined),
                       for (final a in m.visible)
                         Card(
                             child: ListTile(
-                                minVerticalPadding: 16,
+                                minVerticalPadding: 8,
                                 title: Text(a.name),
                                 subtitle: Text(
-                                    '${money(a.balancePaise)} · ${_balance(l, a.balancePaise)}'),
+                                    '${money(a.balancePaise)} Â· ${_balance(l, a.balancePaise)}'),
                                 onTap: () async {
                                   await context.push(a.kind.value == 'VENDOR'
                                       ? '/customer/khata/${a.id}'
@@ -150,7 +160,7 @@ class _CustomerKhataState extends ConsumerState<CustomerKhataPage>
                             style: Theme.of(context).textTheme.titleLarge),
                         if (m.contact!.mobile != null) Text(m.contact!.mobile!),
                         Text(
-                            '${l.customerKhataBalance}: ${money(m.contact!.balancePaise)} · ${_balance(l, m.contact!.balancePaise)}'),
+                            '${l.customerKhataBalance}: ${money(m.contact!.balancePaise)} Â· ${_balance(l, m.contact!.balancePaise)}'),
                         SbButton(
                             label: l.customerKhataEdit,
                             onPressed: m.canWrite
@@ -165,11 +175,12 @@ class _CustomerKhataState extends ConsumerState<CustomerKhataPage>
                                 ? () => _edit(m, 'ENTRY_CREATE')
                                 : null),
                       ],
-                      TextField(
-                          controller: month,
-                          decoration: InputDecoration(
-                              labelText: l.customerSubMonth,
-                              errorText: monthError)),
+                      SbFieldLabel(
+                          label: l.customerSubMonth,
+                          child: TextField(
+                              controller: month,
+                              decoration:
+                                  InputDecoration(errorText: monthError))),
                       SbButton(
                           label: l.customerKhataApplyMonth,
                           onPressed: m.busy
@@ -199,7 +210,9 @@ class _CustomerKhataState extends ConsumerState<CustomerKhataPage>
                             '${l.customerKhataMonthPaid}: ${money(m.entries!.monthPaidPaise)}'),
                         Text(l.khataNoAllocation),
                         if (m.entries!.items.isEmpty)
-                          SbEmpty(message: l.khataEmpty),
+                          SbEmpty(
+                              message: l.khataEmpty,
+                              icon: Icons.account_balance_wallet_outlined),
                         for (final e in m.entries!.items)
                           Card(
                               child: Padding(
@@ -209,11 +222,17 @@ class _CustomerKhataState extends ConsumerState<CustomerKhataPage>
                                           CrossAxisAlignment.stretch,
                                       spacing: 8,
                                       children: [
-                                        Text(subscriptionDate(e.entryDate)),
-                                        Text(e.type.value == 'DEBIT'
-                                            ? l.khataDebit
-                                            : l.khataCredit),
-                                        Text(money(e.amountPaise)),
+                                        Wrap(
+                                            spacing: 12,
+                                            runSpacing: 4,
+                                            children: [
+                                              Text(subscriptionDate(
+                                                  e.entryDate)),
+                                              Text(e.type.value == 'DEBIT'
+                                                  ? l.khataDebit
+                                                  : l.khataCredit),
+                                              Text(money(e.amountPaise)),
+                                            ]),
                                         if (e.productSummary != null)
                                           Text(e.productSummary!),
                                         Text(
@@ -238,22 +257,25 @@ class _CustomerKhataState extends ConsumerState<CustomerKhataPage>
                         Text(l.khataClaims,
                             style: Theme.of(context).textTheme.titleLarge),
                         Text(l.khataClaimInfo),
-                        DropdownButtonFormField<String>(
-                            initialValue: m.claimStatus,
-                            isExpanded: true,
-                            decoration:
-                                InputDecoration(labelText: l.khataClaims),
-                            items: ['PENDING', 'CONFIRMED', 'REJECTED']
-                                .map((v) => DropdownMenuItem(
-                                    value: v, child: Text(_status(l, v))))
-                                .toList(),
-                            onChanged:
-                                m.busy ? null : (v) => m.selectClaims(v!)),
+                        SbFieldLabel(
+                            label: l.khataClaims,
+                            child: DropdownButtonFormField<String>(
+                                style: SbFieldLabel.valueStyle(context),
+                                iconSize: 20,
+                                initialValue: m.claimStatus,
+                                isExpanded: true,
+                                decoration: const InputDecoration(),
+                                items: ['PENDING', 'CONFIRMED', 'REJECTED']
+                                    .map((v) => DropdownMenuItem(
+                                        value: v, child: Text(_status(l, v))))
+                                    .toList(),
+                                onChanged:
+                                    m.busy ? null : (v) => m.selectClaims(v!))),
                         if (m.claims.isEmpty) Text(l.khataEmpty),
                         for (final c in m.claims)
                           Card(
                               child: ListTile(
-                                  minVerticalPadding: 16,
+                                  minVerticalPadding: 8,
                                   title: Text(money(c.amountPaise)),
                                   subtitle: Text([
                                     _status(l, c.status.value),
@@ -268,7 +290,10 @@ class _CustomerKhataState extends ConsumerState<CustomerKhataPage>
                               onPressed: m.busy ? null : m.moreClaims),
                       ],
                       if (m.contact != null) ...[
-                        if (m.personal.isEmpty) SbEmpty(message: l.khataEmpty),
+                        if (m.personal.isEmpty)
+                          SbEmpty(
+                              message: l.khataEmpty,
+                              icon: Icons.account_balance_wallet_outlined),
                         for (final e in m.personal)
                           Card(
                               child: Padding(
@@ -284,17 +309,20 @@ class _CustomerKhataState extends ConsumerState<CustomerKhataPage>
                                             : l.customerKhataGot),
                                         Text(money(e.amountPaise)),
                                         if (e.note.isNotEmpty) Text(e.note),
-                                        SbButton(
-                                            label: l.customerKhataEditEntry,
-                                            onPressed: m.canWrite
-                                                ? () => _edit(m, 'ENTRY_PATCH',
-                                                    entry: e)
-                                                : null),
-                                        SbButton(
-                                            label: l.customerKhataDeleteEntry,
-                                            onPressed: m.canWrite
-                                                ? () => _delete(m, entry: e)
-                                                : null),
+                                        SbActionGroup(children: [
+                                          SbButton(
+                                              label: l.customerKhataEditEntry,
+                                              onPressed: m.canWrite
+                                                  ? () => _edit(
+                                                      m, 'ENTRY_PATCH',
+                                                      entry: e)
+                                                  : null),
+                                          SbButton(
+                                              label: l.customerKhataDeleteEntry,
+                                              onPressed: m.canWrite
+                                                  ? () => _delete(m, entry: e)
+                                                  : null),
+                                        ]),
                                       ]))),
                         if (m.personal.length < m.personalTotal)
                           SbButton(
@@ -311,25 +339,27 @@ class _CustomerKhataState extends ConsumerState<CustomerKhataPage>
                       if (m.launch!['fallback'] == true)
                         Text(l.customerKhataFallback),
                       KhataPaymentQr(uri: m.launch!['uri'] as String),
-                      SbButton(
-                          label: l.customerKhataCopy,
-                          onPressed: () async {
-                            await Clipboard.setData(ClipboardData(
-                                text: m.launch!['vpa'] as String));
-                            if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                      content: Text(l.customerKhataCopied)));
-                            }
-                          }),
-                      SbButton(
-                          label: l.customerKhataPaid,
-                          onPressed: m.canReview ? m.confirmPaid : null),
-                      SbButton(
-                          label: l.customerKhataNotPaid,
-                          onPressed: m.busy || m.pending != null
-                              ? null
-                              : m.dismissPayment),
+                      SbActionGroup(children: [
+                        SbButton(
+                            label: l.customerKhataCopy,
+                            onPressed: () async {
+                              await Clipboard.setData(ClipboardData(
+                                  text: m.launch!['vpa'] as String));
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                        content: Text(l.customerKhataCopied)));
+                              }
+                            }),
+                        SbButton(
+                            label: l.customerKhataPaid,
+                            onPressed: m.canReview ? m.confirmPaid : null),
+                        SbButton(
+                            label: l.customerKhataNotPaid,
+                            onPressed: m.busy || m.pending != null
+                                ? null
+                                : m.dismissPayment),
+                      ]),
                     ],
                   ]))),
     );
@@ -468,43 +498,69 @@ class _PersonalEditorState extends State<_PersonalEditor> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (isContact) ...[
-                TextField(
+                SbFieldLabel(
+                    label: l.customerKhataName,
                     controller: name,
                     maxLength: 120,
-                    decoration:
-                        InputDecoration(labelText: l.customerKhataName)),
-                TextField(
+                    child: TextField(
+                        controller: name,
+                        maxLength: 120,
+                        decoration: InputDecoration(
+                          counterText: SbFieldLabel.counterText(name),
+                        ))),
+                SbFieldLabel(
+                    label: l.customerKhataMobile,
                     controller: mobile,
                     maxLength: 16,
-                    keyboardType: TextInputType.phone,
-                    decoration:
-                        InputDecoration(labelText: l.customerKhataMobile)),
+                    child: TextField(
+                        controller: mobile,
+                        maxLength: 16,
+                        keyboardType: TextInputType.phone,
+                        decoration: InputDecoration(
+                          counterText: SbFieldLabel.counterText(mobile),
+                        ))),
               ] else ...[
-                DropdownButtonFormField<String>(
-                    initialValue: direction,
-                    isExpanded: true,
-                    decoration:
-                        InputDecoration(labelText: l.customerKhataDirection),
-                    items: [
-                      DropdownMenuItem(
-                          value: 'GAVE', child: Text(l.customerKhataGave)),
-                      DropdownMenuItem(
-                          value: 'GOT', child: Text(l.customerKhataGot))
-                    ],
-                    onChanged: (v) => setState(() => direction = v!)),
-                TextField(
+                SbFieldLabel(
+                    label: l.customerKhataDirection,
+                    child: DropdownButtonFormField<String>(
+                        style: SbFieldLabel.valueStyle(context),
+                        iconSize: 20,
+                        initialValue: direction,
+                        isExpanded: true,
+                        decoration: const InputDecoration(),
+                        items: [
+                          DropdownMenuItem(
+                              value: 'GAVE', child: Text(l.customerKhataGave)),
+                          DropdownMenuItem(
+                              value: 'GOT', child: Text(l.customerKhataGot))
+                        ],
+                        onChanged: (v) => setState(() => direction = v!))),
+                SbFieldLabel(
+                    label: l.khataAmount,
                     controller: amount,
                     maxLength: 20,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    decoration: InputDecoration(labelText: l.khataAmount)),
-                TextField(
-                    controller: date,
-                    decoration: InputDecoration(labelText: l.ordersDate)),
-                TextField(
+                    child: TextField(
+                        controller: amount,
+                        maxLength: 20,
+                        keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true),
+                        decoration: InputDecoration(
+                          counterText: SbFieldLabel.counterText(amount),
+                        ))),
+                SbFieldLabel(
+                    label: l.ordersDate,
+                    child: TextField(
+                        controller: date, decoration: const InputDecoration())),
+                SbFieldLabel(
+                    label: l.khataNote,
                     controller: note,
                     maxLength: 500,
-                    decoration: InputDecoration(labelText: l.khataNote)),
+                    child: TextField(
+                        controller: note,
+                        maxLength: 500,
+                        decoration: InputDecoration(
+                          counterText: SbFieldLabel.counterText(note),
+                        ))),
               ],
               if (invalid)
                 Semantics(liveRegion: true, child: Text(l.customerKhataInvalid))
@@ -627,29 +683,38 @@ class _SettlementEditorState extends State<_SettlementEditor> {
               if (eligible.isEmpty)
                 Text(l.customerKhataNoDue)
               else ...[
-                DropdownButtonFormField<String>(
-                    initialValue: account,
-                    isExpanded: true,
-                    decoration:
-                        InputDecoration(labelText: l.customerKhataAccount),
-                    items: eligible
-                        .asMap()
-                        .entries
-                        .map((e) => DropdownMenuItem(
-                            value: e.value.vendorCustomerId,
-                            child: Text(
-                                '${e.key + 1} · ${l.customerKhataDueLimit}: ${subscriptionMoney(l, BigInt.parse(e.value.maxClaimPaise))}')))
-                        .toList(),
-                    onChanged: (v) => setState(() {
-                          account = v;
-                          _prefillAmount();
-                        })),
-                TextField(
+                SbFieldLabel(
+                    label: l.customerKhataAccount,
+                    child: DropdownButtonFormField<String>(
+                        style: SbFieldLabel.valueStyle(context),
+                        iconSize: 20,
+                        initialValue: account,
+                        isExpanded: true,
+                        decoration: const InputDecoration(),
+                        items: eligible
+                            .asMap()
+                            .entries
+                            .map((e) => DropdownMenuItem(
+                                value: e.value.vendorCustomerId,
+                                child: Text(
+                                    '${e.key + 1} Â· ${l.customerKhataDueLimit}: ${subscriptionMoney(l, BigInt.parse(e.value.maxClaimPaise))}')))
+                            .toList(),
+                        onChanged: (v) => setState(() {
+                              account = v;
+                              _prefillAmount();
+                            }))),
+                SbFieldLabel(
+                    label: l.khataAmount,
                     controller: amount,
                     maxLength: 20,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    decoration: InputDecoration(labelText: l.khataAmount)),
+                    child: TextField(
+                        controller: amount,
+                        maxLength: 20,
+                        keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true),
+                        decoration: InputDecoration(
+                          counterText: SbFieldLabel.counterText(amount),
+                        ))),
                 if (invalid)
                   Semantics(
                       liveRegion: true, child: Text(l.customerKhataInvalid)),

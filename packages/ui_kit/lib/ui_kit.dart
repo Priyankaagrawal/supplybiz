@@ -13,3 +13,5 @@ export 'src/components/sb_chart.dart';
 export 'src/components/sb_filters.dart';
 export 'src/components/sb_navigation.dart';
 export 'src/components/sb_screen.dart';
+export 'src/components/sb_visuals.dart';
+export 'src/components/sb_form_fields.dart';

@@ -142,25 +142,27 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                       onSelected:
                           enabled ? (_) => model.load(role!, category) : null)),
           ]),
-          SbButton(
-              label: l10n.notificationsReadAll,
-              variant: SbButtonVariant.secondary,
-              onPressed:
-                  enabled && model.unread > 0 ? () => model.read(role!) : null),
-          const SizedBox(height: 8),
-          SbButton(
-              label: l10n.notificationsClear,
-              variant: SbButtonVariant.destructive,
-              onPressed: enabled
-                  ? () async {
-                      if (await confirmNotificationAction(
-                              context, l10n.notificationsClearConfirm) &&
-                          mounted &&
-                          model.alive) {
-                        await model.clear();
+          SbActionGroup(children: [
+            SbButton(
+                label: l10n.notificationsReadAll,
+                variant: SbButtonVariant.secondary,
+                onPressed: enabled && model.unread > 0
+                    ? () => model.read(role!)
+                    : null),
+            SbButton(
+                label: l10n.notificationsClear,
+                variant: SbButtonVariant.destructive,
+                onPressed: enabled
+                    ? () async {
+                        if (await confirmNotificationAction(
+                                context, l10n.notificationsClearConfirm) &&
+                            mounted &&
+                            model.alive) {
+                          await model.clear();
+                        }
                       }
-                    }
-                  : null),
+                    : null),
+          ]),
           if (model.ready && model.items.isEmpty)
             Padding(
                 padding: const EdgeInsets.all(24),
@@ -173,14 +175,14 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                         ? l10n.notificationsUnreadItem
                         : l10n.notificationsReadItem,
                     child: ListTile(
-                      minVerticalPadding: 16,
+                      minVerticalPadding: 8,
                       leading: Icon(item.readAt == null
                           ? Icons.mark_email_unread_outlined
                           : Icons.drafts_outlined),
                       title: Text(item.title),
                       subtitle: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          spacing: 8,
+                          spacing: 4,
                           children: [
                             Text(item.body),
                             Semantics(

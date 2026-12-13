@@ -93,6 +93,7 @@ class CustomersPage extends ConsumerWidget {
                     return false;
                   },
                   child: SbListView(
+                      spacing: 8,
                       padding: const EdgeInsets.all(16),
                       physics: const AlwaysScrollableScrollPhysics(),
                       children: [
@@ -105,33 +106,40 @@ class CustomersPage extends ConsumerWidget {
                         if (model.ready && model.customerLimit != null)
                           Text(l.customersCapacity(
                               model.activeCount, model.customerLimit!)),
-                        TextField(
-                            decoration:
-                                InputDecoration(labelText: l.customersSearch),
-                            maxLength: 120,
-                            onChanged: (value) =>
-                                model.query(value, model.filter)),
-                        DropdownButtonFormField<String>(
-                            initialValue: model.filter,
-                            isExpanded: true,
-                            decoration:
-                                InputDecoration(labelText: l.customersFilter),
-                            items: [
-                              for (final value in [
-                                'ALL',
-                                'ACTIVE',
-                                'SUBSCRIPTION',
-                                'INACTIVE'
-                              ])
-                                DropdownMenuItem(
-                                    value: value,
-                                    child: Text(customerFilter(l, value)))
-                            ],
-                            onChanged: (value) {
-                              if (value != null) {
-                                model.query(model.search, value);
-                              }
-                            }),
+                        SbFieldLabel(
+                            label: l.customersSearch,
+                            showLabel: false,
+                            child: TextField(
+                                decoration: InputDecoration(
+                                  hintText: l.customersSearch,
+                                ),
+                                maxLength: 120,
+                                onChanged: (value) =>
+                                    model.query(value, model.filter))),
+                        SbFieldLabel(
+                            label: l.customersFilter,
+                            child: DropdownButtonFormField<String>(
+                                style: SbFieldLabel.valueStyle(context),
+                                iconSize: 20,
+                                initialValue: model.filter,
+                                isExpanded: true,
+                                decoration: const InputDecoration(),
+                                items: [
+                                  for (final value in [
+                                    'ALL',
+                                    'ACTIVE',
+                                    'SUBSCRIPTION',
+                                    'INACTIVE'
+                                  ])
+                                    DropdownMenuItem(
+                                        value: value,
+                                        child: Text(customerFilter(l, value)))
+                                ],
+                                onChanged: (value) {
+                                  if (value != null) {
+                                    model.query(model.search, value);
+                                  }
+                                })),
                         const SizedBox(height: 12),
                         if (!model.ready &&
                             !model.busy &&
@@ -176,32 +184,34 @@ class CustomersPage extends ConsumerWidget {
                                                   .bodySmall),
                                       ])),
                                 ]),
-                            Wrap(
-                                spacing: 8,
-                                runSpacing: 6,
-                                crossAxisAlignment: WrapCrossAlignment.center,
-                                children: [
-                                  SbStatusPill(
-                                      label: customerFilter(
-                                          l, customer.status.value),
-                                      status: customer.status.value),
-                                  Text(
-                                      customer.userId == null
-                                          ? l.customersOfflineAccount
-                                          : l.customersLinked,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodySmall),
-                                ]),
-                            Align(
-                                alignment: AlignmentDirectional.centerEnd,
-                                child: SbButton(
-                                    label: l.customersView,
-                                    size: SbButtonSize.medium,
-                                    variant: SbButtonVariant.secondary,
-                                    onPressed: () =>
-                                        VendorCustomerRoute(customer.id)
-                                            .push<void>(context))),
+                            SbAdaptiveRow(
+                                content: Wrap(
+                                    spacing: 8,
+                                    runSpacing: 6,
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
+                                    children: [
+                                      SbStatusPill(
+                                          label: customerFilter(
+                                              l, customer.status.value),
+                                          status: customer.status.value),
+                                      Text(
+                                          customer.userId == null
+                                              ? l.customersOfflineAccount
+                                              : l.customersLinked,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodySmall),
+                                    ]),
+                                trailing: SbActionGroup(children: [
+                                  SbButton(
+                                      label: l.customersView,
+                                      size: SbButtonSize.medium,
+                                      variant: SbButtonVariant.secondary,
+                                      onPressed: () =>
+                                          VendorCustomerRoute(customer.id)
+                                              .push<void>(context))
+                                ])),
                           ]),
                         if (visible.length < model.filtered.length)
                           SbButton(
@@ -248,7 +258,7 @@ class CustomerDetailPage extends ConsumerWidget {
             if (customer.email != null) Text(customer.email!),
             Text(
                 '${l.customersPayment}: ${customerPayment(l, customer.preferredPayment.value)}'),
-            Wrap(spacing: 8, runSpacing: 8, children: [
+            SbActionGroup(children: [
               SbButton(
                   label: l.customersCall,
                   onPressed: () async {
@@ -304,7 +314,7 @@ class CustomerDetailPage extends ConsumerWidget {
                         }
                       : null),
             ]),
-            const SizedBox(height: 24),
+            const SizedBox(height: 8),
             Tooltip(
                 message: customer.status.value == 'ACTIVE'
                     ? l.vendorOrderAddressInfo

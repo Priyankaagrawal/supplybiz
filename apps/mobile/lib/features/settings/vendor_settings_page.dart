@@ -143,36 +143,41 @@ class _SettingsState extends ConsumerState<VendorSettingsPage> {
             ValueChanged<String>? onChanged,
             String? cutoffSlot}) =>
         Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: TextFormField(
+            padding: const EdgeInsets.symmetric(vertical: 0),
+            child: SbFieldLabel(
+                label: label,
                 controller: c(key),
-                enabled: !disabled,
                 maxLength: max,
-                maxLines: lines,
-                decoration: InputDecoration(
-                    labelText: label, border: const OutlineInputBorder()),
-                autocorrect: false,
-                onChanged: onChanged,
-                validator: (v) {
-                  final s = (v ?? '').trim();
-                  if (optional && s.isEmpty) return null;
-                  if (cutoffSlot != null &&
-                      !settingsSlotCutoffValid(cutoffSlot, s)) {
-                    return l.settingsSlotCutoffBefore;
-                  }
-                  if (s.isEmpty ||
-                      pattern != null && !RegExp(pattern).hasMatch(s) ||
-                      money && settingsPaise(s) == null) {
-                    return l.onboardingInvalid;
-                  }
-                  if (coordinate != null) {
-                    final n = num.tryParse(s);
-                    if (n == null || !n.isFinite || n.abs() > coordinate) {
-                      return l.onboardingInvalid;
-                    }
-                  }
-                  return null;
-                }));
+                child: TextFormField(
+                    controller: c(key),
+                    enabled: !disabled,
+                    maxLength: max,
+                    maxLines: lines,
+                    decoration: InputDecoration(
+                        counterText: SbFieldLabel.counterText(c(key)),
+                        border: const OutlineInputBorder()),
+                    autocorrect: false,
+                    onChanged: onChanged,
+                    validator: (v) {
+                      final s = (v ?? '').trim();
+                      if (optional && s.isEmpty) return null;
+                      if (cutoffSlot != null &&
+                          !settingsSlotCutoffValid(cutoffSlot, s)) {
+                        return l.settingsSlotCutoffBefore;
+                      }
+                      if (s.isEmpty ||
+                          pattern != null && !RegExp(pattern).hasMatch(s) ||
+                          money && settingsPaise(s) == null) {
+                        return l.onboardingInvalid;
+                      }
+                      if (coordinate != null) {
+                        final n = num.tryParse(s);
+                        if (n == null || !n.isFinite || n.abs() > coordinate) {
+                          return l.onboardingInvalid;
+                        }
+                      }
+                      return null;
+                    })));
     Future<void> save() async {
       setState(() => deliveryError = null);
       if (!form.currentState!.validate() || p == null) return;

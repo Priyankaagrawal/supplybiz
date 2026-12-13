@@ -5,19 +5,39 @@ import 'sb_controls.dart';
 
 /// Empty state with an optional localized recovery action.
 class SbEmpty extends StatelessWidget {
-  const SbEmpty({this.message, this.actionLabel, this.onAction, super.key});
+  const SbEmpty(
+      {this.message,
+      this.actionLabel,
+      this.onAction,
+      this.icon = Icons.inbox_outlined,
+      super.key});
   final String? message, actionLabel;
   final VoidCallback? onAction;
+  final IconData icon;
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.inbox_outlined, size: 32),
+            ExcludeSemantics(
+                child: Container(
+                    width: 88,
+                    height: 88,
+                    margin: const EdgeInsets.only(bottom: 16),
+                    decoration: BoxDecoration(
+                        color: SbColors.primaryContainer.withValues(alpha: .65),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: SbColors.surface, width: 8)),
+                    child:
+                        Icon(icon, size: 38, color: SbColors.primaryStrong))),
             Text(
               message ?? SbLocalizations.of(context).text('empty'),
               textAlign: TextAlign.center,
+              style: Theme.of(context)
+                  .textTheme
+                  .bodyMedium
+                  ?.copyWith(color: SbColors.onSurfaceVariant),
             ),
             if (onAction != null && actionLabel != null)
               SbButton(label: actionLabel!, onPressed: onAction),

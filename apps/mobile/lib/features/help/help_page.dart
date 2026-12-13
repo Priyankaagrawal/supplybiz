@@ -93,7 +93,7 @@ class _HelpState extends ConsumerState<HelpPage> {
                                 .clamp(0, v.total)
                                 .toInt(),
                             v.total)),
-                        Wrap(spacing: 8, runSpacing: 8, children: [
+                        SbActionGroup(children: [
                           SbButton(
                               label: l.reportsPrevious,
                               onPressed: m.busy || m.offset == 0
@@ -117,7 +117,7 @@ class _HelpState extends ConsumerState<HelpPage> {
                       Text(l.helpContactsUnavailable),
                       // TODO(Q-30): publish verified phone/email/hours before wiring contact intents.
                       // User explicitly requested TBD; never use fabricated numbers or email addresses.
-                      Wrap(spacing: 8, runSpacing: 8, children: [
+                      SbActionGroup(children: [
                         SbButton(label: l.helpCall, onPressed: null),
                         SbButton(label: l.helpEmail, onPressed: null)
                       ]),

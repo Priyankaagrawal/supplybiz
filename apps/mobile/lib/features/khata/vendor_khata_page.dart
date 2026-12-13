@@ -1,4 +1,4 @@
-// T-081 / S-V-23–26: corrections append; customer claims are never auto-verified.
+// T-081 / S-V-23â€“26: corrections append; customer claims are never auto-verified.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -82,6 +82,7 @@ class _VendorKhataState extends ConsumerState<VendorKhataPage>
             child: RefreshIndicator(
                 onRefresh: () => m.load(id: widget.id),
                 child: SbListView(
+                    spacing: 8,
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(16),
                     children: [
@@ -126,25 +127,34 @@ class _VendorKhataState extends ConsumerState<VendorKhataPage>
                                       : null),
                       ],
                       if (widget.id == null && !widget.paymentsOnly) ...[
-                        TextField(
-                            decoration:
-                                InputDecoration(labelText: l.customersSearch),
-                            onChanged: (v) => m.filter(v, m.tab)),
-                        DropdownButtonFormField<String>(
-                            initialValue: m.tab,
-                            isExpanded: true,
-                            decoration:
-                                InputDecoration(labelText: l.customersFilter),
-                            items: [
-                              DropdownMenuItem(
-                                  value: 'ALL', child: Text(l.customersAll)),
-                              DropdownMenuItem(
-                                  value: 'RECEIVABLE',
-                                  child: Text(l.khataReceivable)),
-                              DropdownMenuItem(
-                                  value: 'PAID', child: Text(l.khataSettled))
-                            ],
-                            onChanged: (v) => m.filter(m.query, v!)),
+                        SbFieldLabel(
+                            label: l.customersSearch,
+                            showLabel: false,
+                            child: TextField(
+                                decoration: InputDecoration(
+                                  hintText: l.customersSearch,
+                                ),
+                                onChanged: (v) => m.filter(v, m.tab))),
+                        SbFieldLabel(
+                            label: l.customersFilter,
+                            child: DropdownButtonFormField<String>(
+                                style: SbFieldLabel.valueStyle(context),
+                                iconSize: 20,
+                                initialValue: m.tab,
+                                isExpanded: true,
+                                decoration: const InputDecoration(),
+                                items: [
+                                  DropdownMenuItem(
+                                      value: 'ALL',
+                                      child: Text(l.customersAll)),
+                                  DropdownMenuItem(
+                                      value: 'RECEIVABLE',
+                                      child: Text(l.khataReceivable)),
+                                  DropdownMenuItem(
+                                      value: 'PAID',
+                                      child: Text(l.khataSettled))
+                                ],
+                                onChanged: (v) => m.filter(m.query, v!))),
                         SbButton(
                             label: l.customersAdd,
                             onPressed: () async {
@@ -153,11 +163,13 @@ class _VendorKhataState extends ConsumerState<VendorKhataPage>
                               await m.load();
                             }),
                         if (m.accounts.isEmpty && !m.busy)
-                          SbEmpty(message: l.khataEmpty),
+                          SbEmpty(
+                              message: l.khataEmpty,
+                              icon: Icons.account_balance_wallet_outlined),
                         for (final a in m.visible)
                           Card(
                               child: ListTile(
-                                  minVerticalPadding: 16,
+                                  minVerticalPadding: 8,
                                   title: Text(a.name),
                                   subtitle: Column(
                                       crossAxisAlignment:
@@ -165,14 +177,19 @@ class _VendorKhataState extends ConsumerState<VendorKhataPage>
                                       spacing: 8,
                                       children: [
                                         Text(a.mobile),
-                                        Text(
-                                            '${l.khataDebit}: ${subscriptionMoney(l, BigInt.parse(a.totalDebitPaise))}'),
-                                        Text(
-                                            '${l.khataCredit}: ${subscriptionMoney(l, BigInt.parse(a.totalCreditPaise))}'),
-                                        Text(
-                                            '${l.khataPaid}: ${subscriptionMoney(l, BigInt.parse(a.totalPaidPaise))}'),
-                                        Text(
-                                            '${l.khataDue}: ${subscriptionMoney(l, BigInt.parse(a.duePaise))}'),
+                                        Wrap(
+                                            spacing: 12,
+                                            runSpacing: 4,
+                                            children: [
+                                              Text(
+                                                  '${l.khataDebit}: ${subscriptionMoney(l, BigInt.parse(a.totalDebitPaise))}'),
+                                              Text(
+                                                  '${l.khataCredit}: ${subscriptionMoney(l, BigInt.parse(a.totalCreditPaise))}'),
+                                              Text(
+                                                  '${l.khataPaid}: ${subscriptionMoney(l, BigInt.parse(a.totalPaidPaise))}'),
+                                              Text(
+                                                  '${l.khataDue}: ${subscriptionMoney(l, BigInt.parse(a.duePaise))}'),
+                                            ]),
                                         if (a.archived) Text(l.khataArchived)
                                       ]),
                                   onTap: () =>
@@ -210,12 +227,20 @@ class _VendorKhataState extends ConsumerState<VendorKhataPage>
                                             CrossAxisAlignment.stretch,
                                         spacing: 8,
                                         children: [
-                                          Text(subscriptionDate(e.entryDate)),
-                                          Text(e.type.value == 'DEBIT'
-                                              ? l.khataDebit
-                                              : l.khataCredit),
-                                          Text(subscriptionMoney(
-                                              l, BigInt.parse(e.amountPaise))),
+                                          Wrap(
+                                              spacing: 12,
+                                              runSpacing: 4,
+                                              children: [
+                                                Text(subscriptionDate(
+                                                    e.entryDate)),
+                                                Text(e.type.value == 'DEBIT'
+                                                    ? l.khataDebit
+                                                    : l.khataCredit),
+                                                Text(subscriptionMoney(
+                                                    l,
+                                                    BigInt.parse(
+                                                        e.amountPaise))),
+                                              ]),
                                           if (e.refType == 'OPENING')
                                             Text(l.khataOpening),
                                           if (e.refType == 'REVERSAL')
@@ -253,7 +278,7 @@ class _VendorKhataState extends ConsumerState<VendorKhataPage>
                         for (final c in m.collections)
                           Card(
                               child: ListTile(
-                                  minVerticalPadding: 16,
+                                  minVerticalPadding: 8,
                                   title: Text(c.customerName),
                                   subtitle: Column(
                                       crossAxisAlignment:
@@ -283,25 +308,28 @@ class _VendorKhataState extends ConsumerState<VendorKhataPage>
                         Text(l.khataClaims,
                             style: Theme.of(context).textTheme.titleLarge),
                         Text(l.khataClaimInfo),
-                        DropdownButtonFormField<String>(
-                            key: ValueKey(m.claimStatus),
-                            initialValue: m.claimStatus,
-                            isExpanded: true,
-                            decoration:
-                                InputDecoration(labelText: l.khataClaims),
-                            items: [
-                              DropdownMenuItem(
-                                  value: 'PENDING',
-                                  child: Text(l.khataClaimPending)),
-                              DropdownMenuItem(
-                                  value: 'CONFIRMED',
-                                  child: Text(l.khataClaimConfirmed)),
-                              DropdownMenuItem(
-                                  value: 'REJECTED',
-                                  child: Text(l.khataClaimRejected))
-                            ],
-                            onChanged:
-                                m.busy ? null : (v) => m.selectClaims(v!)),
+                        SbFieldLabel(
+                            label: l.khataClaims,
+                            child: DropdownButtonFormField<String>(
+                                style: SbFieldLabel.valueStyle(context),
+                                iconSize: 20,
+                                key: ValueKey(m.claimStatus),
+                                initialValue: m.claimStatus,
+                                isExpanded: true,
+                                decoration: const InputDecoration(),
+                                items: [
+                                  DropdownMenuItem(
+                                      value: 'PENDING',
+                                      child: Text(l.khataClaimPending)),
+                                  DropdownMenuItem(
+                                      value: 'CONFIRMED',
+                                      child: Text(l.khataClaimConfirmed)),
+                                  DropdownMenuItem(
+                                      value: 'REJECTED',
+                                      child: Text(l.khataClaimRejected))
+                                ],
+                                onChanged:
+                                    m.busy ? null : (v) => m.selectClaims(v!))),
                         for (final c in m.claims.where((c) =>
                             widget.id == null ||
                             c.vendorCustomerId == widget.id))
@@ -323,17 +351,19 @@ class _VendorKhataState extends ConsumerState<VendorKhataPage>
                                         if (c.rejectReason != null)
                                           Text(c.rejectReason!),
                                         if (c.status.value == 'PENDING') ...[
-                                          SbButton(
-                                              label: l.khataConfirmClaim,
-                                              onPressed: m.canPay
-                                                  ? () => _confirmClaim(m, c)
-                                                  : null),
-                                          SbButton(
-                                              label: l.khataRejectClaim,
-                                              onPressed: m.canPay
-                                                  ? () => _form(m, 'REJECT',
-                                                      claim: c)
-                                                  : null),
+                                          SbActionGroup(children: [
+                                            SbButton(
+                                                label: l.khataConfirmClaim,
+                                                onPressed: m.canPay
+                                                    ? () => _confirmClaim(m, c)
+                                                    : null),
+                                            SbButton(
+                                                label: l.khataRejectClaim,
+                                                onPressed: m.canPay
+                                                    ? () => _form(m, 'REJECT',
+                                                        claim: c)
+                                                    : null),
+                                          ]),
                                         ]
                                       ]))),
                         if (m.claims.length < m.claimTotal)
@@ -345,11 +375,12 @@ class _VendorKhataState extends ConsumerState<VendorKhataPage>
   }
 
   List<Widget> _month(BuildContext context, VendorKhataController m) => [
-        TextField(
-            controller: month,
-            decoration:
-                InputDecoration(labelText: context.l10n.customerSubMonth),
-            onChanged: (_) => setState(() {})),
+        SbFieldLabel(
+            label: context.l10n.customerSubMonth,
+            child: TextField(
+                controller: month,
+                decoration: const InputDecoration(),
+                onChanged: (_) => setState(() {}))),
         SbButton(
             label: context.l10n.khataShowMonth,
             onPressed: !m.busy &&
@@ -485,117 +516,152 @@ class _KhataFormState extends State<_KhataForm> {
             child: Form(
                 key: form,
                 child: Column(
+                    spacing: 4,
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (a == 'PAYMENT' || a == 'OPENING') ...[
                         if (widget.account == null)
-                          DropdownButtonFormField<String>(
-                              initialValue: account,
-                              isExpanded: true,
-                              decoration:
-                                  InputDecoration(labelText: l.subCustomer),
-                              items: [
-                                for (final c in widget.accounts
-                                    .where((c) => !c.archived))
-                                  DropdownMenuItem(
-                                      value: c.id,
-                                      child: Text(c.name,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis))
-                              ],
-                              onChanged: (v) => setState(() => account = v),
-                              validator: (v) => v == null ? l.subInvalid : null)
+                          SbFieldLabel(
+                              label: l.subCustomer,
+                              child: DropdownButtonFormField<String>(
+                                  style: SbFieldLabel.valueStyle(context),
+                                  iconSize: 20,
+                                  initialValue: account,
+                                  isExpanded: true,
+                                  decoration: const InputDecoration(),
+                                  items: [
+                                    for (final c in widget.accounts
+                                        .where((c) => !c.archived))
+                                      DropdownMenuItem(
+                                          value: c.id,
+                                          child: Text(c.name,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis))
+                                  ],
+                                  onChanged: (v) => setState(() => account = v),
+                                  validator: (v) =>
+                                      v == null ? l.subInvalid : null))
                         else
-                          Text(widget.account!.name),
-                        TextFormField(
+                          Text(widget.account!.name,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleSmall
+                                  ?.copyWith(color: SbColors.primaryStrong)),
+                        if (a == 'PAYMENT') Text(l.salesExternal),
+                        SbFieldLabel(
+                            label: l.khataAmount,
                             controller: amount,
                             maxLength: 20,
-                            keyboardType: const TextInputType.numberWithOptions(
-                                decimal: true),
-                            decoration:
-                                InputDecoration(labelText: l.khataAmount),
-                            validator: (v) => saleRupees(v ?? '') == null ||
-                                    saleRupees(v ?? '')! <= BigInt.zero
-                                ? l.khataInvalidAmount
-                                : null),
+                            child: TextFormField(
+                                controller: amount,
+                                maxLength: 20,
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                        decimal: true),
+                                decoration: InputDecoration(
+                                  counterText: SbFieldLabel.counterText(amount),
+                                ),
+                                validator: (v) => saleRupees(v ?? '') == null ||
+                                        saleRupees(v ?? '')! <= BigInt.zero
+                                    ? l.khataInvalidAmount
+                                    : null)),
                       ],
                       if (a == 'OPENING')
-                        DropdownButtonFormField<String>(
-                            initialValue: type,
-                            isExpanded: true,
-                            decoration:
-                                InputDecoration(labelText: l.khataEntryType),
-                            items: [
-                              DropdownMenuItem(
-                                  value: 'DEBIT', child: Text(l.khataDebit)),
-                              DropdownMenuItem(
-                                  value: 'CREDIT', child: Text(l.khataCredit))
-                            ],
-                            onChanged: (v) => setState(() => type = v!)),
+                        SbFieldLabel(
+                            label: l.khataEntryType,
+                            child: DropdownButtonFormField<String>(
+                                style: SbFieldLabel.valueStyle(context),
+                                iconSize: 20,
+                                initialValue: type,
+                                isExpanded: true,
+                                decoration: const InputDecoration(),
+                                items: [
+                                  DropdownMenuItem(
+                                      value: 'DEBIT',
+                                      child: Text(l.khataDebit)),
+                                  DropdownMenuItem(
+                                      value: 'CREDIT',
+                                      child: Text(l.khataCredit))
+                                ],
+                                onChanged: (v) => setState(() => type = v!))),
                       if (a == 'PAYMENT') ...[
-                        Text(l.salesExternal),
-                        DropdownButtonFormField<String>(
-                            initialValue: method,
-                            isExpanded: true,
-                            decoration:
-                                InputDecoration(labelText: l.subPayment),
-                            items: [
-                              for (final code in [
-                                'CASH',
-                                'UPI',
-                                'BANK',
-                                'WALLET'
-                              ])
-                                DropdownMenuItem(
-                                    value: code, child: Text(_method(l, code)))
-                            ],
-                            onChanged: (v) => setState(() => method = v!)),
-                        TextFormField(
-                            controller: date,
-                            readOnly: true,
-                            decoration:
-                                InputDecoration(labelText: l.khataReceivedOn),
-                            onTap: () async {
-                              final day = subscriptionParseDate(date.text)!;
-                              final chosen = await showDatePicker(
-                                  context: context,
-                                  initialDate:
-                                      DateTime(day.year, day.month, day.day),
-                                  firstDate: DateTime(1),
-                                  lastDate: DateTime(9999, 12, 31));
-                              if (chosen != null && mounted) {
-                                date.text = subscriptionDate(chosen);
-                              }
-                            },
-                            validator: (v) =>
-                                subscriptionParseDate(v ?? '') == null
-                                    ? l.subInvalid
-                                    : null),
+                        SbFieldLabel(
+                            label: l.subPayment,
+                            child: DropdownButtonFormField<String>(
+                                style: SbFieldLabel.valueStyle(context),
+                                iconSize: 20,
+                                initialValue: method,
+                                isExpanded: true,
+                                decoration: const InputDecoration(),
+                                items: [
+                                  for (final code in [
+                                    'CASH',
+                                    'UPI',
+                                    'BANK',
+                                    'WALLET'
+                                  ])
+                                    DropdownMenuItem(
+                                        value: code,
+                                        child: Text(_method(l, code)))
+                                ],
+                                onChanged: (v) => setState(() => method = v!))),
+                        SbFieldLabel(
+                            label: l.khataReceivedOn,
+                            child: TextFormField(
+                                controller: date,
+                                readOnly: true,
+                                decoration: const InputDecoration(
+                                  suffixIcon: ExcludeSemantics(
+                                      child: Icon(Icons.calendar_today_outlined,
+                                          size: 20)),
+                                ),
+                                onTap: () async {
+                                  final day = subscriptionParseDate(date.text)!;
+                                  final chosen = await showDatePicker(
+                                      context: context,
+                                      initialDate: DateTime(
+                                          day.year, day.month, day.day),
+                                      firstDate: DateTime(1),
+                                      lastDate: DateTime(9999, 12, 31));
+                                  if (chosen != null && mounted) {
+                                    date.text = subscriptionDate(chosen);
+                                  }
+                                },
+                                validator: (v) =>
+                                    subscriptionParseDate(v ?? '') == null
+                                        ? l.subInvalid
+                                        : null)),
                       ],
                       if (widget.entry != null) ...[
                         Text(subscriptionMoney(
                             l, BigInt.parse(widget.entry!.amountPaise))),
                         Text(l.khataOriginalRetained)
                       ],
-                      TextFormField(
+                      SbFieldLabel(
+                          label: a == 'PAYMENT' ? l.khataNote : l.subReason,
                           controller: note,
                           maxLength:
                               a == 'PAYMENT' || a == 'REJECT' ? 200 : 500,
-                          decoration: InputDecoration(
-                              labelText:
-                                  a == 'PAYMENT' ? l.khataNote : l.subReason),
-                          validator: (v) => a == 'PAYMENT'
-                              ? null
-                              : v == null || v.trim().isEmpty
-                                  ? l.subInvalid
-                                  : null),
+                          child: TextFormField(
+                              controller: note,
+                              maxLength:
+                                  a == 'PAYMENT' || a == 'REJECT' ? 200 : 500,
+                              decoration: InputDecoration(
+                                counterText: SbFieldLabel.counterText(note),
+                              ),
+                              validator: (v) => a == 'PAYMENT'
+                                  ? null
+                                  : v == null || v.trim().isEmpty
+                                      ? l.subInvalid
+                                      : null)),
                     ]))),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context),
               child: Text(l.productsCancel)),
-          TextButton(
+          FilledButton(
+              style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
               onPressed: () {
                 if (!widget.canSubmit() || !form.currentState!.validate()) {
                   return;

@@ -297,39 +297,41 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                             loading: state.busy,
                             onPressed: () => controller.verify(_otp.text)),
                       ] else ...[
-                        SbEntryHero(
-                            icon: Icons.phone_android_rounded,
+                        _LoginIntroduction(
                             title: l10n.authWelcomeTitle,
                             subtitle: l10n.authWelcomeSubtitle),
-                        TextField(
-                            controller: _mobile,
-                            enabled: !state.busy,
-                            keyboardType: TextInputType.phone,
-                            autofillHints: const [
-                              AutofillHints.telephoneNumberNational
-                            ],
-                            inputFormatters: [
-                              FilteringTextInputFormatter.allow(
-                                  RegExp(r'[0-9\s]')),
-                              LengthLimitingTextInputFormatter(20)
-                            ],
-                            decoration: InputDecoration(
-                                hintText: l10n.authMobile,
-                                prefixIcon: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 14, vertical: 16),
-                                    child: Text('+91',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodyMedium)),
-                                labelText: l10n.authMobile,
-                                errorText: _mobile.text.isNotEmpty &&
-                                        !RegExp(r'^[6-9]\d{9}$').hasMatch(
-                                            _mobile.text
-                                                .replaceAll(RegExp(r'\s'), ''))
-                                    ? l10n.authInvalidMobile
-                                    : null),
-                            onChanged: (_) => setState(() {})),
+                        SbFieldLabel(
+                            label: l10n.authMobile,
+                            child: TextField(
+                                controller: _mobile,
+                                enabled: !state.busy,
+                                keyboardType: TextInputType.phone,
+                                autofillHints: const [
+                                  AutofillHints.telephoneNumberNational
+                                ],
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.allow(
+                                      RegExp(r'[0-9\s]')),
+                                  LengthLimitingTextInputFormatter(20)
+                                ],
+                                decoration: InputDecoration(
+                                    hintText: l10n.authMobile,
+                                    prefixIcon: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 12),
+                                        child: Center(
+                                            widthFactor: 1,
+                                            child: Text('+91',
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .bodyMedium))),
+                                    errorText: _mobile.text.isNotEmpty &&
+                                            !RegExp(r'^[6-9]\d{9}$').hasMatch(
+                                                _mobile.text.replaceAll(
+                                                    RegExp(r'\s'), ''))
+                                        ? l10n.authInvalidMobile
+                                        : null),
+                                onChanged: (_) => setState(() {}))),
                         if (!config.consentAvailable)
                           Text(l10n.authLegalUnavailable),
                         if ((!config.consentAvailable ||
@@ -338,60 +340,75 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                           SbButton(
                               label: l10n.authRetry,
                               onPressed: controller.loadConsent),
-                        CheckboxListTile(
-                            value: _consent,
-                            onChanged: config.consentAvailable &&
-                                    controller.hasPublishedConsent &&
-                                    !state.busy
-                                ? (value) =>
-                                    setState(() => _consent = value ?? false)
-                                : null,
-                            title: Text(l10n.authConsent),
-                            contentPadding: EdgeInsets.zero,
-                            controlAffinity: ListTileControlAffinity.leading),
+                        Material(
+                            key: const ValueKey('login-consent'),
+                            type: MaterialType.transparency,
+                            child: CheckboxListTile(
+                                tileColor: Colors.transparent,
+                                value: _consent,
+                                onChanged: config.consentAvailable &&
+                                        controller.hasPublishedConsent &&
+                                        !state.busy
+                                    ? (value) => setState(
+                                        () => _consent = value ?? false)
+                                    : null,
+                                title: Text(l10n.authConsent),
+                                contentPadding: EdgeInsets.zero,
+                                controlAffinity:
+                                    ListTileControlAffinity.leading)),
                         SbButton(
                             label: l10n.authSend,
+                            icon: Icons.sms_outlined,
                             loading: state.busy || _preparing,
                             onPressed: _valid(config) && wait <= 0
                                 ? () => _send('SMS')
                                 : null),
                         SbButton(
                             label: l10n.authWhatsapp,
+                            icon: Icons.chat_bubble_outline_rounded,
                             loading: state.busy || _preparing,
                             onPressed: _valid(config) && wait <= 0
                                 ? () => _send('WHATSAPP')
                                 : null,
                             variant: SbButtonVariant.secondary),
-                        ExpansionTile(
-                            tilePadding:
-                                const EdgeInsets.symmetric(horizontal: 12),
-                            backgroundColor: SbColors.surface,
-                            collapsedBackgroundColor: SbColors.surface,
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14)),
-                            collapsedShape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14)),
-                            title: Text(l10n.authLegalDetails,
-                                style: Theme.of(context).textTheme.labelMedium),
-                            children: [
-                              SbButton(
-                                  label: l10n.authTerms,
-                                  onPressed: () => context
-                                      .push<void>('/common/legal?type=TERMS'),
-                                  variant: SbButtonVariant.tertiary),
-                              SbButton(
-                                  label: l10n.authPrivacy,
-                                  onPressed: () => context
-                                      .push<void>('/common/legal?type=PRIVACY'),
-                                  variant: SbButtonVariant.tertiary),
-                              SbButton(
-                                  label: l10n.helpPublishedLegal,
-                                  onPressed: () =>
-                                      const CommonRoute(CommonPage.legal)
-                                          .push<void>(context),
-                                  variant: SbButtonVariant.tertiary),
-                            ]),
+                        Material(
+                            color: SbColors.surface,
+                            borderRadius: BorderRadius.circular(14),
+                            clipBehavior: Clip.antiAlias,
+                            child: ExpansionTile(
+                                tilePadding:
+                                    const EdgeInsets.symmetric(horizontal: 12),
+                                backgroundColor: SbColors.surface,
+                                collapsedBackgroundColor: SbColors.surface,
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14)),
+                                collapsedShape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14)),
+                                childrenPadding: const EdgeInsets.all(8),
+                                title: Text(l10n.authLegalDetails,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelMedium),
+                                children: [
+                                  SbButton(
+                                      label: l10n.authTerms,
+                                      onPressed: () => context.push<void>(
+                                          '/common/legal?type=TERMS'),
+                                      variant: SbButtonVariant.tertiary),
+                                  SbButton(
+                                      label: l10n.authPrivacy,
+                                      onPressed: () => context.push<void>(
+                                          '/common/legal?type=PRIVACY'),
+                                      variant: SbButtonVariant.tertiary),
+                                  SbButton(
+                                      label: l10n.helpPublishedLegal,
+                                      onPressed: () =>
+                                          const CommonRoute(CommonPage.legal)
+                                              .push<void>(context),
+                                      variant: SbButtonVariant.tertiary),
+                                ])),
                         Text(l10n.authTrust,
+                            textAlign: TextAlign.center,
                             style: Theme.of(context).textTheme.bodySmall),
                       ],
                       Text(
@@ -416,4 +433,43 @@ class _AuthPageState extends ConsumerState<AuthPage> {
       config.consentAvailable &&
       RegExp(r'^[6-9]\d{9}$')
           .hasMatch(_mobile.text.replaceAll(RegExp(r'\s'), ''));
+}
+
+/// Login-specific introduction: the decorative graphic must not displace the
+/// phone field and consent, or consume space needed by large text.
+class _LoginIntroduction extends StatelessWidget {
+  const _LoginIntroduction({required this.title, required this.subtitle});
+  final String title, subtitle;
+  @override
+  Widget build(BuildContext context) => Padding(
+      key: const ValueKey('login-introduction'),
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+        if (MediaQuery.textScalerOf(context).scale(14) <= 21) ...[
+          ExcludeSemantics(
+              child: Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                      color: SbColors.primaryContainer,
+                      borderRadius: BorderRadius.circular(18)),
+                  child: const Icon(Icons.phone_android_rounded,
+                      size: 30, color: SbColors.primaryStrong))),
+          const SizedBox(width: 14),
+        ],
+        Expanded(
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Semantics(
+              header: true,
+              child: Text(title,
+                  style: Theme.of(context).textTheme.headlineSmall)),
+          const SizedBox(height: 6),
+          Text(subtitle,
+              style: Theme.of(context)
+                  .textTheme
+                  .bodyMedium
+                  ?.copyWith(color: SbColors.onSurfaceVariant)),
+        ])),
+      ]));
 }
