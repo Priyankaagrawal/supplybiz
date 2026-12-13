@@ -38,6 +38,8 @@ class MainActivity : FlutterActivity() {
         }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "in.supplybiz/location").setMethodCallHandler { call, result ->
             when (call.method) {
+                "search" -> deviceLocation.search(call.argument<String>("query") ?: "", result)
+                "map" -> deviceLocation.map(call.argument<Double>("latitude"), call.argument<Double>("longitude"), result)
                 "current" -> deviceLocation.current(result)
                 "cancel" -> { deviceLocation.dispose(); result.success(null) }
                 else -> result.notImplemented()

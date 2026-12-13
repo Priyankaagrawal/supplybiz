@@ -135,9 +135,6 @@ class _VendorOrdersPageState extends ConsumerState<VendorOrdersPage> {
                                               m.load(query: q))),
                                   ExpansionTile(
                                       title: Text(l.ordersFilters),
-                                      tilePadding: EdgeInsets.zero,
-                                      childrenPadding:
-                                          const EdgeInsets.only(bottom: 12),
                                       children: [
                                         SbFieldLabel(
                                             label: l.ordersDate,
@@ -457,6 +454,7 @@ class _RejectOrderSheetState extends State<RejectOrderSheet> {
                   SbFieldLabel(
                       label: l.ordersReason,
                       child: DropdownButtonFormField<String>(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
                           style: SbFieldLabel.valueStyle(context),
                           iconSize: 20,
                           isExpanded: true,

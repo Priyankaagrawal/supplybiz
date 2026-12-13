@@ -3335,4 +3335,69 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get vendorWelcomeDescription =>
       'A clear view of your orders, customers and daily deliveries.';
+
+  @override
+  String get locationSearch => 'Find entered address';
+
+  @override
+  String get locationHelp =>
+      'Enter your address, then find it or use your current location. Select a search result to fill the coordinates. Check them before saving; you can also edit them manually.';
+
+  @override
+  String get locationPermission =>
+      'Current location needs device location permission. You can enter coordinates manually instead.';
+
+  @override
+  String get locationDenied =>
+      'Location permission was denied. Enable it in device settings or enter coordinates manually.';
+
+  @override
+  String get locationUnavailable =>
+      'Location is unavailable. Enable device location and try again, or enter coordinates manually.';
+
+  @override
+  String get locationSearchUnavailable =>
+      'Address search is unavailable on this device or connection. Try GPS or enter coordinates manually.';
+
+  @override
+  String get locationNoResults =>
+      'No matching address found. Include your city and pincode, or use GPS or manual coordinates.';
+
+  @override
+  String get locationQueryRequired =>
+      'Enter an address and city before searching.';
+
+  @override
+  String get locationMap => 'Review location in Maps';
+
+  @override
+  String get locationMapUnavailable =>
+      'No map app could open this location. Check or adjust the coordinates below.';
+
+  @override
+  String get homeMyVendors => 'Your vendors';
+
+  @override
+  String get homeVendorsHelp =>
+      'Vendors from your order history. Open a vendor to order again, or view your most recent order.';
+
+  @override
+  String get homeNoVendors =>
+      'Your vendors will appear here after you place an order.';
+
+  @override
+  String get checkoutStepChoose =>
+      'Choose your delivery address, date and payment method, then review the total.';
+
+  @override
+  String get checkoutStepReview =>
+      'Review the server-confirmed total below, then place your order.';
+
+  @override
+  String get orderChooseHelp =>
+      'Choose products and quantities, add them to your cart, then continue to checkout. For recurring deliveries, choose subscription plans.';
+
+  @override
+  String get customerSubJourneyHelp =>
+      'Choose a plan, set your delivery schedule and address, then review before requesting your subscription.';
 }

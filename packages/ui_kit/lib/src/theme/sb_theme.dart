@@ -97,6 +97,16 @@ ThemeData sbLightTheme(Locale locale) => ThemeData(
             borderRadius: BorderRadius.circular(SbRadius.card)),
         iconColor: SbColors.primaryStrong,
       ),
+      expansionTileTheme: ExpansionTileThemeData(
+        tilePadding: const EdgeInsets.symmetric(horizontal: 12),
+        childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+        backgroundColor: SbColors.neutralContainer,
+        collapsedBackgroundColor: SbColors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        collapsedShape: RoundedRectangleBorder(
+            side: const BorderSide(color: SbColors.outline),
+            borderRadius: BorderRadius.circular(14)),
+      ),
       chipTheme: ChipThemeData(
         backgroundColor: SbColors.surface,
         selectedColor: SbColors.primaryContainer,

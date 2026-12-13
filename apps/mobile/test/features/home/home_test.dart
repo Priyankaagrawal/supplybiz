@@ -65,6 +65,8 @@ Widget homeApp(HomeController model, HomeFixture fixture,
   addTearDown(client.close);
   return ProviderScope(
       overrides: [
+        authConfigProvider.overrideWithValue(testAuthConfig),
+        authAdapterProvider.overrideWithValue(fixture),
         sessionProvider.overrideWith(() => NotificationSession()),
         customerLinksProvider.overrideWith((ref) => CustomerLinksController(
             client,
@@ -185,6 +187,8 @@ void main() {
           sessionProvider.overrideWith(() => NotificationSession()),
           customerLinksProvider.overrideWith((ref) => CustomerLinksController(
               client, MemoryDrafts(), 'synthetic:links')),
+          authConfigProvider.overrideWithValue(testAuthConfig),
+          authAdapterProvider.overrideWithValue(f),
           homeProvider.overrideWith((ref) => m),
           homeSearchProvider(homeCategoryId).overrideWith((ref) => search),
           notificationsProvider.overrideWith((ref) => NotificationsController(

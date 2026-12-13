@@ -6,7 +6,7 @@ import 'package:supplybiz_api_client/supplybiz_api_client.dart';
 import 'package:ui_kit/ui_kit.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/router/routes.dart';
-import '../../core/storage/device_location.dart';
+import '../../core/widgets/location_assist.dart';
 import 'addresses_controller.dart';
 import 'addresses_page.dart';
 
@@ -43,7 +43,7 @@ class AddressForm extends ConsumerStatefulWidget {
 class _AddressFormState extends ConsumerState<AddressForm> {
   final form = GlobalKey<FormState>();
   final fields = <String, TextEditingController>{};
-  bool locating = false, gpsError = false;
+  bool locating = false;
   late bool isDefault;
   String text(String name) => fields[name]!.text.trim();
   @override
@@ -68,29 +68,10 @@ class _AddressFormState extends ConsumerState<AddressForm> {
 
   @override
   void dispose() {
-    if (locating) const DeviceLocation().cancel().catchError((Object _) {});
     for (final field in fields.values) {
       field.dispose();
     }
     super.dispose();
-  }
-
-  Future<void> gps() async {
-    setState(() {
-      locating = true;
-      gpsError = false;
-    });
-    try {
-      final point = await const DeviceLocation().current();
-      if (mounted) {
-        fields['latitude']!.text = '${point.$1}';
-        fields['longitude']!.text = '${point.$2}';
-      }
-    } catch (_) {
-      if (mounted) setState(() => gpsError = true);
-    } finally {
-      if (mounted) setState(() => locating = false);
-    }
   }
 
   void backToAddresses() {
@@ -165,13 +146,18 @@ class _AddressFormState extends ConsumerState<AddressForm> {
                                     validAddressField(entry.key, value ?? '')
                                         ? null
                                         : l.customersInvalid))),
-                  if (gpsError)
-                    Semantics(liveRegion: true, child: Text(l.areaGpsError)),
-                  SbButton(
-                      label: l.areaGps,
-                      loading: locating,
-                      variant: SbButtonVariant.secondary,
-                      onPressed: enabled ? gps : null),
+                  LocationAssist(
+                      query: () => [
+                            fields['line1']!.text,
+                            fields['line2']!.text,
+                            fields['city']!.text,
+                            fields['state']!.text,
+                            fields['pincode']!.text
+                          ].join(', '),
+                      latitude: fields['latitude']!,
+                      longitude: fields['longitude']!,
+                      enabled: !model.busy,
+                      onBusy: (value) => setState(() => locating = value)),
                   CheckboxListTile(
                       contentPadding: EdgeInsets.zero,
                       title: Text(l.addressMakeDefault),

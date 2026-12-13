@@ -7,6 +7,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/network/app_failure.dart';
 import '../../core/router/routes.dart';
 import '../discovery/cart_controller.dart';
+import '../home/ordered_vendors.dart';
 import 'checkout_controller.dart';
 import 'delivery_slots.dart';
 
@@ -64,10 +65,15 @@ class CheckoutPage extends ConsumerWidget {
                       : () async {
                           await m.finish();
                           if (context.mounted && m.result == null) {
+                            ref.invalidate(orderedVendorsProvider);
                             const CustomerHomeRoute().go(context);
                           }
                         }),
           ] else ...[
+            if (cart.lines.isNotEmpty)
+              Text(m.quote == null
+                  ? l.checkoutStepChoose
+                  : l.checkoutStepReview),
             if (cart.ready && cart.lines.isEmpty)
               SbEmpty(message: l.discoveryCartEmpty),
             for (final row in cart.lines)
@@ -117,11 +123,12 @@ class CheckoutPage extends ConsumerWidget {
             if (cart.lines.isNotEmpty) ...[
               SbButton(
                   label: l.checkoutRefresh,
+                  variant: SbButtonVariant.tertiary,
                   onPressed: m.busy || m.pending != null ? null : m.load),
               if (m.addresses.isEmpty && m.ready) Text(l.checkoutNoAddress),
               SbButton(
                   label: l.addressAdd,
-                  variant: SbButtonVariant.secondary,
+                  variant: SbButtonVariant.tertiary,
                   onPressed: m.canChoose
                       ? () async {
                           await const CustomerAddressNewRoute()
@@ -133,6 +140,7 @@ class CheckoutPage extends ConsumerWidget {
                 SbFieldLabel(
                     label: l.checkoutAddress,
                     child: DropdownButtonFormField<String>(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
                         style: SbFieldLabel.valueStyle(context),
                         iconSize: 20,
                         key: ValueKey(
@@ -158,6 +166,7 @@ class CheckoutPage extends ConsumerWidget {
                   SbFieldLabel(
                       label: l.checkoutDate,
                       child: DropdownButtonFormField<String>(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
                           style: SbFieldLabel.valueStyle(context),
                           isExpanded: true,
                           iconSize: 20,
@@ -177,6 +186,7 @@ class CheckoutPage extends ConsumerWidget {
                   SbFieldLabel(
                       label: l.checkoutSlot,
                       child: DropdownButtonFormField<String>(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
                           style: SbFieldLabel.valueStyle(context),
                           iconSize: 20,
                           key: ValueKey('slot:${m.slot}:${options.serverTime}'),
@@ -198,6 +208,7 @@ class CheckoutPage extends ConsumerWidget {
               SbFieldLabel(
                   label: l.checkoutPayment,
                   child: DropdownButtonFormField<String>(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
                       style: SbFieldLabel.valueStyle(context),
                       iconSize: 20,
                       initialValue: m.payment,

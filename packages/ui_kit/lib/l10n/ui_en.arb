@@ -1,5 +1,6 @@
 {
   "@@locale": "en",
+  "otpDigit": "OTP digit {digit} of 6",
   "retry": "Retry",
   "cancel": "Cancel",
   "confirm": "Confirm",

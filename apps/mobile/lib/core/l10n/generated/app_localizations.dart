@@ -5980,6 +5980,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A clear view of your orders, customers and daily deliveries.'**
   String get vendorWelcomeDescription;
+
+  /// No description provided for @locationSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Find entered address'**
+  String get locationSearch;
+
+  /// No description provided for @locationHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your address, then find it or use your current location. Select a search result to fill the coordinates. Check them before saving; you can also edit them manually.'**
+  String get locationHelp;
+
+  /// No description provided for @locationPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Current location needs device location permission. You can enter coordinates manually instead.'**
+  String get locationPermission;
+
+  /// No description provided for @locationDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission was denied. Enable it in device settings or enter coordinates manually.'**
+  String get locationDenied;
+
+  /// No description provided for @locationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is unavailable. Enable device location and try again, or enter coordinates manually.'**
+  String get locationUnavailable;
+
+  /// No description provided for @locationSearchUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Address search is unavailable on this device or connection. Try GPS or enter coordinates manually.'**
+  String get locationSearchUnavailable;
+
+  /// No description provided for @locationNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching address found. Include your city and pincode, or use GPS or manual coordinates.'**
+  String get locationNoResults;
+
+  /// No description provided for @locationQueryRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an address and city before searching.'**
+  String get locationQueryRequired;
+
+  /// No description provided for @locationMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Review location in Maps'**
+  String get locationMap;
+
+  /// No description provided for @locationMapUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No map app could open this location. Check or adjust the coordinates below.'**
+  String get locationMapUnavailable;
+
+  /// No description provided for @homeMyVendors.
+  ///
+  /// In en, this message translates to:
+  /// **'Your vendors'**
+  String get homeMyVendors;
+
+  /// No description provided for @homeVendorsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Vendors from your order history. Open a vendor to order again, or view your most recent order.'**
+  String get homeVendorsHelp;
+
+  /// No description provided for @homeNoVendors.
+  ///
+  /// In en, this message translates to:
+  /// **'Your vendors will appear here after you place an order.'**
+  String get homeNoVendors;
+
+  /// No description provided for @checkoutStepChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your delivery address, date and payment method, then review the total.'**
+  String get checkoutStepChoose;
+
+  /// No description provided for @checkoutStepReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the server-confirmed total below, then place your order.'**
+  String get checkoutStepReview;
+
+  /// No description provided for @orderChooseHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose products and quantities, add them to your cart, then continue to checkout. For recurring deliveries, choose subscription plans.'**
+  String get orderChooseHelp;
+
+  /// No description provided for @customerSubJourneyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a plan, set your delivery schedule and address, then review before requesting your subscription.'**
+  String get customerSubJourneyHelp;
 }
 
 class _AppLocalizationsDelegate

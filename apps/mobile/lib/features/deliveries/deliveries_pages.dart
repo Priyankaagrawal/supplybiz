@@ -356,6 +356,8 @@ class _DeliveryActionSheetState extends State<DeliveryActionSheet> {
                               SbFieldLabel(
                                   label: l.deliveryMethod,
                                   child: DropdownButtonFormField<String>(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 4),
                                       style: SbFieldLabel.valueStyle(context),
                                       isExpanded: true,
                                       iconSize: 20,

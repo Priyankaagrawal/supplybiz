@@ -179,7 +179,8 @@ void main() {
     await tester.ensureVisible(find.text('Use current location'));
     await tester.tap(find.text('Use current location'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Location unavailable'), findsOneWidget);
+    expect(
+        find.textContaining('Location permission was denied'), findsOneWidget);
     await tester.ensureVisible(find.text('Save coverage'));
     await tester.tap(find.text('Save coverage'));
     await tester.pumpAndSettle();

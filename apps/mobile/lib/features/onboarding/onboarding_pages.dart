@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/widgets/location_assist.dart';
 import '../../core/network/app_failure.dart';
 import '../../core/storage/onboarding_device.dart';
 import 'mask_document.dart';
@@ -26,7 +27,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   final fields = <String, TextEditingController>{};
   int? editing;
   String? category;
-  bool picking = false, secure = false;
+  bool picking = false, secure = false, locating = false;
   final secureOwner = const Uuid().v4();
   String? localError;
   final pending = <String, (Uint8List, bool, String)>{};
@@ -78,8 +79,11 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
             maxLength: max,
             child: TextFormField(
               controller: controller(key, model),
-              enabled:
-                  !model.busy && !model.revisionPending && !picking && secure,
+              enabled: !model.busy &&
+                  !model.revisionPending &&
+                  !picking &&
+                  secure &&
+                  !locating,
               decoration: InputDecoration(
                   counterText: SbFieldLabel.counterText(controller(key, model)),
                   border: const OutlineInputBorder()),
@@ -279,7 +283,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
         widget.reverification ? reverificationProvider : onboardingProvider);
     final l = context.l10n;
     final step = editing ?? model.step;
-    final disabled = model.busy || picking || !secure;
+    final disabled = model.busy || picking || !secure || locating;
     return SbScaffold(
         appBar: SbAppBar(title: Text(l.routeOnboarding), actions: [
           IconButton(
@@ -367,6 +371,35 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                                         ])),
                                   ],
                                   if (step == 2) ...[
+                                    LocationAssist(
+                                        query: () => [
+                                              'addressLine',
+                                              'city',
+                                              'state',
+                                              'pincode'
+                                            ]
+                                                .map((key) =>
+                                                    controller(key, model).text)
+                                                .join(', '),
+                                        latitude: controller('latitude', model),
+                                        longitude:
+                                            controller('longitude', model),
+                                        enabled: !model.busy &&
+                                            !model.revisionPending &&
+                                            !picking &&
+                                            secure,
+                                        onBusy: (value) =>
+                                            setState(() => locating = value),
+                                        onChanged: () {
+                                          model.edit(
+                                              'latitude',
+                                              controller('latitude', model)
+                                                  .text);
+                                          model.edit(
+                                              'longitude',
+                                              controller('longitude', model)
+                                                  .text);
+                                        }),
                                     field(model, 'businessName',
                                         l.onboardingBusinessName,
                                         min: 2, max: 80),

@@ -14,7 +14,7 @@ import '../../core/auth/sms_retriever.dart';
 
 final authEnabledProvider = Provider<bool>((ref) => false);
 
-/// S-COM-03/04/05 and authenticated session actions. OTP is one semantic text field.
+/// S-COM-03/04/05 and authenticated session actions. OTP shares the Login introduction and six-digit verification.
 class AuthPage extends ConsumerStatefulWidget {
   const AuthPage(this.title, {super.key});
   final RouteTitle title;
@@ -259,7 +259,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                             onPressed: () => controller.logout(all: true),
                             variant: SbButtonVariant.secondary),
                       ] else if (otp && state.challenge) ...[
-                        SbEntryHero(
+                        _LoginIntroduction(
                             icon: Icons.lock_outline_rounded,
                             title: l10n.authVerifyTitle,
                             subtitle: l10n.authVerifySubtitle),
@@ -271,31 +271,36 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                             controller: _otp,
                             enabled: !state.busy,
                             onChanged: (code) {
+                              setState(() {});
                               if (code.length == 6) {
                                 unawaited(controller.verify(code));
                               }
                             }),
                         SbButton(
-                            label: wait > 0
-                                ? l10n.authResendWait(wait)
-                                : l10n.authResend,
-                            onPressed: wait > 0 || state.busy
-                                ? null
-                                : () => _send(state.channel),
-                            variant: SbButtonVariant.secondary),
-                        SbButton(
-                            label: l10n.authChangeNumber,
-                            onPressed: state.busy
-                                ? null
-                                : () {
-                                    controller.changeNumber();
-                                    const LoginRoute().go(context);
-                                  },
-                            variant: SbButtonVariant.secondary),
-                        SbButton(
                             label: l10n.authVerify,
                             loading: state.busy,
-                            onPressed: () => controller.verify(_otp.text)),
+                            onPressed: !state.busy && _otp.text.length == 6
+                                ? () => controller.verify(_otp.text)
+                                : null),
+                        SbActionGroup(children: [
+                          SbButton(
+                              label: wait > 0
+                                  ? l10n.authResendWait(wait)
+                                  : l10n.authResend,
+                              onPressed: wait > 0 || state.busy
+                                  ? null
+                                  : () => _send(state.channel),
+                              variant: SbButtonVariant.tertiary),
+                          SbButton(
+                              label: l10n.authChangeNumber,
+                              onPressed: state.busy
+                                  ? null
+                                  : () {
+                                      controller.changeNumber();
+                                      const LoginRoute().go(context);
+                                    },
+                              variant: SbButtonVariant.tertiary),
+                        ]),
                       ] else ...[
                         _LoginIntroduction(
                             title: l10n.authWelcomeTitle,
@@ -370,7 +375,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                             onPressed: _valid(config) && wait <= 0
                                 ? () => _send('WHATSAPP')
                                 : null,
-                            variant: SbButtonVariant.secondary),
+                            variant: SbButtonVariant.tertiary),
                         Material(
                             color: SbColors.surface,
                             borderRadius: BorderRadius.circular(14),
@@ -438,7 +443,11 @@ class _AuthPageState extends ConsumerState<AuthPage> {
 /// Login-specific introduction: the decorative graphic must not displace the
 /// phone field and consent, or consume space needed by large text.
 class _LoginIntroduction extends StatelessWidget {
-  const _LoginIntroduction({required this.title, required this.subtitle});
+  const _LoginIntroduction(
+      {required this.title,
+      required this.subtitle,
+      this.icon = Icons.phone_android_rounded});
+  final IconData icon;
   final String title, subtitle;
   @override
   Widget build(BuildContext context) => Padding(
@@ -453,8 +462,7 @@ class _LoginIntroduction extends StatelessWidget {
                   decoration: BoxDecoration(
                       color: SbColors.primaryContainer,
                       borderRadius: BorderRadius.circular(18)),
-                  child: const Icon(Icons.phone_android_rounded,
-                      size: 30, color: SbColors.primaryStrong))),
+                  child: Icon(icon, size: 30, color: SbColors.primaryStrong))),
           const SizedBox(width: 14),
         ],
         Expanded(

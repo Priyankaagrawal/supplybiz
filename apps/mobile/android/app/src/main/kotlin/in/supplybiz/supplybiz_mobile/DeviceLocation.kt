@@ -2,6 +2,12 @@ package `in`.supplybiz.supplybiz_mobile
 
 import android.Manifest
 import android.app.Activity
+import android.content.Intent
+import android.net.Uri
+import android.location.Geocoder
+import android.location.Address
+import android.os.Build
+import java.util.Locale
 import android.content.Context
 import android.content.pm.PackageManager
 import android.location.Location
@@ -55,5 +61,78 @@ class DeviceLocation(private val activity: Activity) : LocationListener {
         try { manager.removeUpdates(this) } catch (_: Exception) {}
     }
     private fun fail(code: String) { val result = pending; cleanup(); result?.error(code, null, null) }
-    fun dispose() { fail("LOCATION_CANCELLED") }
+    private var searchResult: MethodChannel.Result? = null
+    private val searchTimeout = Runnable {
+        val result = searchResult
+        searchResult = null
+        result?.error("GEOCODER_UNAVAILABLE", null, null)
+    }
+
+    fun search(query: String, result: MethodChannel.Result) {
+        if (query.length !in 5..500 || !Geocoder.isPresent()) {
+            result.error("GEOCODER_UNAVAILABLE", null, null); return
+        }
+        if (searchResult != null) { result.error("LOCATION_BUSY", null, null); return }
+        searchResult = result
+        handler.postDelayed(searchTimeout, 14000)
+        val geocoder = Geocoder(activity.applicationContext, Locale.ENGLISH)
+        try {
+            if (Build.VERSION.SDK_INT >= 33) {
+                geocoder.getFromLocationName(query, 5, object : Geocoder.GeocodeListener {
+                    override fun onGeocode(addresses: MutableList<Address>) {
+                        finishSearch(result, addresses, query)
+                    }
+                    override fun onError(errorMessage: String?) {
+                        finishSearch(result, null, query)
+                    }
+                })
+            } else {
+                // Older devices have a blocking API; never run it on the UI thread.
+                Thread {
+                    try {
+                        @Suppress("DEPRECATION")
+                        val rows = geocoder.getFromLocationName(query, 5).orEmpty()
+                        finishSearch(result, rows, query)
+                    } catch (_: Exception) { finishSearch(result, null, query) }
+                }.start()
+            }
+        } catch (_: Exception) { finishSearch(result, null, query) }
+    }
+
+    private fun finishSearch(result: MethodChannel.Result, addresses: List<Address>?, query: String) {
+        val rows = addresses?.take(5)?.filter { it.hasLatitude() && it.hasLongitude() &&
+            it.latitude.isFinite() && it.longitude.isFinite() &&
+            it.latitude in -90.0..90.0 && it.longitude in -180.0..180.0 }
+            ?.map { mapOf("label" to (it.getAddressLine(0) ?: query),
+                "latitude" to it.latitude, "longitude" to it.longitude) }
+        handler.post {
+            if (searchResult === result) {
+                searchResult = null
+                handler.removeCallbacks(searchTimeout)
+                if (rows == null) result.error("GEOCODER_UNAVAILABLE", null, null)
+                else result.success(rows)
+            }
+        }
+    }
+
+    fun map(latitude: Double?, longitude: Double?, result: MethodChannel.Result) {
+        if (latitude == null || longitude == null || !latitude.isFinite() ||
+            !longitude.isFinite() || latitude !in -90.0..90.0 || longitude !in -180.0..180.0) {
+            result.success(false); return
+        }
+        try {
+            val point = "$latitude,$longitude"
+            activity.startActivity(Intent(Intent.ACTION_VIEW,
+                Uri.parse("geo:$point?q=$point")))
+            result.success(true)
+        } catch (_: Exception) { result.success(false) }
+    }
+
+    fun dispose() {
+        fail("LOCATION_CANCELLED")
+        val result = searchResult
+        searchResult = null
+        handler.removeCallbacks(searchTimeout)
+        result?.error("LOCATION_CANCELLED", null, null)
+    }
 }

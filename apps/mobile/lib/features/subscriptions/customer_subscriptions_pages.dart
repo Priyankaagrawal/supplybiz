@@ -122,6 +122,7 @@ class _CustomerSubscriptionsState
                             onPressed:
                                 m.busy ? null : () => m.load(id: widget.id)),
                       if (widget.id == null) ...[
+                        Text(l.customerSubJourneyHelp),
                         SbButton(
                             label: l.customerSubPlans,
                             onPressed: () => const CustomerDiscoveryRoute()
@@ -392,6 +393,7 @@ class _PlansState extends ConsumerState<CustomerSubscriptionPlansPage> {
             SbFieldLabel(
                 label: l.customerSubAddress,
                 child: DropdownButtonFormField<String>(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
                     style: SbFieldLabel.valueStyle(context),
                     iconSize: 20,
                     key: ValueKey(m.addressId),
@@ -532,6 +534,8 @@ class _EditorState extends ConsumerState<CustomerSubscriptionEditor> {
                       SbFieldLabel(
                           label: l.subProduct,
                           child: DropdownButtonFormField<String>(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 4),
                               style: SbFieldLabel.valueStyle(context),
                               iconSize: 20,
                               initialValue: product,
@@ -605,6 +609,8 @@ class _EditorState extends ConsumerState<CustomerSubscriptionEditor> {
                       SbFieldLabel(
                           label: l.subPayment,
                           child: DropdownButtonFormField<String>(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 4),
                               style: SbFieldLabel.valueStyle(context),
                               iconSize: 20,
                               initialValue: payment,
@@ -622,6 +628,7 @@ class _EditorState extends ConsumerState<CustomerSubscriptionEditor> {
                     SbFieldLabel(
                         label: l.subSlot,
                         child: DropdownButtonFormField<String>(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
                             style: SbFieldLabel.valueStyle(context),
                             iconSize: 20,
                             initialValue: slot,

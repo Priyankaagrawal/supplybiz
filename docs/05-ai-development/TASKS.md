@@ -372,3 +372,24 @@ deletion or release build. Latest request explicitly authorizes this APK,
 superseding prior source-only packaging restrictions for this task. See
 `docs/07-testing/T170_DEBUG_APK_OPTIMIZATION.md`; physical-device/manual PASS
 pending, no DONE claim.
+
+
+## 25. Application-wide Vendor and Customer UX (2026-12-13, source only)
+
+| ID | Task | Layer | Refs | Deps | Done when | Status |
+|---|---|---|---|---|---|---|
+| T-193 | Simplify existing order/subscription presentation; show ordered vendors on Home; align Login/OTP with six-box entry; compact actions/expanders/selects; reuse GPS plus explicit address geocoding/manual fallback across coordinate editors | MOB/UI | User pasted Application-Wide UX Improvements request; FR-001?004/018/019/200?203/225, US-001/002/040, S-COM-03/04, S-V-02/30, S-C-01/02/09?12/29; ADR-042 | Existing owning tasks DONE or READY_FOR_VERIFY | Requested source improvements, affected host regression/accessibility/analyze and native source checks pass; physical-device and manual flow acceptance recorded separately | READY_FOR_VERIFY (2026-12-13: 403 mobile and 40 UI-kit host tests pass, including affected orders/subscriptions/auth, GPS/manual recovery and normal/200% accessibility journeys. Both analyses and standalone Android location Kotlin compilation pass. No backend/schema/contracts/payment or business-rule change. No APK generation/build/export/package/install. See docs/07-testing/T193_APPLICATION_UX.md; actual GPS/geocoder/map/OTP delivery and manual/device PASS pending; not DONE.) |
+
+The latest request's source-only restriction applies to T-193 even though a
+previous T-170 request authorized a separate APK. Previous APKs do not contain
+these changes. This task does not supply release approval or manual acceptance.
+
+
+T-193 authorized packaging follow-up (2026-12-13), READY_FOR_VERIFY: the user
+subsequently requested an APK using Cloudflare and explicitly approved exposing
+the development API and authenticated testing data. ARM64 debug APK built with
+current UX source and a verified public HTTPS API. Build, current-program/URL,
+ZIP/ABI, signature/update certificate and alignment checks pass; no installation
+or manual/device PASS. This specific later authorization supersedes the earlier
+source-only packaging restriction. Handoff: docs/07-testing/T193_APPLICATION_UX.md
+and build/testing-20261213-ux-cloudflare/README.md.

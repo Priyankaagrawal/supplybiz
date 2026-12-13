@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ui_kit/ui_kit.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/widgets/location_assist.dart';
 import '../../core/router/routes.dart';
 import '../checkout/checkout_page.dart' show checkoutError;
 import '../checkout/delivery_slots.dart';
@@ -41,6 +42,7 @@ class _VendorCustomerOrderPageState
   final quantities = <String, TextEditingController>{};
   String? date, slot;
   String payment = 'POD_CASH';
+  bool locating = false;
   bool current(VendorOrderController model) =>
       mounted &&
       identical(model, ref.read(vendorOrderProvider(widget.customerId)));
@@ -179,7 +181,7 @@ class _VendorCustomerOrderPageState
   Widget build(BuildContext context) {
     final model = ref.watch(vendorOrderProvider(widget.customerId)),
         l = context.l10n;
-    final enabled = model.canEdit,
+    final enabled = model.canEdit && !locating,
         options = model.options,
         quote = model.quote,
         receipt = model.result;
@@ -286,6 +288,15 @@ class _VendorCustomerOrderPageState
                                 onChanged: (_) =>
                                     changed(model, address: true))))
                 ])),
+            LocationAssist(
+                query: () => ['line1', 'line2', 'city', 'state', 'pincode']
+                    .map((key) => fields[key]!.text)
+                    .join(', '),
+                latitude: fields['latitude']!,
+                longitude: fields['longitude']!,
+                enabled: model.canEdit,
+                onBusy: (value) => setState(() => locating = value),
+                onChanged: () => changed(model, address: true)),
             SbButton(
                 label: l.vendorOrderCheckAddress,
                 variant: SbButtonVariant.secondary,
@@ -304,6 +315,7 @@ class _VendorCustomerOrderPageState
               SbFieldLabel(
                   label: l.vendorOrderDate,
                   child: DropdownButtonFormField<String>(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
                       style: SbFieldLabel.valueStyle(context),
                       iconSize: 20,
                       initialValue: date,
@@ -327,6 +339,7 @@ class _VendorCustomerOrderPageState
               SbFieldLabel(
                   label: l.vendorOrderSlot,
                   child: DropdownButtonFormField<String>(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
                       style: SbFieldLabel.valueStyle(context),
                       iconSize: 20,
                       key: ValueKey('delivery-slot:$date:$slot'),
@@ -350,6 +363,7 @@ class _VendorCustomerOrderPageState
             SbFieldLabel(
                 label: l.vendorOrderAddProduct,
                 child: DropdownButtonFormField<String>(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
                     style: SbFieldLabel.valueStyle(context),
                     iconSize: 20,
                     key: ValueKey(quantities.keys.join(',')),
@@ -443,6 +457,7 @@ class _VendorCustomerOrderPageState
             SbFieldLabel(
                 label: l.customersPayment,
                 child: DropdownButtonFormField<String>(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
                     style: SbFieldLabel.valueStyle(context),
                     iconSize: 20,
                     initialValue: payment,

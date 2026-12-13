@@ -287,3 +287,10 @@
 ### ADR-041 Vendor-owned delivery-slot cutoffs - Accepted, 2026-12-12
 See [ADR-041_VENDOR_SLOT_CUTOFFS.md](ADR-041_VENDOR_SLOT_CUTOFFS.md). User selected separate cutoffs editable by each Vendor; legacy shared settings and recurring D-1 rules are preserved. T-192 owns implementation and verification.
 
+
+
+### ADR-042 Source-only Vendor/Customer location UX ? Accepted, 2026-12-13
+See [ADR-042_LOCATION_UX.md](ADR-042_LOCATION_UX.md). The explicit UX request
+extends forms/GPS with device geocoding and installed-map review, retaining
+manual coordinates, server coverage checks and all existing save confirmations.
+No paid provider, dependency, API/schema change, live tracking or APK is authorized.

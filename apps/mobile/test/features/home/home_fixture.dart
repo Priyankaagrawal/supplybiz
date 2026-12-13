@@ -85,6 +85,8 @@ class HomeFixture implements HttpClientAdapter {
     switch (options.uri.path) {
       case '/api/v1/customer/link-requests':
         return reply({'items': linkRequests, 'total': linkRequests.length});
+      case '/api/v1/customer/orders':
+        return reply({'items': [], 'total': 0});
       case '/api/v1/customer/home':
         if (invalidCursor && options.queryParameters['cursor'] != null) {
           return reply({'code': 'INVALID_CURSOR'}, 400);

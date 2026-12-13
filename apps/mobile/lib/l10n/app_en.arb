@@ -1207,5 +1207,22 @@
   "customerWelcomeTitle": "Everyday needs, closer to home",
   "customerWelcomeDescription": "Find local suppliers and keep your deliveries in one place.",
   "vendorWelcomeTitle": "Your business, at a glance",
-  "vendorWelcomeDescription": "A clear view of your orders, customers and daily deliveries."
+  "vendorWelcomeDescription": "A clear view of your orders, customers and daily deliveries.",
+  "locationSearch": "Find entered address",
+  "locationHelp": "Enter your address, then find it or use your current location. Select a search result to fill the coordinates. Check them before saving; you can also edit them manually.",
+  "locationPermission": "Current location needs device location permission. You can enter coordinates manually instead.",
+  "locationDenied": "Location permission was denied. Enable it in device settings or enter coordinates manually.",
+  "locationUnavailable": "Location is unavailable. Enable device location and try again, or enter coordinates manually.",
+  "locationSearchUnavailable": "Address search is unavailable on this device or connection. Try GPS or enter coordinates manually.",
+  "locationNoResults": "No matching address found. Include your city and pincode, or use GPS or manual coordinates.",
+  "locationQueryRequired": "Enter an address and city before searching.",
+  "locationMap": "Review location in Maps",
+  "locationMapUnavailable": "No map app could open this location. Check or adjust the coordinates below.",
+  "homeMyVendors": "Your vendors",
+  "homeVendorsHelp": "Vendors from your order history. Open a vendor to order again, or view your most recent order.",
+  "homeNoVendors": "Your vendors will appear here after you place an order.",
+  "checkoutStepChoose": "Choose your delivery address, date and payment method, then review the total.",
+  "checkoutStepReview": "Review the server-confirmed total below, then place your order.",
+  "orderChooseHelp": "Choose products and quantities, add them to your cart, then continue to checkout. For recurring deliveries, choose subscription plans.",
+  "customerSubJourneyHelp": "Choose a plan, set your delivery schedule and address, then review before requesting your subscription."
 }

@@ -172,6 +172,8 @@ class _VendorSubscriptionsState extends ConsumerState<VendorSubscriptionsPage>
                         SbFieldLabel(
                             label: l.customersFilter,
                             child: DropdownButtonFormField<String>(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 4),
                                 style: SbFieldLabel.valueStyle(context),
                                 iconSize: 20,
                                 initialValue: m.filter,
@@ -507,6 +509,8 @@ class _SubscriptionEditorState extends State<VendorSubscriptionEditor> {
                                 SbFieldLabel(
                                     label: l.subCustomer,
                                     child: DropdownButtonFormField<String>(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 4),
                                         style: SbFieldLabel.valueStyle(context),
                                         iconSize: 20,
                                         initialValue: customer,
@@ -542,6 +546,8 @@ class _SubscriptionEditorState extends State<VendorSubscriptionEditor> {
                                 SbFieldLabel(
                                     label: l.subProduct,
                                     child: DropdownButtonFormField<String>(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 4),
                                         style: SbFieldLabel.valueStyle(context),
                                         iconSize: 20,
                                         initialValue: product,
@@ -663,6 +669,8 @@ class _SubscriptionEditorState extends State<VendorSubscriptionEditor> {
                               SbFieldLabel(
                                   label: l.subSlot,
                                   child: DropdownButtonFormField<String>(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 4),
                                       style: SbFieldLabel.valueStyle(context),
                                       iconSize: 20,
                                       initialValue:
@@ -682,6 +690,8 @@ class _SubscriptionEditorState extends State<VendorSubscriptionEditor> {
                                 SbFieldLabel(
                                     label: l.subPayment,
                                     child: DropdownButtonFormField<String>(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 4),
                                         style: SbFieldLabel.valueStyle(context),
                                         iconSize: 20,
                                         initialValue: payment,

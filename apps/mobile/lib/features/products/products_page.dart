@@ -80,6 +80,7 @@ class ProductsPage extends ConsumerWidget {
           SbFieldLabel(
               label: l.productsFilter,
               child: DropdownButtonFormField<String>(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
                   style: SbFieldLabel.valueStyle(context),
                   iconSize: 20,
                   key: ValueKey(model.filter),
@@ -498,6 +499,7 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
             child: SbFieldLabel(
                 label: label,
                 child: DropdownButtonFormField<String>(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
                     style: SbFieldLabel.valueStyle(context),
                     iconSize: 20,
                     key: ValueKey('$label:$value'),

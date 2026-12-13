@@ -11,6 +11,7 @@ import '../notifications/notifications_controller.dart';
 import '../customers/customer_links_controller.dart';
 import '../customers/customer_links_prompt.dart';
 import 'home_controller.dart';
+import 'ordered_vendors.dart';
 
 String homeStatus(AppLocalizations l, String status) => switch (status) {
       'NEW' => l.homeStatusNew,
@@ -61,6 +62,7 @@ class _CustomerHomePageState extends ConsumerState<CustomerHomePage>
   Future<void> refresh() async {
     await Future.wait([
       ref.read(homeProvider).load(),
+      ref.read(orderedVendorsProvider).load(),
       ref.read(notificationsProvider).load('CUSTOMER'),
       ref.read(customerLinksProvider).load()
     ]);
@@ -155,6 +157,7 @@ class _CustomerHomePageState extends ConsumerState<CustomerHomePage>
                           label: l.homeSearchTitle,
                           onPressed: () =>
                               const CustomerSearchRoute().push<void>(context)),
+                      const OrderedVendorsPanel(),
                       if (hasLinkNotice) const CustomerLinksPrompt(),
                       if (model.busy) const SbSkeleton(lines: 2),
                       if (model.failure != null)

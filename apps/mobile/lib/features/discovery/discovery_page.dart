@@ -61,6 +61,8 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
                         SbFieldLabel(
                             label: l.discoverySort,
                             child: DropdownButtonFormField<String>(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 4),
                                 style: SbFieldLabel.valueStyle(context),
                                 iconSize: 20,
                                 key: ValueKey(m),

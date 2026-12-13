@@ -172,8 +172,8 @@ void main() {
     expect(resend, findsOneWidget);
     expect(
         tester
-            .widget<OutlinedButton>(find.ancestor(
-                of: resend, matching: find.byType(OutlinedButton)))
+            .widget<TextButton>(
+                find.ancestor(of: resend, matching: find.byType(TextButton)))
             .onPressed,
         isNull);
     await tap(tester, 'Change number');

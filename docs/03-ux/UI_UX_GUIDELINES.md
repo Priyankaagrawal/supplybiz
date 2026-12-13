@@ -113,7 +113,7 @@ including field helper/error styles, inherit the bundled locale font and fallbac
 | `SbButton` | primary (accent), secondary (outline primaryStrong), tertiary (text), destructive; sizes L (52 h, full-width CTA), M (44), S (36 — only non-primary, still 48 hit area); loading state |
 | `SbIconButton` | min 48×48 hit area |
 | `SbTextField` | label, helper, error, prefix (₹, +91), counter; numeric/amount variants |
-| `SbOtpField` | Single six-digit numeric field matching the HTML mockups; existing autofill, formatting, limits and verify flow retained |
+| `SbOtpField` | Six numeric boxes sharing the Login layout; advance/backspace, complete-code paste and existing autofill/verification retained. Use two aligned rows of three when six 48dp boxes cannot fit; never shrink targets or clamp text scaling |
 | `SbQuantityStepper` | −/value/+ ; min/max; long-press repeat; announces value |
 | `SbChip` / `SbFilterChips` | filter tabs (All/New/…) with counts |
 | `SbStatusBadge` | maps status enum → colour/icon/label (§3.2) |
@@ -181,3 +181,32 @@ Keep date icons on existing date-picker controls only. Dialogs should scroll
 at enlarged text/keyboard sizes and keep actions usable. Preserve specialized
 OTP and multiline selection sizing. Reference/verification:
 `../07-testing/T186_COMPACT_FORM_CONTROLS.md`.
+
+
+## T-193 application-wide UX follow-up (2026-12-13)
+
+Login and OTP share the compact introduction, margins, typography and branding.
+Verify follows the code; resend/change-number and alternate WhatsApp login are
+secondary text actions with full touch targets. OTP blank markers support soft
+keyboard backspace and never enter the aggregate code/API value.
+
+All 36 existing mobile form selects explicitly add 4dp horizontal internal padding
+on top of existing decoration padding. Retain aligned dropdown popup positioning,
+48dp controls, large-text behavior and existing selection/validation. Expanders
+use shared rounded borders, a subtle expanded background and 12/0/12/8 child
+padding; Vendor Orders drops its extra empty top/bottom padding.
+
+Customer Home groups vendors from owned, relevant order history by vendor ID,
+newest order first. It does not infer a relationship from a favorite or discovery
+result. Canceled/rejected/failed-only attempts are excluded; successful older
+history stays accessible through explicit 20-order pagination. Each card opens
+the vendor or associated latest relevant order. Missing display names retain an
+accessible generic label and order number. Network errors retain visible history
+with an error/retry; permission denial clears it. Account/role changes rebuild the
+provider. Checkout completion and existing order notices refresh the panel.
+
+Order/subscription screens explain the next action and use secondary links for
+refresh/address creation/recurring-plan alternatives. Existing server quote,
+price-review, payment, cutoff, customer-link, confirmation and retry gates remain.
+Location editors share explicit geocoding/GPS assistance, installed-map review
+and manual coordinates (ADR-042); no automatic save or background tracking.

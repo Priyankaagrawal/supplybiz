@@ -138,6 +138,8 @@ class _VendorKhataState extends ConsumerState<VendorKhataPage>
                         SbFieldLabel(
                             label: l.customersFilter,
                             child: DropdownButtonFormField<String>(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 4),
                                 style: SbFieldLabel.valueStyle(context),
                                 iconSize: 20,
                                 initialValue: m.tab,
@@ -311,6 +313,8 @@ class _VendorKhataState extends ConsumerState<VendorKhataPage>
                         SbFieldLabel(
                             label: l.khataClaims,
                             child: DropdownButtonFormField<String>(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 4),
                                 style: SbFieldLabel.valueStyle(context),
                                 iconSize: 20,
                                 key: ValueKey(m.claimStatus),
@@ -525,6 +529,8 @@ class _KhataFormState extends State<_KhataForm> {
                           SbFieldLabel(
                               label: l.subCustomer,
                               child: DropdownButtonFormField<String>(
+                                  padding:
+                                      const EdgeInsets.symmetric(horizontal: 4),
                                   style: SbFieldLabel.valueStyle(context),
                                   iconSize: 20,
                                   initialValue: account,
@@ -571,6 +577,8 @@ class _KhataFormState extends State<_KhataForm> {
                         SbFieldLabel(
                             label: l.khataEntryType,
                             child: DropdownButtonFormField<String>(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 4),
                                 style: SbFieldLabel.valueStyle(context),
                                 iconSize: 20,
                                 initialValue: type,
@@ -589,6 +597,8 @@ class _KhataFormState extends State<_KhataForm> {
                         SbFieldLabel(
                             label: l.subPayment,
                             child: DropdownButtonFormField<String>(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 4),
                                 style: SbFieldLabel.valueStyle(context),
                                 iconSize: 20,
                                 initialValue: method,

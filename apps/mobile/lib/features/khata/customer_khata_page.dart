@@ -107,6 +107,8 @@ class _CustomerKhataState extends ConsumerState<CustomerKhataPage>
                       SbFieldLabel(
                           label: l.customersFilter,
                           child: DropdownButtonFormField<String>(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 4),
                               style: SbFieldLabel.valueStyle(context),
                               iconSize: 20,
                               initialValue: m.tab,
@@ -260,6 +262,8 @@ class _CustomerKhataState extends ConsumerState<CustomerKhataPage>
                         SbFieldLabel(
                             label: l.khataClaims,
                             child: DropdownButtonFormField<String>(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 4),
                                 style: SbFieldLabel.valueStyle(context),
                                 iconSize: 20,
                                 initialValue: m.claimStatus,
@@ -523,6 +527,7 @@ class _PersonalEditorState extends State<_PersonalEditor> {
                 SbFieldLabel(
                     label: l.customerKhataDirection,
                     child: DropdownButtonFormField<String>(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
                         style: SbFieldLabel.valueStyle(context),
                         iconSize: 20,
                         initialValue: direction,
@@ -686,6 +691,7 @@ class _SettlementEditorState extends State<_SettlementEditor> {
                 SbFieldLabel(
                     label: l.customerKhataAccount,
                     child: DropdownButtonFormField<String>(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
                         style: SbFieldLabel.valueStyle(context),
                         iconSize: 20,
                         initialValue: account,

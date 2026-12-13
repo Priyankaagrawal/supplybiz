@@ -119,6 +119,8 @@ class CustomersPage extends ConsumerWidget {
                         SbFieldLabel(
                             label: l.customersFilter,
                             child: DropdownButtonFormField<String>(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 4),
                                 style: SbFieldLabel.valueStyle(context),
                                 iconSize: 20,
                                 initialValue: model.filter,

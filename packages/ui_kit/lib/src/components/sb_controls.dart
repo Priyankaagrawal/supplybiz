@@ -337,45 +337,146 @@ class SbOtpField extends StatefulWidget {
 }
 
 class _SbOtpFieldState extends State<SbOtpField> {
-  final _ownedController = TextEditingController();
-  TextEditingController get _controller =>
-      widget.controller ?? _ownedController;
+  static const _blank = '\u200b';
+  final _digits = List.generate(6, (_) => TextEditingController(text: _blank));
+  final _empty = List.filled(6, true);
+  final _focus = List.generate(6, (_) => FocusNode());
+  bool _writing = false;
+  @override
+  void initState() {
+    super.initState();
+    widget.controller?.addListener(_sync);
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(SbOtpField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller?.removeListener(_sync);
+      widget.controller?.addListener(_sync);
+      _sync();
+    }
+  }
+
+  void _sync() {
+    if (_writing) return;
+    final value = widget.controller?.text ?? '';
+    for (var i = 0; i < 6; i++) {
+      _digits[i].text = i < value.length ? value[i] : _blank;
+      _empty[i] = i >= value.length;
+    }
+  }
+
+  void _select(int index) {
+    _focus[index].requestFocus();
+    _digits[index].selection =
+        TextSelection(baseOffset: 0, extentOffset: _digits[index].text.length);
+  }
+
+  void _changed(int index, String value) {
+    value = value.replaceAll(_blank, '');
+    if (value.length > 6) value = value.substring(0, 6);
+    if (value.length > 1) {
+      final start = value.length == 6 ? 0 : index;
+      for (var i = start; i < 6; i++) {
+        final offset = i - start;
+        _digits[i].text = offset < value.length ? value[offset] : _blank;
+      }
+      _select((start + value.length).clamp(0, 5));
+    } else if (value.isNotEmpty && index < 5) {
+      _select(index + 1);
+    } else if (value.isEmpty) {
+      _digits[index].text = _blank;
+      if (index > 0) {
+        if (_empty[index]) _digits[index - 1].text = _blank;
+        _select(index - 1);
+      }
+    }
+    for (var i = 0; i < 6; i++) {
+      _empty[i] = _digits[i].text == _blank;
+    }
+    final code = _digits.map((c) => c.text.replaceAll(_blank, '')).join();
+    _writing = true;
+    widget.controller?.text = code;
+    _writing = false;
+    widget.onChanged(code);
+  }
+
   @override
   void dispose() {
-    _ownedController.dispose();
+    widget.controller?.removeListener(_sync);
+    for (final c in _digits) {
+      c.dispose();
+    }
+    for (final f in _focus) {
+      f.dispose();
+    }
     super.dispose();
   }
+
+  Widget _box(BuildContext context, int i) => SizedBox(
+      width: 48,
+      child: Focus(
+          onKeyEvent: (_, event) {
+            if (widget.enabled &&
+                event is KeyDownEvent &&
+                event.logicalKey == LogicalKeyboardKey.backspace &&
+                _digits[i].text == _blank &&
+                i > 0) {
+              _digits[i - 1].text = _blank;
+              _empty[i - 1] = false;
+              _changed(i - 1, '');
+              _select(i - 1);
+              return KeyEventResult.handled;
+            }
+            return KeyEventResult.ignored;
+          },
+          child: Semantics(
+              label: SbLocalizations.of(context)
+                  .text('otpDigit')
+                  .replaceAll('{digit}', '${i + 1}'),
+              child: TextField(
+                key: ValueKey('otp-digit-$i'),
+                controller: _digits[i],
+                focusNode: _focus[i],
+                enabled: widget.enabled,
+                onTap: () => _select(i),
+                onChanged: (value) => _changed(i, value),
+                autofillHints:
+                    i == 0 ? const [AutofillHints.oneTimeCode] : null,
+                keyboardType: TextInputType.number,
+                textAlign: TextAlign.center,
+                autocorrect: false,
+                enableSuggestions: false,
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp('[0-9\\u200b]')),
+                  LengthLimitingTextInputFormatter(7)
+                ],
+                style: Theme.of(context).textTheme.bodyLarge,
+                decoration: const InputDecoration(
+                    contentPadding: EdgeInsets.symmetric(vertical: 12),
+                    counterText: ''),
+              ))));
 
   @override
   Widget build(BuildContext context) =>
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(SbLocalizations.of(context).text('otp'),
-            style: Theme.of(context)
-                .textTheme
-                .bodyLarge
-                ?.copyWith(fontWeight: FontWeight.w600)),
+            style: Theme.of(context).textTheme.labelLarge),
         const SizedBox(height: 8),
-        Semantics(
-            label: SbLocalizations.of(context).text('otp'),
-            child: TextField(
-              controller: _controller,
-              enabled: widget.enabled,
-              onChanged: widget.onChanged,
-              autofillHints: const [AutofillHints.oneTimeCode],
-              keyboardType: TextInputType.number,
-              maxLength: 6,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              style: Theme.of(context).textTheme.bodyLarge,
-              decoration: InputDecoration(
-                  counterText: '',
-                  hintText: SbLocalizations.of(context).text('otp'),
-                  filled: true,
-                  fillColor: SbColors.surface,
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                  border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(SbRadius.input))),
-            )),
+        LayoutBuilder(builder: (context, box) {
+          final columns = box.maxWidth < 318 ? 3 : 6;
+          return Column(spacing: 6, children: [
+            for (var start = 0; start < 6; start += columns)
+              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                for (var i = start; i < start + columns; i++) ...[
+                  if (i > start) const SizedBox(width: 6),
+                  _box(context, i),
+                ],
+              ]),
+          ]);
+        }),
         if (widget.error != null)
           Semantics(
               liveRegion: true,

@@ -47,6 +47,7 @@ class _NewOrderPageState extends ConsumerState<NewOrderPage> {
               Text(l.checkoutOneTime),
               SbButton(
                   label: l.customerSubPlans,
+                  variant: SbButtonVariant.tertiary,
                   onPressed: () => context.push(
                       '/customer/vendors/${widget.id}/subscription-plans')),
               Wrap(spacing: 8, children: [
@@ -137,6 +138,7 @@ class _NewOrderPageState extends ConsumerState<NewOrderPage> {
                                 }
                               : null)
                     ])),
+              Text(l.orderChooseHelp),
               SbButton(
                   label: l.checkoutTitle,
                   onPressed: cart.lines.isEmpty

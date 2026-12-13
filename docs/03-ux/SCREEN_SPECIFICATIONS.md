@@ -279,3 +279,28 @@ Q-10, Q-22, Q-35; CTA wording "Place Order" vs "Proceed to Pay"; receipt sharing
 - S-C-04: supply categories open discovery; unsupported categories may show unavailable text with no bill-payment action. S-C-27 profile hides Money, insights, saved payment methods and referral entries. S-C-11 has no coupon CTA (SR-01/SR-02).
 - S-A-13/S-COM-06 use basic API config/min-version behavior; no advanced Remote Config campaigns (SR-06).
 All unmarked retained screens remain active. POST-DELIVERY screens and their future detail sections are excluded from acceptance and navigation; no implementation stubs are required.
+
+
+## T-193 UX amendment (user request, 2026-12-13; source only)
+
+S-COM-03/04 use the existing Login introduction on both screens. OTP entry now
+has six individually labeled boxes, focus movement, hardware/soft backspace and
+complete-code paste; existing autofill/API/cooldown/verification remains. Verify
+is primary; resend/change number/alternate login are text actions. Narrow widths
+use two rows of three without reducing 48dp targets.
+
+S-C-01 adds Your vendors from owned order history, deduplicated by vendor ID,
+with vendor and latest relevant order links and explicit older-history paging.
+Canceled/rejected/failed-only attempts are omitted. Errors/retry and role/account
+scoping remain visible and safe. S-C-09/11/12 clarify the next step while retaining
+all subscription/quote/payment/business validation and existing routes.
+
+S-V-02/30/settings, S-C-02/29 and Vendor on-behalf order address entry reuse the
+location bridge for optional address search and GPS. Candidate selection fills
+coordinates; installed Maps can review them, and manual fields allow adjustment
+before existing save/confirmation. No interactive embedded map or live tracking
+is introduced. Errors explain permission denial, unavailable search/GPS or missing
+map handlers. ADR-042 records this explicit extension of the simplified scope.
+
+Both roles use padded selects and shared compact expanded-section styling.
+Host evidence/manual device checklist: ../07-testing/T193_APPLICATION_UX.md.

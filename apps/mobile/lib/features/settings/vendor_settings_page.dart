@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:supplybiz_api_client/supplybiz_api_client.dart';
 import 'package:ui_kit/ui_kit.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/widgets/location_assist.dart';
 import '../../core/router/routes.dart';
 import '../auth/session_controller.dart';
 import '../subscriptions/vendor_subscriptions_pages.dart'
@@ -23,6 +24,7 @@ class _SettingsState extends ConsumerState<VendorSettingsPage> {
   final form = GlobalKey<FormState>();
   final fields = <String, TextEditingController>{};
   bool sameDay = false;
+  bool locating = false;
   bool perSlotCutoffs = false;
   String? deliveryError;
   String? synced;
@@ -120,7 +122,7 @@ class _SettingsState extends ConsumerState<VendorSettingsPage> {
         c('slotCutoff:${entry['timeSlot']}').text = entry['cutoff'] as String;
       }
     }
-    final disabled = m.busy || m.stale || m.pending;
+    final disabled = m.busy || m.stale || m.pending || locating;
     Widget row(String label, String? path) => ListTile(
         minVerticalPadding: 16,
         title: Text(label),
@@ -343,6 +345,21 @@ class _SettingsState extends ConsumerState<VendorSettingsPage> {
                                     input('state', l.onboardingState),
                                     input('pincode', l.onboardingPincode,
                                         max: 6, pattern: r'^[1-9]\d{5}$'),
+                                    LocationAssist(
+                                        query: () => [
+                                              'addressLine',
+                                              'city',
+                                              'state',
+                                              'pincode'
+                                            ]
+                                                .map((key) => c(key).text)
+                                                .join(', '),
+                                        latitude: c('latitude'),
+                                        longitude: c('longitude'),
+                                        enabled:
+                                            !m.busy && !m.stale && !m.pending,
+                                        onBusy: (value) =>
+                                            setState(() => locating = value)),
                                     input('latitude', l.onboardingLatitude,
                                         coordinate: 90),
                                     input('longitude', l.onboardingLongitude,

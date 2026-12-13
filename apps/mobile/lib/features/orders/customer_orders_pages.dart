@@ -81,6 +81,8 @@ class _CustomerOrdersPageState extends ConsumerState<CustomerOrdersPage> {
                       SbFieldLabel(
                           label: l.ordersFilter,
                           child: DropdownButtonFormField<String>(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 4),
                               iconSize: 20,
                               key: ValueKey('customer-order-filter:${m.tab}'),
                               initialValue: m.tab,

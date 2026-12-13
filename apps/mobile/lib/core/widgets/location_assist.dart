@@ -1,0 +1,187 @@
+// T-193 UX follow-up: shared explicit location selection, no automatic saves.
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:ui_kit/ui_kit.dart';
+import '../l10n/l10n.dart';
+import '../storage/device_location.dart';
+
+class LocationAssist extends StatefulWidget {
+  const LocationAssist(
+      {required this.query,
+      required this.latitude,
+      required this.longitude,
+      this.enabled = true,
+      this.onChanged,
+      this.onBusy,
+      super.key});
+  final String Function() query;
+  final TextEditingController latitude, longitude;
+  final bool enabled;
+  final VoidCallback? onChanged;
+  final ValueChanged<bool>? onBusy;
+  @override
+  State<LocationAssist> createState() => _LocationAssistState();
+}
+
+class _LocationAssistState extends State<LocationAssist> {
+  bool busy = false;
+  String? error;
+  List<LocationMatch> matches = [];
+  final device = const DeviceLocation();
+
+  @override
+  void dispose() {
+    if (busy) device.cancel().catchError((Object _) {});
+    super.dispose();
+  }
+
+  void select(double lat, double lng) {
+    widget.latitude.text = '$lat';
+    widget.longitude.text = '$lng';
+    widget.onChanged?.call();
+    setState(() {
+      matches = [];
+      error = null;
+    });
+  }
+
+  Future<void> run({bool gps = false}) async {
+    if (busy || !widget.enabled) return;
+    final l = context.l10n, query = widget.query().trim();
+    if (!gps && query.replaceAll(RegExp(r'[,\s]'), '').length < 5) {
+      setState(() => error = l.locationQueryRequired);
+      return;
+    }
+    setState(() {
+      busy = true;
+      error = null;
+      matches = [];
+    });
+    widget.onBusy?.call(true);
+    try {
+      if (gps) {
+        final point = await device.current();
+        if (mounted) select(point.$1, point.$2);
+      } else {
+        final rows =
+            await device.search(query).timeout(const Duration(seconds: 15));
+        if (mounted) {
+          setState(() {
+            matches = rows;
+            if (rows.isEmpty) error = l.locationNoResults;
+          });
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => error = gps
+            ? e is PlatformException && e.code == 'LOCATION_DENIED'
+                ? l.locationDenied
+                : l.locationUnavailable
+            : l.locationSearchUnavailable);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => busy = false);
+        widget.onBusy?.call(false);
+      }
+    }
+  }
+
+  Future<void> map() async {
+    final l = context.l10n;
+    final lat = double.tryParse(widget.latitude.text.trim());
+    final lng = double.tryParse(widget.longitude.text.trim());
+    if (lat == null ||
+        lng == null ||
+        !lat.isFinite ||
+        !lng.isFinite ||
+        lat.abs() > 90 ||
+        lng.abs() > 180) {
+      return;
+    }
+    try {
+      final opened = await device.openMap(lat, lng);
+      if (mounted && !opened) setState(() => error = l.locationMapUnavailable);
+    } catch (_) {
+      if (mounted) setState(() => error = l.locationMapUnavailable);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Semantics(
+        container: true,
+        explicitChildNodes: true,
+        child: Material(
+            type: MaterialType.transparency,
+            child: SbPanel(padding: 12, gap: 4, children: [
+              Text(l.locationHelp),
+              Text(l.locationPermission,
+                  style: Theme.of(context).textTheme.bodySmall),
+              if (error != null)
+                Semantics(liveRegion: true, child: Text(error!)),
+              Wrap(spacing: 8, children: [
+                _LocationAction(
+                    label: l.locationSearch,
+                    icon: Icons.search,
+                    onPressed: widget.enabled && !busy ? () => run() : null),
+                _LocationAction(
+                    label: l.areaGps,
+                    icon: Icons.my_location,
+                    onPressed:
+                        widget.enabled && !busy ? () => run(gps: true) : null),
+              ]),
+              if (busy) const LinearProgressIndicator(),
+              for (final row in matches)
+                _LocationAction(
+                    onPressed: widget.enabled && !busy
+                        ? () => select(row.latitude, row.longitude)
+                        : null,
+                    icon: Icons.location_on_outlined,
+                    label: row.label),
+              ListenableBuilder(
+                  listenable:
+                      Listenable.merge([widget.latitude, widget.longitude]),
+                  builder: (context, _) {
+                    final lat = double.tryParse(widget.latitude.text.trim());
+                    final lng = double.tryParse(widget.longitude.text.trim());
+                    if (lat == null ||
+                        lng == null ||
+                        !lat.isFinite ||
+                        !lng.isFinite ||
+                        lat.abs() > 90 ||
+                        lng.abs() > 180) {
+                      return const SizedBox.shrink();
+                    }
+                    return SbButton(
+                        label: l.locationMap,
+                        variant: SbButtonVariant.tertiary,
+                        onPressed: widget.enabled && !busy ? map : null);
+                  }),
+            ])));
+  }
+}
+
+/// Own the full 48dp accessibility target as well as the native keyboard action.
+class _LocationAction extends StatelessWidget {
+  const _LocationAction(
+      {required this.label, required this.icon, required this.onPressed});
+  final String label;
+  final IconData icon;
+  final VoidCallback? onPressed;
+  @override
+  Widget build(BuildContext context) => Semantics(
+      container: true,
+      button: true,
+      enabled: onPressed != null,
+      label: label,
+      onTap: onPressed,
+      child: ExcludeSemantics(
+          child: TextButton.icon(
+              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+              onPressed: onPressed,
+              icon: Icon(icon),
+              label: Text(label))));
+}

@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import '../../core/l10n/l10n.dart';
-import '../../core/storage/device_location.dart';
+import '../../core/widgets/location_assist.dart';
 import 'service_area_controller.dart';
 
 class ServiceAreaPage extends ConsumerStatefulWidget {
@@ -18,13 +18,10 @@ class _ServiceAreaPageState extends ConsumerState<ServiceAreaPage> {
   final coverageForm = GlobalKey<FormState>();
   final fields = <String, TextEditingController>{};
   ServiceAreaController? initialized;
-  bool locating = false, gpsError = false;
+  bool locating = false;
   String text(String key) => fields[key]!.text.trim();
   @override
   void dispose() {
-    if (locating) {
-      const DeviceLocation().cancel().catchError((Object _) {});
-    }
     for (final field in fields.values) {
       field.dispose();
     }
@@ -79,24 +76,6 @@ class _ServiceAreaPageState extends ConsumerState<ServiceAreaPage> {
               },
             )),
       );
-
-  Future<void> gps() async {
-    setState(() {
-      locating = true;
-      gpsError = false;
-    });
-    try {
-      final point = await const DeviceLocation().current();
-      if (mounted) {
-        fields['latitude']!.text = '${point.$1}';
-        fields['longitude']!.text = '${point.$2}';
-      }
-    } catch (_) {
-      if (mounted) setState(() => gpsError = true);
-    } finally {
-      if (mounted) setState(() => locating = false);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -177,15 +156,17 @@ class _ServiceAreaPageState extends ConsumerState<ServiceAreaPage> {
                                     coordinate: true, max: 25),
                                 field('longitude', l10n.onboardingLongitude,
                                     coordinate: true, max: 25),
-                                if (gpsError)
-                                  Semantics(
-                                      liveRegion: true,
-                                      child: Text(l10n.areaGpsError)),
-                                SbButton(
-                                    label: l10n.areaGps,
-                                    loading: locating,
-                                    onPressed: enabled ? gps : null,
-                                    variant: SbButtonVariant.secondary),
+                                LocationAssist(
+                                    query: () => [
+                                          fields['address']!.text,
+                                          fields['city']!.text,
+                                          fields['pincode']!.text
+                                        ].join(', '),
+                                    latitude: fields['latitude']!,
+                                    longitude: fields['longitude']!,
+                                    enabled: !model.busy,
+                                    onBusy: (value) =>
+                                        setState(() => locating = value)),
                                 const SizedBox(height: 12),
                                 SbButton(
                                     label: l10n.areaSaveLocation,

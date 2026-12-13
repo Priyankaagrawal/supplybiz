@@ -175,6 +175,7 @@ class _SalesState extends ConsumerState<SalesPage> with WidgetsBindingObserver {
                   SbFieldLabel(
                       label: l.subCustomer,
                       child: DropdownButtonFormField<String>(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
                           style: SbFieldLabel.valueStyle(context),
                           iconSize: 20,
                           key: ValueKey('$draftKey:$customerId:$customerQuery'),
@@ -323,6 +324,7 @@ class _SalesState extends ConsumerState<SalesPage> with WidgetsBindingObserver {
                 SbFieldLabel(
                     label: l.subPayment,
                     child: DropdownButtonFormField<String>(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
                         style: SbFieldLabel.valueStyle(context),
                         iconSize: 20,
                         initialValue: method,
