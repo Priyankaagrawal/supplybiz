@@ -29,6 +29,7 @@ export class PersonalErasureService {
    }
    await tx.users.update({where:{id:item.user_id},data:{mobile:`deleted:${item.user_id}`,name:null,email:null,photo_media_id:null}});
    await tx.addresses.deleteMany({where:{user_id:item.user_id}});
+   await tx.customer_expenses.deleteMany({where:{user_id:item.user_id}});
    await tx.favorites.deleteMany({where:{user_id:item.user_id}});
    await tx.user_preferences.deleteMany({where:{user_id:item.user_id}});
    await tx.devices.updateMany({where:{user_id:item.user_id},data:{push_token:null,push_enabled:false,app_version:null,os_version:null}});

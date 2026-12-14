@@ -190,3 +190,10 @@ Automatic Aadhaar verification uses Cashfree-hosted DigiLocker; PAN is also requ
 
 ### Development testing consent notices (2026-12-11)
 The user explicitly approved publication of the reviewed testing-only Terms and Privacy notices in `build/testing-20261211/TEST_LEGAL_NOTICES.md` to unblock testing login. Version `testing-only-2026-12-11-v1` is published only in the local development `supplybiz_test` content store, with SYSTEM operator audit records and immutable CMS versions. Notices require authorized test accounts/sample data, warn against real identity/bank data or real payments, and state that production documents remain pending. This approval does not supply or approve production legal content. Required consent and server-side version validation remain unchanged; T-189 production publication remains pending.
+
+
+2026-12-14, ADR-044: the user explicitly activates a narrow Customer Expenses
+screen: owned delivered-order/subscription costs plus external expense CRUD,
+with upcoming scheduled orders separate. This supersedes SR-01/Q-21 only for this
+spending view; the rest of the deferred Money/wallet/bank-import/insights scope
+remains deferred. No Admin expenses screen or payment movement is requested.

@@ -8,13 +8,14 @@ import 'package:supplybiz_api_client/api.dart';
 ## Properties
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**productId** | **String** |  |
-**qty** | **int** |  |
 **weekdays** | **List&lt;num&gt;** | ISO weekdays 1=Monday through 7=Sunday, unique. |
 **startDate** | [**DateTime**](DateTime.md) |  |
 **endDate** | [**DateTime**](DateTime.md) |  | [optional]
 **timeSlot** | **String** |  |
 **paymentMethod** | **String** | External payment preference; postpaid Khata, no funds held or prepaid charge. |
+**productId** | **String** | Legacy single-product input. Supply either productId/qty or items. | [optional]
+**qty** | **int** |  | [optional]
+**items** | [**List&lt;SubscriptionItemInput&gt;**](SubscriptionItemInput.md) | One vendor, shared schedule/address. Atomic creation; max 50 distinct products. | [optional]
 **vendorId** | **String** |  |
 **addressId** | **String** |  |
 

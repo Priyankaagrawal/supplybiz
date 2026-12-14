@@ -176,7 +176,14 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
                                                         CustomerVendorRoute(
                                                                 row.id)
                                                             .push<void>(
-                                                                context))
+                                                                context)),
+                                                SbButton(
+                                                    label: l.flowOrder,
+                                                    onPressed: () =>
+                                                        CustomerNewOrderRoute(
+                                                                row.id)
+                                                            .push<void>(
+                                                                context)),
                                               ]),
                                             ])),
                                   ])),

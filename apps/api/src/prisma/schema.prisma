@@ -93,6 +93,7 @@ model users {
   report_exports report_exports[]
   personal_contacts personal_contacts[]
   personal_entries personal_entries[]
+  customer_expenses customer_expenses[]
   khata_requests khata_requests[]
   claims_created payment_claims[] @relation("ClaimCreator")
   claims_decided payment_claims[] @relation("ClaimDecider")
@@ -632,6 +633,7 @@ model products {
   image media_files? @relation(fields: [image_media_id], references: [id], onDelete: Restrict)
   movements stock_movements[]
   subscription_links product_subscription_links[]
+  subscription_revision_items subscription_revision_items[]
   @@index([vendor_id, is_active])
 }
 
@@ -651,11 +653,12 @@ model stock_movements {
 
 // T-072 must maintain this deletion guard in the subscription transaction.
 model product_subscription_links {
-  subscription_id String @id @db.Uuid
+  subscription_id String @db.Uuid
   product_id String @db.Uuid
   status String @db.VarChar(24)
   product products @relation(fields: [product_id], references: [id], onDelete: Restrict)
   @@index([product_id, status])
+  @@id([subscription_id, product_id])
 }
 
 model vendor_service_pincodes {
@@ -905,8 +908,20 @@ model subscription_revisions {
   created_at DateTime @default(now()) @db.Timestamptz(6)
   subscription subscriptions @relation(fields:[subscription_id],references:[id],onDelete:Restrict)
   actor users @relation(fields:[actor_id],references:[id],onDelete:Restrict)
+  items subscription_revision_items[]
   @@id([subscription_id,version])
   @@index([subscription_id,effective_from,version],map:"subscription_revisions_effective_idx")
+}
+// T-194: immutable line quantities per effective subscription revision.
+model subscription_revision_items {
+  subscription_id String @db.Uuid
+  version Int
+  product_id String @db.Uuid
+  qty Int
+  revision subscription_revisions @relation(fields:[subscription_id,version],references:[subscription_id,version],onDelete:Restrict,map:"subscription_revision_items_revision_fkey")
+  product products @relation(fields:[product_id],references:[id],onDelete:Restrict,map:"subscription_revision_items_product_fkey")
+  @@id([subscription_id,version,product_id])
+  @@index([product_id])
 }
 model subscription_pauses {
   id String @id @default(uuid()) @db.Uuid
@@ -1110,4 +1125,19 @@ model privacy_exports {
  created_at DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
  expires_at DateTime @default(dbgenerated("(clock_timestamp() + '24 hours'::interval)")) @db.Timestamptz(6)
  @@index([created_at,id],map:"privacy_exports_created")
+}
+
+// T-197: only external customer expenses persist here; orders are read-only projections.
+model customer_expenses {
+  id String @id @default(uuid()) @db.Uuid
+  user_id String @db.Uuid
+  amount_paise BigInt
+  expense_date DateTime @db.Date
+  category String @db.VarChar(60)
+  note String @default("") @db.VarChar(500)
+  version Int @default(1)
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  deleted_at DateTime? @db.Timestamptz(6)
+  user users @relation(fields:[user_id],references:[id],onDelete:Restrict)
+  @@index([user_id,expense_date,id])
 }

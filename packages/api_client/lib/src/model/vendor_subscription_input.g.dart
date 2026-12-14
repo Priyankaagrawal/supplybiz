@@ -15,17 +15,15 @@ VendorSubscriptionInput _$VendorSubscriptionInputFromJson(
         $checkKeys(
           json,
           requiredKeys: const [
-            'productId',
-            'qty',
             'weekdays',
             'startDate',
             'timeSlot',
-            'paymentMethod'
+            'paymentMethod',
+            'productId',
+            'qty'
           ],
         );
         final val = VendorSubscriptionInput(
-          productId: $checkedConvert('productId', (v) => v as String),
-          qty: $checkedConvert('qty', (v) => (v as num).toInt()),
           weekdays: $checkedConvert('weekdays',
               (v) => (v as List<dynamic>).map((e) => e as num).toList()),
           startDate:
@@ -37,6 +35,8 @@ VendorSubscriptionInput _$VendorSubscriptionInputFromJson(
               'paymentMethod',
               (v) => $enumDecode(
                   _$VendorSubscriptionInputPaymentMethodEnumEnumMap, v)),
+          productId: $checkedConvert('productId', (v) => v as String),
+          qty: $checkedConvert('qty', (v) => (v as num).toInt()),
           vendorCustomerId:
               $checkedConvert('vendorCustomerId', (v) => v as String?),
           newCustomer: $checkedConvert(
@@ -52,8 +52,6 @@ VendorSubscriptionInput _$VendorSubscriptionInputFromJson(
 Map<String, dynamic> _$VendorSubscriptionInputToJson(
         VendorSubscriptionInput instance) =>
     <String, dynamic>{
-      'productId': instance.productId,
-      'qty': instance.qty,
       'weekdays': instance.weekdays,
       'startDate': instance.startDate.toIso8601String(),
       if (instance.endDate?.toIso8601String() case final value?)
@@ -61,6 +59,8 @@ Map<String, dynamic> _$VendorSubscriptionInputToJson(
       'timeSlot': instance.timeSlot,
       'paymentMethod': _$VendorSubscriptionInputPaymentMethodEnumEnumMap[
           instance.paymentMethod]!,
+      'productId': instance.productId,
+      'qty': instance.qty,
       if (instance.vendorCustomerId case final value?)
         'vendorCustomerId': value,
       if (instance.newCustomer?.toJson() case final value?)

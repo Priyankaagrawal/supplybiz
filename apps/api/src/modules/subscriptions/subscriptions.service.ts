@@ -13,7 +13,7 @@ import { PlanEntitlementsService } from '../plans/plan-entitlements.service';
 import { PLAN_FEATURES } from '../plans/plan-policy';
 import { VendorsService } from '../vendors/vendors.service';
 import { CustomerSubscriptionInput, SubscriptionPatch, SubscriptionPause, SubscriptionQuery, SubscriptionReject, SubscriptionSkip, SubscriptionVersion, VendorSubscriptionInput } from './subscriptions.dto';
-import { addDays, dateOnly, dayString, effectiveDay, monthlyEstimate, SubscriptionClock, subscriptionRead, SubscriptionRead, subscriptionDisplayStatus } from './subscription-policy';
+import { addDays, dateOnly, dayString, effectiveDay, monthlyEstimate, SubscriptionClock, subscriptionRead, SubscriptionRead, subscriptionDisplayStatus, subscriptionItems } from './subscription-policy';
 import { SubscriptionGenerationService } from './subscription-generation.service';
 import { KhataReadService } from '../khata/khata-read.service';
 import { KhataMonthQuery } from '../khata/khata.dto';
@@ -90,8 +90,17 @@ export class SubscriptionsService {
       await this.lockVendor(tx,vendorId);
       const {v,entitlement}=await this.available(tx,vendorId,role==='CUSTOMER');
       if(role==='CUSTOMER' && v.user_id===userId) throw new UnprocessableEntityException({code:'SELF_SUBSCRIPTION_NOT_ALLOWED'});
-      const product = await this.product(tx,vendorId,input.productId,input.timeSlot);
-      if (input.qty < product.moq) throw new UnprocessableEntityException({code:'BELOW_MOQ',productId:product.id});
+      if(cInput.items!==undefined && (input.productId!==undefined || input.qty!==undefined)) throw new BadRequestException({code:'AMBIGUOUS_SUBSCRIPTION_ITEMS'});
+      const items=cInput.items??[{productId:input.productId!,qty:input.qty!}];
+      if(!items.length || items.length>50 || new Set(items.map(i=>i.productId)).size!==items.length) throw new BadRequestException({code:'INVALID_SUBSCRIPTION_ITEMS'});
+      let basketDaily=0n;
+      for(const item of [...items].sort((a,b)=>a.productId.localeCompare(b.productId))) {
+        const product=await this.product(tx,vendorId,item.productId,input.timeSlot);
+        if(!Number.isInteger(item.qty) || item.qty<product.moq || item.qty>2147483647) throw new UnprocessableEntityException({code:'BELOW_MOQ',productId:product.id});
+        basketDaily+=BigInt(product.subscription_price_paise??product.selling_price_paise)*BigInt(item.qty);
+      }
+      if(basketDaily+BigInt(v.settings!.delivery_charge_paise)>9223372036854775807n) throw new UnprocessableEntityException({code:'AMOUNT_OVERFLOW'});
+      const primary=items[0]!;
       const clock=await this.clock.now(tx),start=dateOnly(input.startDate),end=input.endDate?dateOnly(input.endDate):null;
       if(input.startDate<addDays(clock.day,1) || end && end<start) throw new UnprocessableEntityException({code:'INVALID_SUBSCRIPTION_DATES'});
       let customer;
@@ -120,10 +129,10 @@ export class SubscriptionsService {
       if(customer.status!=='ACTIVE') throw new ForbiddenException({code:'CUSTOMER_INACTIVE'});
       const auto=!!(v.settings!.auto_accept_subscriptions && entitlement.assignment && PLAN_FEATURES[entitlement.assignment.plan.code].includes('AUTO_ACCEPT'));
       const status=role==='VENDOR'||auto?'ACTIVE':'PENDING_APPROVAL';
-      const row=await tx.subscriptions.create({data:{vendor_id:vendorId,vendor_customer_id:customer.id,product_id:input.productId,
+      const row=await tx.subscriptions.create({data:{vendor_id:vendorId,vendor_customer_id:customer.id,product_id:primary.productId,
         start_date:start,end_date:end,address_snapshot:address,payment_method:input.paymentMethod,created_by:role,creator_user_id:userId,
-        revisions:{create:{version:1,effective_from:start,qty:input.qty,weekdays:mask(input.weekdays),time_slot:input.timeSlot,status,action:'CREATE',actor_id:userId}}}});
-      await this.references(tx,row.id,customer.id,input.productId,status);
+        revisions:{create:{version:1,effective_from:start,qty:primary.qty,items:{create:items.map(i=>({product_id:i.productId,qty:i.qty}))},weekdays:mask(input.weekdays),time_slot:input.timeSlot,status,action:'CREATE',actor_id:userId}}}});
+      for(const item of items) await this.references(tx,row.id,customer.id,item.productId,status);
       if(role==='CUSTOMER') await this.notifications.enqueue(tx,{recipientId:v.user_id,role:'VENDOR',type:status==='PENDING_APPROVAL'?'SUBSCRIPTION_REQUEST':'SUBSCRIPTION_CHANGED_VENDOR',sourceKey:`sub:${row.id}:1:vendor`,entityId:row.id});
       if(status==='ACTIVE' && customer.user_id) await this.notifications.enqueue(tx,{recipientId:customer.user_id,role:'CUSTOMER',type:'SUBSCRIPTION_APPROVED',sourceKey:`sub:${row.id}:1:customer`,entityId:row.id});
       await this.generation.scheduleCreated(tx,row.id,vendorId,input.startDate);
@@ -146,6 +155,7 @@ export class SubscriptionsService {
       if(['CANCELLED','REJECTED'].includes(latest.status) || row.end_date && dayString(row.end_date)<clock.day) throw new ConflictException({code:'INVALID_SUBSCRIPTION_STATE'});
       let effective=[dayString(row.start_date),effectiveDay(clock.now)].sort().at(-1)!;
       let status=latest.status,qty=latest.qty,weekdays=latest.weekdays,slot=latest.time_slot;
+      let items=subscriptionItems(row,latest).map(i=>({productId:i.product.id,qty:i.qty}));
       if(['APPROVE','REJECT'].includes(action)) {
         if(role!=='VENDOR' || status!=='PENDING_APPROVAL') throw new ConflictException({code:'INVALID_SUBSCRIPTION_STATE'});
         status=action==='APPROVE'?'ACTIVE':'REJECTED';
@@ -156,18 +166,29 @@ export class SubscriptionsService {
       }
       if(action==='EDIT') {
         const patch=input as SubscriptionPatch;
-        if(patch.qty===undefined && patch.weekdays===undefined && patch.timeSlot===undefined) throw new BadRequestException({code:'EMPTY_PATCH'});
-        qty=patch.qty??qty;weekdays=patch.weekdays?mask(patch.weekdays):weekdays;slot=patch.timeSlot??slot;
+        if(patch.qty===undefined && patch.items===undefined && patch.weekdays===undefined && patch.timeSlot===undefined) throw new BadRequestException({code:'EMPTY_PATCH'});
+        if(patch.items && patch.qty!==undefined) throw new BadRequestException({code:'AMBIGUOUS_SUBSCRIPTION_ITEMS'});
+        if(patch.items) {
+          if(patch.items.length!==items.length || patch.items.some(i=>!items.some(old=>old.productId===i.productId))) throw new BadRequestException({code:'SUBSCRIPTION_PRODUCT_SET_IMMUTABLE'});
+          items=patch.items;
+        } else if(patch.qty!==undefined) items=items.map(i=>i.productId===row.product_id?{...i,qty:patch.qty!}:i);
+        qty=items.find(i=>i.productId===row.product_id)!.qty;
+        weekdays=patch.weekdays?mask(patch.weekdays):weekdays;slot=patch.timeSlot??slot;
         const last=await tx.orders.findFirst({where:{subscription_id:id},orderBy:{delivery_date:'desc'}});
         if(last) effective=[effective,addDays(dayString(last.delivery_date),1)].sort().at(-1)!;
       }
       if(['EDIT','APPROVE','RESUME'].includes(action)) {
-        const product = await this.product(tx,row.vendor_id,row.product_id,slot);
-        // Preserve existing revisions on approval/resume after a Vendor raises MOQ.
-        // New quantities must satisfy today's MOQ; never rewrite historical supply.
-        if (action==='EDIT' && (input as SubscriptionPatch).qty!==undefined && qty < product.moq) {
-          throw new UnprocessableEntityException({code:'BELOW_MOQ',productId:product.id});
+        let daily=0n;
+        for(const item of [...items].sort((a,b)=>a.productId.localeCompare(b.productId))) {
+          const product=await this.product(tx,row.vendor_id,item.productId,slot);
+          const patch=input as SubscriptionPatch;
+          if(action==='EDIT' && (patch.items!==undefined && subscriptionItems(row,latest).find(i=>i.product.id===item.productId)?.qty!==item.qty || patch.qty!==undefined && item.productId===row.product_id) && item.qty<product.moq) {
+            throw new UnprocessableEntityException({code:'BELOW_MOQ',productId:product.id});
+          }
+          daily+=BigInt(product.subscription_price_paise??product.selling_price_paise)*BigInt(item.qty);
         }
+        const settings=await tx.vendor_settings.findUniqueOrThrow({where:{vendor_id:row.vendor_id}});
+        if(daily+BigInt(settings.delivery_charge_paise)>9223372036854775807n) throw new UnprocessableEntityException({code:'AMOUNT_OVERFLOW'});
       }
       if(action==='CANCEL') status='CANCELLED';
       if(action==='PAUSE') {
@@ -201,11 +222,11 @@ export class SubscriptionsService {
       if(row.end_date && effective>dayString(row.end_date) && action!=='CANCEL') throw new UnprocessableEntityException({code:'SUBSCRIPTION_ENDED'});
       const version=row.version+1;
       await tx.subscriptions.update({where:{id},data:{version}});
-      await tx.subscription_revisions.create({data:{subscription_id:id,version,effective_from:dateOnly(effective),qty,weekdays,time_slot:slot,status,action,
+      await tx.subscription_revisions.create({data:{subscription_id:id,version,effective_from:dateOnly(effective),qty,items:{create:items.map(i=>({product_id:i.productId,qty:i.qty}))},weekdays,time_slot:slot,status,action,
         reason:action==='REJECT'?(input as SubscriptionReject).reason:null,actor_id:userId}});
       // Keep conservative deletion/filter guards for frozen dates until T-073 advances them.
       const referenceStatus=['CANCELLED','REJECTED'].includes(status) && effective>addDays(clock.day,1) && latest.status==='ACTIVE'?'ACTIVE':status;
-      await this.references(tx,id,row.vendor_customer_id,row.product_id,action==='PAUSE'?'PAUSED':referenceStatus);
+      for(const item of items) await this.references(tx,id,row.vendor_customer_id,item.productId,action==='PAUSE'?'PAUSED':referenceStatus);
       await this.notice(tx,row,role,action,version);
       return {id,version,status:action==='PAUSE'?'PAUSED':status,effectiveFrom:effective};
     });
@@ -221,10 +242,12 @@ export class SubscriptionsService {
   private present(row:SubscriptionRead,day:string) {
     const latest=row.revisions.at(-1)!;
     const status=subscriptionDisplayStatus(row,day);
-    return {id:row.id,vendorId:row.vendor_id,vendorCustomerId:row.vendor_customer_id,productId:row.product_id,productName:row.product.name,
+    const items=subscriptionItems(row,latest),daily=items.reduce((sum,i)=>sum+BigInt(i.product.subscription_price_paise??i.product.selling_price_paise)*BigInt(i.qty),0n);
+    return {id:row.id,vendorId:row.vendor_id,vendorCustomerId:row.vendor_customer_id,productId:row.product_id,productName:items.map(i=>i.product.name).join(', '),
+      items:items.map(i=>({productId:i.product.id,productName:i.product.name,qty:i.qty,moq:i.product.moq,unitPricePaise:String(i.product.subscription_price_paise??i.product.selling_price_paise)})),
       qty:latest.qty,weekdays:days(latest.weekdays),timeSlot:latest.time_slot,startDate:dayString(row.start_date),endDate:row.end_date?dayString(row.end_date):null,
       addressSnapshot:row.address_snapshot,paymentMethod:row.payment_method,createdBy:row.created_by,status,version:row.version,effectiveFrom:dayString(latest.effective_from),
-      ...monthlyEstimate(BigInt(row.product.subscription_price_paise??row.product.selling_price_paise),latest.qty,latest.weekdays,dayString(row.start_date),row.end_date?dayString(row.end_date):null,day.slice(0,7)),estimateMonth:day.slice(0,7),
+      ...monthlyEstimate(daily,1,latest.weekdays,dayString(row.start_date),row.end_date?dayString(row.end_date):null,day.slice(0,7)),estimateMonth:day.slice(0,7),
       revisions:row.revisions.map(r=>({version:r.version,effectiveFrom:dayString(r.effective_from),qty:r.qty,weekdays:days(r.weekdays),timeSlot:r.time_slot,status:r.status,action:r.action,reason:r.reason})),
       pauses:row.pauses.map(p=>({fromDate:dayString(p.from_date),toDate:p.to_date?dayString(p.to_date):null,resumedFrom:p.resumed_from?dayString(p.resumed_from):null})),skips:row.skips.map(s=>dayString(s.date))};
   }

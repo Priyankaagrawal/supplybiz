@@ -537,6 +537,10 @@ RouteBase get $vendorShell => StatefulShellRouteData.$route(
               factory: _$VendorOrdersRoute._fromState,
               routes: [
                 GoRouteData.$route(
+                  path: 'subscriptions/:id',
+                  factory: _$VendorSubscriptionRoute._fromState,
+                ),
+                GoRouteData.$route(
                   path: ':id',
                   factory: _$VendorOrderRoute._fromState,
                 ),
@@ -571,10 +575,6 @@ RouteBase get $vendorShell => StatefulShellRouteData.$route(
                       factory: _$VendorCustomerEditRoute._fromState,
                     ),
                   ],
-                ),
-                GoRouteData.$route(
-                  path: 'subscriptions/:id',
-                  factory: _$VendorSubscriptionRoute._fromState,
                 ),
               ],
             ),
@@ -625,6 +625,33 @@ mixin _$VendorOrdersRoute on GoRouteData {
   @override
   String get location => GoRouteData.$location(
         '/vendor/orders',
+      );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin _$VendorSubscriptionRoute on GoRouteData {
+  static VendorSubscriptionRoute _fromState(GoRouterState state) =>
+      VendorSubscriptionRoute(
+        state.pathParameters['id']!,
+      );
+
+  VendorSubscriptionRoute get _self => this as VendorSubscriptionRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+        '/vendor/orders/subscriptions/${Uri.encodeComponent(_self.id)}',
       );
 
   @override
@@ -790,33 +817,6 @@ mixin _$VendorCustomerEditRoute on GoRouteData {
   void replace(BuildContext context) => context.replace(location);
 }
 
-mixin _$VendorSubscriptionRoute on GoRouteData {
-  static VendorSubscriptionRoute _fromState(GoRouterState state) =>
-      VendorSubscriptionRoute(
-        state.pathParameters['id']!,
-      );
-
-  VendorSubscriptionRoute get _self => this as VendorSubscriptionRoute;
-
-  @override
-  String get location => GoRouteData.$location(
-        '/vendor/customers/subscriptions/${Uri.encodeComponent(_self.id)}',
-      );
-
-  @override
-  void go(BuildContext context) => context.go(location);
-
-  @override
-  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
-
-  @override
-  void pushReplacement(BuildContext context) =>
-      context.pushReplacement(location);
-
-  @override
-  void replace(BuildContext context) => context.replace(location);
-}
-
 mixin _$VendorMoreRoute on GoRouteData {
   static VendorMoreRoute _fromState(GoRouterState state) =>
       const VendorMoreRoute();
@@ -900,6 +900,10 @@ RouteBase get $customerShell => StatefulShellRouteData.$route(
               path: '/customer/orders',
               factory: _$CustomerOrdersRoute._fromState,
               routes: [
+                GoRouteData.$route(
+                  path: 'expenses',
+                  factory: _$CustomerExpensesRoute._fromState,
+                ),
                 GoRouteData.$route(
                   path: ':id',
                   factory: _$CustomerOrderRoute._fromState,
@@ -1034,6 +1038,29 @@ mixin _$CustomerOrdersRoute on GoRouteData {
   @override
   String get location => GoRouteData.$location(
         '/customer/orders',
+      );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin _$CustomerExpensesRoute on GoRouteData {
+  static CustomerExpensesRoute _fromState(GoRouterState state) =>
+      const CustomerExpensesRoute();
+
+  @override
+  String get location => GoRouteData.$location(
+        '/customer/orders/expenses',
       );
 
   @override

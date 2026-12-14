@@ -304,3 +304,100 @@ map handlers. ADR-042 records this explicit extension of the simplified scope.
 
 Both roles use padded selects and shared compact expanded-section styling.
 Host evidence/manual device checklist: ../07-testing/T193_APPLICATION_UX.md.
+
+
+## T-194 Customer ordering amendment (2026-12-13, source only)
+
+The explicit Customer Order & Subscription Flow request replaces the previous
+Products/Subscription/About button layout and separate plan-selection step.
+S-C-06/09/10/12 now share two real tabs, **Order** and **Subscription**.
+Switching retains each mounted draft. Vendor details (address, pricing/coverage
+information, badges, photo and holidays) remain in an expandable section; product
+detail, quantity bounds and the one-time server-quoted cart remain accessible.
+
+Subscription shows each CUSTOM product once instead of repeated volume-plan
+radios. Check products, change whole-pack quantities or remove them, then choose
+one address, weekday set, date range, slot and payment preference. The review
+summarizes all products/quantities and the shared delivery/payment details. Cash
+remains available when optional settlement metadata is temporarily unavailable;
+permission failures still fail closed. Product MOQ and exact rates come from the
+server. Estimates are advisory; recurring billing remains postpaid.
+
+Confirmation uses one atomic request with durable retry/idempotency protection.
+On success, typed go navigation opens the saved subscription in the existing
+Orders shell, preventing duplicate Navigator GlobalKeys. A committed save whose
+list refresh fails remains identified as saved with recovery, rather than
+inviting another creation. Schedule controls stay mounted through long/large-text
+review so validation cannot disappear when scrolled out of view.
+
+Home has a heart opening Favourite Vendors. Existing server-backed vendor hearts
+mark/unmark favourites; list cards retain profile access and add a direct Order
+action. There are no product favourites. Customer/Vendor subscription summaries
+show all saved line quantities; existing Vendor approval and lifecycle actions
+apply to the complete subscription. No unrelated Vendor UI is redesigned.
+
+
+### S-C-01 reference design follow-up (T-195, 2026-12-13)
+
+Customer Home adopts the user-provided peach/orange dashboard layout: white
+brand/location/notification header, personalized welcome, search, rounded supply
+category cards, an Explore Services banner, compact quick actions, Your vendors
+and actual dated delivery statuses. Category availability remains server-owned.
+Quick actions use Place Order, My Orders, Favorites and Addresses; the reference's
+wallet/add-money/member/spend examples do not introduce unsupported features or
+invent financial figures. Existing Customer shell navigation is retained.
+Illustrations use local Flutter vector glyphs; no remote images or new packages.
+
+Show Link vendor accounts only while request rows are waiting or an unresolved
+saved accept/decline decision needs recovery. No empty-state expansion tile, or
+loading/error-only link panel. Home retains account/role-safe lifecycle and pull
+refresh so a new request can appear while the panel is unmounted. Existing
+confirmation, consent, durable retry and pagination semantics remain.
+
+
+### S-V-08/15 Vendor Orders and Subscriptions management (T-196, 2026-12-14)
+
+Vendor Orders has two tabs, Orders and Subscriptions. They retain independent
+search/filter/scroll state. Tab labels show refreshed totals; each section has
+status filters with counts. Orders use server list totals under the current
+search/date and existing server status groupings (including Pending and Cancelled).
+Subscriptions use the complete paginated owned list. Unknown/failed order counts
+are omitted with a refresh message; they do not disable existing order actions.
+
+Subscriptions default to All and expose Pending approval, Active, Paused,
+Cancelled, Rejected and Completed filters with counts. Creation remains available
+under the existing plan permissions; in the embedded tab its action scrolls with
+the list to preserve content space on narrow screens/large text. Settings,
+deliveries, list pagination, details, edit/pause/resume/skip/cancel remain.
+
+Canonical Vendor subscription details live at /vendor/orders/subscriptions/:id.
+Legacy /vendor/subscriptions opens the subscription tab; legacy
+/vendor/customers/subscriptions/:id redirects to canonical details. Notification
+subscription links resolve to the Orders branch. Detail opens use typed go
+navigation to avoid stacking a second keyed Vendor shell. Back returns to the
+Subscriptions tab. Existing confirmation, rejection reason, role/plan/cutoff,
+version, durable retry and Idempotency-Key rules are unchanged. Dialog text
+controllers remain alive until the closing route transition finishes.
+
+
+### Customer Expenses (T-197, 2026-12-14 / ADR-044)
+
+Dashboard Expenses menu and Profile Expenses entry open /customer/orders/expenses
+inside the existing Customer Orders branch. Customer bottom navigation is retained.
+Month selector defaults to database IST month. Show full-month total expenses and
+App orders / Subscriptions / Outside expenses breakdown, with upcoming amount
+separate. Explain these are delivered purchase costs, not confirmed payment totals
+or Khata balances. Source filters refine the list, not the full-month summary.
+
+Expenses and Upcoming orders views stay separate. Upcoming lists existing
+scheduled orders only, not future plan estimates. Delivered purchase cards open
+existing order details; one subscription delivery is counted once. Outside entries
+have amount, date, category and optional note, Edit expense and confirmed Delete.
+Create/edit shows the saved entry's month and Outside expenses after success.
+
+Keep forms mounted while scrolling at 200% text. A background refresh disables
+Save without discarding typed fields; error/retry is shown inside the editor.
+Pending writes persist exact body/key in encrypted account/environment/role scope;
+retry never mints another key. Separate known-save feedback from list refresh
+failure. Offline/stale/authorization states do not authorize new mutations. Use
+existing components, 48dp targets and responsive phone/tablet layout; no new package.

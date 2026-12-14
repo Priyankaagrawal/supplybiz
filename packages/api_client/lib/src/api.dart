@@ -22,6 +22,7 @@ import 'package:supplybiz_api_client/src/api/categories_api.dart';
 import 'package:supplybiz_api_client/src/api/configuration_api.dart';
 import 'package:supplybiz_api_client/src/api/content_api.dart';
 import 'package:supplybiz_api_client/src/api/customer_addresses_api.dart';
+import 'package:supplybiz_api_client/src/api/customer_expenses_api.dart';
 import 'package:supplybiz_api_client/src/api/customer_home_api.dart';
 import 'package:supplybiz_api_client/src/api/customer_khata_api.dart';
 import 'package:supplybiz_api_client/src/api/customer_links_api.dart';
@@ -254,6 +255,12 @@ class SupplybizApiClient {
   /// by doing that all interceptors will not be executed
   CustomerAddressesApi getCustomerAddressesApi() {
     return CustomerAddressesApi(dio);
+  }
+
+  /// Get CustomerExpensesApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  CustomerExpensesApi getCustomerExpensesApi() {
+    return CustomerExpensesApi(dio);
   }
 
   /// Get CustomerHomeApi instance, base route and serializer can be overridden by a given but be careful,

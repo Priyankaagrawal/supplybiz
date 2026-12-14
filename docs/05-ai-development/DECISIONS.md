@@ -294,3 +294,13 @@ See [ADR-042_LOCATION_UX.md](ADR-042_LOCATION_UX.md). The explicit UX request
 extends forms/GPS with device geocoding and installed-map review, retaining
 manual coordinates, server coverage checks and all existing save confirmations.
 No paid provider, dependency, API/schema change, live tracking or APK is authorized.
+
+
+### ADR-043 Multi-product Customer subscriptions ? Accepted, 2026-12-13
+The explicit user request extends the single-product setup to a single
+subscription with revisioned per-product quantities and one generated order per
+date. See [ADR-043_MULTI_PRODUCT_SUBSCRIPTIONS.md](ADR-043_MULTI_PRODUCT_SUBSCRIPTIONS.md).
+Existing business/security rules remain; APK packaging is prohibited for T-194.
+
+
+ADR-044 (2026-12-14): user-approved Customer Expenses extension and explicit delivered/upcoming/manual-entry semantics. See [ADR-044](ADR-044_CUSTOMER_EXPENSES.md).

@@ -1,4 +1,4 @@
-// T-126 / S-C-27/33/36. No deferred finance/referral/payment-method navigation.
+// T-126 / S-C-27/33/36; T-197 approved Expenses access. No deferred finance/referral/payment-method navigation.
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -282,6 +282,9 @@ class _ProfileState extends ConsumerState<AccountProfilePage> {
                         Text(l.profileUnavailable),
                       if (!edit && !settings) ...[
                         row(l.profileEdit, '/account/profile/edit'),
+                        if (widget.customer)
+                          row(l.expensesTitle,
+                              const CustomerExpensesRoute().location),
                         if (widget.customer)
                           row(l.profileAddresses,
                               const CustomerAddressesRoute().location),

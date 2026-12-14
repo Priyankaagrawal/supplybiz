@@ -44,6 +44,12 @@ SubscriptionRecord _$SubscriptionRecordFromJson(Map<String, dynamic> json) =>
           status: $checkedConvert('status', (v) => v as String),
           effectiveFrom: $checkedConvert(
               'effectiveFrom', (v) => DateTime.parse(v as String)),
+          items: $checkedConvert(
+              'items',
+              (v) => (v as List<dynamic>?)
+                  ?.map((e) => SubscriptionItemRecord.fromJson(
+                      e as Map<String, dynamic>))
+                  .toList()),
           vendorId: $checkedConvert('vendorId', (v) => v as String),
           vendorCustomerId:
               $checkedConvert('vendorCustomerId', (v) => v as String),
@@ -94,6 +100,8 @@ Map<String, dynamic> _$SubscriptionRecordToJson(SubscriptionRecord instance) =>
       'version': instance.version,
       'status': instance.status,
       'effectiveFrom': instance.effectiveFrom.toIso8601String(),
+      if (instance.items?.map((e) => e.toJson()).toList() case final value?)
+        'items': value,
       'vendorId': instance.vendorId,
       'vendorCustomerId': instance.vendorCustomerId,
       'productId': instance.productId,

@@ -24,6 +24,10 @@ import '../onboarding/onboarding_test.dart' show MemoryDrafts, TestSession;
 import '../home/home_test.dart' show manualLocation;
 import '../addresses/addresses_test.dart' show reveal;
 import 'discovery_fixture.dart';
+import 'package:supplybiz_mobile/features/subscriptions/customer_subscriptions_controller.dart';
+import '../subscriptions/customer_subscription_fixture.dart';
+import '../subscriptions/customer_subscriptions_test.dart'
+    show customerSubscriptionModel;
 
 NetworkClient discoveryClient(DiscoveryFixture f) => NetworkClient(
     baseUrl: 'https://api.example.test',
@@ -35,10 +39,13 @@ Widget discoveryApp(
         required FavoritesController favorites,
         required VendorController vendor,
         DiscoveryController? list,
+        CustomerSubscriptionsController? subscriptions,
         Widget? child,
         double scale = 1}) =>
     ProviderScope(
         overrides: [
+          if (subscriptions != null)
+            customerSubscriptionsProvider.overrideWith((ref) => subscriptions),
           cartProvider.overrideWith((ref) => cart),
           favoritesProvider.overrideWith((ref) => favorites),
           vendorProvider(vendorId).overrideWith((ref) => vendor),
@@ -348,7 +355,7 @@ void main() {
     await tester.pumpAndSettle();
   });
   testWidgets(
-      'TC-206 vendor Products/Subscription/About tabs render at 200% without reviews',
+      'TC-206 Order/Subscription tabs and Vendor details render at 200% without reviews',
       (tester) async {
     final f = DiscoveryFixture(),
         client = discoveryClient(f),
@@ -361,7 +368,11 @@ void main() {
             DiscoveryApi(client.dio), manualLocation, vendorId);
     await cart.load();
     await fav.load();
+    final subscriptions =
+        customerSubscriptionModel(CustomerSubscriptionFixture(), store);
+    addTearDown(subscriptions.client.close);
     await tester.pumpWidget(discoveryApp(
+        subscriptions: subscriptions,
         cart: cart,
         favorites: fav,
         vendor: vendor,
@@ -371,10 +382,12 @@ void main() {
     await reveal(tester, find.text('Subscription'));
     await tester.tap(find.text('Subscription'));
     await tester.pumpAndSettle();
-    await reveal(tester, find.text('View product'));
+    await reveal(tester, find.text('Synthetic Cow Milk'));
     expect(find.text('Reviews'), findsNothing);
-    await reveal(tester, find.text('About'));
-    await tester.tap(find.text('About'));
+    await tester.tap(find.byKey(const ValueKey('flow-order-tab')));
+    await tester.pumpAndSettle();
+    await reveal(tester, find.text('Vendor details'));
+    await tester.tap(find.text('Vendor details'));
     await tester.pumpAndSettle();
     await reveal(tester, find.textContaining('Synthetic holiday'));
     expect(find.textContaining('Synthetic holiday'), findsOneWidget);

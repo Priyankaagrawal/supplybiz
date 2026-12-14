@@ -99,7 +99,8 @@ export class VendorsService {
     return this.mutate(userId, key, 'settings-delivery', input, async tx => {
       const vendor = await tx.vendors.findUniqueOrThrow({ where: { user_id: userId }, include });
       if (vendor.settings?.version !== input.version) throw new ConflictException({ code: 'VERSION_CONFLICT' });
-      const slotCutoffs = input.slotCutoffs ?? readSlotCutoffs(vendor.settings.slot_cutoffs).filter(e => slots.includes(e.timeSlot));
+      const slotCutoffs = (input.slotCutoffs ?? readSlotCutoffs(vendor.settings.slot_cutoffs).filter(e => slots.includes(e.timeSlot)))
+        .map(entry => ({ timeSlot: entry.timeSlot, cutoff: entry.cutoff }));
       if (!slotCutoffsValid(slots, slotCutoffs) || input.acceptingToday &&
         (slots.length === 0 ? !input.sameDayCutoff : slots.some(slot => !cutoffForSlot(slot, slotCutoffs, input.sameDayCutoff)))) {
         throw new BadRequestException({ code: 'DELIVERY_SETTINGS_INVALID' });

@@ -1,5 +1,146 @@
 openapi: 3.0.0
 paths:
+  /api/v1/customer/expenses:
+    get:
+      operationId: CustomerExpensesController_list
+      parameters:
+        - name: limit
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            maximum: 50
+            default: 20
+            type: integer
+        - name: offset
+          required: false
+          in: query
+          schema:
+            minimum: 0
+            default: 0
+            type: integer
+        - name: month
+          required: false
+          in: query
+          description: Calendar month YYYY-MM; defaults to server IST current month.
+          schema:
+            pattern: ^\d{4}-(0[1-9]|1[0-2])$
+            type: string
+        - name: source
+          required: false
+          in: query
+          schema:
+            enum:
+              - ALL
+              - ORDER
+              - SUBSCRIPTION
+              - MANUAL
+            type: string
+        - name: view
+          required: false
+          in: query
+          schema:
+            enum:
+              - EXPENSES
+              - UPCOMING
+            type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseList'
+      tags:
+        - customer-expenses
+      security:
+        - bearer: []
+    post:
+      operationId: CustomerExpensesController_create
+      parameters:
+        - name: Idempotency-Key
+          required: true
+          in: header
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExpenseInput'
+      responses:
+        '201':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseMutation'
+      tags:
+        - customer-expenses
+      security:
+        - bearer: []
+  /api/v1/customer/expenses/{id}:
+    patch:
+      operationId: CustomerExpensesController_patch
+      parameters:
+        - name: Idempotency-Key
+          required: true
+          in: header
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExpensePatch'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseMutation'
+      tags:
+        - customer-expenses
+      security:
+        - bearer: []
+    delete:
+      operationId: CustomerExpensesController_delete
+      parameters:
+        - name: Idempotency-Key
+          required: true
+          in: header
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExpenseVersion'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseMutation'
+      tags:
+        - customer-expenses
+      security:
+        - bearer: []
   /api/v1/admin/data-requests:
     get:
       operationId: AdminPrivacyController_list
@@ -6762,6 +6903,165 @@ components:
       bearerFormat: JWT
       type: http
   schemas:
+    ExpenseSummary:
+      type: object
+      properties:
+        totalPaise:
+          type: string
+        orderPaise:
+          type: string
+        subscriptionPaise:
+          type: string
+        manualPaise:
+          type: string
+        upcomingPaise:
+          type: string
+        upcomingCount:
+          type: integer
+      required:
+        - totalPaise
+        - orderPaise
+        - subscriptionPaise
+        - manualPaise
+        - upcomingPaise
+        - upcomingCount
+    ExpenseRecord:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        source:
+          type: string
+          enum:
+            - ORDER
+            - SUBSCRIPTION
+            - MANUAL
+        date:
+          type: string
+        amountPaise:
+          type: string
+          description: Exact integer paise as a decimal string.
+        category:
+          type: string
+        note:
+          type: string
+        version:
+          type: integer
+          nullable: true
+        orderId:
+          type: string
+          nullable: true
+          format: uuid
+        orderNo:
+          type: string
+          nullable: true
+        vendorName:
+          type: string
+          nullable: true
+        upcoming:
+          type: boolean
+      required:
+        - id
+        - source
+        - date
+        - amountPaise
+        - category
+        - note
+        - version
+        - orderId
+        - orderNo
+        - vendorName
+        - upcoming
+    ExpenseList:
+      type: object
+      properties:
+        businessDate:
+          type: string
+        month:
+          type: string
+        summary:
+          $ref: '#/components/schemas/ExpenseSummary'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExpenseRecord'
+        total:
+          type: integer
+      required:
+        - businessDate
+        - month
+        - summary
+        - items
+        - total
+    ExpenseInput:
+      type: object
+      properties:
+        amountPaise:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        date:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}$
+        category:
+          type: string
+          maxLength: 60
+        note:
+          type: string
+          maxLength: 500
+      required:
+        - amountPaise
+        - date
+        - category
+        - note
+    ExpenseMutation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        version:
+          type: integer
+        deleted:
+          type: boolean
+      required:
+        - id
+        - version
+        - deleted
+    ExpensePatch:
+      type: object
+      properties:
+        amountPaise:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        date:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}$
+        category:
+          type: string
+          maxLength: 60
+        note:
+          type: string
+          maxLength: 500
+        version:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+      required:
+        - amountPaise
+        - date
+        - category
+        - note
+        - version
+    ExpenseVersion:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+      required:
+        - version
     PrivacyRequestRow:
       type: object
       properties:
@@ -8745,13 +9045,6 @@ components:
     VendorSubscriptionInput:
       type: object
       properties:
-        productId:
-          type: string
-          format: uuid
-        qty:
-          type: integer
-          minimum: 1
-          maximum: 2147483647
         weekdays:
           description: ISO weekdays 1=Monday through 7=Sunday, unique.
           type: array
@@ -8773,6 +9066,13 @@ components:
             - UPI
             - WALLET
           description: External payment preference; postpaid Khata, no funds held or prepaid charge.
+        productId:
+          type: string
+          format: uuid
+        qty:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
         vendorCustomerId:
           type: string
           format: uuid
@@ -8781,12 +9081,12 @@ components:
           allOf:
             - $ref: '#/components/schemas/CustomerInput'
       required:
-        - productId
-        - qty
         - weekdays
         - startDate
         - timeSlot
         - paymentMethod
+        - productId
+        - qty
     SubscriptionMutation:
       type: object
       properties:
@@ -8826,6 +9126,29 @@ components:
           maxLength: 200
       required:
         - version
+    SubscriptionItemRecord:
+      type: object
+      properties:
+        productId:
+          type: string
+          format: uuid
+        qty:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+        productName:
+          type: string
+        unitPricePaise:
+          type: string
+          description: Current per-pack subscription price in integer paise.
+        moq:
+          type: integer
+      required:
+        - productId
+        - qty
+        - productName
+        - unitPricePaise
+        - moq
     SubscriptionRevision:
       type: object
       properties:
@@ -8889,6 +9212,11 @@ components:
         effectiveFrom:
           type: string
           format: date
+        items:
+          description: All products in the latest revision; historical single-product records are expanded on read.
+          type: array
+          items:
+            $ref: '#/components/schemas/SubscriptionItemRecord'
         vendorId:
           type: string
           format: uuid
@@ -8983,6 +9311,19 @@ components:
         - businessDate
         - items
         - total
+    SubscriptionItemInput:
+      type: object
+      properties:
+        productId:
+          type: string
+          format: uuid
+        qty:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+      required:
+        - productId
+        - qty
     SubscriptionPatch:
       type: object
       properties:
@@ -8990,6 +9331,11 @@ components:
           type: integer
           minimum: 1
           maximum: 2147483647
+        items:
+          description: Full existing product set with updated quantities; effective-date revision rules apply.
+          type: array
+          items:
+            $ref: '#/components/schemas/SubscriptionItemInput'
         qty:
           type: integer
           minimum: 1
@@ -9092,13 +9438,6 @@ components:
     CustomerSubscriptionInput:
       type: object
       properties:
-        productId:
-          type: string
-          format: uuid
-        qty:
-          type: integer
-          minimum: 1
-          maximum: 2147483647
         weekdays:
           description: ISO weekdays 1=Monday through 7=Sunday, unique.
           type: array
@@ -9120,6 +9459,19 @@ components:
             - UPI
             - WALLET
           description: External payment preference; postpaid Khata, no funds held or prepaid charge.
+        productId:
+          type: string
+          format: uuid
+          description: Legacy single-product input. Supply either productId/qty or items.
+        qty:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+        items:
+          description: One vendor, shared schedule/address. Atomic creation; max 50 distinct products.
+          type: array
+          items:
+            $ref: '#/components/schemas/SubscriptionItemInput'
         vendorId:
           type: string
           format: uuid
@@ -9127,8 +9479,6 @@ components:
           type: string
           format: uuid
       required:
-        - productId
-        - qty
         - weekdays
         - startDate
         - timeSlot

@@ -131,6 +131,10 @@ Class | Method | HTTP request | Description
 [*CustomerAddressesApi*](doc/CustomerAddressesApi.md) | [**addressesControllerList**](doc/CustomerAddressesApi.md#addressescontrollerlist) | **GET** /api/v1/customer/addresses |
 [*CustomerAddressesApi*](doc/CustomerAddressesApi.md) | [**addressesControllerPatch**](doc/CustomerAddressesApi.md#addressescontrollerpatch) | **PATCH** /api/v1/customer/addresses/{id} |
 [*CustomerAddressesApi*](doc/CustomerAddressesApi.md) | [**addressesControllerRemove**](doc/CustomerAddressesApi.md#addressescontrollerremove) | **DELETE** /api/v1/customer/addresses/{id} |
+[*CustomerExpensesApi*](doc/CustomerExpensesApi.md) | [**customerExpensesControllerCreate**](doc/CustomerExpensesApi.md#customerexpensescontrollercreate) | **POST** /api/v1/customer/expenses |
+[*CustomerExpensesApi*](doc/CustomerExpensesApi.md) | [**customerExpensesControllerDelete**](doc/CustomerExpensesApi.md#customerexpensescontrollerdelete) | **DELETE** /api/v1/customer/expenses/{id} |
+[*CustomerExpensesApi*](doc/CustomerExpensesApi.md) | [**customerExpensesControllerList**](doc/CustomerExpensesApi.md#customerexpensescontrollerlist) | **GET** /api/v1/customer/expenses |
+[*CustomerExpensesApi*](doc/CustomerExpensesApi.md) | [**customerExpensesControllerPatch**](doc/CustomerExpensesApi.md#customerexpensescontrollerpatch) | **PATCH** /api/v1/customer/expenses/{id} |
 [*CustomerHomeApi*](doc/CustomerHomeApi.md) | [**homeControllerGet**](doc/CustomerHomeApi.md#homecontrollerget) | **GET** /api/v1/customer/home |
 [*CustomerKhataApi*](doc/CustomerKhataApi.md) | [**customerKhataControllerClaim**](doc/CustomerKhataApi.md#customerkhatacontrollerclaim) | **POST** /api/v1/customer/khata/vendors/{id}/claims |
 [*CustomerKhataApi*](doc/CustomerKhataApi.md) | [**customerKhataControllerClaimList**](doc/CustomerKhataApi.md#customerkhatacontrollerclaimlist) | **GET** /api/v1/customer/khata/vendors/{id}/claims |
@@ -331,6 +335,13 @@ Class | Method | HTTP request | Description
  - [DevicePushResponse](doc/DevicePushResponse.md)
  - [DiscoveredVendor](doc/DiscoveredVendor.md)
  - [DiscoveryPage](doc/DiscoveryPage.md)
+ - [ExpenseInput](doc/ExpenseInput.md)
+ - [ExpenseList](doc/ExpenseList.md)
+ - [ExpenseMutation](doc/ExpenseMutation.md)
+ - [ExpensePatch](doc/ExpensePatch.md)
+ - [ExpenseRecord](doc/ExpenseRecord.md)
+ - [ExpenseSummary](doc/ExpenseSummary.md)
+ - [ExpenseVersion](doc/ExpenseVersion.md)
  - [ExtendPlanInput](doc/ExtendPlanInput.md)
  - [FaqInput](doc/FaqInput.md)
  - [FaqList](doc/FaqList.md)
@@ -457,6 +468,8 @@ Class | Method | HTTP request | Description
  - [SubscriptionCustomer](doc/SubscriptionCustomer.md)
  - [SubscriptionCustomerList](doc/SubscriptionCustomerList.md)
  - [SubscriptionDelivery](doc/SubscriptionDelivery.md)
+ - [SubscriptionItemInput](doc/SubscriptionItemInput.md)
+ - [SubscriptionItemRecord](doc/SubscriptionItemRecord.md)
  - [SubscriptionList](doc/SubscriptionList.md)
  - [SubscriptionMutation](doc/SubscriptionMutation.md)
  - [SubscriptionPatch](doc/SubscriptionPatch.md)

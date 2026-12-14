@@ -115,7 +115,11 @@ GoRouter createAppRouter(RoutingController controller,
                 vendorId: s.pathParameters['id']!)),
         GoRoute(
             path: '/vendor/subscriptions',
-            builder: (_, __) => const VendorSubscriptionsPage()),
+            redirect: (_, __) => '/vendor/orders?tab=subscriptions'),
+        GoRoute(
+            path: '/vendor/customers/subscriptions/:id',
+            redirect: (_, state) =>
+                '/vendor/orders/subscriptions/${Uri.encodeComponent(state.pathParameters['id']!)}'),
         GoRoute(
             path: '/vendor/subscription-settings',
             builder: (_, __) => const VendorSubscriptionSettingsPage()),

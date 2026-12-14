@@ -1,12 +1,12 @@
 // T-078 / S-C-09,10,15,16: real customer APIs; no funds taken at setup.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:supplybiz_api_client/supplybiz_api_client.dart';
 import 'package:ui_kit/ui_kit.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/router/routes.dart';
 import 'customer_subscriptions_controller.dart';
+import '../checkout/new_order_page.dart';
 import 'vendor_subscriptions_controller.dart'
     show subscriptionDate, subscriptionParseDate, subscriptionEstimate;
 import 'vendor_subscriptions_pages.dart'
@@ -14,7 +14,8 @@ import 'vendor_subscriptions_pages.dart'
         subscriptionMoney,
         subscriptionStatus,
         subscriptionDays,
-        subscriptionAction;
+        subscriptionAction,
+        subscriptionContents;
 
 class CustomerSubscriptionFeedback extends StatelessWidget {
   const CustomerSubscriptionFeedback(this.model, {super.key});
@@ -34,13 +35,18 @@ class CustomerSubscriptionFeedback extends StatelessWidget {
         spacing: 8,
         children: [
           if (model.busy) const SbSkeleton(lines: 2),
-          if (error != null) Semantics(liveRegion: true, child: Text(error)),
+          if (error != null)
+            Semantics(
+                liveRegion: true,
+                child: Text(model.savedCreationId != null
+                    ? l.subSavedRefreshError
+                    : error)),
           if (model.stale) Text(l.subOffline),
           if (model.result != null)
             Semantics(
                 liveRegion: true,
                 child: Text(
-                    '${subscriptionStatus(l, model.result!.status)} Â· ${l.subEffective(subscriptionDate(model.result!.effectiveFrom))}')),
+                    '${subscriptionStatus(l, model.result!.status)} - ${l.subEffective(subscriptionDate(model.result!.effectiveFrom))}')),
           if (model.pending != null) ...[
             Text(l.subSaved),
             SbButton(
@@ -137,7 +143,7 @@ class _CustomerSubscriptionsState
                                   minVerticalPadding: 8,
                                   title: Text(r.productName),
                                   subtitle: Text(
-                                      '${subscriptionStatus(l, r.status)} Â· ${l.subQuantityValue(r.qty, r.timeSlot)}'),
+                                      '${subscriptionStatus(l, r.status)} - ${subscriptionContents(l, r)}'),
                                   onTap: () => CustomerSubscriptionRoute(r.id)
                                       .push<void>(context))),
                         if (m.visible.length < m.rows.length)
@@ -148,7 +154,12 @@ class _CustomerSubscriptionsState
                         Text(row.productName,
                             style: Theme.of(context).textTheme.headlineSmall),
                         Text(subscriptionStatus(l, row.status)),
-                        Text(l.subQuantityValue(row.qty, row.timeSlot)),
+                        if ((row.items?.length ?? 0) > 1)
+                          for (final item in row.items!)
+                            Text(
+                                l.subBasketQuantity(item.productName, item.qty))
+                        else
+                          Text(l.subQuantityValue(row.qty, row.timeSlot)),
                         Text([
                           for (final d in row.weekdays)
                             subscriptionDays(l)[d.toInt() - 1]
@@ -344,123 +355,13 @@ class _CustomerSubscriptionsState
   }
 }
 
-class CustomerSubscriptionPlansPage extends ConsumerStatefulWidget {
+/// Compatibility entrypoint; both flows now share the canonical tabbed screen.
+class CustomerSubscriptionPlansPage extends StatelessWidget {
   const CustomerSubscriptionPlansPage({required this.vendorId, super.key});
   final String vendorId;
   @override
-  ConsumerState<CustomerSubscriptionPlansPage> createState() => _PlansState();
-}
-
-class _PlansState extends ConsumerState<CustomerSubscriptionPlansPage> {
-  CustomerSubscriptionsController? initialized;
-  SubscriptionPlan? selected;
-  @override
-  Widget build(BuildContext context) {
-    final m = ref.watch(customerSubscriptionsProvider), l = context.l10n;
-    if (initialized != m) {
-      initialized = m;
-      selected = null;
-      Future.microtask(() async {
-        await m.load();
-        await m.prepare(widget.vendorId);
-      });
-    }
-    return SbScaffold(
-        appBar: SbAppBar(title: Text(l.customerSubPlans)),
-        body: SafeArea(
-            child: SbListView(padding: const EdgeInsets.all(16), children: [
-          CustomerSubscriptionFeedback(m),
-          if (!m.busy)
-            SbButton(
-                variant: SbButtonVariant.secondary,
-                label: m.failure != null || m.stale
-                    ? l.authRetry
-                    : l.notificationsRefresh,
-                onPressed: m.busy
-                    ? null
-                    : () async {
-                        await m.load();
-                        await m.prepare(widget.vendorId);
-                      }),
-          SbButton(
-              label: l.customerSubAddress,
-              onPressed: () async {
-                await const CustomerAddressesRoute().push<void>(context);
-                await m.prepare(widget.vendorId);
-                if (mounted) setState(() => selected = null);
-              }),
-          if (m.addresses.isNotEmpty)
-            SbFieldLabel(
-                label: l.customerSubAddress,
-                child: DropdownButtonFormField<String>(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    style: SbFieldLabel.valueStyle(context),
-                    iconSize: 20,
-                    key: ValueKey(m.addressId),
-                    initialValue: m.addressId,
-                    isExpanded: true,
-                    decoration: const InputDecoration(),
-                    items: [
-                      for (final a in m.addresses)
-                        DropdownMenuItem(
-                            value: a.id,
-                            child: Text('${a.label}: ${a.line1}',
-                                maxLines: 1, overflow: TextOverflow.ellipsis))
-                    ],
-                    onChanged: m.busy || m.pending != null
-                        ? null
-                        : (id) async {
-                            setState(() => selected = null);
-                            await m.prepare(widget.vendorId, address: id);
-                          })),
-          if (m.plans != null) ...[
-            if (m.plans!.freeDelivery) Text(l.customerSubFree),
-            Text(l.customerSubFeatures),
-            Text(l.subPostpaid),
-            if (m.plans!.items.isEmpty) SbEmpty(message: l.discoveryNoProducts),
-            RadioGroup<String>(
-                groupValue: selected == null
-                    ? null
-                    : '${selected!.productId}:${selected!.kind}',
-                onChanged: (value) {
-                  if (m.canCreate) {
-                    setState(() => selected = m.plans!.items
-                        .where((p) => '${p.productId}:${p.kind}' == value)
-                        .firstOrNull);
-                  }
-                },
-                child: Column(children: [
-                  for (final p in m.plans!.items)
-                    Card(
-                        child: RadioListTile<String>(
-                            value: '${p.productId}:${p.kind}',
-                            enabled: m.canCreate,
-                            title: Text(
-                                '${p.productName} Â· ${p.kind == 'CUSTOM' ? l.customerSubCustom : p.kind.replaceAll('_ML_DAILY', ' ml')}'),
-                            subtitle: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                spacing: 8,
-                                children: [
-                                  Text(l.subDaily(subscriptionMoney(
-                                      l, BigInt.parse(p.dailyAmountPaise)))),
-                                  Text(l.subMonthly(
-                                      subscriptionMoney(l,
-                                          BigInt.parse(p.monthlyEstimatePaise)),
-                                      m.plans!.estimateMonth)),
-                                  if (p.mostPopular == true)
-                                    Text(l.customerSubPopular)
-                                ]))),
-                ])),
-          ],
-          SbButton(
-              label: l.notificationsContinue,
-              onPressed: m.canCreate && selected != null
-                  ? () => Navigator.of(context).push<void>(MaterialPageRoute(
-                      builder: (_) =>
-                          CustomerSubscriptionEditor(model: m, plan: selected)))
-                  : null),
-        ])));
-  }
+  Widget build(BuildContext context) => NewOrderPage(
+      id: vendorId, initialSubscription: true, showVendorDetails: true);
 }
 
 class CustomerSubscriptionEditor extends ConsumerStatefulWidget {
@@ -476,6 +377,7 @@ class CustomerSubscriptionEditor extends ConsumerStatefulWidget {
 class _EditorState extends ConsumerState<CustomerSubscriptionEditor> {
   final form = GlobalKey<FormState>();
   late final TextEditingController qty, start, end;
+  final itemQuantities = <String, int>{};
   String? slot, product;
   String payment = 'CASH';
   Set<int> days = {1, 2, 3, 4, 5, 6, 7};
@@ -489,7 +391,12 @@ class _EditorState extends ConsumerState<CustomerSubscriptionEditor> {
     end = TextEditingController();
     slot = r?.timeSlot ?? m.plans!.timeSlots.firstOrNull;
     product = r?.productId ?? widget.plan!.productId;
-    if (r != null) days = r.weekdays.map((d) => d.toInt()).toSet();
+    if (r != null) {
+      days = r.weekdays.map((d) => d.toInt()).toSet();
+      for (final item in r.items ?? <SubscriptionItemRecord>[]) {
+        itemQuantities[item.productId] = item.qty;
+      }
+    }
   }
 
   @override
@@ -510,13 +417,28 @@ class _EditorState extends ConsumerState<CustomerSubscriptionEditor> {
         plan = m.plans?.items
             .where((p) => p.productId == product && p.kind == 'CUSTOM')
             .firstOrNull;
+    final multi = (r?.items?.length ?? 0) > 1;
     final quantity = int.tryParse(qty.text),
         s = subscriptionParseDate(start.text),
         e = end.text.isEmpty ? null : subscriptionParseDate(end.text);
-    final estimate =
-        quantity != null && quantity > 0 && s != null && plan != null
+    final basketDaily = multi
+        ? r!.items!.fold(
+            BigInt.zero,
+            (sum, item) =>
+                sum +
+                BigInt.parse(item.unitPricePaise) *
+                    BigInt.from(itemQuantities[item.productId]!))
+        : null;
+    final estimate = multi && s != null
+        ? subscriptionEstimate(basketDaily!, 1, days, s, e, s)
+        : quantity != null && quantity > 0 && s != null && plan != null
             ? subscriptionEstimate(
-                BigInt.parse(plan.dailyAmountPaise), quantity, days, s, e, s)
+                BigInt.parse(plan.dailyAmountPaise) ~/ BigInt.from(plan.qty),
+                quantity,
+                days,
+                s,
+                e,
+                s)
             : null;
     return SbScaffold(
         appBar:
@@ -553,19 +475,36 @@ class _EditorState extends ConsumerState<CustomerSubscriptionEditor> {
                               onChanged: (v) => setState(() => product = v)))
                     else
                       Text(r?.productName ?? widget.plan!.productName),
-                    SbFieldLabel(
-                        label: l.subQty,
-                        child: TextFormField(
-                            controller: qty,
-                            keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(),
-                            onChanged: (_) => setState(() {}),
-                            validator: (v) {
-                              final n = int.tryParse(v ?? '');
-                              return n == null || n < 1 || n > 2147483647
-                                  ? l.subInvalid
-                                  : null;
-                            })),
+                    if (multi)
+                      for (final item in r!.items!)
+                        SbPanel(padding: 12, gap: 4, children: [
+                          Text(item.productName),
+                          SbQuantityStepper(
+                              value: itemQuantities[item.productId]!,
+                              min: itemQuantities[item.productId]! < item.moq
+                                  ? itemQuantities[item.productId]!
+                                  : item.moq,
+                              max: 2147483647,
+                              onChanged: validModel && m.canWrite
+                                  ? (value) => setState(() =>
+                                      itemQuantities[item.productId] =
+                                          value < item.moq ? item.moq : value)
+                                  : null),
+                        ])
+                    else
+                      SbFieldLabel(
+                          label: l.subQty,
+                          child: TextFormField(
+                              controller: qty,
+                              keyboardType: TextInputType.number,
+                              decoration: const InputDecoration(),
+                              onChanged: (_) => setState(() {}),
+                              validator: (v) {
+                                final n = int.tryParse(v ?? '');
+                                return n == null || n < 1 || n > 2147483647
+                                    ? l.subInvalid
+                                    : null;
+                              })),
                     Wrap(spacing: 8, children: [
                       for (var d = 1; d <= 7; d++)
                         ConstrainedBox(
@@ -686,7 +625,17 @@ class _EditorState extends ConsumerState<CustomerSubscriptionEditor> {
                                 await m.submit(
                                     r == null ? 'CREATE' : 'EDIT',
                                     {
-                                      'qty': int.parse(qty.text),
+                                      if (multi)
+                                        'items': [
+                                          for (final item in r!.items!)
+                                            {
+                                              'productId': item.productId,
+                                              'qty':
+                                                  itemQuantities[item.productId]
+                                            }
+                                        ]
+                                      else
+                                        'qty': int.parse(qty.text),
                                       'weekdays': days.toList()..sort(),
                                       'timeSlot': slot,
                                       if (r != null) 'version': r.version,
@@ -703,11 +652,10 @@ class _EditorState extends ConsumerState<CustomerSubscriptionEditor> {
                                     id: r?.id);
                                 if (context.mounted && m.result != null) {
                                   final id = m.result!.id;
-                                  final router = GoRouter.of(context);
-                                  Navigator.pop(context);
                                   if (r == null) {
-                                    router.push(
-                                        '/customer/orders/subscriptions/$id');
+                                    CustomerSubscriptionRoute(id).go(context);
+                                  } else {
+                                    Navigator.pop(context);
                                   }
                                 }
                               }

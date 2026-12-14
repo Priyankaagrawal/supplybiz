@@ -112,7 +112,7 @@ export class CatalogService {
   /** T-072 maintains this reference with every subscription state change in its transaction. */
   async setSubscriptionReference(tx: Tx, subscriptionId: string, productId: string,
     status: 'PENDING' | 'ACTIVE' | 'PAUSED' | 'ENDED' | 'CANCELLED' | 'REJECTED') {
-    return tx.product_subscription_links.upsert({ where: { subscription_id: subscriptionId },
+    return tx.product_subscription_links.upsert({ where: { subscription_id_product_id: { subscription_id: subscriptionId, product_id: productId } },
       create: { subscription_id: subscriptionId, product_id: productId, status }, update: { product_id: productId, status } });
   }
   /** Discovery must also enforce vendor visibility/plan/coverage. */

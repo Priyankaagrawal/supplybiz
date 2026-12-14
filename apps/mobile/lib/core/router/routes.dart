@@ -25,6 +25,8 @@ import '../../features/discovery/product_page.dart';
 import '../../features/checkout/checkout_page.dart';
 import '../../features/checkout/new_order_page.dart';
 import '../../features/orders/orders_pages.dart';
+import '../../features/orders/vendor_order_management_page.dart';
+import '../../features/expenses/expenses_page.dart';
 import '../../features/orders/customer_orders_pages.dart';
 import '../../features/subscriptions/vendor_subscriptions_pages.dart';
 import '../../features/subscriptions/customer_subscriptions_pages.dart';
@@ -59,7 +61,7 @@ class CustomerNewOrderRoute extends GoRouteData with _$CustomerNewOrderRoute {
   final String id;
   @override
   Widget build(BuildContext context, GoRouterState state) =>
-      NewOrderPage(id: id);
+      NewOrderPage(id: id, showVendorDetails: true);
 }
 
 @TypedGoRoute<CustomerDiscoveryRoute>(path: '/customer/vendors')
@@ -213,9 +215,10 @@ class OnboardingRoute extends GoRouteData with _$OnboardingRoute {
   TypedStatefulShellBranch<VendorHomeBranch>(
       routes: [TypedGoRoute<VendorHomeRoute>(path: '/vendor/home')]),
   TypedStatefulShellBranch<VendorOrdersBranch>(routes: [
-    TypedGoRoute<VendorOrdersRoute>(
-        path: '/vendor/orders',
-        routes: [TypedGoRoute<VendorOrderRoute>(path: ':id')])
+    TypedGoRoute<VendorOrdersRoute>(path: '/vendor/orders', routes: [
+      TypedGoRoute<VendorSubscriptionRoute>(path: 'subscriptions/:id'),
+      TypedGoRoute<VendorOrderRoute>(path: ':id')
+    ])
   ]),
   TypedStatefulShellBranch<VendorProductsBranch>(
       routes: [TypedGoRoute<VendorProductsRoute>(path: '/vendor/products')]),
@@ -225,7 +228,6 @@ class OnboardingRoute extends GoRouteData with _$OnboardingRoute {
       TypedGoRoute<VendorCustomerRoute>(
           path: ':id',
           routes: [TypedGoRoute<VendorCustomerEditRoute>(path: 'edit')]),
-      TypedGoRoute<VendorSubscriptionRoute>(path: 'subscriptions/:id')
     ])
   ]),
   TypedStatefulShellBranch<VendorMoreBranch>(
@@ -261,7 +263,10 @@ class VendorOrdersRoute extends GoRouteData with _$VendorOrdersRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) => Consumer(
       builder: (context, ref, _) => ref.watch(authEnabledProvider)
-          ? const VendorOrdersPage()
+          ? VendorOrderManagementPage(
+              initialSubscriptions:
+                  state.uri.queryParameters['tab'] == 'subscriptions' ||
+                      state.uri.path.contains('/orders/subscriptions/'))
           : const RoutePlaceholder(title: RouteTitle.orders));
 }
 
@@ -365,6 +370,7 @@ class ServiceAreaRoute extends GoRouteData with _$ServiceAreaRoute {
   ]),
   TypedStatefulShellBranch<CustomerOrdersBranch>(routes: [
     TypedGoRoute<CustomerOrdersRoute>(path: '/customer/orders', routes: [
+      TypedGoRoute<CustomerExpensesRoute>(path: 'expenses'),
       TypedGoRoute<CustomerOrderRoute>(path: ':id'),
       TypedGoRoute<CustomerSubscriptionRoute>(path: 'subscriptions/:id')
     ])
@@ -423,6 +429,13 @@ class CustomerOrdersRoute extends GoRouteData with _$CustomerOrdersRoute {
       builder: (context, ref, _) => ref.watch(authEnabledProvider)
           ? const CustomerOrdersPage()
           : const RoutePlaceholder(title: RouteTitle.orders));
+}
+
+class CustomerExpensesRoute extends GoRouteData with _$CustomerExpensesRoute {
+  const CustomerExpensesRoute();
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      const CustomerExpensesPage();
 }
 
 class CustomerOrderRoute extends GoRouteData with _$CustomerOrderRoute {

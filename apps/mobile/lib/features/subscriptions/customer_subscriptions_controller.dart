@@ -72,7 +72,8 @@ class CustomerSubscriptionsController extends ChangeNotifier {
   Map<String, dynamic>? pending;
   AppFailure? failure;
   DateTime? businessDate;
-  String? selectedId, vendorId, addressId;
+  String? selectedId, vendorId, addressId, savedCreationId;
+  bool settlementUnavailable = false;
   bool busy = false,
       stale = false,
       ready = false,
@@ -137,6 +138,7 @@ class CustomerSubscriptionsController extends ChangeNotifier {
         pending = null;
         ready = false;
         result = null;
+        savedCreationId = null;
         try {
           await store.write(owner, {});
         } catch (_) {
@@ -207,6 +209,9 @@ class CustomerSubscriptionsController extends ChangeNotifier {
 
   Future<void> prepare(String vendor, {String? address}) => _run(() async {
         vendorId = vendor;
+        savedCreationId = null;
+        result = null;
+        settlementUnavailable = false;
         plans = null;
         settlement = null;
         final list =
@@ -230,7 +235,11 @@ class CustomerSubscriptionsController extends ChangeNotifier {
                     .customerKhataControllerOptions(id: vendor))
                 .data!;
           } on DioException catch (e) {
-            if (e.response?.statusCode != 404) rethrow;
+            final failure = mapDioFailure(e);
+            if (failure is UnauthorizedFailure || failure is ForbiddenFailure) {
+              rethrow;
+            }
+            settlementUnavailable = e.response?.statusCode != 404;
           }
         }
         if (_disposed) return;
@@ -269,6 +278,7 @@ class CustomerSubscriptionsController extends ChangeNotifier {
           return;
         }
         result = null;
+        savedCreationId = null;
         pending = {
           'action': action,
           'body': jsonDecode(jsonEncode(body)),
@@ -345,10 +355,13 @@ class CustomerSubscriptionsController extends ChangeNotifier {
       rethrow;
     }
     if (_disposed) return;
+    // The mutation has committed. A later cache/list failure must not invite a
+    // second CREATE with a new key or misreport the committed save as a failure.
+    result = ack;
+    if (p['action'] == 'CREATE') savedCreationId = ack.id;
     await _persist(null);
     if (_disposed) return;
     pending = null;
-    result = ack;
     stale = true;
     await _refresh();
   }

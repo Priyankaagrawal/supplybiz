@@ -210,3 +210,18 @@ refresh/address creation/recurring-plan alternatives. Existing server quote,
 price-review, payment, cutoff, customer-link, confirmation and retry gates remain.
 Location editors share explicit geocoding/GPS assistance, installed-map review
 and manual coordinates (ADR-042); no automatic save or background tracking.
+
+
+### T-194 Customer order/subscription composition (2026-12-13)
+
+Use a two-item TabBar for Order/Subscription, with distinct selected state and
+48dp minimum targets. Keep mounted drafts on tab changes. Reuse compact product
+cards, whole-pack steppers and server-backed vendor hearts. Vendor information
+belongs in a compact expandable section, preserving its full contents.
+
+Use one subscription basket, shared schedule and a single Review action followed
+by the existing confirmation. Do not show a waiting spinner while the review
+merely awaits user confirmation. Keep schedule fields mounted during scrolling;
+inline validation must survive long product summaries and 200% text. Review
+content scrolls, wraps exact totals and states the address/date/days/slot/payment.
+The saved subscription detail/list must represent every product and quantity.

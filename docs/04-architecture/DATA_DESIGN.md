@@ -617,3 +617,47 @@ It grants no ordinary runtime ledger UPDATE or role membership. The operator mus
 apply owner-protected function migrations; operator credentials never run the API.
 Only the isolated local test database has been migrated in this handoff. Real backup
 expiry and deletion replay before restored traffic remain T-175, not proved here.
+
+
+## T-194 / ADR-043: revisioned multi-product subscriptions
+
+The existing subscription remains the single lifecycle/approval/schedule owner.
+`subscription_revision_items` adds (subscription_id, version, product_id, qty),
+with a composite primary key, positive quantity check, product index, restricted
+product FK and restricted composite FK to the immutable parent revision.
+Create/edit/lifecycle revisions persist their complete line quantities. Existing
+revisions with no child lines fall back to subscriptions.product_id/revision.qty;
+no historical backfill, financial mutation or deletion is required.
+
+`product_subscription_links` expands its primary key from subscription_id to
+(subscription_id, product_id), preserving existing rows and protecting every
+basket product with the original ACTIVE/PAUSED deletion guards. Lifecycle and
+worker updates maintain all product references. The unique subscription/date
+order constraint and all ledger/payment tables remain unchanged. One generated
+order contains all basket items and one delivery charge.
+
+Migration: `202612130001_subscription_items`. Regenerate Prisma, deploy the
+migration and coordinate API/worker restart with the matching backend before
+using basket clients; a running backend's Prisma metadata must match its schema.
+Only an isolated audit test DB was migrated during T-194. The pre-review running
+API is pinned to its baseline client, and the active app database is unchanged.
+
+
+## Customer outside expenses (T-197, ADR-044)
+
+customer_expenses is private to user_id: UUID id, positive BIGINT amount_paise,
+DATE expense_date, nonblank category (60), note (500), positive optimistic version,
+created_at and deleted_at. Owner/date/id index supports month reads. The additive
+202612140001_customer_expenses migration creates this table/index/FK and deletes
+no existing records. Orders remain the sole stored automatic purchase source;
+monthly aggregates use numeric SUM and strings so totals cannot round or overflow
+BIGINT. Existing khata_requests stores only minimal permanent acknowledgements,
+with audit version/deleted metadata and no free text in audit/replay payloads.
+
+Subject snapshots explicitly include owned external financial fields and exclude
+free text, as elsewhere. Personal account erasure deletes these private external
+records; financial ledger/order tables retain their existing policies. No new
+payment, ledger movement, lender balance, wallet or automatic import table exists.
+Rollout requires target backup, migration, matching generated Prisma/client/code,
+and runtime SELECT/INSERT/UPDATE/DELETE grants on customer_expenses. Validation
+has migrated only the isolated audit test DB; the active development DB is unchanged.

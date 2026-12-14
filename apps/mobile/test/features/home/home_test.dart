@@ -17,6 +17,7 @@ import 'package:supplybiz_mobile/features/auth/auth_pages.dart'
 import 'package:supplybiz_mobile/core/storage/device_location.dart';
 import 'package:supplybiz_mobile/features/home/home_controller.dart';
 import 'package:supplybiz_mobile/features/home/home_page.dart';
+import 'package:supplybiz_mobile/features/home/home_dashboard_widgets.dart';
 import 'package:supplybiz_mobile/features/home/location_page.dart';
 import 'package:supplybiz_mobile/features/home/search_page.dart';
 import 'package:supplybiz_mobile/features/notifications/notifications_controller.dart';
@@ -79,6 +80,7 @@ Widget homeApp(HomeController model, HomeFixture fixture,
           homeSearchProvider(null).overrideWith((ref) => search)
       ],
       child: MaterialApp(
+          debugShowCheckedModeBanner: false,
           theme: sbLightTheme(const Locale('en')),
           localizationsDelegates: const [
             AppLocalizations.delegate,
@@ -94,6 +96,80 @@ Widget homeApp(HomeController model, HomeFixture fixture,
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets(
+      'Home hides vendor linking when no request, including read failure',
+      (tester) async {
+    final fixture = HomeFixture(), model = homeModel(fixture, MemoryDrafts());
+    await tester.runAsync(model.load);
+    await tester.pumpWidget(homeApp(model, fixture));
+    await tester.pumpAndSettle();
+    final links =
+        ProviderScope.containerOf(tester.element(find.byType(CustomerHomePage)))
+            .read(customerLinksProvider);
+    await tester.runAsync(links.load);
+    await tester.pumpAndSettle();
+    expect(find.text('Link vendor accounts'), findsNothing);
+    expect(find.text('No vendor accounts waiting to be linked.'), findsNothing);
+    fixture.offline = true;
+    await tester.runAsync(links.load);
+    await tester.pumpAndSettle();
+    expect(links.failure, isNotNull);
+    expect(find.text('Link vendor accounts'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets('Home removes link panel after the last pending request clears',
+      (tester) async {
+    final fixture = HomeFixture()
+      ..linkRequests.add({
+        'id': '77777777-7777-4777-8777-777777777777',
+        'vendorId': '88888888-8888-4888-8888-888888888888',
+        'businessName': 'Synthetic pending vendor'
+      });
+    final model = homeModel(fixture, MemoryDrafts());
+    await tester.runAsync(model.load);
+    await tester.pumpWidget(homeApp(model, fixture));
+    await tester.pumpAndSettle();
+    final links =
+        ProviderScope.containerOf(tester.element(find.byType(CustomerHomePage)))
+            .read(customerLinksProvider);
+    await tester.runAsync(links.load);
+    await tester.pumpAndSettle();
+    expect(find.text('Link vendor accounts'), findsOneWidget);
+    fixture.linkRequests.clear();
+    await tester.runAsync(links.load);
+    await tester.pumpAndSettle();
+    expect(find.text('Link vendor accounts'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+  for (final width in [320.0, 390.0, 840.0]) {
+    for (final scale in [1.0, 2.0]) {
+      testWidgets('Customer reference dashboard fits $width at $scale text',
+          (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = Size(width, 900);
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final fixture = HomeFixture(),
+            model = homeModel(fixture, MemoryDrafts());
+        await tester.runAsync(model.load);
+        await tester.pumpWidget(homeApp(model, fixture, scale: scale));
+        await tester.pumpAndSettle();
+        expect(find.text('Your Daily Supply Partner'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        for (final label in [
+          'Milk and Dairy',
+          'Explore Services',
+          'Quick Actions',
+          'Place Order',
+          "Today's deliveries",
+          'Refresh home'
+        ]) {
+          await reveal(tester, find.text(label));
+          expect(tester.takeException(), isNull);
+        }
+      });
+    }
+  }
   testWidgets(
       'TC-064 resumes an initially empty Home and reveals a newly added matching Vendor',
       (tester) async {
@@ -375,9 +451,9 @@ void main() {
     await tester.runAsync(m.load);
     await tester.pumpWidget(homeApp(m, f, scale: 2));
     await tester.pumpAndSettle();
-    final coming = find.widgetWithText(SbButton, 'Tiffin — Coming soon');
+    final coming = find.widgetWithText(DashboardTile, 'Tiffin — Coming soon');
     await reveal(tester, coming);
-    expect(tester.widget<SbButton>(coming).onPressed, isNull);
+    expect(tester.widget<DashboardTile>(coming).onPressed, isNull);
     await reveal(tester, find.text('Accepted'));
     expect(find.text('Synthetic milk × 2'), findsOneWidget);
     expect(tester.takeException(), isNull);

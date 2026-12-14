@@ -6082,6 +6082,354 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose a plan, set your delivery schedule and address, then review before requesting your subscription.'**
   String get customerSubJourneyHelp;
+
+  /// No description provided for @flowOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Order'**
+  String get flowOrder;
+
+  /// No description provided for @flowSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription'**
+  String get flowSubscription;
+
+  /// No description provided for @flowAllProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'All products'**
+  String get flowAllProducts;
+
+  /// No description provided for @subBasketHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the products you want delivered together, then set one delivery schedule.'**
+  String get subBasketHelp;
+
+  /// No description provided for @subBasketSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected products'**
+  String get subBasketSummary;
+
+  /// No description provided for @subBasketEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one product to continue.'**
+  String get subBasketEmpty;
+
+  /// No description provided for @subBasketReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review subscription'**
+  String get subBasketReview;
+
+  /// No description provided for @subBasketCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} products selected'**
+  String subBasketCount(int count);
+
+  /// No description provided for @subBasketRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String subBasketRemove(String name);
+
+  /// No description provided for @subBasketUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} per pack'**
+  String subBasketUnit(String price);
+
+  /// No description provided for @subBasketQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {qty} packs per delivery'**
+  String subBasketQuantity(String name, int qty);
+
+  /// No description provided for @subBasketSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery schedule'**
+  String get subBasketSchedule;
+
+  /// No description provided for @subBasketSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription created. Your selected products are saved.'**
+  String get subBasketSaved;
+
+  /// No description provided for @subSavedRefreshError.
+  ///
+  /// In en, this message translates to:
+  /// **'Your subscription was saved, but the list could not refresh. Open it or retry loading; do not submit it again.'**
+  String get subSavedRefreshError;
+
+  /// No description provided for @subPaymentOptionsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment preferences could not load. Cash remains available; refresh to check UPI.'**
+  String get subPaymentOptionsUnavailable;
+
+  /// No description provided for @subBasketLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You can select up to 50 products for one subscription.'**
+  String get subBasketLimit;
+
+  /// No description provided for @subVendorAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Vendor details'**
+  String get subVendorAbout;
+
+  /// No description provided for @subBasketMoq.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least {qty} packs for {name}.'**
+  String subBasketMoq(int qty, String name);
+
+  /// No description provided for @dashboardTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Daily Supply Partner'**
+  String get dashboardTagline;
+
+  /// No description provided for @dashboardHello.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello there'**
+  String get dashboardHello;
+
+  /// No description provided for @dashboardMakeToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s make today easier!'**
+  String get dashboardMakeToday;
+
+  /// No description provided for @dashboardMoreServices.
+  ///
+  /// In en, this message translates to:
+  /// **'More Services'**
+  String get dashboardMoreServices;
+
+  /// No description provided for @dashboardEssentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Daily Essentials, One App'**
+  String get dashboardEssentials;
+
+  /// No description provided for @dashboardOrderManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Order, manage and keep track of everyday deliveries.'**
+  String get dashboardOrderManage;
+
+  /// No description provided for @dashboardExplore.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore Services'**
+  String get dashboardExplore;
+
+  /// No description provided for @dashboardQuickActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Actions'**
+  String get dashboardQuickActions;
+
+  /// No description provided for @dashboardPlaceOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Place Order'**
+  String get dashboardPlaceOrder;
+
+  /// No description provided for @dashboardMyOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'My Orders'**
+  String get dashboardMyOrders;
+
+  /// No description provided for @dashboardAddresses.
+  ///
+  /// In en, this message translates to:
+  /// **'Addresses'**
+  String get dashboardAddresses;
+
+  /// No description provided for @vendorManagementCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} ({count})'**
+  String vendorManagementCount(String label, int count);
+
+  /// No description provided for @vendorCountsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Status counts couldn\'t refresh. Pull down to retry.'**
+  String get vendorCountsUnavailable;
+
+  /// No description provided for @vendorCountsStale.
+  ///
+  /// In en, this message translates to:
+  /// **'Status counts may be out of date. Pull down to refresh.'**
+  String get vendorCountsStale;
+
+  /// No description provided for @expensesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get expensesTitle;
+
+  /// No description provided for @expensesBasis.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered order costs and your outside expenses. These are not payment totals or Khata balances.'**
+  String get expensesBasis;
+
+  /// No description provided for @expensesMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month (YYYY-MM)'**
+  String get expensesMonth;
+
+  /// No description provided for @expensesApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get expensesApply;
+
+  /// No description provided for @expensesTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total for selected month'**
+  String get expensesTotal;
+
+  /// No description provided for @expensesOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'App orders'**
+  String get expensesOrders;
+
+  /// No description provided for @expensesSubscriptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions'**
+  String get expensesSubscriptions;
+
+  /// No description provided for @expensesOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Outside expenses'**
+  String get expensesOther;
+
+  /// No description provided for @expensesUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming orders'**
+  String get expensesUpcoming;
+
+  /// No description provided for @expensesUpcomingHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing scheduled orders for this month, from today onward. They are separate from expenses; future subscription deliveries appear after orders are generated.'**
+  String get expensesUpcomingHelp;
+
+  /// No description provided for @expensesAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add outside expense'**
+  String get expensesAdd;
+
+  /// No description provided for @expensesAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (rupees)'**
+  String get expensesAmount;
+
+  /// No description provided for @expensesDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense date (YYYY-MM-DD)'**
+  String get expensesDate;
+
+  /// No description provided for @expensesCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get expensesCategory;
+
+  /// No description provided for @expensesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get expensesNote;
+
+  /// No description provided for @expensesDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete expense'**
+  String get expensesDelete;
+
+  /// No description provided for @expensesDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this outside expense? App orders and subscription deliveries are kept unchanged.'**
+  String get expensesDeleteConfirm;
+
+  /// No description provided for @expensesExternalHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Record purchases outside Supply Biz. App order and subscription costs are included automatically after delivery.'**
+  String get expensesExternalHelp;
+
+  /// No description provided for @expensesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense change saved.'**
+  String get expensesSaved;
+
+  /// No description provided for @expensesPending.
+  ///
+  /// In en, this message translates to:
+  /// **'A change is awaiting confirmation. Retry the saved request before adding another expense.'**
+  String get expensesPending;
+
+  /// No description provided for @expensesStale.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh online before making changes. Previously loaded expenses may be out of date.'**
+  String get expensesStale;
+
+  /// No description provided for @expensesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries match this month and filter.'**
+  String get expensesEmpty;
+
+  /// No description provided for @expensesMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More expenses'**
+  String get expensesMore;
+
+  /// No description provided for @expensesHomeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Track delivered purchases, subscription deliveries and outside spending.'**
+  String get expensesHomeHelp;
+
+  /// No description provided for @expensesMonthHint.
+  ///
+  /// In en, this message translates to:
+  /// **'YYYY-MM'**
+  String get expensesMonthHint;
+
+  /// No description provided for @expensesEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit expense'**
+  String get expensesEdit;
 }
 
 class _AppLocalizationsDelegate

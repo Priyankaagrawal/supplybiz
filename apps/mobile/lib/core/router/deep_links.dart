@@ -15,7 +15,7 @@ class DeepLinkTarget {
   String location(AppRole role) => switch (kind) {
         DeepLinkKind.order => '/${role.name}/orders/$id',
         DeepLinkKind.subscription => role == AppRole.vendor
-            ? '/vendor/customers/subscriptions/$id'
+            ? '/vendor/orders/subscriptions/$id'
             : '/customer/orders/subscriptions/$id',
         DeepLinkKind.vendor => '/customer/home/vendors/$id',
         DeepLinkKind.khata => '/customer/khata/$id',

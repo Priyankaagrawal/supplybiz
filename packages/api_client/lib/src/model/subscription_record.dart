@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:supplybiz_api_client/src/model/subscription_item_record.dart';
 import 'package:supplybiz_api_client/src/model/subscription_revision.dart';
 import 'package:supplybiz_api_client/src/model/subscription_pause_record.dart';
 import 'package:json_annotation/json_annotation.dart';
@@ -22,6 +23,7 @@ class SubscriptionRecord {
     required this.version,
     required this.status,
     required this.effectiveFrom,
+    this.items,
     required this.vendorId,
     required this.vendorCustomerId,
     required this.productId,
@@ -69,6 +71,14 @@ class SubscriptionRecord {
     includeIfNull: false,
   )
   final DateTime effectiveFrom;
+
+  /// All products in the latest revision; historical single-product records are expanded on read.
+  @JsonKey(
+    name: r'items',
+    required: false,
+    includeIfNull: false,
+  )
+  final List<SubscriptionItemRecord>? items;
 
   @JsonKey(
     name: r'vendorId',
@@ -205,6 +215,7 @@ class SubscriptionRecord {
           other.version == version &&
           other.status == status &&
           other.effectiveFrom == effectiveFrom &&
+          other.items == items &&
           other.vendorId == vendorId &&
           other.vendorCustomerId == vendorCustomerId &&
           other.productId == productId &&
@@ -230,6 +241,7 @@ class SubscriptionRecord {
       version.hashCode +
       status.hashCode +
       effectiveFrom.hashCode +
+      items.hashCode +
       vendorId.hashCode +
       vendorCustomerId.hashCode +
       productId.hashCode +

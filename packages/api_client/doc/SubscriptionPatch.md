@@ -9,6 +9,7 @@ import 'package:supplybiz_api_client/api.dart';
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **version** | **int** |  |
+**items** | [**List&lt;SubscriptionItemInput&gt;**](SubscriptionItemInput.md) | Full existing product set with updated quantities; effective-date revision rules apply. | [optional]
 **qty** | **int** |  | [optional]
 **weekdays** | **List&lt;num&gt;** |  | [optional]
 **timeSlot** | **String** |  | [optional]

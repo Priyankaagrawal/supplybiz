@@ -1206,3 +1206,66 @@ OpenAPI definitions remain unchanged; three paths/five schemas are additive.
 - OTP login validates published Terms/Privacy pointers; stale/unpublished versions reject with CONSENT_OUTDATED/CONSENT_UNAVAILABLE; missing renewed consent returns CONSENT_REQUIRED. Public legal route behavior is unchanged. User content publication remains T-189 TODO.
 - Recurring generic Customer cancellation respects PAST_CUTOFF; normal APP cancellation unchanged. Subscription MOQ applies to create/explicit quantity changes; existing approval/resume/non-quantity edits preserve agreed quantities (ADR-040).
 OpenAPI and both clients regenerated from source. No database schema migration or replacement of existing endpoints.
+
+
+## T-194 / ADR-043 subscription basket extension (2026-12-13)
+
+No endpoint is removed. `POST /customer/subscriptions` accepts exactly one of
+legacy `{productId, qty}` or `items: [{productId, qty}, ...]` (1-50 unique
+products). Vendor/address, weekdays, inclusive date range, time slot and external
+payment preference remain shared and server-validated. Mixed shapes, duplicate,
+foreign, inactive, fractional/zero/below-MOQ or overflowing lines fail atomically.
+The server derives every price and records one subscription and one immutable
+revision with every line. No setup payment/ledger/stock mutation is added.
+
+Subscription list/detail adds optional-compatible `items` containing productId,
+productName, qty, unitPricePaise (exact string) and MOQ. Historical single-product
+rows expand from their existing product/quantity; cached/older responses without
+items remain supported by mobile. Legacy productId/qty remain the primary line;
+aggregate daily/monthly amounts include all items. Statement delivered snapshots
+already aggregate the lines of the single generated order.
+
+PATCH may send the full existing `items` product set with new quantities; it
+cannot change products after creation, nor combine items and legacy qty. Existing
+shared-schedule/version/cutoff rules apply. A non-quantity edit or approval/resume
+retains agreed below-current-MOQ quantities; an actual line quantity change must
+meet that product's current MOQ. Vendor legacy qty edits affect only the primary
+line; the UI identifies it explicitly, and other lines remain intact.
+
+Permanent Idempotency-Key replay covers the complete basket, notices/references
+and schedule. The worker generates one order per subscription/date, all items,
+one delivery charge, exact total and combined milk-capacity use. Existing tenant,
+plan/approval, holiday/skip/pause, price/stock and financial rules remain. Contract
+and both clients were regenerated from DTO/schema source, not hand-edited.
+
+
+## Customer Expenses (T-197 / ADR-044)
+
+All routes require a current active Customer session, recheck record ownership and
+return Cache-Control: no-store. Values are exact integer paise encoded as strings.
+
+- GET /api/v1/customer/expenses: month=YYYY-MM (default database IST month),
+  view=EXPENSES|UPCOMING, source=ALL|ORDER|SUBSCRIPTION|MANUAL, limit=1..50,
+  offset>=0. Returns businessDate, month, summary, items, filtered total. Summary
+  always covers the complete selected month across sources, independent of view,
+  source and pagination: totalPaise, orderPaise, subscriptionPaise, manualPaise,
+  upcomingPaise and upcomingCount. Upcoming is excluded from totalPaise.
+- POST /api/v1/customer/expenses: amountPaise, date (YYYY-MM-DD), category
+  (1..60 trimmed characters), note (0..500). Positive amount <= signed BIGINT.
+- PATCH /api/v1/customer/expenses/:id: full replacement of those four editable
+  values plus current version. Only owned, nondeleted outside entries are mutable.
+- DELETE /api/v1/customer/expenses/:id: version in JSON body; soft delete and clear
+  note. Automatic purchase rows are read-only; sending an order ID returns 404.
+
+All mutations require Idempotency-Key and return minimal {id,version,deleted}.
+Reuse the actor-scoped permanent request mechanism: same key/body replays; changed
+body/path conflicts with 422, stale version 409, foreign/deleted record 404, role
+denial 403. No input may override user, source, order or payment ownership.
+
+Delivered purchases are a read-only union of owned order snapshots. Subscription
+classification uses subscription_id or legacy SUBSCRIPTION source; each order ID
+occurs once. No subscription plan estimate, claim, payment, Khata adjustment or
+POS sale is independently added. Calendar month uses recorded delivery_date;
+queries bind explicit SQL DATE values to avoid timestamp/timezone boundary drift.
+Upcoming includes existing NEW/ACCEPTED/PREPARING/OUT_FOR_DELIVERY orders within the
+month from the server business date onward, without forecasts of ungenerated dates.

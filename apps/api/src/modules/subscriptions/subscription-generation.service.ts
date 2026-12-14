@@ -10,7 +10,7 @@ import { CustomersService } from '../customers/customers.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PlanEntitlementsService } from '../plans/plan-entitlements.service';
 import { PLAN_FEATURES } from '../plans/plan-policy';
-import { addDays, dateOnly, dayString, pausedOn, revisionForDate, subscriptionForDate, subscriptionRead, SubscriptionRead } from './subscription-policy';
+import { addDays, dateOnly, dayString, pausedOn, revisionForDate, subscriptionForDate, subscriptionRead, SubscriptionRead, subscriptionItems } from './subscription-policy';
 import { BATCH_SIZE, GENERATION_BATCH, GENERATION_SCAN, generationDueAt, GenerationClock, latestDueDelivery, SCAN_SIZE, SCHEDULE_DAYS } from './subscription-generation.policy';
 type Tx=Prisma.TransactionClient;
 const daySchema=z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -112,7 +112,7 @@ export class SubscriptionGenerationService implements OnModuleInit,OnModuleDestr
     const terminal=['CANCELLED','REJECTED'].includes(latest.status) && dayString(latest.effective_from)<=horizon;
     const status=terminal?latest.status:row.end_date && dayString(row.end_date)<horizon?'ENDED':
       effective.status==='PENDING_APPROVAL'?'PENDING':pausedOn(row,horizon)?'PAUSED':'ACTIVE';
-    await this.catalog.setSubscriptionReference(tx,row.id,row.product_id,status as 'ACTIVE'|'PAUSED'|'PENDING'|'ENDED'|'CANCELLED'|'REJECTED');
+    for(const item of subscriptionItems(row,latest)) await this.catalog.setSubscriptionReference(tx,row.id,item.product.id,status as 'ACTIVE'|'PAUSED'|'PENDING'|'ENDED'|'CANCELLED'|'REJECTED');
     await this.customers.setSubscriptionReference(tx,row.id,row.vendor_customer_id,status as 'ACTIVE'|'PAUSED'|'PENDING'|'ENDED'|'CANCELLED'|'REJECTED');
   }
   private async batch(tx:Tx,payload:z.infer<typeof batchSchema>) {
@@ -126,7 +126,8 @@ export class SubscriptionGenerationService implements OnModuleInit,OnModuleDestr
     const vendor=await tx.vendors.findUniqueOrThrow({where:{id:vendorId},include:{settings:true,category:true,user:{include:{roles:true}}}});
     const productIds=await tx.subscriptions.findMany({where:{id:{in:ids},vendor_id:vendorId},select:{product_id:true}});
     if(productIds.length!==ids.length)throw new Error('Generation scope mismatch');
-    const products=[...new Set(productIds.map(p=>p.product_id))];
+    const extraProducts=await tx.subscription_revision_items.findMany({where:{subscription_id:{in:ids}},select:{product_id:true}});
+    const products=[...new Set([...productIds,...extraProducts].map(p=>p.product_id))];
     await tx.$queryRaw`SELECT id FROM products WHERE vendor_id=${vendorId}::uuid AND id IN (${Prisma.join(products.map(id=>Prisma.sql`${id}::uuid`))}) ORDER BY id FOR UPDATE`;
     const rows=await tx.subscriptions.findMany({where:{id:{in:ids},vendor_id:vendorId},orderBy:{id:'asc'},
       include:{...subscriptionRead,customer:{include:{user:{include:{roles:true}}}}}});
@@ -148,26 +149,31 @@ export class SubscriptionGenerationService implements OnModuleInit,OnModuleDestr
       const settings=vendor.settings!,revision=subscriptionForDate(row,date,settings);
       const pausedUntil=settings.delivery_paused_until?dayString(new Date(settings.delivery_paused_until.getTime()+19800000)):null;
       if(!revision || holiday || settings.delivery_paused && (!pausedUntil || date<=pausedUntil)){skip('calendarOrPause');continue;}
-      if(row.product.deleted_at || !row.product.is_active || row.customer.deleted_at || row.customer.status!=='ACTIVE' ||
+      const items=subscriptionItems(row,revision);
+      if(items.some(i=>i.product.deleted_at || !i.product.is_active) || row.customer.deleted_at || row.customer.status!=='ACTIVE' ||
         row.customer.user && (row.customer.user.status!=='ACTIVE' || !row.customer.user.roles.some(r=>r.role==='CUSTOMER'))){skip('productOrCustomer');continue;}
       if(!Array.isArray(settings.time_slots) || !settings.time_slots.includes(revision.time_slot)){skip('slot');continue;}
-      const milk=row.product.product_type==='MILK' && ['L','ML'].includes(row.product.unit_type)?
-        row.product.unit_value.mul(revision.qty).mul(row.product.unit_type==='L'?1000:1):new Prisma.Decimal(0);
+      const lines=items.map(({product,qty})=>{
+        const rate=BigInt(product.subscription_price_paise??product.selling_price_paise);
+        const milk=product.product_type==='MILK' && ['L','ML'].includes(product.unit_type)?product.unit_value.mul(qty).mul(product.unit_type==='L'?1000:1):new Prisma.Decimal(0);
+        return {product_id:product.id,product_name_snapshot:product.name,unit_snapshot:{value:product.unit_value.toString(),type:product.unit_type},unit_price_paise:rate,qty,line_total_paise:rate*BigInt(qty),milk_quantity_ml:milk,
+          milk_quantity_known:product.product_type!=='MILK'||['L','ML'].includes(product.unit_type)};
+      });
+      const milk=lines.reduce((sum,i)=>sum.add(i.milk_quantity_ml),new Prisma.Decimal(0));
       const where={vendor_id:vendorId,delivery_date:dateOnly(date),status:{notIn:['REJECTED','CANCELLED','FAILED']}};
       if(settings.max_daily_orders!==null && await tx.orders.count({where})>=settings.max_daily_orders){skip('capacity');continue;}
       if(settings.daily_milk_capacity_ml!==null) {
         const used=await tx.order_items.aggregate({where:{order:where},_sum:{milk_quantity_ml:true}});
         if((used._sum.milk_quantity_ml??new Prisma.Decimal(0)).add(milk).gt(settings.daily_milk_capacity_ml)){skip('capacity');continue;}
       }
-      const rate=BigInt(row.product.subscription_price_paise??row.product.selling_price_paise),subtotal=rate*BigInt(revision.qty),charge=BigInt(settings.delivery_charge_paise),total=subtotal+charge;
+      const subtotal=lines.reduce((sum,i)=>sum+i.line_total_paise,0n),charge=BigInt(settings.delivery_charge_paise),total=subtotal+charge;
       if(total<0n || total>9223372036854775807n)throw new Error('Generation amount invalid');
       const [number]=await tx.$queryRaw<{value:bigint}[]>`SELECT nextval('order_number_sequence') AS value`;
       const status=auto?'ACCEPTED':'NEW';
       const order=await tx.orders.create({data:{order_no:`ORD${String(number!.value).padStart(8,'0')}`,vendor_id:vendorId,vendor_customer_id:row.vendor_customer_id,
         source:'SUBSCRIPTION',subscription_id:row.id,status,delivery_date:dateOnly(date),time_slot:revision.time_slot,address_snapshot:row.address_snapshot as Prisma.InputJsonObject,
         subtotal_paise:subtotal,delivery_charge_paise:charge,total_paise:total,payment_mode:'KHATA',payment_status:total===0n?'PAID':'UNPAID',
-        items:{create:{product_id:row.product_id,product_name_snapshot:row.product.name,unit_snapshot:{value:row.product.unit_value.toString(),type:row.product.unit_type},unit_price_paise:rate,qty:revision.qty,line_total_paise:subtotal,milk_quantity_ml:milk,
-          milk_quantity_known:row.product.product_type!=='MILK'||['L','ML'].includes(row.product.unit_type)}},
+        items:{create:lines},
         timeline:{create:{status}}}});
       await this.notifications.enqueue(tx,{recipientId:vendor.user_id,role:'VENDOR',type:'ORDER_NEW',sourceKey:`order:${order.id}:new`,entityId:order.id});
       if(auto && row.customer.user_id)await this.notifications.enqueue(tx,{recipientId:row.customer.user_id,role:'CUSTOMER',type:'ORDER_ACCEPTED',sourceKey:`order:${order.id}:1`,entityId:order.id});

@@ -426,7 +426,7 @@ void main() {
         maxScrolls: 100, scrollable: find.byType(Scrollable).first);
     await tester.ensureVisible(lastCard);
     await tester
-        .tap(find.descendant(of: lastCard, matching: find.byType(SbButton)));
+        .tap(find.descendant(of: lastCard, matching: find.text('View order')));
     await tester.pumpAndSettle();
     expect(find.text('opened:$lastId'), findsOneWidget);
     router.pop();

@@ -70,7 +70,14 @@ class OrderFeedback extends StatelessWidget {
 }
 
 class VendorOrdersPage extends ConsumerStatefulWidget {
-  const VendorOrdersPage({this.initialFilter, this.initialDate, super.key});
+  const VendorOrdersPage(
+      {this.initialFilter,
+      this.initialDate,
+      this.embedded = false,
+      this.statusCounts = const {},
+      super.key});
+  final bool embedded;
+  final Map<String, int> statusCounts;
   final String? initialFilter;
   final DateTime? initialDate;
   @override
@@ -88,12 +95,14 @@ class _VendorOrdersPageState extends ConsumerState<VendorOrdersPage> {
           () => m.load(filter: widget.initialFilter, day: widget.initialDate));
     }
     return SbScaffold(
-        appBar: SbAppBar(title: Text(l.navOrders), actions: [
-          SbIconButton(
-              icon: Icons.local_shipping_outlined,
-              semanticLabel: l.deliveryTitle,
-              onPressed: () => context.push('/vendor/deliveries'))
-        ]),
+        appBar: widget.embedded
+            ? null
+            : SbAppBar(title: Text(l.navOrders), actions: [
+                SbIconButton(
+                    icon: Icons.local_shipping_outlined,
+                    semanticLabel: l.deliveryTitle,
+                    onPressed: () => context.push('/vendor/deliveries'))
+              ]),
         body: SafeArea(
             child: RefreshIndicator(
                 onRefresh: m.load,
@@ -195,12 +204,21 @@ class _VendorOrdersPageState extends ConsumerState<VendorOrdersPage> {
                                               padding: const EdgeInsets.only(
                                                   right: 8),
                                               child: FilterChip(
-                                                  label: Text(status == 'ALL'
-                                                      ? l.customersAll
-                                                      : status == 'PENDING'
-                                                          ? l.dashPending
-                                                          : homeStatus(
-                                                              l, status)),
+                                                  label: Text(() {
+                                                    final label = status ==
+                                                            'ALL'
+                                                        ? l.customersAll
+                                                        : status == 'PENDING'
+                                                            ? l.dashPending
+                                                            : homeStatus(
+                                                                l, status);
+                                                    final count = widget
+                                                        .statusCounts[status];
+                                                    return count == null
+                                                        ? label
+                                                        : l.vendorManagementCount(
+                                                            label, count);
+                                                  }()),
                                                   selected: m.status == status,
                                                   onSelected: m.busy
                                                       ? null

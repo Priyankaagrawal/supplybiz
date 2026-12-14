@@ -5,9 +5,7 @@ import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsIn, IsInt, IsString
 import { CustomerInput } from '../customers/customers.dto';
 import { KhataVendorEntries } from '../khata/khata.dto';
 const defined=(_:unknown,v:unknown)=>v!==undefined;
-export class SubscriptionSetup {
-  @ApiProperty({format:'uuid'}) @IsUUID() productId!:string;
-  @ApiProperty({type:'integer',minimum:1,maximum:2147483647}) @IsInt() @Min(1) @Max(2147483647) qty!:number;
+export class SubscriptionSchedule {
   @ApiProperty({type:[Number],description:'ISO weekdays 1=Monday through 7=Sunday, unique.'})
   @IsArray() @ArrayMinSize(1) @ArrayMaxSize(7) @ArrayUnique() @IsInt({each:true}) @Min(1,{each:true}) @Max(7,{each:true}) weekdays!:number[];
   @ApiProperty({format:'date'}) @IsString() @Matches(/^\d{4}-\d{2}-\d{2}$/) startDate!:string;
@@ -15,12 +13,27 @@ export class SubscriptionSetup {
   @ApiProperty({maxLength:80}) @IsString() @Length(1,80) timeSlot!:string;
   @ApiProperty({enum:['CASH','UPI','WALLET'],description:'External payment preference; postpaid Khata, no funds held or prepaid charge.'}) @IsIn(['CASH','UPI','WALLET']) paymentMethod!:string;
 }
+export class SubscriptionItemInput {
+  @ApiProperty({format:'uuid'}) @IsUUID() productId!:string;
+  @ApiProperty({type:'integer',minimum:1,maximum:2147483647}) @IsInt() @Min(1) @Max(2147483647) qty!:number;
+}
+export class SubscriptionSetup extends SubscriptionSchedule {
+  @ApiProperty({format:'uuid'}) @IsUUID() productId!:string;
+  @ApiProperty({type:'integer',minimum:1,maximum:2147483647}) @IsInt() @Min(1) @Max(2147483647) qty!:number;
+}
 export class VendorSubscriptionInput extends SubscriptionSetup {
   @ApiPropertyOptional({format:'uuid'}) @ValidateIf(defined) @IsUUID() vendorCustomerId?:string;
   @ApiPropertyOptional({type:CustomerInput,description:'Exactly one of vendorCustomerId or newCustomer.'})
   @ValidateIf(defined) @ValidateNested() @Type(()=>CustomerInput) newCustomer?:CustomerInput;
 }
-export class CustomerSubscriptionInput extends SubscriptionSetup {
+export class CustomerSubscriptionInput extends SubscriptionSchedule {
+  @ApiPropertyOptional({format:'uuid',description:'Legacy single-product input. Supply either productId/qty or items.'})
+  @ValidateIf((o:CustomerSubscriptionInput,v:unknown)=>v!==undefined || o.items===undefined) @IsUUID() productId?:string;
+  @ApiPropertyOptional({type:'integer',minimum:1,maximum:2147483647})
+  @ValidateIf((o:CustomerSubscriptionInput,v:unknown)=>v!==undefined || o.items===undefined) @IsInt() @Min(1) @Max(2147483647) qty?:number;
+  @ApiPropertyOptional({type:[SubscriptionItemInput],description:'One vendor, shared schedule/address. Atomic creation; max 50 distinct products.'})
+  @ValidateIf(defined) @IsArray() @ArrayMinSize(1) @ArrayMaxSize(50) @ArrayUnique((item:SubscriptionItemInput)=>item?.productId)
+  @ValidateNested({each:true}) @Type(()=>SubscriptionItemInput) items?:SubscriptionItemInput[];
   @ApiProperty({format:'uuid'}) @IsUUID() vendorId!:string;
   @ApiProperty({format:'uuid'}) @IsUUID() addressId!:string;
 }
@@ -28,6 +41,9 @@ export class SubscriptionVersion {
   @ApiProperty({type:'integer',minimum:1,maximum:2147483647}) @IsInt() @Min(1) @Max(2147483647) version!:number;
 }
 export class SubscriptionPatch extends SubscriptionVersion {
+  @ApiPropertyOptional({type:[SubscriptionItemInput],description:'Full existing product set with updated quantities; effective-date revision rules apply.'})
+  @ValidateIf(defined) @IsArray() @ArrayMinSize(1) @ArrayMaxSize(50) @ArrayUnique((item:SubscriptionItemInput)=>item?.productId)
+  @ValidateNested({each:true}) @Type(()=>SubscriptionItemInput) items?:SubscriptionItemInput[];
   @ApiPropertyOptional({type:'integer',minimum:1,maximum:2147483647}) @ValidateIf(defined) @IsInt() @Min(1) @Max(2147483647) qty?:number;
   @ApiPropertyOptional({type:[Number]}) @ValidateIf(defined) @IsArray() @ArrayMinSize(1) @ArrayMaxSize(7) @ArrayUnique()
   @IsInt({each:true}) @Min(1,{each:true}) @Max(7,{each:true}) weekdays?:number[];
@@ -71,7 +87,13 @@ export class SubscriptionPauseRecord {
   @ApiProperty({type:String,nullable:true,format:'date'}) toDate!:string|null;
   @ApiProperty({type:String,nullable:true,format:'date'}) resumedFrom!:string|null;
 }
+export class SubscriptionItemRecord extends SubscriptionItemInput {
+  @ApiProperty() productName!:string;
+  @ApiProperty({description:'Current per-pack subscription price in integer paise.'}) unitPricePaise!:string;
+  @ApiProperty({type:'integer'}) moq!:number;
+}
 export class SubscriptionRecord extends SubscriptionMutation {
+  @ApiPropertyOptional({type:[SubscriptionItemRecord],description:'All products in the latest revision; historical single-product records are expanded on read.'}) items?:SubscriptionItemRecord[];
   @ApiProperty({format:'uuid'}) vendorId!:string;
   @ApiProperty({format:'uuid'}) vendorCustomerId!:string;
   @ApiProperty({format:'uuid'}) productId!:string;

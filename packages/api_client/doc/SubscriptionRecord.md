@@ -12,6 +12,7 @@ Name | Type | Description | Notes
 **version** | **int** |  |
 **status** | **String** |  |
 **effectiveFrom** | [**DateTime**](DateTime.md) |  |
+**items** | [**List&lt;SubscriptionItemRecord&gt;**](SubscriptionItemRecord.md) | All products in the latest revision; historical single-product records are expanded on read. | [optional]
 **vendorId** | **String** |  |
 **vendorCustomerId** | **String** |  |
 **productId** | **String** |  |

@@ -205,15 +205,18 @@ class CustomersPage extends ConsumerWidget {
                                               .textTheme
                                               .bodySmall),
                                     ]),
-                                trailing: SbActionGroup(children: [
-                                  SbButton(
-                                      label: l.customersView,
-                                      size: SbButtonSize.medium,
-                                      variant: SbButtonVariant.secondary,
-                                      onPressed: () =>
-                                          VendorCustomerRoute(customer.id)
-                                              .push<void>(context))
-                                ])),
+                                trailing: TextButton(
+                                    style: TextButton.styleFrom(
+                                        minimumSize: const Size(48, 48),
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 8, vertical: 4),
+                                        textStyle: Theme.of(context)
+                                            .textTheme
+                                            .labelMedium),
+                                    onPressed: () =>
+                                        VendorCustomerRoute(customer.id)
+                                            .push<void>(context),
+                                    child: Text(l.customersView))),
                           ]),
                         if (visible.length < model.filtered.length)
                           SbButton(

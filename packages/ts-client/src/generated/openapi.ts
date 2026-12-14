@@ -4,6 +4,38 @@
  */
 
 export interface paths {
+    "/api/v1/customer/expenses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CustomerExpensesController_list"];
+        put?: never;
+        post: operations["CustomerExpensesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/expenses/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["CustomerExpensesController_delete"];
+        options?: never;
+        head?: never;
+        patch: operations["CustomerExpensesController_patch"];
+        trace?: never;
+    };
     "/api/v1/admin/data-requests": {
         parameters: {
             query?: never;
@@ -2541,6 +2573,60 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ExpenseSummary: {
+            totalPaise: string;
+            orderPaise: string;
+            subscriptionPaise: string;
+            manualPaise: string;
+            upcomingPaise: string;
+            upcomingCount: number;
+        };
+        ExpenseRecord: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            source: "ORDER" | "SUBSCRIPTION" | "MANUAL";
+            date: string;
+            /** @description Exact integer paise as a decimal string. */
+            amountPaise: string;
+            category: string;
+            note: string;
+            version: number | null;
+            /** Format: uuid */
+            orderId: string | null;
+            orderNo: string | null;
+            vendorName: string | null;
+            upcoming: boolean;
+        };
+        ExpenseList: {
+            businessDate: string;
+            month: string;
+            summary: components["schemas"]["ExpenseSummary"];
+            items: components["schemas"]["ExpenseRecord"][];
+            total: number;
+        };
+        ExpenseInput: {
+            amountPaise: string;
+            date: string;
+            category: string;
+            note: string;
+        };
+        ExpenseMutation: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            deleted: boolean;
+        };
+        ExpensePatch: {
+            amountPaise: string;
+            date: string;
+            category: string;
+            note: string;
+            version: number;
+        };
+        ExpenseVersion: {
+            version: number;
+        };
         PrivacyRequestRow: {
             id: string;
             userId: string;
@@ -3328,9 +3414,6 @@ export interface components {
             preferredPayment?: "CASH" | "UPI" | "BANK" | "WALLET";
         };
         VendorSubscriptionInput: {
-            /** Format: uuid */
-            productId: string;
-            qty: number;
             /** @description ISO weekdays 1=Monday through 7=Sunday, unique. */
             weekdays: number[];
             /** Format: date */
@@ -3343,6 +3426,9 @@ export interface components {
              * @enum {string}
              */
             paymentMethod: "CASH" | "UPI" | "WALLET";
+            /** Format: uuid */
+            productId: string;
+            qty: number;
             /** Format: uuid */
             vendorCustomerId?: string;
             /** @description Exactly one of vendorCustomerId or newCustomer. */
@@ -3362,6 +3448,15 @@ export interface components {
         SubscriptionReject: {
             version: number;
             reason?: string;
+        };
+        SubscriptionItemRecord: {
+            /** Format: uuid */
+            productId: string;
+            qty: number;
+            productName: string;
+            /** @description Current per-pack subscription price in integer paise. */
+            unitPricePaise: string;
+            moq: number;
         };
         SubscriptionRevision: {
             version: number;
@@ -3389,6 +3484,8 @@ export interface components {
             status: string;
             /** Format: date */
             effectiveFrom: string;
+            /** @description All products in the latest revision; historical single-product records are expanded on read. */
+            items?: components["schemas"]["SubscriptionItemRecord"][];
             /** Format: uuid */
             vendorId: string;
             /** Format: uuid */
@@ -3423,8 +3520,15 @@ export interface components {
             items: components["schemas"]["SubscriptionRecord"][];
             total: number;
         };
+        SubscriptionItemInput: {
+            /** Format: uuid */
+            productId: string;
+            qty: number;
+        };
         SubscriptionPatch: {
             version: number;
+            /** @description Full existing product set with updated quantities; effective-date revision rules apply. */
+            items?: components["schemas"]["SubscriptionItemInput"][];
             qty?: number;
             weekdays?: number[];
             timeSlot?: string;
@@ -3471,9 +3575,6 @@ export interface components {
             ledger: components["schemas"]["KhataVendorEntries"];
         };
         CustomerSubscriptionInput: {
-            /** Format: uuid */
-            productId: string;
-            qty: number;
             /** @description ISO weekdays 1=Monday through 7=Sunday, unique. */
             weekdays: number[];
             /** Format: date */
@@ -3486,6 +3587,14 @@ export interface components {
              * @enum {string}
              */
             paymentMethod: "CASH" | "UPI" | "WALLET";
+            /**
+             * Format: uuid
+             * @description Legacy single-product input. Supply either productId/qty or items.
+             */
+            productId?: string;
+            qty?: number;
+            /** @description One vendor, shared schedule/address. Atomic creation; max 50 distinct products. */
+            items?: components["schemas"]["SubscriptionItemInput"][];
             /** Format: uuid */
             vendorId: string;
             /** Format: uuid */
@@ -4745,6 +4854,111 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    CustomerExpensesController_list: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                /** @description Calendar month YYYY-MM; defaults to server IST current month. */
+                month?: string;
+                source?: "ALL" | "ORDER" | "SUBSCRIPTION" | "MANUAL";
+                view?: "EXPENSES" | "UPCOMING";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseList"];
+                };
+            };
+        };
+    };
+    CustomerExpensesController_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExpenseInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseMutation"];
+                };
+            };
+        };
+    };
+    CustomerExpensesController_delete: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExpenseVersion"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseMutation"];
+                };
+            };
+        };
+    };
+    CustomerExpensesController_patch: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExpensePatch"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseMutation"];
+                };
+            };
+        };
+    };
     AdminPrivacyController_list: {
         parameters: {
             query?: {

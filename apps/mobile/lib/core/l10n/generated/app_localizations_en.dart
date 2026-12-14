@@ -3400,4 +3400,205 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get customerSubJourneyHelp =>
       'Choose a plan, set your delivery schedule and address, then review before requesting your subscription.';
+
+  @override
+  String get flowOrder => 'Order';
+
+  @override
+  String get flowSubscription => 'Subscription';
+
+  @override
+  String get flowAllProducts => 'All products';
+
+  @override
+  String get subBasketHelp =>
+      'Choose the products you want delivered together, then set one delivery schedule.';
+
+  @override
+  String get subBasketSummary => 'Selected products';
+
+  @override
+  String get subBasketEmpty => 'Select at least one product to continue.';
+
+  @override
+  String get subBasketReview => 'Review subscription';
+
+  @override
+  String subBasketCount(int count) {
+    return '$count products selected';
+  }
+
+  @override
+  String subBasketRemove(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String subBasketUnit(String price) {
+    return '$price per pack';
+  }
+
+  @override
+  String subBasketQuantity(String name, int qty) {
+    return '$name: $qty packs per delivery';
+  }
+
+  @override
+  String get subBasketSchedule => 'Delivery schedule';
+
+  @override
+  String get subBasketSaved =>
+      'Subscription created. Your selected products are saved.';
+
+  @override
+  String get subSavedRefreshError =>
+      'Your subscription was saved, but the list could not refresh. Open it or retry loading; do not submit it again.';
+
+  @override
+  String get subPaymentOptionsUnavailable =>
+      'Payment preferences could not load. Cash remains available; refresh to check UPI.';
+
+  @override
+  String get subBasketLimit =>
+      'You can select up to 50 products for one subscription.';
+
+  @override
+  String get subVendorAbout => 'Vendor details';
+
+  @override
+  String subBasketMoq(int qty, String name) {
+    return 'Use at least $qty packs for $name.';
+  }
+
+  @override
+  String get dashboardTagline => 'Your Daily Supply Partner';
+
+  @override
+  String get dashboardHello => 'Hello there';
+
+  @override
+  String get dashboardMakeToday => 'Let\'s make today easier!';
+
+  @override
+  String get dashboardMoreServices => 'More Services';
+
+  @override
+  String get dashboardEssentials => 'Your Daily Essentials, One App';
+
+  @override
+  String get dashboardOrderManage =>
+      'Order, manage and keep track of everyday deliveries.';
+
+  @override
+  String get dashboardExplore => 'Explore Services';
+
+  @override
+  String get dashboardQuickActions => 'Quick Actions';
+
+  @override
+  String get dashboardPlaceOrder => 'Place Order';
+
+  @override
+  String get dashboardMyOrders => 'My Orders';
+
+  @override
+  String get dashboardAddresses => 'Addresses';
+
+  @override
+  String vendorManagementCount(String label, int count) {
+    return '$label ($count)';
+  }
+
+  @override
+  String get vendorCountsUnavailable =>
+      'Status counts couldn\'t refresh. Pull down to retry.';
+
+  @override
+  String get vendorCountsStale =>
+      'Status counts may be out of date. Pull down to refresh.';
+
+  @override
+  String get expensesTitle => 'Expenses';
+
+  @override
+  String get expensesBasis =>
+      'Delivered order costs and your outside expenses. These are not payment totals or Khata balances.';
+
+  @override
+  String get expensesMonth => 'Month (YYYY-MM)';
+
+  @override
+  String get expensesApply => 'Apply';
+
+  @override
+  String get expensesTotal => 'Total for selected month';
+
+  @override
+  String get expensesOrders => 'App orders';
+
+  @override
+  String get expensesSubscriptions => 'Subscriptions';
+
+  @override
+  String get expensesOther => 'Outside expenses';
+
+  @override
+  String get expensesUpcoming => 'Upcoming orders';
+
+  @override
+  String get expensesUpcomingHelp =>
+      'Existing scheduled orders for this month, from today onward. They are separate from expenses; future subscription deliveries appear after orders are generated.';
+
+  @override
+  String get expensesAdd => 'Add outside expense';
+
+  @override
+  String get expensesAmount => 'Amount (rupees)';
+
+  @override
+  String get expensesDate => 'Expense date (YYYY-MM-DD)';
+
+  @override
+  String get expensesCategory => 'Category';
+
+  @override
+  String get expensesNote => 'Note (optional)';
+
+  @override
+  String get expensesDelete => 'Delete expense';
+
+  @override
+  String get expensesDeleteConfirm =>
+      'Delete this outside expense? App orders and subscription deliveries are kept unchanged.';
+
+  @override
+  String get expensesExternalHelp =>
+      'Record purchases outside Supply Biz. App order and subscription costs are included automatically after delivery.';
+
+  @override
+  String get expensesSaved => 'Expense change saved.';
+
+  @override
+  String get expensesPending =>
+      'A change is awaiting confirmation. Retry the saved request before adding another expense.';
+
+  @override
+  String get expensesStale =>
+      'Refresh online before making changes. Previously loaded expenses may be out of date.';
+
+  @override
+  String get expensesEmpty => 'No entries match this month and filter.';
+
+  @override
+  String get expensesMore => 'More expenses';
+
+  @override
+  String get expensesHomeHelp =>
+      'Track delivered purchases, subscription deliveries and outside spending.';
+
+  @override
+  String get expensesMonthHint => 'YYYY-MM';
+
+  @override
+  String get expensesEdit => 'Edit expense';
 }

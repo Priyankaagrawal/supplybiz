@@ -15,6 +15,7 @@ import '../addresses/address_fixture.dart' show addressId;
 import '../addresses/addresses_test.dart' show reveal;
 import 'subscription_fixture.dart' show subscriptionId, subscriptionJson;
 import 'customer_subscription_fixture.dart';
+import 'package:supplybiz_mobile/features/subscriptions/customer_subscription_setup.dart';
 
 CustomerSubscriptionsController customerSubscriptionModel(
         CustomerSubscriptionFixture f, OnboardingDrafts store,
@@ -193,13 +194,13 @@ void main() {
     expect(m.statement!.items, hasLength(51));
     expect(f.calls.last.queryParameters['offset'], 50);
   });
-  testWidgets('T-078 plans require a server plan selection before continuing',
+  testWidgets('T-194 setup requires product selection before review',
       (tester) async {
     final f = CustomerSubscriptionFixture(),
         m = customerSubscriptionModel(f, MemoryDrafts());
     await tester.pumpWidget(customerSubscriptionApp(m,
-        child:
-            const CustomerSubscriptionPlansPage(vendorId: syntheticProductId)));
+        child: const Scaffold(
+            body: CustomerSubscriptionSetup(vendorId: syntheticProductId))));
     await tester.runAsync(() async {
       for (var i = 0; i < 100 && (m.busy || m.plans == null); i++) {
         await Future<void>.delayed(const Duration(milliseconds: 10));
@@ -207,25 +208,15 @@ void main() {
     });
     await tester.pumpAndSettle();
     expect(m.failure, isNull);
-    await reveal(tester, find.widgetWithText(SbButton, 'Continue'));
-    expect(
-        tester
-            .widget<SbButton>(find.widgetWithText(SbButton, 'Continue'))
-            .onPressed,
-        isNull);
+    expect(find.text('Review subscription'), findsNothing);
     expect(find.text('Most popular'), findsNothing);
-    tester
-        .state<ScrollableState>(find.byType(Scrollable).first)
-        .position
-        .jumpTo(0);
+    await tester.tap(find.byType(CheckboxListTile).first);
     await tester.pumpAndSettle();
-    await reveal(tester, find.byType(RadioListTile<String>).first);
-    await tester.tap(find.byType(RadioListTile<String>).first);
-    await tester.pumpAndSettle();
-    await reveal(tester, find.widgetWithText(SbButton, 'Continue'));
+    await reveal(tester, find.widgetWithText(SbButton, 'Review subscription'));
     expect(
         tester
-            .widget<SbButton>(find.widgetWithText(SbButton, 'Continue'))
+            .widget<SbButton>(
+                find.widgetWithText(SbButton, 'Review subscription'))
             .onPressed,
         isNotNull);
     expect(tester.takeException(), isNull);
@@ -288,5 +279,100 @@ void main() {
     expect(find.textContaining('Shared vendor account:'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
+  });
+  test(
+      'T-194 a committed basket survives refresh failure and never sends another CREATE',
+      () async {
+    final fixture = CustomerSubscriptionFixture(), store = MemoryDrafts();
+    final model = customerSubscriptionModel(fixture, store);
+    addTearDown(() => closeCustomerSubscription(model));
+    await model.load();
+    await model.prepare(syntheticProductId);
+    final body = customerSubscriptionInput()
+      ..remove('productId')
+      ..remove('qty');
+    body['items'] = [
+      {'productId': syntheticProductId, 'qty': 2}
+    ];
+    fixture.afterCommit = () => fixture.offline = true;
+    await model.submit('CREATE', body);
+    expect(fixture.commits, 1);
+    expect(model.savedCreationId, isNotNull);
+    expect(model.result, isNotNull);
+    expect(model.pending, isNull);
+    expect(model.failure, isNotNull);
+    expect(model.canWrite, isFalse);
+    await model.submit('CREATE', body);
+    expect(fixture.commits, 1);
+    fixture.offline = false;
+    await model.load();
+    expect(model.rows.any((row) => row.id == model.savedCreationId), isTrue);
+  });
+  for (final width in [320.0, 840.0]) {
+    testWidgets('T-194 basket setup at $width / 200% keeps controls usable',
+        (tester) async {
+      tester.view.physicalSize = Size(width, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final m = customerSubscriptionModel(
+          CustomerSubscriptionFixture(), MemoryDrafts());
+      await tester.pumpWidget(customerSubscriptionApp(m,
+          child: const Scaffold(
+              body: CustomerSubscriptionSetup(vendorId: syntheticProductId)),
+          scale: 2));
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      });
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byType(CheckboxListTile).first);
+      await tester.tap(find.byType(CheckboxListTile).first);
+      await tester.pumpAndSettle();
+      await reveal(
+          tester, find.widgetWithText(SbButton, 'Review subscription'));
+      expect(
+          tester
+              .getSize(find.widgetWithText(SbButton, 'Review subscription'))
+              .height,
+          greaterThanOrEqualTo(48));
+      await tester.tap(find.widgetWithText(SbButton, 'Review subscription'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(FilledButton, 'Confirm subscription'),
+          findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      m.client.close();
+    });
+  }
+  testWidgets(
+      'T-194 returning to a vendor restores its plans before enabling the saved draft',
+      (tester) async {
+    final m = customerSubscriptionModel(
+        CustomerSubscriptionFixture(), MemoryDrafts());
+    await tester.pumpWidget(customerSubscriptionApp(m,
+        child: const Scaffold(
+            body: CustomerSubscriptionSetup(vendorId: syntheticProductId))));
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(CheckboxListTile).first);
+    await tester.pumpAndSettle();
+    await tester
+        .runAsync(() => m.prepare('55555555-5555-4555-8555-555555555555'));
+    await tester.pump();
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await tester.pumpAndSettle();
+    expect(m.vendorId, syntheticProductId);
+    expect(
+        tester
+            .widget<CheckboxListTile>(find.byType(CheckboxListTile).first)
+            .value,
+        isTrue);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    m.client.close();
   });
 }

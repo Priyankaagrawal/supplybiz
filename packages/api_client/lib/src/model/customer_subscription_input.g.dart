@@ -15,8 +15,6 @@ CustomerSubscriptionInput _$CustomerSubscriptionInputFromJson(
         $checkKeys(
           json,
           requiredKeys: const [
-            'productId',
-            'qty',
             'weekdays',
             'startDate',
             'timeSlot',
@@ -26,8 +24,6 @@ CustomerSubscriptionInput _$CustomerSubscriptionInputFromJson(
           ],
         );
         final val = CustomerSubscriptionInput(
-          productId: $checkedConvert('productId', (v) => v as String),
-          qty: $checkedConvert('qty', (v) => (v as num).toInt()),
           weekdays: $checkedConvert('weekdays',
               (v) => (v as List<dynamic>).map((e) => e as num).toList()),
           startDate:
@@ -39,6 +35,14 @@ CustomerSubscriptionInput _$CustomerSubscriptionInputFromJson(
               'paymentMethod',
               (v) => $enumDecode(
                   _$CustomerSubscriptionInputPaymentMethodEnumEnumMap, v)),
+          productId: $checkedConvert('productId', (v) => v as String?),
+          qty: $checkedConvert('qty', (v) => (v as num?)?.toInt()),
+          items: $checkedConvert(
+              'items',
+              (v) => (v as List<dynamic>?)
+                  ?.map((e) =>
+                      SubscriptionItemInput.fromJson(e as Map<String, dynamic>))
+                  .toList()),
           vendorId: $checkedConvert('vendorId', (v) => v as String),
           addressId: $checkedConvert('addressId', (v) => v as String),
         );
@@ -49,8 +53,6 @@ CustomerSubscriptionInput _$CustomerSubscriptionInputFromJson(
 Map<String, dynamic> _$CustomerSubscriptionInputToJson(
         CustomerSubscriptionInput instance) =>
     <String, dynamic>{
-      'productId': instance.productId,
-      'qty': instance.qty,
       'weekdays': instance.weekdays,
       'startDate': instance.startDate.toIso8601String(),
       if (instance.endDate?.toIso8601String() case final value?)
@@ -58,6 +60,10 @@ Map<String, dynamic> _$CustomerSubscriptionInputToJson(
       'timeSlot': instance.timeSlot,
       'paymentMethod': _$CustomerSubscriptionInputPaymentMethodEnumEnumMap[
           instance.paymentMethod]!,
+      if (instance.productId case final value?) 'productId': value,
+      if (instance.qty case final value?) 'qty': value,
+      if (instance.items?.map((e) => e.toJson()).toList() case final value?)
+        'items': value,
       'vendorId': instance.vendorId,
       'addressId': instance.addressId,
     };

@@ -1224,5 +1224,105 @@
   "checkoutStepChoose": "Choose your delivery address, date and payment method, then review the total.",
   "checkoutStepReview": "Review the server-confirmed total below, then place your order.",
   "orderChooseHelp": "Choose products and quantities, add them to your cart, then continue to checkout. For recurring deliveries, choose subscription plans.",
-  "customerSubJourneyHelp": "Choose a plan, set your delivery schedule and address, then review before requesting your subscription."
+  "customerSubJourneyHelp": "Choose a plan, set your delivery schedule and address, then review before requesting your subscription.",
+  "flowOrder": "Order",
+  "flowSubscription": "Subscription",
+  "flowAllProducts": "All products",
+  "subBasketHelp": "Choose the products you want delivered together, then set one delivery schedule.",
+  "subBasketSummary": "Selected products",
+  "subBasketEmpty": "Select at least one product to continue.",
+  "subBasketReview": "Review subscription",
+  "subBasketCount": "{count} products selected",
+  "@subBasketCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subBasketRemove": "Remove {name}",
+  "@subBasketRemove": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "subBasketUnit": "{price} per pack",
+  "@subBasketUnit": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subBasketQuantity": "{name}: {qty} packs per delivery",
+  "@subBasketQuantity": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "qty": {
+        "type": "int"
+      }
+    }
+  },
+  "subBasketSchedule": "Delivery schedule",
+  "subBasketSaved": "Subscription created. Your selected products are saved.",
+  "subSavedRefreshError": "Your subscription was saved, but the list could not refresh. Open it or retry loading; do not submit it again.",
+  "subPaymentOptionsUnavailable": "Payment preferences could not load. Cash remains available; refresh to check UPI.",
+  "subBasketLimit": "You can select up to 50 products for one subscription.",
+  "subVendorAbout": "Vendor details",
+  "subBasketMoq": "Use at least {qty} packs for {name}.",
+  "@subBasketMoq": {
+    "placeholders": {
+      "qty": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardTagline": "Your Daily Supply Partner",
+  "dashboardHello": "Hello there",
+  "dashboardMakeToday": "Let's make today easier!",
+  "dashboardMoreServices": "More Services",
+  "dashboardEssentials": "Your Daily Essentials, One App",
+  "dashboardOrderManage": "Order, manage and keep track of everyday deliveries.",
+  "dashboardExplore": "Explore Services",
+  "dashboardQuickActions": "Quick Actions",
+  "dashboardPlaceOrder": "Place Order",
+  "dashboardMyOrders": "My Orders",
+  "dashboardAddresses": "Addresses",
+  "vendorManagementCount": "{label} ({count})",
+  "@vendorManagementCount": {"placeholders": {"label": {"type": "String"}, "count": {"type": "int"}}},
+  "vendorCountsUnavailable": "Status counts couldn't refresh. Pull down to retry.",
+  "vendorCountsStale": "Status counts may be out of date. Pull down to refresh.",
+  "expensesTitle": "Expenses",
+  "expensesBasis": "Delivered order costs and your outside expenses. These are not payment totals or Khata balances.",
+  "expensesMonth": "Month (YYYY-MM)",
+  "expensesApply": "Apply",
+  "expensesTotal": "Total for selected month",
+  "expensesOrders": "App orders",
+  "expensesSubscriptions": "Subscriptions",
+  "expensesOther": "Outside expenses",
+  "expensesUpcoming": "Upcoming orders",
+  "expensesUpcomingHelp": "Existing scheduled orders for this month, from today onward. They are separate from expenses; future subscription deliveries appear after orders are generated.",
+  "expensesAdd": "Add outside expense",
+  "expensesAmount": "Amount (rupees)",
+  "expensesDate": "Expense date (YYYY-MM-DD)",
+  "expensesCategory": "Category",
+  "expensesNote": "Note (optional)",
+  "expensesDelete": "Delete expense",
+  "expensesDeleteConfirm": "Delete this outside expense? App orders and subscription deliveries are kept unchanged.",
+  "expensesExternalHelp": "Record purchases outside Supply Biz. App order and subscription costs are included automatically after delivery.",
+  "expensesSaved": "Expense change saved.",
+  "expensesPending": "A change is awaiting confirmation. Retry the saved request before adding another expense.",
+  "expensesStale": "Refresh online before making changes. Previously loaded expenses may be out of date.",
+  "expensesEmpty": "No entries match this month and filter.",
+  "expensesMore": "More expenses",
+  "expensesHomeHelp": "Track delivered purchases, subscription deliveries and outside spending.",
+  "expensesMonthHint": "YYYY-MM",
+  "expensesEdit": "Edit expense"
 }

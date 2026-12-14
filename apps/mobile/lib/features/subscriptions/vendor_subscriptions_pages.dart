@@ -52,6 +52,13 @@ String subscriptionAction(AppLocalizations l, String action) =>
 List<String> subscriptionDays(AppLocalizations l) =>
     [l.subMon, l.subTue, l.subWed, l.subThu, l.subFri, l.subSat, l.subSun];
 
+String subscriptionContents(AppLocalizations l, SubscriptionRecord row) =>
+    (row.items?.length ?? 0) > 1
+        ? row.items!
+            .map((item) => l.subBasketQuantity(item.productName, item.qty))
+            .join('\n')
+        : l.subQuantityValue(row.qty, row.timeSlot);
+
 class SubscriptionFeedback extends StatelessWidget {
   const SubscriptionFeedback(this.model, {super.key});
   final VendorSubscriptionsController model;
@@ -98,7 +105,8 @@ class SubscriptionFeedback extends StatelessWidget {
 
 /// Refresh on foreground; cached snapshots never authorize a new mutation.
 class VendorSubscriptionsPage extends ConsumerStatefulWidget {
-  const VendorSubscriptionsPage({this.id, super.key});
+  const VendorSubscriptionsPage({this.id, this.embedded = false, super.key});
+  final bool embedded;
   final String? id;
   @override
   ConsumerState<VendorSubscriptionsPage> createState() =>
@@ -132,16 +140,19 @@ class _VendorSubscriptionsState extends ConsumerState<VendorSubscriptionsPage>
         l = context.l10n,
         row = widget.id == null ? null : m.find(widget.id!);
     return SbScaffold(
-        appBar: SbAppBar(
-            title: Text(widget.id == null ? l.subTitle : l.routeSubscription),
-            actions: [
-              SbIconButton(
-                  icon: Icons.tune,
-                  semanticLabel: l.subSettings,
-                  onPressed: () =>
-                      context.push('/vendor/subscription-settings'))
-            ]),
-        bottomNavigationBar: widget.id == null
+        appBar: widget.embedded
+            ? null
+            : SbAppBar(
+                title:
+                    Text(widget.id == null ? l.subTitle : l.routeSubscription),
+                actions: [
+                    SbIconButton(
+                        icon: Icons.tune,
+                        semanticLabel: l.subSettings,
+                        onPressed: () =>
+                            context.push('/vendor/subscription-settings'))
+                  ]),
+        bottomNavigationBar: widget.id == null && !widget.embedded
             ? SafeArea(
                 top: false,
                 child: Padding(
@@ -161,6 +172,11 @@ class _VendorSubscriptionsState extends ConsumerState<VendorSubscriptionsPage>
                     children: [
                       SubscriptionFeedback(m),
                       if (widget.id == null) ...[
+                        if (widget.embedded)
+                          SbButton(
+                              label: l.subCreate,
+                              onPressed:
+                                  m.canEdit ? () => _editor(context, m) : null),
                         SbFieldLabel(
                             label: l.customersSearch,
                             showLabel: false,
@@ -169,33 +185,33 @@ class _VendorSubscriptionsState extends ConsumerState<VendorSubscriptionsPage>
                                   hintText: l.customersSearch,
                                 ),
                                 onChanged: (v) => m.query(v, m.filter))),
-                        SbFieldLabel(
-                            label: l.customersFilter,
-                            child: DropdownButtonFormField<String>(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 4),
-                                style: SbFieldLabel.valueStyle(context),
-                                iconSize: 20,
-                                initialValue: m.filter,
-                                isExpanded: true,
-                                decoration: const InputDecoration(),
-                                items: [
-                                  for (final s in [
-                                    'ALL',
-                                    'ACTIVE',
-                                    'PAUSED',
-                                    'PENDING_APPROVAL',
-                                    'CANCELLED',
-                                    'REJECTED',
-                                    'COMPLETED'
-                                  ])
-                                    DropdownMenuItem(
-                                        value: s,
-                                        child: Text(subscriptionStatus(l, s)))
-                                ],
-                                onChanged: (s) {
-                                  if (s != null) m.query(m.search, s);
-                                })),
+                        SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(children: [
+                              for (final status in [
+                                'ALL',
+                                'PENDING_APPROVAL',
+                                'ACTIVE',
+                                'PAUSED',
+                                'CANCELLED',
+                                'REJECTED',
+                                'COMPLETED'
+                              ])
+                                Padding(
+                                    padding: const EdgeInsets.only(right: 8),
+                                    child: FilterChip(
+                                        label: Text(l.vendorManagementCount(
+                                            subscriptionStatus(l, status),
+                                            status == 'ALL'
+                                                ? m.rows.length
+                                                : m.rows
+                                                    .where((r) =>
+                                                        r.status == status)
+                                                    .length)),
+                                        selected: m.filter == status,
+                                        onSelected: (_) =>
+                                            m.query(m.search, status))),
+                            ])),
                         if (m.ready && m.visible.isEmpty)
                           SbEmpty(
                               message: l.subEmpty,
@@ -254,12 +270,12 @@ class _VendorSubscriptionsState extends ConsumerState<VendorSubscriptionsPage>
                                       label: subscriptionStatus(l, s.status),
                                       status: s.status),
                                   SbButton(
-                                      label: l.customersView,
+                                      label: l.ordersOpen,
                                       size: SbButtonSize.medium,
                                       variant: SbButtonVariant.secondary,
                                       onPressed: () =>
                                           VendorSubscriptionRoute(s.id)
-                                              .push<void>(context)),
+                                              .go(context)),
                                 ]),
                           ]),
                         if (m.visible.length < m.filtered.length)
@@ -284,7 +300,11 @@ class _VendorSubscriptionsState extends ConsumerState<VendorSubscriptionsPage>
       Text(r.productName, style: Theme.of(context).textTheme.headlineSmall),
       Text(m.customerName(r.vendorCustomerId)),
       Text(subscriptionStatus(l, r.status)),
-      Text(l.subQuantityValue(r.qty, r.timeSlot)),
+      if ((r.items?.length ?? 0) > 1)
+        for (final item in r.items!)
+          Text(l.subBasketQuantity(item.productName, item.qty))
+      else
+        Text(l.subQuantityValue(r.qty, r.timeSlot)),
       Text([for (final day in r.weekdays) subscriptionDays(l)[day.toInt() - 1]]
           .join(', ')),
       Text(l.subDates(subscriptionDate(r.startDate),
@@ -327,7 +347,7 @@ class _VendorSubscriptionsState extends ConsumerState<VendorSubscriptionsPage>
             text: subscriptionDate(m.settings!.businessDate)),
         end = TextEditingController(),
         reason = TextEditingController();
-    final confirmed = await showDialog<bool>(
+    final route = DialogRoute<bool>(
         context: context,
         builder: (dialog) => AlertDialog(
                 title: Text(subscriptionAction(l, action)),
@@ -402,6 +422,8 @@ class _VendorSubscriptionsState extends ConsumerState<VendorSubscriptionsPage>
                       },
                       child: Text(l.customersConfirm))
                 ]));
+    final confirmed =
+        await Navigator.of(context, rootNavigator: true).push(route);
     final body = <String, dynamic>{
       'version': row.version,
       if (action == 'PAUSE') 'fromDate': start.text,
@@ -409,6 +431,9 @@ class _VendorSubscriptionsState extends ConsumerState<VendorSubscriptionsPage>
       if (action == 'SKIP') 'date': start.text,
       if (action == 'REJECT') 'reason': reason.text.trim()
     };
+    // pop resolves before the dialog's reverse transition finishes. Its fields
+    // still listen to these controllers until the route is fully removed.
+    await route.completed;
     start.dispose();
     end.dispose();
     reason.dispose();
@@ -571,7 +596,9 @@ class _SubscriptionEditorState extends State<VendorSubscriptionEditor> {
                               ] else
                                 Text(widget.row!.productName),
                               SbFieldLabel(
-                                  label: l.subQty,
+                                  label: (widget.row?.items?.length ?? 0) > 1
+                                      ? '${l.subQty} - ${widget.row!.items!.firstWhere((item) => item.productId == widget.row!.productId).productName}'
+                                      : l.subQty,
                                   child: TextFormField(
                                       controller: qty,
                                       keyboardType: TextInputType.number,

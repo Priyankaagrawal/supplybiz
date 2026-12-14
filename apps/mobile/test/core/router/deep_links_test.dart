@@ -14,7 +14,7 @@ void main() {
     expect(parser.parse('supplybiz:///s/$id')?.location(AppRole.customer),
         '/customer/orders/subscriptions/$id');
     expect(parser.parse('/s/$id')?.location(AppRole.vendor),
-        '/vendor/customers/subscriptions/$id');
+        '/vendor/orders/subscriptions/$id');
     expect(parser.parse('https://links.example.test/v/$id')?.requiredRole,
         AppRole.customer);
     expect(parser.parse('/khata/$id')?.location(AppRole.customer),

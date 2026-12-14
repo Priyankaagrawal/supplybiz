@@ -16,6 +16,9 @@ import 'package:supplybiz_mobile/features/orders/orders_controller.dart';
 import 'package:supplybiz_mobile/features/orders/orders_pages.dart';
 import '../onboarding/onboarding_test.dart' show MemoryDrafts;
 import '../addresses/addresses_test.dart' show reveal;
+import '../subscriptions/subscription_fixture.dart';
+import '../subscriptions/vendor_subscriptions_test.dart' show subscriptionModel;
+import 'package:supplybiz_mobile/features/subscriptions/vendor_subscriptions_controller.dart';
 import 'orders_test.dart' show OrdersFixture, ordersClient, orderId;
 
 void main() {
@@ -26,6 +29,10 @@ void main() {
       final network = ordersClient(fixture);
       final model = VendorOrdersController(VendorOrdersApi(network.dio),
           MemoryDrafts(), 'synthetic-routing-orders');
+      final subscriptions =
+          subscriptionModel(SubscriptionFixture(), MemoryDrafts());
+      addTearDown(subscriptions.client.close);
+      await t.runAsync(subscriptions.load);
       final access = RoutingController(
           access: const RouteAccess(
               signedIn: true,
@@ -41,6 +48,7 @@ void main() {
           overrides: [
             authEnabledProvider.overrideWithValue(true),
             vendorOrdersProvider.overrideWith((ref) => model),
+            vendorSubscriptionsProvider.overrideWith((ref) => subscriptions),
           ],
           child: AppRoutingScope(
               controller: access,

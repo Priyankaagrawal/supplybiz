@@ -283,4 +283,61 @@ native('T-072 native subscription consent/cutoff/ownership transactions',()=>{
     await post('vendor/subscriptions',{...input,newCustomer:{name:'Synthetic blocked',mobile:'9000000001'}},owner).expect(403);
     expect(await db.vendor_customers.count({where:{vendor_id:vendorId}})).toBe(250);
   });
+  it('T-194 TC-074 atomically saves one multi-product subscription, lists quantities and replays without duplicates',async()=>{
+    const otherProduct=await db.products.create({data:{vendor_id:vendorId,name:'Synthetic curd',product_type:'CURD',unit_value:500,unit_type:'G',selling_price_paise:900,moq:2,stock_qty:20}});
+    const {productId:_legacy,qty:_qty,...schedule}=payload();
+    const body={...schedule,items:[{productId,qty:2},{productId:otherProduct.id,qty:3}]},key=randomUUID();
+    const saved=(await create(body,key).expect(201)).body;
+    expect((await create(body,key).expect(201)).body).toEqual(saved);
+    expect(await db.subscriptions.count({where:{vendor_id:vendorId}})).toBe(1);
+    const persisted=await read(saved.id);
+    expect(persisted.revisions[0]!.items.map(i=>[i.product_id,i.qty]).sort()).toEqual([[productId,2],[otherProduct.id,3]].sort());
+    expect(await db.product_subscription_links.count({where:{subscription_id:saved.id}})).toBe(2);
+    const detail=(await get(`customer/subscriptions/${saved.id}`).expect(200)).body;
+    expect(detail.items).toEqual(expect.arrayContaining([expect.objectContaining({productId,qty:2}),expect.objectContaining({productId:otherProduct.id,qty:3})]));
+    expect(detail.dailyAmountPaise).toBe('12300');
+    const list=(await get('customer/subscriptions').expect(200)).body;
+    expect(list.items.find((row:{id:string})=>row.id===saved.id).items).toHaveLength(2);
+    await get(`customer/subscriptions/${saved.id}`,stranger).expect(404);
+    await change(saved.id,'approve',{version:1},owner).expect(201);
+    await edit(saved.id,{version:2,items:[{productId,qty:4},{productId:otherProduct.id,qty:2}]}).expect(200);
+    const updated=await read(saved.id);
+    expect(updated.revisions[0]!.items.find(i=>i.product_id===productId)!.qty).toBe(2);
+    expect(updated.revisions.at(-1)!.items.find(i=>i.product_id===productId)!.qty).toBe(4);
+    await change(saved.id,'pause',{version:3}).expect(201);
+    await db.products.update({where:{id:otherProduct.id},data:{moq:10}});
+    await change(saved.id,'resume',{version:4}).expect(201);
+    await edit(saved.id,{version:5,timeSlot:'PM'}).expect(200);
+    await edit(saved.id,{version:6,items:[{productId,qty:4},{productId:otherProduct.id,qty:3}]}).expect(422);
+  });
+  it('T-194 TC-079 rejects duplicate/missing/foreign/invalid basket lines with no partial writes',async()=>{
+    const {productId:_legacy,qty:_qty,...schedule}=payload();
+    for(const items of [[],[{productId,qty:1},{productId,qty:2}],[{productId,qty:1.5}],[{productId,qty:0}],[null]]) {
+      await create({...schedule,items}).expect(400);
+    }
+    await create({...payload(),items:[{productId,qty:1}]}).expect(400);
+    const foreign=await db.products.create({data:{vendor_id:(await db.vendors.findUniqueOrThrow({where:{user_id:other.id}})).id,name:'Synthetic foreign',product_type:'MILK',milk_type:'COW',unit_value:1,unit_type:'L',selling_price_paise:100,stock_qty:1}});
+    await create({...schedule,items:[{productId,qty:1},{productId:foreign.id,qty:1}]}).expect(404);
+    expect(await db.subscriptions.count({where:{vendor_id:vendorId}})).toBe(0);
+    expect(await db.product_subscription_links.count({where:{product_id:productId}})).toBe(0);
+  });
+
+  it('T-194 legacy revisions without child items keep their existing product, quantity and ownership',async()=>{
+    const row=await db.subscriptions.create({data:{vendor_id:vendorId,vendor_customer_id:customerId,product_id:productId,start_date:dateOnly('2026-10-02'),address_snapshot:{text:'Synthetic legacy'},payment_method:'CASH',created_by:'VENDOR',creator_user_id:owner.id,
+      revisions:{create:{version:1,effective_from:dateOnly('2026-10-02'),qty:2,weekdays:127,time_slot:'AM',status:'ACTIVE',action:'CREATE',actor_id:owner.id}}}});
+    const detail=(await get(`customer/subscriptions/${row.id}`).expect(200)).body;
+    expect(detail.items).toEqual([expect.objectContaining({productId,qty:2})]);
+    expect(detail.dailyAmountPaise).toBe('9600');
+    await change(row.id,'pause',{version:1}).expect(201);await change(row.id,'resume',{version:2}).expect(201);
+    expect((await read(row.id)).revisions[0]!.items).toHaveLength(0);
+    expect((await read(row.id)).revisions.at(-1)!.items).toHaveLength(1);
+  });
+
+  it('T-194 baskets reject paise overflow before any subscription or revision commits',async()=>{
+    const extra=await Promise.all([1,2].map(n=>db.products.create({data:{vendor_id:vendorId,name:`Synthetic high-price ${n}`,product_type:'CURD',unit_value:1,unit_type:'KG',selling_price_paise:2147483647,stock_qty:1}})));
+    const {productId:_legacy,qty:_qty,...schedule}=payload();
+    await create({...schedule,items:[{productId,qty:2147483647},...extra.map(p=>({productId:p.id,qty:2147483647}))]}).expect(422);
+    expect(await db.subscriptions.count({where:{vendor_id:vendorId}})).toBe(0);
+  });
+
 });

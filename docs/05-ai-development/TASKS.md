@@ -393,3 +393,52 @@ ZIP/ABI, signature/update certificate and alignment checks pass; no installation
 or manual/device PASS. This specific later authorization supersedes the earlier
 source-only packaging restriction. Handoff: docs/07-testing/T193_APPLICATION_UX.md
 and build/testing-20261213-ux-cloudflare/README.md.
+
+
+## 26. Customer order/subscription redesign (2026-12-13, source only)
+
+| ID | Task | Layer | Refs | Deps | Done when | Status |
+|---|---|---|---|---|---|---|
+| T-194 | Order/Subscription tabs, Vendor favourite access, end-to-end multi-product subscription and creation-error fix | API/MOB | User Customer Order & Subscription Flow request; ADR-043; FR-070/074/230-233; US-074-076 | Owning tasks READY_FOR_VERIFY/DONE | Atomic multi-product save/list/generation, existing financial/role rules and customer workflows verified; no APK; manual PASS separately | READY_FOR_VERIFY (2026-12-13: GlobalKey crash reproduced after a successful save and fixed with typed shell navigation; true two-tab flow, vendor favourites, multi-product revision persistence and one multi-line generated order implemented. 407 mobile tests, 13 final flow rechecks and 82 distinct targeted API cases pass; analyses, backend build/lint, schema and generated-client consumer checks pass. Migration tested only in isolated audit DB; active baseline API/DB and existing APK preserved. No APK operations, manual/device PASS or DONE. Handoff: docs/07-testing/T194_CUSTOMER_ORDER_SUBSCRIPTION_FLOW.md.) |
+
+
+## 27. Customer dashboard reference design (2026-12-13, source only)
+
+| ID | Task | Layer | Refs | Deps | Done when | Status |
+|---|---|---|---|---|---|---|
+| T-195 | Customer dashboard reference styling and pending-only vendor linking | MOB | User dashboard image/request; S-C-01; FR-064/200-203 | T-043/T-053/T-193/T-194 READY_FOR_VERIFY | Reference-inspired adaptive dashboard uses live features; link panel only for waiting requests or unresolved saved decisions | READY_FOR_VERIFY (2026-12-13: white/orange header, peach banners, rounded category and quick-action tiles, current deliveries and existing navigation. Empty/loading/error-only link panel removed; resume/pull refresh and uncertain-decision recovery preserved. 31 dashboard/link/router checks and clean mobile analysis; source render reviewed. No backend, financial model, dependency or APK change; manual/device PASS pending. Handoff: docs/07-testing/T195_CUSTOMER_DASHBOARD.md.) |
+
+
+T-186 card-action refinement (2026-12-13, source only), READY_FOR_VERIFY: user
+requested smaller View order / View customer card actions. Shared Customer/Vendor
+order cards and Vendor customer cards now use compact text actions with 48dp tap
+targets. Remove the single-action grouping that expanded buttons; keep callbacks,
+localized labels and narrow/200%-text wrapping. Existing focused UI/customer/order
+checks updated for text actions, navigation assertions retained. Manual PASS
+pending; no APK. Evidence: build/compact-view-card-*.log.
+
+
+T-194/T-195 and T-186 compact-card authorized APK follow-up (2026-12-13),
+READY_FOR_VERIFY: user requested "create apk with tunnel", superseding the
+source-only packaging restriction for this follow-up. Latest ARM64 dev/debug APK
+built and verified with a replacement approved Cloudflare tunnel (old URL expired).
+Protected local test DB backup/catalog validated before applying only the tested
+subscription-items migration and restricted runtime table grants. Current backend
+started with matching Prisma client; public readiness 200/auth denial 401. ZIP,
+embedded URL/current feature markers, signature/update certificate and alignment
+pass. No production deployment, new worker, device installation or manual PASS.
+Handoff: build/testing-20261213-dashboard-cloudflare/README.md.
+
+
+## 28. Vendor Orders/Subscriptions management and approval navigation (2026-12-14)
+
+| ID | Task | Layer | Refs | Deps | Done when | Status |
+|---|---|---|---|---|---|---|
+| T-196 | Fix subscription approval red screen; Vendor Orders/Subscriptions tabs with status counts | MOB | User request and confirmed Navigator keyReservation assertion; S-V-08/15/21; FR-070-077; US-070-075 | T-048/T-072/T-076/T-194 READY_FOR_VERIFY | Existing and legacy/deep links open details in one Vendor Orders shell; approve/reject retains confirmation/validation/version/idempotency; responsive tabs and exact status totals | READY_FOR_VERIFY (2026-12-14: exact Navigator assertion reproduced; subscription list/detail moved into Orders branch with legacy redirects and typed go navigation. Rejection-dialog controller disposal waits for route removal. Real Order/Subscription tabs retain filters and expose server order totals and complete-list subscription counts. 64 focused mobile/router checks and 21 isolated native subscription API cases pass; analysis clean. No API/schema/dependency/business-rule change, runtime deployment, APK rebuild or manual/device PASS. Handoff: docs/07-testing/T196_VENDOR_ORDER_SUBSCRIPTIONS.md.) |
+
+
+## 29. Customer expense management (2026-12-14)
+
+| ID | Task | Layer | Refs | Deps | Done when | Status |
+|---|---|---|---|---|---|---|
+| T-197 | Customer Expenses: delivered app/subscription costs and outside-expense CRUD | API/MOB | Explicit Customer-panel request and delivered/upcoming/manual-field choices; ADR-044; narrow SR-01/Q-21 extension | Customer orders/subscriptions/identity/idempotency/privacy ready | Accurate monthly totals, no subscription double-counting, upcoming separate, private external CRUD and usable Customer routes | READY_FOR_VERIFY (2026-12-14: Dashboard/Profile Expenses access; month/source filters, full-month server totals, read-only delivered order links, separate scheduled orders and versioned external CRUD with exact paise and saved-key recovery. OpenAPI/TS/Dart regenerated. 53 focused mobile/router/Home/Profile checks plus six final overlapping feature rechecks, 21 native expense/privacy API cases, strict build/lint/analysis and generated-client consumer checks pass. New table migrated/granted only in isolated audit DB; active backend/data and existing APK preserved. No APK/manual/device PASS or DONE. Handoff: docs/07-testing/T197_CUSTOMER_EXPENSES.md.) |

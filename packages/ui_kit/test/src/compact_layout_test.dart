@@ -31,7 +31,7 @@ void main() {
       expect(find.text(label), findsOneWidget);
     }
     expect(t.getSize(find.byType(SbOrderCard)).height, lessThan(190));
-    expect(t.getSize(find.byType(OutlinedButton)).height,
+    expect(t.getSize(find.widgetWithText(TextButton, 'View order')).height,
         greaterThanOrEqualTo(48));
     expect(
         (t.getCenter(find.text('₹40')).dy -

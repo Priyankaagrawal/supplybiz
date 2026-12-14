@@ -146,7 +146,25 @@ class SubscriptionFixture implements HttpClientAdapter {
           ? '33333333-3333-4333-8333-333333333333'
           : o.uri.path.split('/').where((s) => s.length == 36).last;
       if (o.uri.path.endsWith('/subscriptions')) {
-        rows.add({...subscriptionJson(id: id), ...body});
+        rows.add({
+          ...subscriptionJson(id: id),
+          ...body,
+          if (body['items'] case final List<dynamic> items) ...{
+            'qty': (items.first as Map)['qty'],
+            'items': [
+              for (final item in items)
+                {
+                  ...Map<String, dynamic>.from(item as Map),
+                  'productName': item['productId'] == syntheticProductId
+                      ? 'Synthetic Cow Milk'
+                      : 'Synthetic Curd',
+                  'unitPricePaise':
+                      item['productId'] == syntheticProductId ? '5500' : '1200',
+                  'moq': item['productId'] == syntheticProductId ? 1 : 2,
+                }
+            ],
+          }
+        });
       }
       result = {
         'id': id,

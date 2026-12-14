@@ -234,4 +234,22 @@ native('T-073 native bounded generation and worker recovery',()=>{
       expect((await db.outbox_events.findUniqueOrThrow({where:{id:event}})).attempt_count).toBe(2);
     } finally {release();if(child)child.kill('SIGKILL');await hold;}
   });
+  it('T-194 TC-080 generates one order with every basket line and a single delivery charge, then replays safely',async()=>{
+    await db.vendors.update({where:{id:vendorId},data:{latitude:12.97,longitude:77.59}});
+    await db.vendor_settings.update({where:{vendor_id:vendorId},data:{service_radius_km:3}});
+    const second=await db.products.create({data:{vendor_id:vendorId,name:'Synthetic second milk',product_type:'MILK',milk_type:'COW',unit_value:250,unit_type:'ML',selling_price_paise:700,stock_qty:100}});
+    const address=await db.addresses.create({data:{user_id:buyer.id,label:'Synthetic',line1:'Synthetic house',line2:'Synthetic area',city:'Synthetic',state:'Synthetic',pincode:'560001',latitude:12.97,longitude:77.59}});
+    await db.vendor_settings.update({where:{vendor_id:vendorId},data:{delivery_charge_paise:37,auto_accept_subscriptions:true}});
+    const saved=(await post('customer/subscriptions',{vendorId,addressId:address.id,items:[{productId,qty:2},{productId:second.id,qty:3}],weekdays:[1,2,3,4,5,6,7],startDate:date,timeSlot:'AM',paymentMethod:'CASH'},buyer).expect(201)).body;
+    if(saved.status==='PENDING_APPROVAL') await post(`vendor/subscriptions/${saved.id}/approve`,{version:1}).expect(201);
+    const event=await firstJob(saved.id);
+    await dispatcher.dispatchPendingBatch(1,event);await dispatcher.dispatchPendingBatch(1,event);
+    const generated=await orders(saved.id);expect(generated).toHaveLength(1);
+    expect(generated[0]!.items.map(i=>[i.product_id,i.qty]).sort()).toEqual([[productId,2],[second.id,3]].sort());
+    expect(generated[0]!.delivery_charge_paise).toBe(37n);
+    expect(generated[0]!.subtotal_paise).toBe(11700n);
+    expect(generated[0]!.total_paise).toBe(11737n);
+    expect(generated[0]!.items.reduce((sum,i)=>sum.add(i.milk_quantity_ml??0),new Prisma.Decimal(0)).toString()).toBe('2750');
+  });
+
 });

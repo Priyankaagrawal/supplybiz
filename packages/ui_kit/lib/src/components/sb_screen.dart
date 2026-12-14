@@ -582,13 +582,14 @@ class SbOrderCard extends StatelessWidget {
                                       fontFeatures: const [
                                     FontFeature.tabularFigures()
                                   ]))))),
-              trailing: SbActionGroup(children: [
-                SbButton(
-                    label: openLabel,
-                    onPressed: onOpen,
-                    size: SbButtonSize.medium,
-                    variant: SbButtonVariant.secondary)
-              ])),
+              trailing: TextButton(
+                  style: TextButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
+                      textStyle: Theme.of(context).textTheme.labelMedium),
+                  onPressed: onOpen,
+                  child: Text(openLabel))),
           ExcludeSemantics(
               child: ClipRRect(
                   borderRadius: BorderRadius.circular(6),

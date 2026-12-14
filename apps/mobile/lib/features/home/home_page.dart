@@ -12,6 +12,7 @@ import '../customers/customer_links_controller.dart';
 import '../customers/customer_links_prompt.dart';
 import 'home_controller.dart';
 import 'ordered_vendors.dart';
+import 'home_dashboard_widgets.dart';
 
 String homeStatus(AppLocalizations l, String status) => switch (status) {
       'NEW' => l.homeStatusNew,
@@ -75,72 +76,12 @@ class _CustomerHomePageState extends ConsumerState<CustomerHomePage>
         l = context.l10n;
     final data = model.home, location = model.location;
     final links = ref.watch(customerLinksProvider);
-    final hasLinkNotice = links.requests.isNotEmpty ||
-        links.pending != null ||
-        links.failure != null ||
-        links.busy;
+    final hasLinkNotice = links.requests.isNotEmpty || links.pending != null;
     final unread =
         inbox.role == 'CUSTOMER' && inbox.failure == null ? inbox.unread : 0;
+    final name = ref.watch(sessionProvider).user?.name?.trim();
     return SbScaffold(
-        appBar: SbAppBar(
-            height: 112,
-            title: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l.appName),
-                  TextButton.icon(
-                      style: TextButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          backgroundColor: Colors.transparent,
-                          padding: EdgeInsets.zero,
-                          textStyle: Theme.of(context).textTheme.labelSmall),
-                      onPressed: model.busy
-                          ? null
-                          : () =>
-                              const CustomerLocationRoute().push<void>(context),
-                      icon: const Icon(Icons.location_on_outlined, size: 18),
-                      label: Text(
-                          location == null
-                              ? l.homeChooseLocation
-                              : l.homeLocation(location.address, location.city,
-                                  location.pincode),
-                          maxLines: 2,
-                          softWrap: true)),
-                ]),
-            actions: [
-              Stack(children: [
-                SbIconButton(
-                    icon: Icons.notifications_outlined,
-                    semanticLabel: unread > 0
-                        ? l.homeUnread(unread)
-                        : l.routeNotifications,
-                    onPressed: () async {
-                      await const CommonRoute(CommonPage.notifications)
-                          .push<void>(context);
-                      if (mounted) {
-                        unawaited(
-                            ref.read(notificationsProvider).load('CUSTOMER'));
-                      }
-                    }),
-                if (unread > 0)
-                  Positioned(
-                      right: 8,
-                      top: 8,
-                      child: ExcludeSemantics(
-                          child: Container(
-                              width: 8,
-                              height: 8,
-                              decoration: BoxDecoration(
-                                  color: Theme.of(context).colorScheme.error,
-                                  shape: BoxShape.circle))))
-              ]),
-              SbIconButton(
-                  icon: Icons.manage_accounts_outlined,
-                  semanticLabel: l.routeSettings,
-                  onPressed: () => const CommonRoute(CommonPage.settings)
-                      .push<void>(context)),
-            ]),
+        backgroundColor: const Color(0xFFFFFDFC),
         body: SafeArea(
             child: RefreshIndicator(
                 onRefresh: refresh,
@@ -149,15 +90,70 @@ class _CustomerHomePageState extends ConsumerState<CustomerHomePage>
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(16),
                     children: [
-                      SbWelcomeBanner(
-                          title: l.customerWelcomeTitle,
-                          description: l.customerWelcomeDescription,
-                          icon: Icons.home_outlined),
+                      Row(children: [
+                        IconButton(
+                            tooltip: l.routeSettings,
+                            color: dashboardOrange,
+                            onPressed: () =>
+                                const CommonRoute(CommonPage.settings)
+                                    .push<void>(context),
+                            icon: const Icon(Icons.menu_rounded)),
+                        Expanded(
+                            child: DashboardBrand(
+                                title: l.appName, tagline: l.dashboardTagline)),
+                      ]),
+                      Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Expanded(
+                                child: TextButton.icon(
+                                    style: TextButton.styleFrom(
+                                        backgroundColor: dashboardPeach,
+                                        foregroundColor: dashboardOrange),
+                                    onPressed: model.busy
+                                        ? null
+                                        : () => const CustomerLocationRoute()
+                                            .push<void>(context),
+                                    icon:
+                                        const Icon(Icons.location_on_outlined),
+                                    label: Text(location == null
+                                        ? l.homeChooseLocation
+                                        : l.homeLocation(location.address,
+                                            location.city, location.pincode)))),
+                            SbIconButton(
+                                icon: Icons.favorite_outline,
+                                semanticLabel: l.discoveryFavorites,
+                                onPressed: () => const CustomerFavoritesRoute()
+                                    .push<void>(context)),
+                            Badge(
+                                isLabelVisible: unread > 0,
+                                child: SbIconButton(
+                                    icon: Icons.notifications_outlined,
+                                    semanticLabel: unread > 0
+                                        ? l.homeUnread(unread)
+                                        : l.routeNotifications,
+                                    onPressed: () async {
+                                      await const CommonRoute(
+                                              CommonPage.notifications)
+                                          .push<void>(context);
+                                      if (mounted) {
+                                        unawaited(ref
+                                            .read(notificationsProvider)
+                                            .load('CUSTOMER'));
+                                      }
+                                    })),
+                          ]),
+                      DashboardBanner(
+                          eyebrow: l.dashboardHello,
+                          title: name == null || name.isEmpty
+                              ? l.customerWelcomeTitle
+                              : name,
+                          subtitle: l.dashboardMakeToday,
+                          icon: Icons.shopping_basket_rounded),
                       SbSearchEntry(
                           label: l.homeSearchTitle,
                           onPressed: () =>
                               const CustomerSearchRoute().push<void>(context)),
-                      const OrderedVendorsPanel(),
                       if (hasLinkNotice) const CustomerLinksPrompt(),
                       if (model.busy) const SbSkeleton(lines: 2),
                       if (model.failure != null)
@@ -172,32 +168,65 @@ class _CustomerHomePageState extends ConsumerState<CustomerHomePage>
                                 style: Theme.of(context).textTheme.titleLarge)),
                         if (data.categories.isEmpty)
                           SbEmpty(message: l.homeNoCategories),
-                        SbQuickActionGrid(
-                            maxColumns: 4,
-                            labelLines: 2,
-                            actions: [
-                              for (final category in data.categories)
-                                SbQuickAction(
-                                    icon:
-                                        SbCategoryVisual.forName(category.name)
-                                            .$1,
-                                    tint:
-                                        SbCategoryVisual.forName(category.name)
-                                            .$2,
-                                    label: category.available
-                                        ? category.name
-                                        : l.homeComingSoon(category.name),
-                                    onPressed:
-                                        category.available && !model.stale
-                                            ? () => CustomerSearchRoute(
-                                                    category: category.id)
-                                                .push<void>(context)
-                                            : null),
-                            ]),
-                        SbButton(
-                            label: l.discoveryVendors,
-                            onPressed: () => const CustomerDiscoveryRoute()
+                        DashboardTileGrid(children: [
+                          for (final category in data.categories)
+                            DashboardTile(
+                                icon:
+                                    SbCategoryVisual.forName(category.name).$1,
+                                label: category.available
+                                    ? category.name
+                                    : l.homeComingSoon(category.name),
+                                onPressed: category.available && !model.stale
+                                    ? () => CustomerSearchRoute(
+                                            category: category.id)
+                                        .push<void>(context)
+                                    : null),
+                          DashboardTile(
+                              icon: Icons.grid_view_rounded,
+                              label: l.dashboardMoreServices,
+                              onPressed: () =>
+                                  const CustomerServicesRoute().go(context)),
+                        ]),
+                        DashboardBanner(
+                            title: l.dashboardEssentials,
+                            subtitle: l.dashboardOrderManage,
+                            icon: Icons.delivery_dining_rounded,
+                            action: l.dashboardExplore,
+                            onPressed: () =>
+                                const CustomerServicesRoute().go(context)),
+                        DashboardSectionTitle(title: l.dashboardQuickActions),
+                        DashboardTileGrid(children: [
+                          DashboardTile(
+                              icon: Icons.add_shopping_cart_rounded,
+                              label: l.dashboardPlaceOrder,
+                              onPressed: () => const CustomerDiscoveryRoute()
+                                  .push<void>(context)),
+                          DashboardTile(
+                              icon: Icons.receipt_long_outlined,
+                              label: l.dashboardMyOrders,
+                              tint: const Color(0xFFFFEFF0),
+                              onPressed: () =>
+                                  const CustomerOrdersRoute().go(context)),
+                          DashboardTile(
+                              icon: Icons.favorite_outline,
+                              label: l.discoveryFavorites,
+                              tint: const Color(0xFFEDF7FF),
+                              onPressed: () => const CustomerFavoritesRoute()
+                                  .push<void>(context)),
+                          DashboardTile(
+                              icon: Icons.location_on_outlined,
+                              label: l.dashboardAddresses,
+                              tint: const Color(0xFFF3F0FF),
+                              onPressed: () => const CustomerAddressesRoute()
+                                  .push<void>(context)),
+                        ]),
+                        SbMenuRow(
+                            title: l.expensesTitle,
+                            subtitle: l.expensesHomeHelp,
+                            icon: Icons.pie_chart_outline,
+                            onTap: () => const CustomerExpensesRoute()
                                 .push<void>(context)),
+                        const OrderedVendorsPanel(),
                         const SizedBox(height: 20),
                         Semantics(
                             header: true,
@@ -256,10 +285,6 @@ class _CustomerHomePageState extends ConsumerState<CustomerHomePage>
                                   ? null
                                   : model.more),
                       ],
-                      if (!hasLinkNotice)
-                        ExpansionTile(
-                            title: Text(l.linkTitle),
-                            children: const [CustomerLinksPrompt()]),
                       SbButton(
                           label: l.homeRefresh,
                           variant: SbButtonVariant.secondary,

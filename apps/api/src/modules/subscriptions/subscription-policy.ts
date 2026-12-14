@@ -27,7 +27,7 @@ export function monthlyEstimate(rate:bigint,qty:number,mask:number,start:string,
 @Injectable()
 export class SubscriptionClock { now(tx:Prisma.TransactionClient){ return homeClock(tx); } }
 
-export const subscriptionRead={revisions:{orderBy:{version:'asc' as const}},pauses:true,skips:true,product:true,customer:true} satisfies Prisma.subscriptionsInclude;
+export const subscriptionRead={revisions:{orderBy:{version:'asc' as const},include:{items:{include:{product:true},orderBy:{product_id:'asc' as const}}}},pauses:true,skips:true,product:true,customer:true} satisfies Prisma.subscriptionsInclude;
 export type SubscriptionRead=Prisma.subscriptionsGetPayload<{include:typeof subscriptionRead}>;
 export function revisionForDate(row:SubscriptionRead,day:string) {
   return [...row.revisions].filter(r=>['CREATE','EDIT','APPROVE','REJECT','CANCEL'].includes(r.action) && dayString(r.effective_from)<=day)
@@ -36,7 +36,7 @@ export function revisionForDate(row:SubscriptionRead,day:string) {
 export function pausedOn(row:Pick<SubscriptionRead,'pauses'>,day:string) {
   return row.pauses.some(p=>day>=dayString(p.from_date) && (!p.to_date || day<=dayString(p.to_date)) && (!p.resumed_from || day<dayString(p.resumed_from)));
 }
-export function subscriptionDisplayStatus(row:Pick<SubscriptionRead,'revisions'|'end_date'|'pauses'>,day:string) {
+export function subscriptionDisplayStatus(row:Pick<SubscriptionRead,'end_date'|'pauses'> & {revisions:{status:string}[]},day:string) {
   let status=row.revisions.at(-1)!.status;
   if(status==='ACTIVE' && row.end_date && dayString(row.end_date)<day) status='COMPLETED';
   if(status==='ACTIVE' && pausedOn(row,day)) status='PAUSED';
@@ -52,4 +52,9 @@ export function subscriptionForDate(row:SubscriptionRead,day:string,
       revision?.status!=='ACTIVE' || pausedOn(row,day) || row.skips.some(s=>dayString(s.date)===day) ||
       !(revision.weekdays & (1<<((dateOnly(day).getUTCDay()+6)%7)))) return null;
   return revision;
+}
+
+/** Legacy revisions have no child rows and keep their original primary qty. */
+export function subscriptionItems(row:SubscriptionRead,revision:SubscriptionRead['revisions'][number]) {
+  return revision.items.length ? revision.items.map(i=>({product:i.product,qty:i.qty})) : [{product:row.product,qty:revision.qty}];
 }

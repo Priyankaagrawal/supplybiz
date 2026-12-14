@@ -59,6 +59,13 @@ import 'package:supplybiz_api_client/src/model/device_push_input.dart';
 import 'package:supplybiz_api_client/src/model/device_push_response.dart';
 import 'package:supplybiz_api_client/src/model/discovered_vendor.dart';
 import 'package:supplybiz_api_client/src/model/discovery_page.dart';
+import 'package:supplybiz_api_client/src/model/expense_input.dart';
+import 'package:supplybiz_api_client/src/model/expense_list.dart';
+import 'package:supplybiz_api_client/src/model/expense_mutation.dart';
+import 'package:supplybiz_api_client/src/model/expense_patch.dart';
+import 'package:supplybiz_api_client/src/model/expense_record.dart';
+import 'package:supplybiz_api_client/src/model/expense_summary.dart';
+import 'package:supplybiz_api_client/src/model/expense_version.dart';
 import 'package:supplybiz_api_client/src/model/extend_plan_input.dart';
 import 'package:supplybiz_api_client/src/model/faq_input.dart';
 import 'package:supplybiz_api_client/src/model/faq_list.dart';
@@ -185,6 +192,8 @@ import 'package:supplybiz_api_client/src/model/subject_export_response.dart';
 import 'package:supplybiz_api_client/src/model/subscription_customer.dart';
 import 'package:supplybiz_api_client/src/model/subscription_customer_list.dart';
 import 'package:supplybiz_api_client/src/model/subscription_delivery.dart';
+import 'package:supplybiz_api_client/src/model/subscription_item_input.dart';
+import 'package:supplybiz_api_client/src/model/subscription_item_record.dart';
 import 'package:supplybiz_api_client/src/model/subscription_list.dart';
 import 'package:supplybiz_api_client/src/model/subscription_mutation.dart';
 import 'package:supplybiz_api_client/src/model/subscription_patch.dart';
@@ -414,6 +423,24 @@ ReturnType deserialize<ReturnType, BaseType>(dynamic value, String targetType,
           as ReturnType;
     case 'DiscoveryPage':
       return DiscoveryPage.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ExpenseInput':
+      return ExpenseInput.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'ExpenseList':
+      return ExpenseList.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'ExpenseMutation':
+      return ExpenseMutation.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ExpensePatch':
+      return ExpensePatch.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'ExpenseRecord':
+      return ExpenseRecord.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ExpenseSummary':
+      return ExpenseSummary.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ExpenseVersion':
+      return ExpenseVersion.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'ExtendPlanInput':
       return ExtendPlanInput.fromJson(value as Map<String, dynamic>)
@@ -756,6 +783,12 @@ ReturnType deserialize<ReturnType, BaseType>(dynamic value, String targetType,
           as ReturnType;
     case 'SubscriptionDelivery':
       return SubscriptionDelivery.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'SubscriptionItemInput':
+      return SubscriptionItemInput.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'SubscriptionItemRecord':
+      return SubscriptionItemRecord.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'SubscriptionList':
       return SubscriptionList.fromJson(value as Map<String, dynamic>)

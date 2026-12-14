@@ -1,0 +1,406 @@
+// S-C-Expenses / T-197. Purchase costs, not payments or Khata balances.
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supplybiz_api_client/supplybiz_api_client.dart';
+import 'package:ui_kit/ui_kit.dart';
+import '../../core/l10n/l10n.dart';
+import '../../core/router/routes.dart';
+import '../sales/sales_controller.dart' show saleRupees, saleDecimal;
+import '../subscriptions/vendor_subscriptions_controller.dart'
+    show subscriptionParseDate;
+import '../subscriptions/vendor_subscriptions_pages.dart'
+    show subscriptionMoney;
+import 'expenses_controller.dart';
+
+String expenseSource(AppLocalizations l, String source) => switch (source) {
+      'ORDER' => l.expensesOrders,
+      'SUBSCRIPTION' => l.expensesSubscriptions,
+      'MANUAL' => l.expensesOther,
+      _ => l.customersAll,
+    };
+
+class CustomerExpensesPage extends ConsumerStatefulWidget {
+  const CustomerExpensesPage({super.key});
+  @override
+  ConsumerState<CustomerExpensesPage> createState() => _ExpensesState();
+}
+
+class _ExpensesState extends ConsumerState<CustomerExpensesPage>
+    with WidgetsBindingObserver {
+  final month = TextEditingController();
+  ExpensesController? initialized;
+  String? monthError, displayedMonth;
+  bool editing = false;
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    month.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      ref.read(customerExpensesProvider).load();
+    }
+  }
+
+  Future<void> edit(ExpensesController model, {ExpenseRecord? row}) async {
+    if (editing || !model.canWrite) return;
+    editing = true;
+    final result = await showDialog<Map<String, dynamic>>(
+        context: context,
+        builder: (_) => ExpenseEditor(
+            model: model, row: row, businessDate: model.data!.businessDate));
+    editing = false;
+    if (!mounted ||
+        result == null ||
+        !identical(model, ref.read(customerExpensesProvider)) ||
+        !model.canWrite) {
+      return;
+    }
+    await model.submit(row == null ? 'CREATE' : 'EDIT', result, id: row?.id);
+  }
+
+  Future<void> remove(ExpensesController model, ExpenseRecord row) async {
+    final l = context.l10n;
+    final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialog) => AlertDialog(
+                title: Text(l.expensesDelete),
+                content: Text(l.expensesDeleteConfirm),
+                actions: [
+                  TextButton(
+                      onPressed: () => Navigator.pop(dialog, false),
+                      child: Text(l.productsCancel)),
+                  TextButton(
+                      onPressed: () => Navigator.pop(dialog, true),
+                      child: Text(l.customersConfirm))
+                ]));
+    if (!mounted ||
+        confirmed != true ||
+        !identical(model, ref.read(customerExpensesProvider)) ||
+        !model.canWrite) {
+      return;
+    }
+    await model.submit('DELETE', {'version': row.version}, id: row.id);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final m = ref.watch(customerExpensesProvider), l = context.l10n;
+    if (initialized != m) {
+      initialized = m;
+      month.clear();
+      displayedMonth = null;
+      Future.microtask(m.load);
+    }
+    if (m.month != null && m.month != displayedMonth) {
+      month.text = m.month!;
+      displayedMonth = m.month;
+    }
+    String money(String value) => subscriptionMoney(l, BigInt.parse(value));
+    Widget metric(String label, String value) =>
+        SbPanel(padding: 12, gap: 4, children: [
+          Text(label, style: Theme.of(context).textTheme.labelMedium),
+          Text(money(value), style: Theme.of(context).textTheme.titleLarge)
+        ]);
+    return SbScaffold(
+        appBar: SbAppBar(title: Text(l.expensesTitle)),
+        body: SafeArea(
+            child: RefreshIndicator(
+                onRefresh: m.load,
+                child: SbListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      Text(l.expensesBasis),
+                      SbAdaptiveRow(
+                          content: SbFieldLabel(
+                              label: l.expensesMonth,
+                              child: TextField(
+                                  key: const ValueKey('expenses-month'),
+                                  controller: month,
+                                  enabled: !m.busy,
+                                  decoration: InputDecoration(
+                                      hintText: l.expensesMonthHint,
+                                      errorText: monthError))),
+                          trailing: TextButton(
+                              onPressed: m.busy
+                                  ? null
+                                  : () {
+                                      final value = month.text.trim();
+                                      if (!RegExp(r'^[0-9]{4}-(0[1-9]|1[0-2])$')
+                                              .hasMatch(value) ||
+                                          int.parse(value.substring(0, 4)) <
+                                              1) {
+                                        setState(
+                                            () => monthError = l.subInvalid);
+                                        return;
+                                      }
+                                      setState(() => monthError = null);
+                                      m.load(selectedMonth: value);
+                                    },
+                              child: Text(l.expensesApply))),
+                      if (m.busy) const SbSkeleton(lines: 2),
+                      if (m.savedId != null)
+                        Semantics(
+                            liveRegion: true, child: Text(l.expensesSaved)),
+                      if (m.failure != null)
+                        Semantics(
+                            liveRegion: true,
+                            child: Text(m.failure!.toMessage(l))),
+                      if (m.stale) Text(l.expensesStale),
+                      if (m.pending != null) ...[
+                        Text(l.expensesPending),
+                        SbButton(
+                            label: l.subRetry,
+                            onPressed: m.busy ? null : m.retry),
+                      ],
+                      if (m.failure != null || m.stale)
+                        TextButton(
+                            onPressed: m.busy ? null : m.load,
+                            child: Text(l.authRetry)),
+                      if (m.data != null) ...[
+                        metric(l.expensesTotal, m.data!.summary.totalPaise),
+                        SbMetricGrid(children: [
+                          metric(l.expensesOrders, m.data!.summary.orderPaise),
+                          metric(l.expensesSubscriptions,
+                              m.data!.summary.subscriptionPaise),
+                          metric(l.expensesOther, m.data!.summary.manualPaise),
+                          metric(
+                              l.expensesUpcoming, m.data!.summary.upcomingPaise)
+                        ]),
+                      ],
+                      SbButton(
+                          label: l.expensesAdd,
+                          onPressed: m.canWrite ? () => edit(m) : null,
+                          icon: Icons.add),
+                      Wrap(spacing: 8, runSpacing: 8, children: [
+                        ChoiceChip(
+                            label: Text(l.expensesTitle),
+                            selected: m.view == 'EXPENSES',
+                            onSelected: m.busy
+                                ? null
+                                : (_) => m.load(selectedView: 'EXPENSES')),
+                        ChoiceChip(
+                            label: Text(m.data == null
+                                ? l.expensesUpcoming
+                                : l.vendorManagementCount(l.expensesUpcoming,
+                                    m.data!.summary.upcomingCount)),
+                            selected: m.view == 'UPCOMING',
+                            onSelected: m.busy
+                                ? null
+                                : (_) => m.load(selectedView: 'UPCOMING')),
+                      ]),
+                      if (m.view == 'UPCOMING') Text(l.expensesUpcomingHelp),
+                      Wrap(spacing: 8, runSpacing: 8, children: [
+                        for (final source in [
+                          'ALL',
+                          'ORDER',
+                          'SUBSCRIPTION',
+                          'MANUAL'
+                        ])
+                          FilterChip(
+                              label: Text(expenseSource(l, source)),
+                              selected: m.source == source,
+                              onSelected: m.busy
+                                  ? null
+                                  : (_) => m.load(selectedSource: source))
+                      ]),
+                      if (!m.busy && m.failure == null && m.rows.isEmpty)
+                        SbEmpty(message: l.expensesEmpty),
+                      for (final row in m.rows)
+                        SbPanel(padding: 12, gap: 6, children: [
+                          SbAdaptiveRow(
+                              content: Text(
+                                  row.source_.value == 'MANUAL'
+                                      ? row.category
+                                      : row.vendorName ?? l.homeVendor,
+                                  style:
+                                      Theme.of(context).textTheme.titleMedium),
+                              trailing: Text(money(row.amountPaise),
+                                  style:
+                                      Theme.of(context).textTheme.titleMedium)),
+                          Text(
+                              '${row.date} - ${expenseSource(l, row.source_.value)}'),
+                          if (row.orderNo != null)
+                            Text(l.homeOrder(row.orderNo!)),
+                          if (row.note.isNotEmpty) Text(row.note),
+                          if (row.source_.value == 'MANUAL')
+                            SbActionGroup(children: [
+                              TextButton(
+                                  onPressed: m.canWrite
+                                      ? () => edit(m, row: row)
+                                      : null,
+                                  child: Text(l.expensesEdit)),
+                              TextButton(
+                                  onPressed:
+                                      m.canWrite ? () => remove(m, row) : null,
+                                  child: Text(l.expensesDelete)),
+                            ])
+                          else
+                            Align(
+                                alignment: AlignmentDirectional.centerEnd,
+                                child: TextButton(
+                                    onPressed: row.orderId == null
+                                        ? null
+                                        : () => CustomerOrderRoute(row.orderId!)
+                                            .push<void>(context),
+                                    child: Text(l.ordersOpen))),
+                        ]),
+                      if (m.hasMore)
+                        SbButton(
+                            label: l.expensesMore,
+                            onPressed:
+                                m.busy ? null : () => m.load(more: true)),
+                    ]))));
+  }
+}
+
+class ExpenseEditor extends StatefulWidget {
+  const ExpenseEditor(
+      {required this.model, required this.businessDate, this.row, super.key});
+  final ExpensesController model;
+  final String businessDate;
+  final ExpenseRecord? row;
+  @override
+  State<ExpenseEditor> createState() => _EditorState();
+}
+
+class _EditorState extends State<ExpenseEditor> {
+  final form = GlobalKey<FormState>();
+  late final TextEditingController amount, date, category, note;
+  @override
+  void initState() {
+    super.initState();
+    final row = widget.row;
+    amount = TextEditingController(
+        text: row == null ? '' : saleDecimal(BigInt.parse(row.amountPaise)));
+    date = TextEditingController(text: row?.date ?? widget.businessDate);
+    category = TextEditingController(text: row?.category ?? '');
+    note = TextEditingController(text: row?.note ?? '');
+  }
+
+  @override
+  void dispose() {
+    amount.dispose();
+    date.dispose();
+    category.dispose();
+    note.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+      animation: widget.model,
+      builder: (context, _) {
+        final l = context.l10n;
+        return AlertDialog(
+            title: Text(widget.row == null ? l.expensesAdd : l.expensesEdit),
+            content: SizedBox(
+                width: 440,
+                child: SingleChildScrollView(
+                    child: Form(
+                        key: form,
+                        child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            spacing: 8,
+                            children: [
+                              Text(l.expensesExternalHelp),
+                              if (widget.model.busy)
+                                const LinearProgressIndicator(),
+                              if (widget.model.failure != null) ...[
+                                Text(widget.model.failure!.toMessage(l)),
+                                TextButton(
+                                    onPressed: widget.model.busy
+                                        ? null
+                                        : widget.model.load,
+                                    child: Text(l.authRetry)),
+                              ],
+                              SbFieldLabel(
+                                  label: l.expensesAmount,
+                                  child: TextFormField(
+                                      key: const ValueKey('expense-amount'),
+                                      controller: amount,
+                                      keyboardType:
+                                          const TextInputType.numberWithOptions(
+                                              decimal: true),
+                                      validator: (value) {
+                                        final parsed =
+                                            saleRupees(value?.trim() ?? '');
+                                        return parsed == null ||
+                                                parsed <= BigInt.zero
+                                            ? l.subInvalid
+                                            : null;
+                                      })),
+                              SbFieldLabel(
+                                  label: l.expensesDate,
+                                  child: TextFormField(
+                                      key: const ValueKey('expense-date'),
+                                      controller: date,
+                                      validator: (value) {
+                                        final parsed = subscriptionParseDate(
+                                            value?.trim() ?? '');
+                                        return parsed == null || parsed.year < 1
+                                            ? l.subInvalid
+                                            : null;
+                                      })),
+                              SbFieldLabel(
+                                  label: l.expensesCategory,
+                                  controller: category,
+                                  maxLength: 60,
+                                  child: TextFormField(
+                                      key: const ValueKey('expense-category'),
+                                      controller: category,
+                                      maxLength: 60,
+                                      decoration: InputDecoration(
+                                          counterText: SbFieldLabel.counterText(
+                                              category)),
+                                      validator: (value) =>
+                                          value == null || value.trim().isEmpty
+                                              ? l.subInvalid
+                                              : null)),
+                              SbFieldLabel(
+                                  label: l.expensesNote,
+                                  controller: note,
+                                  maxLength: 500,
+                                  child: TextFormField(
+                                      key: const ValueKey('expense-note'),
+                                      controller: note,
+                                      maxLength: 500,
+                                      maxLines: 3,
+                                      decoration: InputDecoration(
+                                          counterText:
+                                              SbFieldLabel.counterText(note)))),
+                            ])))),
+            actions: [
+              TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(l.productsCancel)),
+              TextButton(
+                  onPressed: !widget.model.canWrite
+                      ? null
+                      : () {
+                          if (form.currentState!.validate()) {
+                            Navigator.pop(context, <String, dynamic>{
+                              'amountPaise':
+                                  saleRupees(amount.text.trim()).toString(),
+                              'date': date.text.trim(),
+                              'category': category.text.trim(),
+                              'note': note.text.trim(),
+                              if (widget.row != null)
+                                'version': widget.row!.version
+                            });
+                          }
+                        },
+                  child: Text(l.subSave)),
+            ]);
+      });
+}

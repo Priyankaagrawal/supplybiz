@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:supplybiz_api_client/src/model/subscription_item_input.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'customer_subscription_input.g.dart';
@@ -16,32 +17,17 @@ part 'customer_subscription_input.g.dart';
 class CustomerSubscriptionInput {
   /// Returns a new [CustomerSubscriptionInput] instance.
   CustomerSubscriptionInput({
-    required this.productId,
-    required this.qty,
     required this.weekdays,
     required this.startDate,
     this.endDate,
     required this.timeSlot,
     required this.paymentMethod,
+    this.productId,
+    this.qty,
+    this.items,
     required this.vendorId,
     required this.addressId,
   });
-
-  @JsonKey(
-    name: r'productId',
-    required: true,
-    includeIfNull: false,
-  )
-  final String productId;
-
-  // minimum: 1
-  // maximum: 2147483647
-  @JsonKey(
-    name: r'qty',
-    required: true,
-    includeIfNull: false,
-  )
-  final int qty;
 
   /// ISO weekdays 1=Monday through 7=Sunday, unique.
   @JsonKey(
@@ -80,6 +66,31 @@ class CustomerSubscriptionInput {
   )
   final CustomerSubscriptionInputPaymentMethodEnum paymentMethod;
 
+  /// Legacy single-product input. Supply either productId/qty or items.
+  @JsonKey(
+    name: r'productId',
+    required: false,
+    includeIfNull: false,
+  )
+  final String? productId;
+
+  // minimum: 1
+  // maximum: 2147483647
+  @JsonKey(
+    name: r'qty',
+    required: false,
+    includeIfNull: false,
+  )
+  final int? qty;
+
+  /// One vendor, shared schedule/address. Atomic creation; max 50 distinct products.
+  @JsonKey(
+    name: r'items',
+    required: false,
+    includeIfNull: false,
+  )
+  final List<SubscriptionItemInput>? items;
+
   @JsonKey(
     name: r'vendorId',
     required: true,
@@ -98,25 +109,27 @@ class CustomerSubscriptionInput {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is CustomerSubscriptionInput &&
-          other.productId == productId &&
-          other.qty == qty &&
           other.weekdays == weekdays &&
           other.startDate == startDate &&
           other.endDate == endDate &&
           other.timeSlot == timeSlot &&
           other.paymentMethod == paymentMethod &&
+          other.productId == productId &&
+          other.qty == qty &&
+          other.items == items &&
           other.vendorId == vendorId &&
           other.addressId == addressId;
 
   @override
   int get hashCode =>
-      productId.hashCode +
-      qty.hashCode +
       weekdays.hashCode +
       startDate.hashCode +
       endDate.hashCode +
       timeSlot.hashCode +
       paymentMethod.hashCode +
+      productId.hashCode +
+      qty.hashCode +
+      items.hashCode +
       vendorId.hashCode +
       addressId.hashCode;
 
