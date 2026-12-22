@@ -1,7 +1,7 @@
 // T-172 / TC-610–613: focused real-screen audit, synthetic HTTP and memory stores.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supplybiz_api_client/supplybiz_api_client.dart';
 import 'package:supplybiz_mobile/core/l10n/l10n.dart';
@@ -56,6 +56,28 @@ class VisibleAndroidTapTargets extends AccessibilityGuideline {
   @override
   Evaluation evaluate(WidgetTester tester) {
     var result = const Evaluation.pass();
+    // Semantics clips a field's rect at a scroll boundary (sometimes to 2px).
+    // Measure the owning RenderBox, not that clipped fragment. Fully visible
+    // undersized controls still fail; the calibration test covers 24dp/48dp.
+    final actualBounds = <int, Rect>{};
+    for (final object in tester.allRenderObjects) {
+      final node = object.debugSemantics;
+      if (node != null &&
+          object is RenderBox &&
+          object.hasSize &&
+          (object is RenderSemanticsAnnotations ||
+              object is RenderSemanticsGestureHandler)) {
+        final rect = MatrixUtils.transformRect(
+            object.getTransformTo(null), Offset.zero & object.size);
+        actualBounds.update(
+            node.id,
+            (previous) =>
+                rect.width * rect.height < previous.width * previous.height
+                    ? rect
+                    : previous,
+            ifAbsent: () => rect);
+      }
+    }
     for (final view in tester.binding.renderViews) {
       final root = view.owner?.semanticsOwner?.rootSemanticsNode;
       if (root == null) {
@@ -72,7 +94,8 @@ class VisibleAndroidTapTargets extends AccessibilityGuideline {
                 .shouldSkipNode(node)) {
           return;
         }
-        final bounds = rootBounds(node), minimum = 48 * ratio;
+        final bounds = actualBounds[node.id] ?? rootBounds(node),
+            minimum = 48 * ratio;
         if (clipped(
             bounds, Offset.zero & view.flutterView.physicalSize, minimum)) {
           return;

@@ -208,7 +208,7 @@ class SbListTile extends StatelessWidget {
               children: [
                 if (leading != null)
                   Padding(
-                    padding: const EdgeInsets.only(right: 12),
+                    padding: const EdgeInsets.only(right: 8),
                     child: leading,
                   ),
                 Expanded(
@@ -224,7 +224,7 @@ class SbListTile extends StatelessWidget {
               ],
             ),
             if (trailing != null)
-              Padding(padding: const EdgeInsets.only(top: 8), child: trailing),
+              Padding(padding: const EdgeInsets.only(top: 4), child: trailing),
           ],
         ),
       );
@@ -244,7 +244,7 @@ class SbMetricTile extends StatelessWidget {
   final Color tint;
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(SbSpacing.card),
         decoration: BoxDecoration(
           color: tint,
           borderRadius: BorderRadius.circular(SbRadius.card),
@@ -297,7 +297,7 @@ class SbProductRow extends StatelessWidget {
             : ExcludeSemantics(
                 child: SizedBox.square(dimension: 48, child: image)),
         trailing: Wrap(
-          spacing: 16,
+          spacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             SbAmountText(pricePaise),

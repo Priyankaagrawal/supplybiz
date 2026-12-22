@@ -22,15 +22,15 @@ class SbEmpty extends StatelessWidget {
           children: [
             ExcludeSemantics(
                 child: Container(
-                    width: 88,
-                    height: 88,
-                    margin: const EdgeInsets.only(bottom: 16),
+                    width: 56,
+                    height: 56,
+                    margin: const EdgeInsets.only(bottom: 8),
                     decoration: BoxDecoration(
                         color: SbColors.primaryContainer.withValues(alpha: .65),
                         shape: BoxShape.circle,
                         border: Border.all(color: SbColors.surface, width: 8)),
                     child:
-                        Icon(icon, size: 38, color: SbColors.primaryStrong))),
+                        Icon(icon, size: 28, color: SbColors.primaryStrong))),
             Text(
               message ?? SbLocalizations.of(context).text('empty'),
               textAlign: TextAlign.center,

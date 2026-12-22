@@ -167,7 +167,7 @@ class _VendorSubscriptionsState extends ConsumerState<VendorSubscriptionsPage>
                 onRefresh: m.load,
                 child: SbListView(
                     spacing: 8,
-                    padding: const EdgeInsets.all(16),
+                    padding: SbInsets.screen,
                     physics: const AlwaysScrollableScrollPhysics(),
                     children: [
                       SubscriptionFeedback(m),
@@ -217,7 +217,7 @@ class _VendorSubscriptionsState extends ConsumerState<VendorSubscriptionsPage>
                               message: l.subEmpty,
                               icon: Icons.event_repeat_outlined),
                         for (final s in m.visible)
-                          SbPanel(padding: 12, gap: 6, children: [
+                          SbPanel(padding: SbSpacing.card, gap: 4, children: [
                             Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -317,6 +317,7 @@ class _VendorSubscriptionsState extends ConsumerState<VendorSubscriptionsPage>
       SbActionGroup(children: [
         if (live)
           SbButton(
+              variant: SbButtonVariant.tertiary,
               label: l.customersEdit,
               onPressed: m.canEdit ? () => _editor(context, m, row: r) : null),
         for (final action in [
@@ -325,6 +326,10 @@ class _VendorSubscriptionsState extends ConsumerState<VendorSubscriptionsPage>
         ])
           SbButton(
               label: subscriptionAction(l, action),
+              variant: action == 'APPROVE' ? SbButtonVariant.primary
+                  : action == 'REJECT' ? SbButtonVariant.destructive
+                  : ['SKIP', 'CANCEL'].contains(action) ? SbButtonVariant.tertiary
+                  : SbButtonVariant.secondary,
               onPressed: (['APPROVE', 'RESUME'].contains(action)
                       ? m.canEdit
                       : m.canReduce)
@@ -830,7 +835,7 @@ class VendorSubscriptionSettingsPage extends ConsumerWidget {
             child: RefreshIndicator(
                 onRefresh: m.load,
                 child: SbListView(
-                    padding: const EdgeInsets.all(16),
+                    padding: SbInsets.screen,
                     physics: const AlwaysScrollableScrollPhysics(),
                     children: [
                       SubscriptionFeedback(m),

@@ -4,19 +4,19 @@
 
 @layer components {
   .admin-content {
-    @apply space-y-5 break-words;
+    @apply space-y-3 break-words;
   }
   .admin-content h1 {
     @apply text-[25px] font-extrabold tracking-tight text-brand-navy;
   }
   .admin-content h2 {
-    @apply mt-6 text-[15px] font-extrabold text-brand-navy;
+    @apply mt-4 text-[15px] font-extrabold text-brand-navy;
   }
   .admin-content section, .admin-content fieldset {
-    @apply rounded-[20px] border-0 bg-white p-[18px] shadow-[0_4px_18px_rgba(38,55,70,0.07)];
+    @apply rounded-[20px] border-0 bg-white p-3 shadow-[0_4px_18px_rgba(38,55,70,0.07)];
   }
   .admin-content details {
-    @apply rounded-xl border-brand-line bg-white p-4 shadow-sm;
+    @apply rounded-xl border-brand-line bg-white p-3 shadow-sm;
   }
   .admin-content label {
     @apply text-xs font-bold;
@@ -26,7 +26,7 @@
     @apply min-h-12 max-w-full rounded-xl border border-brand-line bg-brand-cream px-[13px] py-[9px] text-sm text-brand-navy;
   }
   .admin-content button {
-    @apply min-h-12 rounded-xl bg-brand-strong px-4 py-3 font-bold text-white shadow-sm disabled:cursor-not-allowed disabled:opacity-60;
+    @apply min-h-12 rounded-xl bg-brand-strong px-3 py-2 font-bold text-white shadow-sm disabled:cursor-not-allowed disabled:opacity-60;
   }
   .admin-content button:not(:disabled) {
     @apply bg-gradient-to-br from-[#F08A5D] to-brand-coral text-sm font-bold text-[#17232D] shadow-md;
@@ -38,22 +38,22 @@
     @apply outline outline-2 outline-offset-4 outline-brand-strong;
   }
   .admin-content .table-scroll {
-    @apply max-w-full overflow-x-auto rounded-[20px] bg-white p-[18px] shadow-sm;
+    @apply max-w-full overflow-x-auto rounded-[20px] bg-white p-3 shadow-sm;
   }
   .admin-content table {
     @apply w-full border-collapse bg-white text-left;
   }
   .admin-content th {
-    @apply border-b border-brand-line px-3 py-3 text-xs font-bold text-brand-muted;
+    @apply border-b border-brand-line px-3 py-2 text-xs font-bold text-brand-muted;
   }
   .admin-content td {
-    @apply border-b border-brand-line px-3 py-[11px] align-middle;
+    @apply border-b border-brand-line px-3 py-1 align-middle;
   }
   .admin-content tbody tr:hover {
     @apply bg-brand-cream;
   }
   .admin-content .workspace-link {
-    @apply flex min-h-12 items-center rounded bg-brand-cream px-3 py-3 font-semibold text-brand-navy no-underline hover:bg-brand-tint hover:text-brand-strong;
+    @apply flex min-h-12 items-center rounded bg-brand-cream px-3 py-2 font-semibold text-brand-navy no-underline hover:bg-brand-tint hover:text-brand-strong;
   }
   .admin-content .workspace-link:focus-visible {
     @apply outline-brand-strong;

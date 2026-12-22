@@ -4,18 +4,23 @@ import 'package:flutter/services.dart';
 import 'package:ui_kit/ui_kit.dart';
 import '../l10n/l10n.dart';
 import '../storage/device_location.dart';
+import 'pincode_autofill.dart';
 
 class LocationAssist extends StatefulWidget {
   const LocationAssist(
       {required this.query,
       required this.latitude,
       required this.longitude,
+      this.pincode,
+      this.city,
+      this.state,
       this.enabled = true,
       this.onChanged,
       this.onBusy,
       super.key});
   final String Function() query;
   final TextEditingController latitude, longitude;
+  final TextEditingController? pincode, city, state;
   final bool enabled;
   final VoidCallback? onChanged;
   final ValueChanged<bool>? onBusy;
@@ -23,8 +28,12 @@ class LocationAssist extends StatefulWidget {
   State<LocationAssist> createState() => _LocationAssistState();
 }
 
-class _LocationAssistState extends State<LocationAssist> {
+class _LocationAssistState extends State<LocationAssist>
+    with AutomaticKeepAliveClientMixin<LocationAssist> {
+  @override
+  bool get wantKeepAlive => true;
   bool busy = false;
+  bool postalBusy = false;
   String? error;
   List<LocationMatch> matches = [];
   final device = const DeviceLocation();
@@ -110,6 +119,7 @@ class _LocationAssistState extends State<LocationAssist> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final l = context.l10n;
     return Semantics(
         container: true,
@@ -117,21 +127,40 @@ class _LocationAssistState extends State<LocationAssist> {
         child: Material(
             type: MaterialType.transparency,
             child: SbPanel(padding: 12, gap: 4, children: [
+              if (widget.pincode != null && widget.city != null)
+                PincodeAutofill(
+                    pincode: widget.pincode!,
+                    city: widget.city!,
+                    state: widget.state,
+                    latitude: widget.latitude,
+                    longitude: widget.longitude,
+                    enabled: widget.enabled && !busy,
+                    onChanged: widget.onChanged,
+                    onBusy: (value) {
+                      setState(() => postalBusy = value);
+                      widget.onBusy?.call(value);
+                    }),
               Text(l.locationHelp),
               Text(l.locationPermission,
-                  style: Theme.of(context).textTheme.bodySmall),
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodyMedium
+                      ?.copyWith(fontWeight: FontWeight.w600)),
               if (error != null)
                 Semantics(liveRegion: true, child: Text(error!)),
               Wrap(spacing: 8, children: [
                 _LocationAction(
                     label: l.locationSearch,
                     icon: Icons.search,
-                    onPressed: widget.enabled && !busy ? () => run() : null),
+                    onPressed: widget.enabled && !busy && !postalBusy
+                        ? () => run()
+                        : null),
                 _LocationAction(
                     label: l.areaGps,
                     icon: Icons.my_location,
-                    onPressed:
-                        widget.enabled && !busy ? () => run(gps: true) : null),
+                    onPressed: widget.enabled && !busy && !postalBusy
+                        ? () => run(gps: true)
+                        : null),
               ]),
               if (busy) const LinearProgressIndicator(),
               for (final row in matches)
@@ -172,16 +201,9 @@ class _LocationAction extends StatelessWidget {
   final IconData icon;
   final VoidCallback? onPressed;
   @override
-  Widget build(BuildContext context) => Semantics(
-      container: true,
-      button: true,
-      enabled: onPressed != null,
-      label: label,
-      onTap: onPressed,
-      child: ExcludeSemantics(
-          child: TextButton.icon(
-              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-              onPressed: onPressed,
-              icon: Icon(icon),
-              label: Text(label))));
+  Widget build(BuildContext context) => TextButton.icon(
+      style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+      onPressed: onPressed,
+      icon: ExcludeSemantics(child: Icon(icon)),
+      label: Text(label));
 }

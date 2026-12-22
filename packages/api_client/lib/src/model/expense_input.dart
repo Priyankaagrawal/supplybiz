@@ -16,11 +16,20 @@ part 'expense_input.g.dart';
 class ExpenseInput {
   /// Returns a new [ExpenseInput] instance.
   ExpenseInput({
+    this.kind,
     required this.amountPaise,
     required this.date,
     required this.category,
     required this.note,
   });
+
+  /// Defaults to EXPENSE on create; omission on edit preserves the saved kind.
+  @JsonKey(
+    name: r'kind',
+    required: false,
+    includeIfNull: false,
+  )
+  final ExpenseInputKindEnum? kind;
 
   @JsonKey(
     name: r'amountPaise',
@@ -54,6 +63,7 @@ class ExpenseInput {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is ExpenseInput &&
+          other.kind == kind &&
           other.amountPaise == amountPaise &&
           other.date == date &&
           other.category == category &&
@@ -61,7 +71,11 @@ class ExpenseInput {
 
   @override
   int get hashCode =>
-      amountPaise.hashCode + date.hashCode + category.hashCode + note.hashCode;
+      kind.hashCode +
+      amountPaise.hashCode +
+      date.hashCode +
+      category.hashCode +
+      note.hashCode;
 
   factory ExpenseInput.fromJson(Map<String, dynamic> json) =>
       _$ExpenseInputFromJson(json);
@@ -72,4 +86,19 @@ class ExpenseInput {
   String toString() {
     return toJson().toString();
   }
+}
+
+/// Defaults to EXPENSE on create; omission on edit preserves the saved kind.
+enum ExpenseInputKindEnum {
+  @JsonValue(r'EXPENSE')
+  EXPENSE(r'EXPENSE'),
+  @JsonValue(r'EARNING')
+  EARNING(r'EARNING');
+
+  const ExpenseInputKindEnum(this.value);
+
+  final String value;
+
+  @override
+  String toString() => value;
 }

@@ -80,6 +80,7 @@ class CustomerSubscriptionsController extends ChangeNotifier {
       _disposed = false,
       _restored = false;
   int shown = 20;
+  Future<void>? _loading;
   bool get canWrite =>
       ready && !busy && !stale && pending == null && !_disposed;
   bool get canCreate => canWrite && plans != null && addressId != null;
@@ -151,30 +152,51 @@ class CustomerSubscriptionsController extends ChangeNotifier {
     }
   }
 
-  Future<void> load({String? id}) => _run(() async {
-        if (selectedId != id) {
-          selectedId = id;
-          statement = null;
-        }
-        if (!_restored) {
-          final saved = await store.read(owner);
-          if (_disposed) return;
-          rows = (jsonDecode(saved['rows'] ?? '[]') as List)
-              .map((r) => SubscriptionRecord.fromJson(
-                  Map<String, dynamic>.from(r as Map)))
-              .toList();
-          businessDate =
-              saved['day'] == null ? null : DateTime.parse(saved['day']!);
-          pending = saved['pending'] == null
-              ? null
-              : Map<String, dynamic>.from(jsonDecode(saved['pending']!) as Map);
-          ready = businessDate != null;
-          stale = ready;
-          _restored = true;
-          notifyListeners();
-        }
-        await _refresh();
-      });
+  Future<void> load({String? id}) async {
+    if (_disposed) return;
+    final loading = _loading;
+    if (loading != null) {
+      await loading;
+      if (!_disposed &&
+          selectedId != id &&
+          failure is! UnauthorizedFailure &&
+          failure is! ForbiddenFailure) {
+        await load(id: id);
+      }
+      return;
+    }
+    final request = _run(() async {
+      if (selectedId != id) {
+        selectedId = id;
+        statement = null;
+      }
+      if (!_restored) {
+        final saved = await store.read(owner);
+        if (_disposed) return;
+        rows = (jsonDecode(saved['rows'] ?? '[]') as List)
+            .map((r) => SubscriptionRecord.fromJson(
+                Map<String, dynamic>.from(r as Map)))
+            .toList();
+        businessDate =
+            saved['day'] == null ? null : DateTime.parse(saved['day']!);
+        pending = saved['pending'] == null
+            ? null
+            : Map<String, dynamic>.from(jsonDecode(saved['pending']!) as Map);
+        ready = businessDate != null;
+        stale = ready;
+        _restored = true;
+        notifyListeners();
+      }
+      await _refresh();
+    });
+    _loading = request;
+    try {
+      await request;
+    } finally {
+      if (identical(_loading, request)) _loading = null;
+    }
+  }
+
   Future<void> _refresh() async {
     final list = <SubscriptionRecord>[];
     DateTime? day;

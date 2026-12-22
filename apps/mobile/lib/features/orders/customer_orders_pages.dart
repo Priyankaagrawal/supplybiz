@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:supplybiz_api_client/supplybiz_api_client.dart';
 import 'package:ui_kit/ui_kit.dart';
-import 'package:go_router/go_router.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/router/routes.dart';
 import '../../core/storage/customer_device.dart';
@@ -44,7 +43,8 @@ class CustomerOrderFeedback extends StatelessWidget {
 }
 
 class CustomerOrdersPage extends ConsumerStatefulWidget {
-  const CustomerOrdersPage({super.key});
+  const CustomerOrdersPage({this.initialTab, super.key});
+  final String? initialTab;
   @override
   ConsumerState<CustomerOrdersPage> createState() => _CustomerOrdersPageState();
 }
@@ -56,7 +56,11 @@ class _CustomerOrdersPageState extends ConsumerState<CustomerOrdersPage> {
     final m = ref.watch(customerOrdersProvider), l = context.l10n;
     if (initialized != m) {
       initialized = m;
-      Future.microtask(m.load);
+      Future.microtask(() => m.load(
+          filter: ['ALL', 'ONGOING', 'DELIVERED', 'CANCELLED']
+                  .contains(widget.initialTab)
+              ? widget.initialTab
+              : null));
     }
     return SbScaffold(
         appBar:
@@ -67,13 +71,13 @@ class _CustomerOrdersPageState extends ConsumerState<CustomerOrdersPage> {
                 child: SbListView(
                     spacing: 8,
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(16),
+                    padding: SbInsets.screen,
                     children: [
                       CustomerOrderFeedback(m),
                       SbButton(
                           label: l.customerSubMine,
                           onPressed: () =>
-                              context.push('/customer/subscriptions')),
+                              const CustomerSubscriptionsRoute().go(context)),
                       if (m.failure != null)
                         SbButton(
                             label: l.authRetry,
@@ -254,7 +258,7 @@ class _CustomerOrderPageState extends ConsumerState<CustomerOrderPage> {
                 onRefresh: () => m.open(widget.id),
                 child: SbListView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(16),
+                    padding: SbInsets.screen,
                     children: [
                       CustomerOrderFeedback(m),
                       if (m.failure != null)
@@ -280,7 +284,7 @@ class _CustomerOrderPageState extends ConsumerState<CustomerOrderPage> {
                           if (d.vendorMobile != null)
                             SbButton(
                                 label: l.customerOrdersCallVendor,
-                                variant: SbButtonVariant.secondary,
+                                variant: SbButtonVariant.tertiary,
                                 onPressed: () async {
                                   final ok = await const CustomerDevice()
                                       .dial(d.vendorMobile!);

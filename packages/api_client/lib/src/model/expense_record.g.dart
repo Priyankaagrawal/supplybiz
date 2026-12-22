@@ -28,6 +28,8 @@ ExpenseRecord _$ExpenseRecordFromJson(Map<String, dynamic> json) =>
           ],
         );
         final val = ExpenseRecord(
+          kind: $checkedConvert('kind',
+              (v) => $enumDecodeNullable(_$ExpenseRecordKindEnumEnumMap, v)),
           id: $checkedConvert('id', (v) => v as String),
           source_: $checkedConvert('source',
               (v) => $enumDecode(_$ExpenseRecordSource_EnumEnumMap, v)),
@@ -48,6 +50,8 @@ ExpenseRecord _$ExpenseRecordFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$ExpenseRecordToJson(ExpenseRecord instance) =>
     <String, dynamic>{
+      if (_$ExpenseRecordKindEnumEnumMap[instance.kind] case final value?)
+        'kind': value,
       'id': instance.id,
       'source': _$ExpenseRecordSource_EnumEnumMap[instance.source_]!,
       'date': instance.date,
@@ -60,6 +64,11 @@ Map<String, dynamic> _$ExpenseRecordToJson(ExpenseRecord instance) =>
       'vendorName': instance.vendorName,
       'upcoming': instance.upcoming,
     };
+
+const _$ExpenseRecordKindEnumEnumMap = {
+  ExpenseRecordKindEnum.EXPENSE: 'EXPENSE',
+  ExpenseRecordKindEnum.EARNING: 'EARNING',
+};
 
 const _$ExpenseRecordSource_EnumEnumMap = {
   ExpenseRecordSource_Enum.ORDER: 'ORDER',

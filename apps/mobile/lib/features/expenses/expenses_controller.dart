@@ -89,6 +89,7 @@ class ExpensesController extends ChangeNotifier {
 
   Future<void> _fetch({bool more = false}) async {
     final page = (await api.customerExpensesControllerList(
+            kind: 'ALL',
             month: month,
             source_: source,
             view: view,

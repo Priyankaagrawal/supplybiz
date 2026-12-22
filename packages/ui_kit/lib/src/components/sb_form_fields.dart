@@ -44,8 +44,8 @@ class SbFieldLabel extends StatelessWidget {
                               .textTheme
                               .labelMedium
                               ?.copyWith(
-                                  color: SbColors.onSurfaceVariant,
-                                  fontWeight: FontWeight.w600)))),
+                                  color: SbColors.onSurface,
+                                  fontWeight: FontWeight.w700)))),
               if (count != null) ...[
                 const SizedBox(width: 8),
                 Text(count,

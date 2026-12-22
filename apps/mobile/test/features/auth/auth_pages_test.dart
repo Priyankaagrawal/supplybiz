@@ -38,6 +38,22 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> settings(WidgetTester tester) async {
+    if (find.byTooltip('Settings').evaluate().isNotEmpty) {
+      await tester.tap(find.byTooltip('Settings'));
+      await tester.pumpAndSettle();
+    } else {
+      await tester.tap(find.byTooltip('Menu'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Settings'), 180,
+          scrollable: find
+              .descendant(
+                  of: find.byType(Drawer), matching: find.byType(Scrollable))
+              .first);
+      await tap(tester, 'Settings');
+    }
+  }
+
   for (final scale in [1.0, 2.0]) {
     testWidgets(
         'login keeps consent and actions separate at ${scale * 100}% with keyboard',
@@ -198,15 +214,12 @@ void main() {
     expect(find.text('Choose your role'), findsOneWidget);
     await tap(tester, 'I want to buy');
     expect(find.byType(SbBottomNav), findsOneWidget);
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
+    await settings(tester);
     await tap(tester, 'I sell / supply');
     expect(find.text('Set up your business'), findsOneWidget);
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
+    await settings(tester);
     await tap(tester, 'I want to buy');
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
+    await settings(tester);
     await tap(tester, 'Logout from all devices');
     expect(find.text('Sign in'), findsOneWidget);
     expect(storage.wipes, 1);

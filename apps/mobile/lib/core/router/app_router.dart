@@ -108,7 +108,7 @@ GoRouter createAppRouter(RoutingController controller,
             builder: (_, __) => const AvailabilityPage()),
         GoRoute(
             path: '/customer/subscriptions',
-            builder: (_, __) => const CustomerSubscriptionsPage()),
+            redirect: (_, __) => '/customer/orders/subscriptions'),
         GoRoute(
             path: '/customer/vendors/:id/subscription-plans',
             builder: (_, s) => CustomerSubscriptionPlansPage(

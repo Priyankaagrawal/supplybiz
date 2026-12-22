@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_kit/ui_kit.dart';
+import 'package:supplybiz_mobile/core/widgets/vendor_reference.dart';
 import 'package:supplybiz_mobile/core/l10n/l10n.dart';
 import 'package:supplybiz_mobile/core/network/app_failure.dart';
 import 'package:supplybiz_mobile/core/network/network_client.dart';
@@ -36,6 +37,7 @@ Widget productApp(ProductsController model,
     ProviderScope(
         overrides: [productsProvider.overrideWith((ref) => model)],
         child: MaterialApp(
+            debugShowCheckedModeBanner: false,
             theme: sbLightTheme(const Locale('en')),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -204,6 +206,40 @@ void main() {
     await loading;
     expect(store.rows, isEmpty);
   });
+
+  testWidgets(
+      'T-210 card activation sends only the approved flag and replays safely',
+      (tester) async {
+    final api = CatalogFixture(), model = productModel(api, MemoryDrafts());
+    await tester.runAsync(model.load);
+    await tester.pumpWidget(productApp(model));
+    await tester.pumpAndSettle();
+    final toggle =
+        find.byKey(const ValueKey('product-active:$syntheticProductId'));
+    await tester.ensureVisible(toggle);
+    api.failAfterCommit = true;
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    final raw = api.writes.single.data;
+    expect(raw is String ? jsonDecode(raw) : raw, {'isActive': false});
+    final key = api.writes.single.headers['Idempotency-Key'];
+    expect(key, isNotEmpty);
+    expect(model.pending, isNotNull);
+    expect(tester.widget<Switch>(toggle).onChanged, isNull);
+    await tester.runAsync(model.retryPending);
+    await tester.pumpAndSettle();
+    expect(api.writes.last.headers['Idempotency-Key'], key);
+    expect(api.entries.single['version'], 2);
+    expect(api.entries.single['stockQty'], 12);
+    expect(api.entries.single['sellingPricePaise'], 6010);
+    expect(tester.widget<Switch>(toggle).value, isFalse);
+    api.offline = true;
+    await tester.runAsync(model.load);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Switch>(toggle).onChanged, isNull);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
   testWidgets(
       'S-V-06 cached list/filter at 200% has semantics and disables mutation',
       (tester) async {
@@ -217,14 +253,18 @@ void main() {
     await tester.pumpWidget(productApp(model, scale: 2));
     await tester.pumpAndSettle();
     expect(find.textContaining('Showing your saved catalog'), findsOneWidget);
-    expect(find.bySemanticsLabel('Search products by name'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Add product'), 160,
         scrollable: find.byType(Scrollable).first);
     expect(
         tester
-            .widget<SbButton>(find.widgetWithText(SbButton, 'Add product'))
+            .widget<VendorAction>(
+                find.widgetWithText(VendorAction, 'Add product'))
             .onPressed,
         isNull);
+    await tester.scrollUntilVisible(
+        find.bySemanticsLabel('Search products by name'), 160,
+        scrollable: find.byType(Scrollable).first);
+    expect(find.bySemanticsLabel('Search products by name'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Synthetic Cow Milk'), 200,
         scrollable: find.byType(Scrollable).first);
     expect(find.text('Synthetic Cow Milk'), findsOneWidget);
@@ -261,11 +301,12 @@ void main() {
     await tester.enterText(
         find.byKey(const ValueKey('product-subscription')), '99');
     await tester.pump();
-    await tester.scrollUntilVisible(find.text('Save product'), 200,
+    await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('product-save')), 200,
         scrollable: find.byType(Scrollable).first);
     expect(
         tester
-            .widget<SbButton>(find.widgetWithText(SbButton, 'Save product'))
+            .widget<VendorAction>(find.byKey(const ValueKey('product-save')))
             .onPressed,
         isNull);
     await tester.scrollUntilVisible(
@@ -284,13 +325,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(model.failure, isNull);
     expect(api.writes.last.uri.path, '/api/v1/media');
-    await tester.scrollUntilVisible(find.text('Save product'), 200,
+    await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('product-save')), 200,
         scrollable: find.byType(Scrollable).first);
     await Scrollable.ensureVisible(
-        tester.element(find.widgetWithText(SbButton, 'Save product')),
+        tester.element(find.byKey(const ValueKey('product-save'))),
         alignment: 0.5);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Save product'));
+    await tester.tap(find.byKey(const ValueKey('product-save')));
     await tester.pumpAndSettle();
     expect(api.entries.single['sellingPricePaise'], 6010);
     expect(api.entries.single['subscriptionPricePaise'], isNull);
@@ -320,6 +362,7 @@ void main() {
   testWidgets('S-V-35 requires a nonzero whole-pack adjustment and a reason',
       (tester) async {
     await tester.pumpWidget(const MaterialApp(
+        debugShowCheckedModeBanner: false,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(body: StockAdjustmentDialog(stock: 12))));

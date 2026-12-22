@@ -117,7 +117,7 @@ class _SalesState extends ConsumerState<SalesPage> with WidgetsBindingObserver {
         body: SafeArea(
             child: SbListView(
                 spacing: 8,
-                padding: const EdgeInsets.all(16),
+                padding: SbInsets.screen,
                 children: [
               if (m.busy) const SbSkeleton(lines: 2),
               if (error != null)
@@ -211,20 +211,23 @@ class _SalesState extends ConsumerState<SalesPage> with WidgetsBindingObserver {
                               query = v;
                               shown = 20;
                             }))),
-                Wrap(spacing: 8, children: [
-                  for (final t in {
-                    'ALL',
-                    ...m.products.map((p) => p.productType)
-                  })
-                    ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 48),
-                        child: ChoiceChip(
-                            label: Text(productTypeLabel(l, t)),
-                            selected: type == t,
-                            onSelected: (_) => setState(() {
-                                  type = t;
-                                  shown = 20;
-                                })))
+                SbFilterBar(filters: [
+                  SbFilterMenu<String>(
+                      key: const ValueKey('sales-product-type-filter'),
+                      label: l.filterProductType,
+                      value: type,
+                      options: [
+                        for (final t in {
+                          'ALL',
+                          type,
+                          ...m.products.map((p) => p.productType)
+                        })
+                          SbFilterOption(t, productTypeLabel(l, t))
+                      ],
+                      onChanged: (value) => setState(() {
+                            type = value;
+                            shown = 20;
+                          })),
                 ]),
                 if (catalog.isEmpty) SbEmpty(message: l.discoveryNoProducts),
                 for (final p in catalog.take(shown))

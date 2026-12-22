@@ -49,6 +49,7 @@ enum RouteTitle {
   profile,
   order,
   subscription,
+  expenses,
   vendor,
   ledger,
 }
@@ -76,6 +77,7 @@ String routeLabel(BuildContext context, RouteTitle title) {
     RouteTitle.profile => l10n.navProfile,
     RouteTitle.order => l10n.routeOrder,
     RouteTitle.subscription => l10n.routeSubscription,
+    RouteTitle.expenses => l10n.navExpenses,
     RouteTitle.vendor => l10n.routeVendor,
     RouteTitle.ledger => l10n.routeLedger,
   };
@@ -204,8 +206,8 @@ class RoleShell extends StatelessWidget {
           ]
         : [
             RouteTitle.home,
-            RouteTitle.orders,
             RouteTitle.khata,
+            RouteTitle.expenses,
             RouteTitle.services,
             RouteTitle.profile
           ];
@@ -219,11 +221,13 @@ class RoleShell extends StatelessWidget {
           ]
         : [
             Icons.home_outlined,
-            Icons.receipt_long_outlined,
+            Icons.menu_book_outlined,
             Icons.account_balance_wallet_outlined,
             Icons.grid_view,
             Icons.person_outline
           ];
+    final branches = role == AppRole.vendor ? [0, 1, 2, 3, 4] : [0, 2, 5, 3, 4];
+    final visibleIndex = branches.indexOf(shell.currentIndex);
     return BackButtonListener(
       onBackButtonPressed: () async {
         if (shell.currentIndex != 0 && !GoRouter.of(context).canPop()) {
@@ -235,18 +239,27 @@ class RoleShell extends StatelessWidget {
       child: Scaffold(
         body: shell,
         bottomNavigationBar: SbBottomNav(
-          raisedIndex: role == AppRole.vendor ? 2 : null,
-          selectedIndex: shell.currentIndex,
-          onSelected: (index) => shell.goBranch(index,
-              initialLocation: index == shell.currentIndex),
+          referenceCustomer: true,
+          selectedIndex: visibleIndex < 0 ? 0 : visibleIndex,
+          onSelected: (index) => shell.goBranch(branches[index],
+              initialLocation: branches[index] == shell.currentIndex),
           items: [
             for (var i = 0; i < tabs.length; i++)
               NavigationDestination(
                   icon: Icon(icons[i]),
-                  tooltip: routeLabel(context, tabs[i]),
+                  selectedIcon:
+                      role == AppRole.customer && tabs[i] == RouteTitle.home
+                          ? const Icon(Icons.home_rounded)
+                          : null,
+                  tooltip:
+                      role == AppRole.customer && tabs[i] == RouteTitle.khata
+                          ? context.l10n.navKhatabook
+                          : routeLabel(context, tabs[i]),
                   label: switch (tabs[i]) {
                     RouteTitle.products => context.l10n.navCatalogShort,
                     RouteTitle.customers => context.l10n.navClientsShort,
+                    RouteTitle.khata when role == AppRole.customer =>
+                      context.l10n.navKhatabook,
                     _ => routeLabel(context, tabs[i]),
                   })
           ],

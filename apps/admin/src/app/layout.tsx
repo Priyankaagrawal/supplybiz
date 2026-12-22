@@ -23,14 +23,14 @@ export default async function Layout({ children }: { children: ReactNode }) {
   .map(([,href,label]) => ({href,label}))] : [];
  return <html lang="en"><body className={`${manrope.variable} bg-brand-cream font-sans text-sm leading-[1.5] text-brand-navy antialiased`}>
  {viewer ? <div className="min-h-screen lg:grid lg:grid-cols-[252px_minmax(0,1fr)]">
-  <aside className="bg-gradient-to-b from-brand-navy to-[#1D2B37] px-3 py-6 text-white lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
-   <div className="mb-6 flex items-center gap-3 border-b border-white/10 px-3 pb-6 text-xl font-extrabold"><MilkMark className="h-11 w-9"/>Supply Biz</div>
+  <aside className="bg-gradient-to-b from-brand-navy to-[#1D2B37] px-3 py-3 text-white lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
+   <div className="mb-3 flex items-center gap-3 border-b border-white/10 px-3 pb-3 text-xl font-extrabold"><MilkMark className="h-11 w-9"/>Supply Biz</div>
    <div className="hidden lg:block"><AdminNavigation items={items} /></div>
    <details className="lg:hidden"><summary className="min-h-12 cursor-pointer px-3 py-3 font-bold">Admin navigation</summary><AdminNavigation items={items} /></details>
   </aside>
-  <div className="min-w-0"><header className="flex min-h-20 flex-wrap items-center justify-between gap-3 border-b border-brand-line bg-white px-6 py-4">
+  <div className="min-w-0"><header className="flex min-h-16 flex-wrap items-center justify-between gap-3 border-b border-brand-line bg-white px-4 py-2">
    <a href="/" className="text-sm font-semibold text-brand-muted">Supply Biz / Admin workspace</a><span className="flex items-center gap-3 text-sm font-bold"><span className="grid h-10 w-10 place-items-center rounded-full bg-brand-peach text-brand-strong" aria-hidden="true">SB</span>{viewer.role}</span>
-  </header><main className="admin-content mx-auto max-w-7xl p-4 sm:p-6">{children}</main></div>
+  </header><main className="admin-content mx-auto max-w-7xl p-3 sm:p-4">{children}</main></div>
  </div> : <div className="admin-auth min-h-screen lg:grid lg:grid-cols-[1.1fr_1fr]">
   <aside className="relative hidden overflow-hidden bg-gradient-to-br from-[#EE7A57] via-brand-coral to-[#D8573A] p-16 text-brand-navy lg:flex lg:flex-col lg:justify-center">
    <div aria-hidden="true" className="absolute -right-20 -top-20 h-96 w-96 rounded-full bg-white/15" />

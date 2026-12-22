@@ -3,17 +3,17 @@ import 'package:flutter/material.dart';
 /// Design-system colours from UI_UX_GUIDELINES §3.1.
 abstract final class SbColors {
   static const headerGradient = LinearGradient(
-      colors: [Color(0xFFEE7A57), Color(0xFFE86848), Color(0xFFD8573A)],
+      colors: [Color(0xFFD63C00), Color(0xFFD64000), Color(0xFFC74000)],
       begin: Alignment.topLeft,
       end: Alignment.bottomRight);
   static const buttonGradient = LinearGradient(
-      colors: [Color(0xFFF08A5D), Color(0xFFE86848)],
+      colors: [Color(0xFFD63F00), Color(0xFFC23800)],
       begin: Alignment.topLeft,
       end: Alignment.bottomRight);
-  static const peach = Color(0xFFF8E0C8);
-  static const primary = Color(0xFFE86848);
-  static const primaryStrong = Color(0xFFB4492E);
-  static const primaryContainer = Color(0xFFF8E8E0);
+  static const peach = Color(0xFFFFE9D7);
+  static const primary = Color(0xFFFF6B00);
+  static const primaryStrong = Color(0xFFBE3D00);
+  static const primaryContainer = Color(0xFFFFEEE3);
   static const accent = primaryStrong;
   static const accentContainer = primaryContainer;
   static const success = Color(0xFF067647);
@@ -25,13 +25,13 @@ abstract final class SbColors {
   static const info = Color(0xFF175CD3);
   static const infoContainer = Color(0xFFD1E9FF);
   static const surface = Color(0xFFFFFFFF);
-  static const background = Color(0xFFF8F0E8);
-  static const onSurface = Color(0xFF263746);
-  static const onSurfaceVariant = Color(0xFF56636E);
-  static const outline = Color(0xFFDDD3C6);
-  static const neutralContainer = Color(0xFFF0E8D8);
+  static const background = Color(0xFFFFFAF6);
+  static const onSurface = Color(0xFF10131C);
+  static const onSurfaceVariant = Color(0xFF59616E);
+  static const outline = Color(0xFFE1E3E8);
+  static const neutralContainer = Color(0xFFF7F4F0);
   static const metricTints = [
-    Color(0xFFF8E0C8),
+    Color(0xFFFFE9D7),
     Color(0xFFD8F0D8),
     primaryContainer,
     neutralContainer,
@@ -42,13 +42,19 @@ abstract final class SbColors {
 abstract final class SbSpacing {
   static const xs = 4.0, sm = 8.0, md = 12.0, lg = 16.0;
   static const xl = 20.0, xxl = 24.0, xxxl = 32.0;
-  static const screen = lg, card = lg, listGap = md, minTarget = 48.0;
+  static const screen = md, card = 10.0, listGap = sm, minTarget = 48.0;
+}
+
+/// Shared insets keep screen and card spacing consistent across features.
+abstract final class SbInsets {
+  static const screen = EdgeInsets.all(SbSpacing.screen);
+  static const card = EdgeInsets.all(SbSpacing.card);
 }
 
 /// Shared component radii.
 abstract final class SbRadius {
   static const double field = 12;
-  static const card = 18.0, button = 16.0, input = 14.0;
+  static const card = 20.0, button = 14.0, input = 14.0;
   static const chip = 20.0, sheet = 24.0;
 }
 
@@ -78,8 +84,8 @@ abstract final class SbTypography {
       headlineSmall: style(22, 30, FontWeight.w800),
       headlineMedium: style(26, 34, FontWeight.w800),
       headlineLarge: style(30, 38, FontWeight.w800),
-      titleLarge: style(20, 28, FontWeight.w700),
-      titleMedium: style(15, 22, FontWeight.w700),
+      titleLarge: style(20, 28, FontWeight.w800),
+      titleMedium: style(15, 22, FontWeight.w800),
       titleSmall: style(14, 20, FontWeight.w700),
       bodyLarge: style(16, 24, FontWeight.w400),
       bodyMedium: style(14, 20, FontWeight.w500),

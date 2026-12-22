@@ -7,11 +7,13 @@ const expenseOrderId = '11111111-1111-4111-8111-111111111111';
 Map<String, dynamic> expenseJson(
         {String id = externalId,
         String source = 'MANUAL',
+        String kind = 'EXPENSE',
         String amount = '500',
         bool upcoming = false}) =>
     {
       'id': id,
       'source': source,
+      'kind': kind,
       'date': '2026-12-14',
       'amountPaise': amount,
       'category': source == 'MANUAL' ? 'Transport' : '',
@@ -69,16 +71,21 @@ class ExpenseFixture implements HttpClientAdapter {
           month = q['month'] ?? '2026-12';
       final monthRows =
           rows.where((r) => (r['date'] as String).startsWith(month as String));
-      String total(String source, {bool upcoming = false}) => monthRows
-          .where((r) =>
-              r['upcoming'] == upcoming &&
-              (source == 'ALL' || r['source'] == source))
-          .fold<BigInt>(BigInt.zero,
-              (sum, r) => sum + BigInt.parse(r['amountPaise'] as String))
-          .toString();
+      String total(String source,
+              {bool upcoming = false, String kind = 'EXPENSE'}) =>
+          monthRows
+              .where((r) =>
+                  r['upcoming'] == upcoming &&
+                  (r['kind'] ?? 'EXPENSE') == kind &&
+                  (source == 'ALL' || r['source'] == source))
+              .fold<BigInt>(BigInt.zero,
+                  (sum, r) => sum + BigInt.parse(r['amountPaise'] as String))
+              .toString();
       final selected = monthRows
           .where((r) =>
               r['upcoming'] == (view == 'UPCOMING') &&
+              (q['kind'] == 'ALL' ||
+                  (r['kind'] ?? 'EXPENSE') == (q['kind'] ?? 'EXPENSE')) &&
               (source == 'ALL' || r['source'] == source))
           .toList();
       final offset = q['offset'] as int? ?? 0, limit = q['limit'] as int? ?? 20;
@@ -86,6 +93,10 @@ class ExpenseFixture implements HttpClientAdapter {
         'businessDate': '2026-12-14',
         'month': month,
         'summary': {
+          'earningPaise': total('MANUAL', kind: 'EARNING'),
+          'balancePaise': (BigInt.parse(total('MANUAL', kind: 'EARNING')) -
+                  BigInt.parse(total('ALL')))
+              .toString(),
           'totalPaise': total('ALL'),
           'orderPaise': total('ORDER'),
           'subscriptionPaise': total('SUBSCRIPTION'),

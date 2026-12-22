@@ -197,3 +197,25 @@ screen: owned delivered-order/subscription costs plus external expense CRUD,
 with upcoming scheduled orders separate. This supersedes SR-01/Q-21 only for this
 spending view; the rest of the deferred Money/wallet/bank-import/insights scope
 remains deferred. No Admin expenses screen or payment movement is requested.
+
+
+2026-12-15, ADR-046: the user explicitly extends Customer Expenses to manually
+recorded earnings and expenses on one screen, type toggle/card labels, monthly
+earnings/expense totals and balance (earnings minus expenses). This narrowly
+supersedes the income-tracking exclusion of ADR-044; bank imports, wallets,
+payment movement, budgets and other deferred Money features remain deferred.
+
+T-203 / ADR-049 (2026-12-21, explicit user request): city-aware vendor discovery
+defaults to the selected delivery city's vendors, with editable/clearable city
+and combined name/product search. Existing delivery-area and vendor eligibility
+remain enforced. Customer tabs become Home/Khatabook/Expenses/Services/Profile;
+Orders remains accessible through Home/menu and existing deep links. Compact
+shared buttons and role menus retain 48dp targets and 200% text; secondary action
+links are selected by importance, never converted solely by count.
+
+### Approved pincode form assistance (2026-12-22, ADR-050 / T-207)
+
+Explicit user request extends ADR-042 with debounced Indian pincode lookup using
+Android's existing Geocoder to assist city/state and approximate-coordinate entry.
+Retain manual/GPS review, explicit saves, existing eligibility and radius/pincode
+checks. No paid Places/maps API, new provider/dependency, schema or tracking scope.

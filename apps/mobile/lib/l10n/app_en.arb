@@ -1,4 +1,5 @@
 {
+  "@@locale": "en",
   "ordersFilters": "Filters",
   "khataTitle": "Customer Khata",
   "khataPayments": "Payments & collection",
@@ -25,7 +26,13 @@
   "khataShowMonth": "Show month",
   "khataCollections": "Recorded collections",
   "khataRecordedAt": "Recorded {time} IST",
-  "@khataRecordedAt": {"placeholders": {"time": {"type": "String"}}},
+  "@khataRecordedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "khataCollectionsEmpty": "No collections recorded for this month.",
   "khataNetInfo": "Customer account payments, paid customer sales and confirmed claims are shown once. Signed corrections adjust their net total; opening credits are not payments.",
   "khataClaims": "Customer payment claims",
@@ -73,13 +80,37 @@
   "salesDiscard": "Discard unsent or rejected sale",
   "salesDiscardInfo": "Remove this local record. A sale with an uncertain server result cannot be discarded.",
   "salesAvailable": "Available after pending sales: {count}",
-  "@salesAvailable": {"placeholders": {"count": {"type": "int"}}},
+  "@salesAvailable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "salesItemCount": "Total packs: {count}",
-  "@salesItemCount": {"placeholders": {"count": {"type": "int"}}},
+  "@salesItemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "salesConfirmed": "Sale confirmed: {number}",
-  "@salesConfirmed": {"placeholders": {"number": {"type": "String"}}},
+  "@salesConfirmed": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
   "salesRemove": "Remove {name} from sale",
-  "@salesRemove": {"placeholders": {"name": {"type": "String"}}},
+  "@salesRemove": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "availabilityTitle": "Availability & holidays",
   "availabilityAccepting": "Accepting deliveries today",
   "availabilityAcceptingInfo": "Turning this off stops new one-time orders for today. Existing orders and subscriptions remain.",
@@ -99,13 +130,37 @@
   "availabilityPlanLocked": "Enabling deliveries or deleting holidays requires an active plan. History and reducing controls remain available. Contact support about a plan change.",
   "availabilityImpactInfo": "This is a preview. The affected count is checked again when saving. Eligible customers will be notified; no refund or payment reversal is recorded.",
   "availabilityImpact": "{count} existing orders will be cancelled.",
-  "@availabilityImpact": {"placeholders": {"count": {"type": "int"}}},
+  "@availabilityImpact": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "availabilityCancelled": "Saved. {count} orders cancelled.",
-  "@availabilityCancelled": {"placeholders": {"count": {"type": "int"}}},
+  "@availabilityCancelled": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "availabilityBusinessDate": "Today: {date} (IST)",
-  "@availabilityBusinessDate": {"placeholders": {"date": {"type": "String"}}},
+  "@availabilityBusinessDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "availabilityLegacyEnd": "Existing pause ends at {time} IST.",
-  "@availabilityLegacyEnd": {"placeholders": {"time": {"type": "String"}}},
+  "@availabilityLegacyEnd": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "customerSubPlans": "Subscription plans",
   "customerSubMine": "My subscriptions",
   "customerSubMore": "Load more",
@@ -189,23 +244,101 @@
   "subWindowStart": "Delivery window start (HH:mm IST)",
   "subWindowEnd": "Delivery window end (HH:mm IST)",
   "subMoney": "₹{amount}",
-  "@subMoney": {"placeholders": {"amount": {"type": "String"}}},
+  "@subMoney": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "subDaily": "Per delivery: {amount}",
-  "@subDaily": {"placeholders": {"amount": {"type": "String"}}},
+  "@subDaily": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "subMonthly": "Estimated {month}: {amount}",
-  "@subMonthly": {"placeholders": {"amount": {"type": "String"}, "month": {"type": "String"}}},
+  "@subMonthly": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "subEffective": "Change recorded, effective from {date}.",
-  "@subEffective": {"placeholders": {"date": {"type": "String"}}},
+  "@subEffective": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "subQuantityValue": "{qty} packs · {slot}",
-  "@subQuantityValue": {"placeholders": {"qty": {"type": "int"}, "slot": {"type": "String"}}},
+  "@subQuantityValue": {
+    "placeholders": {
+      "qty": {
+        "type": "int"
+      },
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
   "subDates": "{start} to {end}",
-  "@subDates": {"placeholders": {"start": {"type": "String"}, "end": {"type": "String"}}},
+  "@subDates": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
   "subPausedDates": "Pause: {start} to {end}",
-  "@subPausedDates": {"placeholders": {"start": {"type": "String"}, "end": {"type": "String"}}},
+  "@subPausedDates": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
   "subSkippedDate": "Skipped: {date}",
-  "@subSkippedDate": {"placeholders": {"date": {"type": "String"}}},
+  "@subSkippedDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "subSummary": "Subscriptions: {total} · Active: {active} · Paused: {paused} · Pending approval: {pending} · Customers: {customers}",
-  "@subSummary": {"placeholders": {"total": {"type": "int"}, "active": {"type": "int"}, "paused": {"type": "int"}, "pending": {"type": "int"}, "customers": {"type": "int"}}},
+  "@subSummary": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "active": {
+        "type": "int"
+      },
+      "paused": {
+        "type": "int"
+      },
+      "pending": {
+        "type": "int"
+      },
+      "customers": {
+        "type": "int"
+      }
+    }
+  },
   "deliveryTitle": "Deliveries",
   "deliveryQueue": "Sync queue",
   "deliveryCached": "Cached deliveries. Updates stay pending until the server confirms them.",
@@ -243,37 +376,81 @@
   "customerOrdersConfirmed": "Confirmed",
   "customerOrdersPacked": "Packed",
   "customerOrdersNotYet": "Not reached",
-  "@@locale": "en",
   "homeChooseLocation": "Choose location",
   "homeLocation": "{area}, {city} · {pincode}",
-  "@homeLocation": {"placeholders":{"area":{"type":"String"},"city":{"type":"String"},"pincode":{"type":"String"}}},
+  "@homeLocation": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      },
+      "city": {
+        "type": "String"
+      },
+      "pincode": {
+        "type": "String"
+      }
+    }
+  },
   "homeLocationHelp": "Use this location to find vendors. Manage delivery addresses separately in Addresses.",
   "homeArea": "Area or address (required)",
   "homeUseLocation": "Use this location",
   "homeSavedAddresses": "Choose a saved address",
-  "homeSearchTitle": "Search vendors and products",
-  "homeSearchHint": "Find vendors by name or by products they carry.",
+  "homeSearchTitle": "Search vendors",
+  "homeSearchHint": "Find vendors by name, city or the products they carry.",
   "homeSearchAction": "Search",
   "homeRecentSearches": "Recent searches",
-  "homeSearchEmpty": "No vendors match in this area. Try another search or change your location.",
+  "homeSearchEmpty": "No vendors match in this city and delivery area. Try another search, clear the city or change your location.",
   "homeLocationRequired": "Choose a location to search for vendors.",
   "homeDistance": "{distance} km away",
-  "@homeDistance": {"placeholders":{"distance":{"type":"String"}}},
+  "@homeDistance": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
   "homeUnread": "Notifications, {count} unread",
-  "@homeUnread": {"placeholders":{"count":{"type":"int"}}},
+  "@homeUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "homeRefresh": "Refresh home",
   "homeStale": "Showing the last loaded home. Refresh online for current delivery statuses.",
   "homeCategories": "Supply categories",
   "homeNoCategories": "No supply categories are available yet.",
   "homeComingSoon": "{name} — Coming soon",
-  "@homeComingSoon": {"placeholders":{"name":{"type":"String"}}},
+  "@homeComingSoon": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "homeToday": "Today's deliveries",
   "homeNoDeliveries": "No deliveries today. Browse the supply categories to find vendors.",
   "homeVendor": "Vendor",
   "homeOrder": "Order {number}",
-  "@homeOrder": {"placeholders":{"number":{"type":"String"}}},
+  "@homeOrder": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
   "homeProduct": "{name} × {qty}",
-  "@homeProduct": {"placeholders":{"name":{"type":"String"},"qty":{"type":"int"}}},
+  "@homeProduct": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "qty": {
+        "type": "int"
+      }
+    }
+  },
   "homeMoreDeliveries": "More deliveries",
   "homeMoreVendors": "More vendors",
   "homeStatusNew": "New",
@@ -291,7 +468,13 @@
   "addressSave": "Save address",
   "addressDelete": "Delete address",
   "addressDeleteConfirm": "Delete {label}? If it is your default address, another saved address will become default.",
-  "@addressDeleteConfirm": {"placeholders":{"label":{"type":"String"}}},
+  "@addressDeleteConfirm": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "addressEmpty": "No saved addresses. Add an address for deliveries.",
   "addressDefault": "Default address",
   "addressMakeDefault": "Use as default address",
@@ -300,7 +483,16 @@
   "addressArea": "Street or area (required)",
   "addressLandmark": "Landmark (optional)",
   "addressCoordinates": "Latitude {latitude}, longitude {longitude}",
-  "@addressCoordinates": {"placeholders":{"latitude":{"type":"String"},"longitude":{"type":"String"}}},
+  "@addressCoordinates": {
+    "placeholders": {
+      "latitude": {
+        "type": "String"
+      },
+      "longitude": {
+        "type": "String"
+      }
+    }
+  },
   "addressStale": "Refresh online before changing addresses. Displayed addresses may be out of date.",
   "addressPending": "An address request needs confirmation. Retry the saved request before making another change.",
   "addressExpired": "The retry window has ended. Refresh and review your addresses, then dismiss the saved request before making another change.",
@@ -340,11 +532,26 @@
   "customersDeactivate": "Mark inactive",
   "customersReactivate": "Reactivate customer",
   "customersStatusConfirm": "Change the status of {name}?",
-  "@customersStatusConfirm": {"placeholders":{"name":{"type":"String"}}},
+  "@customersStatusConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "customersKeepHistory": "The customer will stop counting toward your limit. Their history will be kept.",
   "customersCheckCapacity": "Reactivation counts toward your active customer limit.",
   "customersCapacity": "{count} active customers · limit {limit}",
-  "@customersCapacity": {"placeholders":{"count":{"type":"int"},"limit":{"type":"int"}}},
+  "@customersCapacity": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
   "customersDuplicate": "This mobile number is already in your customer list.",
   "customersLimitReached": "Your active customer limit has been reached. Mark a customer inactive or contact support about a plan change.",
   "customersLinkedMobile": "The mobile number of a linked app account cannot be changed.",
@@ -601,14 +808,34 @@
   "productsPhotoUnavailable": "Product photo unavailable",
   "productsNoTypes": "No product types are configured for your category. Contact support.",
   "productsStockValue": "Stock: {quantity} packs",
-  "@productsStockValue": { "placeholders": { "quantity": { "type": "int" } } },
+  "@productsStockValue": {
+    "placeholders": {
+      "quantity": {
+        "type": "int"
+      }
+    }
+  },
   "notificationsReadItem": "Read notification",
   "notificationsNow": "Just now",
   "notificationsUnreadItem": "Unread notification",
   "notificationsHours": "{count} hr ago",
+  "@notificationsHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "notificationsClearConfirm": "Clear all notifications for this role?",
   "notificationsContinue": "Continue",
   "notificationsUnread": "{count} unread",
+  "@notificationsUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "notificationsPreferences": "Push preferences",
   "notificationsOpenFailed": "Could not open this notification. Refresh the inbox and try again.",
   "notificationsPermissionDenied": "Alerts are blocked. You can allow notifications in Android Settings. Your inbox still works.",
@@ -621,6 +848,13 @@
   "notificationsEmpty": "No notifications in this category.",
   "notificationsRetrySaved": "Retry saved action",
   "notificationsMinutes": "{count} min ago",
+  "@notificationsMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "notificationsDelivery": "Delivery",
   "notificationsOpen": "Open",
   "notificationsEnable": "Enable push alerts",
@@ -630,16 +864,25 @@
   "notificationsCancel": "Cancel",
   "notificationsAll": "All",
   "notificationsSwitchRole": "Switch to {role} to open this notification?",
+  "@notificationsSwitchRole": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
   "notificationsRefresh": "Refresh",
   "notificationsReadAll": "Mark all as read",
   "notificationsNew": "You have a new notification.",
   "notificationsDays": "{count} days ago",
+  "@notificationsDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "notificationsClear": "Clear all notifications",
-  "@notificationsMinutes": {"placeholders":{"count":{"type":"int"}}},
-  "@notificationsHours": {"placeholders":{"count":{"type":"int"}}},
-  "@notificationsDays": {"placeholders":{"count":{"type":"int"}}},
-  "@notificationsUnread": {"placeholders":{"count":{"type":"int"}}},
-  "@notificationsSwitchRole": {"placeholders":{"role":{"type":"String"}}},
   "discoveryVendors": "Browse vendors",
   "discoveryFavorites": "Favorites",
   "discoverySort": "Sort vendors",
@@ -741,7 +984,13 @@
   "ordersNoLongerAvailable": "Order no longer available for that action. The latest order has been refreshed.",
   "ordersItems": "Order items",
   "ordersDiscount": "Discount: {amount}",
-  "@ordersDiscount": {"placeholders":{"amount":{"type":"String"}}},
+  "@ordersDiscount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "ordersPaid": "Paid",
   "ordersUnpaid": "Unpaid",
   "ordersApp": "App order",
@@ -768,9 +1017,21 @@
   "checkoutRetry": "Retry saved order",
   "checkoutContinue": "Continue shopping",
   "checkoutPlaced": "Order {number} placed",
-  "@checkoutPlaced": {"placeholders":{"number":{"type":"String"}}},
+  "@checkoutPlaced": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
   "checkoutQuantity": "Quantity: {qty}",
-  "@checkoutQuantity": {"placeholders":{"qty":{"type":"int"}}},
+  "@checkoutQuantity": {
+    "placeholders": {
+      "qty": {
+        "type": "int"
+      }
+    }
+  },
   "checkoutLess": "Decrease quantity",
   "checkoutMore": "Increase quantity",
   "checkoutRemove": "Remove item",
@@ -781,17 +1042,41 @@
   "checkoutDate": "Delivery date (IST)",
   "checkoutSlot": "Delivery time slot",
   "checkoutCutoff": "Same-day cutoff: {time} IST",
-  "@checkoutCutoff": {"placeholders":{"time":{"type":"String"}}},
+  "@checkoutCutoff": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "checkoutPayment": "Payment on delivery",
   "checkoutCash": "Cash on delivery",
   "checkoutUpi": "UPI on delivery",
   "checkoutQuote": "Review bill",
   "checkoutSubtotal": "Item total: {amount}",
-  "@checkoutSubtotal": {"placeholders":{"amount":{"type":"String"}}},
+  "@checkoutSubtotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "checkoutDelivery": "Delivery charge: {amount}",
-  "@checkoutDelivery": {"placeholders":{"amount":{"type":"String"}}},
+  "@checkoutDelivery": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "checkoutTotal": "Total: {amount}",
-  "@checkoutTotal": {"placeholders":{"amount":{"type":"String"}}},
+  "@checkoutTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "checkoutFree": "₹0 (Free)",
   "checkoutPlace": "Place Order",
   "checkoutConfirmPrice": "Confirm new total and place order",
@@ -804,9 +1089,21 @@
   "linkAccept": "Link account",
   "linkDecline": "Decline link",
   "linkConsent": "Link your account with {name}? This connects the vendor's existing customer records to your signed-in account.",
-  "@linkConsent": {"placeholders": {"name": {"type": "String"}}},
+  "@linkConsent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "linkDeclineConfirm": "Decline the link from {name}? This request will be dismissed and its records will stay unlinked.",
-  "@linkDeclineConfirm": {"placeholders": {"name": {"type": "String"}}},
+  "@linkDeclineConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "linkAccepted": "Account linked.",
   "linkDeclined": "Link declined.",
   "linkEmpty": "No vendor accounts waiting to be linked.",
@@ -877,7 +1174,13 @@
   "dashShopMissing": "Your shop",
   "dashCityMissing": "City not set",
   "dashSelectedDate": "Selected IST date: {date}",
-  "@dashSelectedDate": {"placeholders": {"date": {"type": "String"}}},
+  "@dashSelectedDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "dashApplyDate": "Apply date",
   "dashToday": "Today",
   "dashOrders": "Orders for date",
@@ -888,18 +1191,36 @@
   "dashMilk": "Milk stock",
   "dashCustomers": "Active customers",
   "dashLitres": "{value} L",
-  "@dashLitres": {"placeholders": {"value": {"type": "String"}}},
+  "@dashLitres": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "dashReports": "Reports",
   "dashReportsSoon": "Reports available soon",
   "dashScheduledInfo": "Order counts use the scheduled delivery date. Pending includes new, accepted, preparing and out-for-delivery orders.",
   "dashGrossInfo": "Sales include delivered orders and Quick Sales, including delivery charges. They represent recorded sales, not payments received or profit.",
   "dashCurrentInfo": "Milk stock and active customers show the current state, regardless of selected date.",
   "dashUnknownMilk": "{count} stocked milk products have units that cannot be converted to litres. Shown volume is incomplete.",
-  "@dashUnknownMilk": {"placeholders": {"count": {"type": "int"}}},
+  "@dashUnknownMilk": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dashActions": "Quick actions",
   "dashNoCache": "No dashboard data saved for this date. Connect and refresh.",
   "dashUpdated": "Last updated {time} IST",
-  "@dashUpdated": {"placeholders": {"time": {"type": "String"}}},
+  "@dashUpdated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "dashOffline": "Showing saved dashboard data. Connect and refresh for current values.",
   "dashCacheUnavailable": "Could not save the dashboard for offline use.",
   "dashVerification": "Verification is incomplete. Your shop is hidden from customer discovery until verified.",
@@ -927,13 +1248,40 @@
   "plansExpired": "Expired",
   "plansUnavailable": "Assignment unavailable",
   "plansCapacity": "Active customers: {count} / {limit}",
-  "@plansCapacity": {"placeholders": {"count": {"type": "int"}, "limit": {"type": "int"}}},
+  "@plansCapacity": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
   "plansSetup": "Setup allows up to {limit} active customers without assigning a plan. This does not unlock paid features or customer discovery.",
-  "@plansSetup": {"placeholders": {"limit": {"type": "int"}}},
+  "@plansSetup": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
   "plansStarts": "Starts: {time} IST",
-  "@plansStarts": {"placeholders": {"time": {"type": "String"}}},
+  "@plansStarts": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "plansEnds": "Access ends: {time} IST",
-  "@plansEnds": {"placeholders": {"time": {"type": "String"}}},
+  "@plansEnds": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "plansAtLimit": "The active customer limit has been reached or exceeded. Additions and reactivations are blocked until below the limit.",
   "plansGrowthBlocked": "Customer additions and reactivations are currently blocked. Refresh or contact support.",
   "plansRetained": "Your existing customers and history are retained. Downgrading does not automatically delete or deactivate customers; permitted existing-customer business continues under the assigned tier.",
@@ -956,13 +1304,28 @@
   "plansCurrentMissing": "Current assignment information is unavailable. Connect and refresh.",
   "plansEmpty": "No active catalog plans are available. Contact support.",
   "plansCatalogLimit": "Active customer limit: {limit}",
-  "@plansCatalogLimit": {"placeholders": {"limit": {"type": "int"}}},
+  "@plansCatalogLimit": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
   "plansPriceUnavailable": "Reference price unavailable. Contact support.",
   "plansMonthly": "Monthly",
   "plansHalfYearly": "Half-yearly",
   "plansYearly": "Yearly",
   "plansCatalogPrice": "{duration}: {price}",
-  "@plansCatalogPrice": {"placeholders": {"duration": {"type": "String"}, "price": {"type": "String"}}},
+  "@plansCatalogPrice": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
   "reportsOffline": "Offline: showing a previously fetched summary. Refresh before exporting.",
   "reportsRangeHelp": "Reports use inclusive IST dates, up to 366 days. Weekly and monthly filters end today.",
   "reportsWeek": "This week",
@@ -971,6 +1334,16 @@
   "reportsTo": "To (YYYY-MM-DD)",
   "reportsInvalidRange": "Enter valid dates in order, covering at most 366 days.",
   "reportsSelected": "Report: {from} to {to}",
+  "@reportsSelected": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
   "reportsBasis": "Sales use actual delivery and POS sale dates. Order counts use scheduled delivery dates. Earnings are net receipts by payment date, including corrections.",
   "reportsSales": "Total sales",
   "reportsOrders": "Total orders",
@@ -978,6 +1351,13 @@
   "reportsCancelled": "Cancelled orders",
   "reportsMilk": "Milk sold (L)",
   "reportsUnknownMilk": "Milk volume is incomplete: {count} historical lines have no measured volume.",
+  "@reportsUnknownMilk": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "reportsEarnings": "Total earnings (net receipts)",
   "reportsPending": "Pending payments (current)",
   "reportsActive": "Active customers (current)",
@@ -994,36 +1374,6 @@
   "reportsProducts": "Product sales by sold pack",
   "reportsNoProducts": "No product sales in this range.",
   "reportsProductCount": "Showing through {shown} of {total} product groups.",
-  "reportsAllProducts": "All product groups total",
-  "reportsProduct": "Product",
-  "reportsPack": "Sold pack",
-  "reportsQuantity": "Quantity (packs)",
-  "reportsPrevious": "Previous page",
-  "reportsNext": "Next page",
-  "reportsCsvHelp": "Download the authorized CSV and choose an app to save or share it. CSV includes all product groups. Exports expire after 24 hours. Import exact large numbers as text in spreadsheets.",
-  "reportsPendingExport": "Retry uses the frozen CSV request for {from} to {to}, even if the screen range changes.",
-  "reportsExportExpired": "This export expired or exceeds capacity. Start a new CSV, using a smaller range if needed.",
-  "reportsChooserOpened": "Share chooser opened. Choose an app to finish saving or sharing.",
-  "reportsRetryCsv": "Download / share same CSV",
-  "reportsShareCsv": "Download / share CSV",
-  "reportsNewCsv": "Start a new CSV request",
-  "@reportsSelected": {
-    "placeholders": {
-      "from": {
-        "type": "String"
-      },
-      "to": {
-        "type": "String"
-      }
-    }
-  },
-  "@reportsUnknownMilk": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@reportsProductCount": {
     "placeholders": {
       "shown": {
@@ -1034,6 +1384,14 @@
       }
     }
   },
+  "reportsAllProducts": "All product groups total",
+  "reportsProduct": "Product",
+  "reportsPack": "Sold pack",
+  "reportsQuantity": "Quantity (packs)",
+  "reportsPrevious": "Previous page",
+  "reportsNext": "Next page",
+  "reportsCsvHelp": "Download the authorized CSV and choose an app to save or share it. CSV includes all product groups. Exports expire after 24 hours. Import exact large numbers as text in spreadsheets.",
+  "reportsPendingExport": "Retry uses the frozen CSV request for {from} to {to}, even if the screen range changes.",
   "@reportsPendingExport": {
     "placeholders": {
       "from": {
@@ -1044,6 +1402,11 @@
       }
     }
   },
+  "reportsExportExpired": "This export expired or exceeds capacity. Start a new CSV, using a smaller range if needed.",
+  "reportsChooserOpened": "Share chooser opened. Choose an app to finish saving or sharing.",
+  "reportsRetryCsv": "Download / share same CSV",
+  "reportsShareCsv": "Download / share CSV",
+  "reportsNewCsv": "Start a new CSV request",
   "settingsReverifyTitle": "Review verified details",
   "settingsReverifyWarning": "Changing your business name, PAN, bank or Aadhaar details requires a new manual review. Your shop will be hidden from customer discovery until approval. Existing records are retained.",
   "settingsConfirm": "Save for review",
@@ -1067,7 +1430,13 @@
   "settingsCutoff": "Same-day cutoff (HH:mm IST)",
   "settingsPerSlotCutoffs": "Use a separate cutoff for each delivery slot",
   "settingsSlotCutoff": "Order cutoff for {slot} (IST)",
-  "@settingsSlotCutoff": {"placeholders": {"slot": {"type": "String"}}},
+  "@settingsSlotCutoff": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
   "settingsSlotCutoffBefore": "Enter an HH:mm cutoff earlier than the delivery slot starts.",
   "settingsSlotCutoffHelp": "Same-day orders close at each slot's cutoff. Future delivery dates keep their configured slots.",
   "settingsSave": "Save settings",
@@ -1180,11 +1549,29 @@
   "customersActivityPrevious": "Previous page",
   "customersEmptyActivity": "No records to show.",
   "customersOrderCount": "Total orders: {count}",
-  "@customersOrderCount": {"placeholders":{"count":{"type":"int"}}},
+  "@customersOrderCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "customersPurchaseTotal": "Total purchases: {amount}",
-  "@customersPurchaseTotal": {"placeholders":{"amount":{"type":"String"}}},
+  "@customersPurchaseTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "customersBalanceDue": "Balance due: {amount}",
-  "@customersBalanceDue": {"placeholders":{"amount":{"type":"String"}}},
+  "@customersBalanceDue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "customersOrderOnBehalfPending": "Order creation on behalf of a customer is not available yet.",
   "customersActivityStale": "Last loaded activity may be out of date.",
   "vendorOrderAddressLabel": "Delivery address",
@@ -1202,7 +1589,13 @@
   "vendorOrderAnother": "Start another order",
   "vendorOrderPlanRequired": "An active vendor plan is required to place orders.",
   "vendorOrderRemoveProduct": "Remove {name}",
-  "@vendorOrderRemoveProduct": {"placeholders":{"name":{"type":"String"}}},
+  "@vendorOrderRemoveProduct": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "legalPendingContent": "This document has not been published yet. The approved content will be provided later.",
   "customerWelcomeTitle": "Everyday needs, closer to home",
   "customerWelcomeDescription": "Find local suppliers and keep your deliveries in one place.",
@@ -1296,11 +1689,20 @@
   "dashboardMyOrders": "My Orders",
   "dashboardAddresses": "Addresses",
   "vendorManagementCount": "{label} ({count})",
-  "@vendorManagementCount": {"placeholders": {"label": {"type": "String"}, "count": {"type": "int"}}},
+  "@vendorManagementCount": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "vendorCountsUnavailable": "Status counts couldn't refresh. Pull down to retry.",
   "vendorCountsStale": "Status counts may be out of date. Pull down to refresh.",
-  "expensesTitle": "Expenses",
-  "expensesBasis": "Delivered order costs and your outside expenses. These are not payment totals or Khata balances.",
+  "expensesTitle": "Earnings & Expenses",
+  "expensesBasis": "Manage your earnings and expenses together. Delivered app orders and subscriptions count as expenses.",
   "expensesMonth": "Month (YYYY-MM)",
   "expensesApply": "Apply",
   "expensesTotal": "Total for selected month",
@@ -1309,20 +1711,149 @@
   "expensesOther": "Outside expenses",
   "expensesUpcoming": "Upcoming orders",
   "expensesUpcomingHelp": "Existing scheduled orders for this month, from today onward. They are separate from expenses; future subscription deliveries appear after orders are generated.",
-  "expensesAdd": "Add outside expense",
+  "expensesAdd": "Add entry",
   "expensesAmount": "Amount (rupees)",
-  "expensesDate": "Expense date (YYYY-MM-DD)",
+  "expensesDate": "Date (YYYY-MM-DD)",
   "expensesCategory": "Category",
   "expensesNote": "Note (optional)",
-  "expensesDelete": "Delete expense",
-  "expensesDeleteConfirm": "Delete this outside expense? App orders and subscription deliveries are kept unchanged.",
-  "expensesExternalHelp": "Record purchases outside Supply Biz. App order and subscription costs are included automatically after delivery.",
-  "expensesSaved": "Expense change saved.",
-  "expensesPending": "A change is awaiting confirmation. Retry the saved request before adding another expense.",
-  "expensesStale": "Refresh online before making changes. Previously loaded expenses may be out of date.",
+  "expensesDelete": "Delete entry",
+  "expensesDeleteConfirm": "Delete this outside entry? App orders and subscription deliveries are kept unchanged.",
+  "expensesExternalHelp": "Choose Expense or Earning for this outside entry. Delivered app purchases are included automatically as expenses.",
+  "expensesSaved": "Entry saved.",
+  "expensesPending": "A change is awaiting confirmation. Retry the saved request before adding another entry.",
+  "expensesStale": "Refresh online before making changes. Previously loaded entries may be out of date.",
   "expensesEmpty": "No entries match this month and filter.",
   "expensesMore": "More expenses",
   "expensesHomeHelp": "Track delivered purchases, subscription deliveries and outside spending.",
   "expensesMonthHint": "YYYY-MM",
-  "expensesEdit": "Edit expense"
+  "expensesEdit": "Edit entry",
+  "refSupply": "Supply ",
+  "refBiz": "Biz",
+  "refMenu": "Menu",
+  "refMorning": "Good Morning",
+  "refAfternoon": "Good Afternoon",
+  "refEvening": "Good Evening",
+  "refWelcome": "Welcome home",
+  "refSearch": "Search vendors & products (Milk, Tiffin, Water...)",
+  "refMilk": "Milk & Dairy",
+  "refDairy": "Dairy Products",
+  "refWater": "Water Cans",
+  "refTiffin": "Tiffin Service",
+  "refLaundry": "Laundry",
+  "refGroceries": "Groceries",
+  "refFood": "Food & Restaurant",
+  "refDaily": "Your Daily",
+  "refEssentials": "Essentials,",
+  "refOneApp": "One App",
+  "refSteps": "✓ Order  ✓ Manage  ✓ Pay  ✓ Relax",
+  "refFresh": "Fresh Products",
+  "refReliable": "Reliable Services",
+  "refOnTime": "On-Time Delivery",
+  "refTrusted": "Trusted Vendors",
+  "refTotalSpend": "Total Spend",
+  "refThisMonth": "This Month",
+  "refUnavailable": "—",
+  "refSpendRetry": "Spending totals could not refresh. Tap to retry.",
+  "refSeeAll": "See All",
+  "refAddVendor": "Add Vendor",
+  "refRepeatOrder": "Repeat Order",
+  "refAddSubscription": "Add Subscription",
+  "refClose": "Close",
+  "refChooseSubscriptionVendor": "Choose a vendor for your subscription",
+  "refOnTheWay": "On the way",
+  "refScheduled": "Scheduled",
+  "refGreetingName": "{name} 👋",
+  "@refGreetingName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "refPacks": "{count, plural, =1{1 pack} other{{count} packs}}",
+  "@refPacks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "refMoreProducts": "+{count} more",
+  "@refMoreProducts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "refOrder": "Order",
+  "refManage": "Manage",
+  "refPay": "Pay",
+  "refRelax": "Relax",
+  "expensesMonthlyEarnings": "Monthly earnings",
+  "expensesMonthlyExpenses": "Monthly expenses",
+  "expensesMonthlyBalance": "Monthly balance",
+  "expensesBalanceHelp": "Balance = earnings minus expenses for the selected month. Upcoming orders are excluded.",
+  "expensesEarning": "Earning",
+  "expensesExpense": "Expense",
+  "expensesEntries": "Entries",
+  "expensesOutsideEntries": "Outside entries",
+  "filterView": "View",
+  "filterSource": "Source",
+  "filterAllSources": "All sources",
+  "filterStatus": "Status",
+  "filterCategory": "Category",
+  "filterProductType": "Product type",
+  "deliveryGenerationHelp": "Subscription deliveries appear after generation at 10:00 PM IST on the previous day. Check the selected delivery date and the subscription effective date.",
+  "navExpenses": "Expenses",
+  "navKhatabook": "Khatabook",
+  "vendorSearchCity": "City",
+  "vendorSearchQuery": "Vendor, product or city",
+  "vendorSearchAreaHelp": "Results match the selected city and your delivery area. Clear the city to see all vendors serving your location.",
+  "vendorSearchAllCities": "All serviceable cities",
+  "uiDetails": "Details",
+  "uiOverview": "Overview",
+  "uiPeriod": "Date range",
+  "uiLocked": "Locked",
+  "searchFind": "Find",
+  "searchBrowseAll": "Browse all",
+  "searchCityHint": "Clear City to see everyone who delivers to you.",
+  "searchVendorCount": "{count, plural, one{1 vendor} other{{count} vendors}}",
+  "@searchVendorCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "uiSupport": "Support",
+  "uiPushAlerts": "Push alerts",
+  "uiExport": "Export",
+  "pincodeAutofillHelp": "Enter a 6-digit pincode to fill the city and approximate location.",
+  "pincodeApproximate": "Pincode location is approximate. Review it in Maps or use GPS for the exact address.",
+  "pincodeChooseArea": "Choose an area to fill or replace the city and location.",
+  "pincodeUnavailable": "Pincode lookup unavailable. Enter the city and coordinates manually, use GPS, or retry.",
+  "pincodeLookup": "Fill from pincode",
+  "refVendorPartner": "Vendor Partner",
+  "refProductsSubtitle": "Manage your products, prices and inventory",
+  "refProductEditSubtitle": "Update product details, price and availability",
+  "refProductAddSubtitle": "Add product details, price and availability",
+  "refVendorWelcome": "Manage orders, customers and deliveries",
+  "vendorMinOrder": "Min. Order",
+  "vendorUpdateProduct": "Update Product",
+  "vendorCreateProduct": "Add Product",
+  "vendorBusinessSummary": "Business Summary",
+  "vendorPromoTitle": "Your supply business, made easy",
+  "vendorPromoDescription": "Manage orders, customers, deliveries and subscriptions",
+  "vendorWaterSupplier": "Water Supplier",
+  "vendorSupplyPartner": "Supply Partner",
+  "vendorAfternoon": "Good Afternoon",
+  "vendorEvening": "Good Evening",
+  "vendorWaterPromoTitle": "Water Supply Business Made Easy!",
+  "vendorViewOrders": "View Orders",
+  "vendorEdit": "Edit",
+  "vendorDelete": "Delete",
+  "vendorAdjust": "Stock",
+  "vendorVerified": "Verified",
+  "vendorSubscriptionPrice": "Subscription price (₹)"
 }

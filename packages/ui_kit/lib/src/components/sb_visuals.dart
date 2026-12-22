@@ -46,7 +46,7 @@ class SbWelcomeBanner extends StatelessWidget {
         final showArt = size.maxWidth >= 300 &&
             MediaQuery.textScalerOf(context).scale(16) <= 22;
         return Container(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(SbSpacing.card),
             decoration: BoxDecoration(
                 gradient: const LinearGradient(colors: [
                   SbColors.primaryContainer,
@@ -77,14 +77,14 @@ class SbWelcomeBanner extends StatelessWidget {
                 ExcludeSemantics(
                     child: SizedBox(
                         width: 72,
-                        height: 76,
+                        height: 56,
                         child: Stack(children: [
                           Positioned(
                               top: 4,
                               right: 0,
                               child: Container(
                                   width: 60,
-                                  height: 60,
+                                  height: 48,
                                   decoration: const BoxDecoration(
                                       color: SbColors.surface,
                                       shape: BoxShape.circle),
@@ -129,7 +129,7 @@ class SbSearchEntry extends StatelessWidget {
           child: Semantics(
               button: true,
               child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(SbSpacing.screen),
                   child: Row(children: [
                     const ExcludeSemantics(
                         child: Icon(Icons.search_rounded,

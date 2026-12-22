@@ -16,12 +16,21 @@ part 'expense_patch.g.dart';
 class ExpensePatch {
   /// Returns a new [ExpensePatch] instance.
   ExpensePatch({
+    this.kind,
     required this.amountPaise,
     required this.date,
     required this.category,
     required this.note,
     required this.version,
   });
+
+  /// Defaults to EXPENSE on create; omission on edit preserves the saved kind.
+  @JsonKey(
+    name: r'kind',
+    required: false,
+    includeIfNull: false,
+  )
+  final ExpensePatchKindEnum? kind;
 
   @JsonKey(
     name: r'amountPaise',
@@ -64,6 +73,7 @@ class ExpensePatch {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is ExpensePatch &&
+          other.kind == kind &&
           other.amountPaise == amountPaise &&
           other.date == date &&
           other.category == category &&
@@ -72,6 +82,7 @@ class ExpensePatch {
 
   @override
   int get hashCode =>
+      kind.hashCode +
       amountPaise.hashCode +
       date.hashCode +
       category.hashCode +
@@ -87,4 +98,19 @@ class ExpensePatch {
   String toString() {
     return toJson().toString();
   }
+}
+
+/// Defaults to EXPENSE on create; omission on edit preserves the saved kind.
+enum ExpensePatchKindEnum {
+  @JsonValue(r'EXPENSE')
+  EXPENSE(r'EXPENSE'),
+  @JsonValue(r'EARNING')
+  EARNING(r'EARNING');
+
+  const ExpensePatchKindEnum(this.value);
+
+  final String value;
+
+  @override
+  String toString() => value;
 }

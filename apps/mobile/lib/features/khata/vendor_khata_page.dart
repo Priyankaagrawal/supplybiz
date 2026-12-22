@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:supplybiz_api_client/supplybiz_api_client.dart';
 import 'package:ui_kit/ui_kit.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/widgets/compact_sections.dart';
 import '../../core/router/routes.dart';
 import '../sales/sales_controller.dart' show saleRupees, saleDecimal;
 import '../subscriptions/vendor_subscriptions_pages.dart'
@@ -75,6 +76,9 @@ class _VendorKhataState extends ConsumerState<VendorKhataPage>
       'AMOUNT_EXCEEDS_DUE' => l.khataClaimExceeds,
       _ => m.failure?.toMessage(l)
     };
+    Widget receivable(String value) => widget.paymentsOnly
+        ? SbMetricTile(label: l.khataReceivable, value: value)
+        : SbHeroMetric(label: l.khataReceivable, value: value);
     return SbScaffold(
         appBar: SbAppBar(
             title: Text(widget.paymentsOnly ? l.khataPayments : l.khataTitle)),
@@ -84,7 +88,7 @@ class _VendorKhataState extends ConsumerState<VendorKhataPage>
                 child: SbListView(
                     spacing: 8,
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(16),
+                    padding: SbInsets.screen,
                     children: [
                       if (m.busy) const SbSkeleton(lines: 2),
                       if (error != null)
@@ -105,10 +109,8 @@ class _VendorKhataState extends ConsumerState<VendorKhataPage>
                             onPressed:
                                 m.busy ? null : () => m.load(id: widget.id)),
                       if (m.summary != null) ...[
-                        SbHeroMetric(
-                            label: l.khataReceivable,
-                            value: subscriptionMoney(l,
-                                BigInt.parse(m.summary!.totalReceivablePaise))),
+                        receivable(subscriptionMoney(
+                            l, BigInt.parse(m.summary!.totalReceivablePaise))),
                         Text(
                             '${l.khataMonthReceived}: ${subscriptionMoney(l, BigInt.parse(m.summary!.thisMonthReceivedPaise))}'),
                         if (!m.summary!.canAdjust) Text(l.khataLocked),
@@ -179,19 +181,16 @@ class _VendorKhataState extends ConsumerState<VendorKhataPage>
                                       spacing: 8,
                                       children: [
                                         Text(a.mobile),
-                                        Wrap(
-                                            spacing: 12,
-                                            runSpacing: 4,
-                                            children: [
-                                              Text(
-                                                  '${l.khataDebit}: ${subscriptionMoney(l, BigInt.parse(a.totalDebitPaise))}'),
-                                              Text(
-                                                  '${l.khataCredit}: ${subscriptionMoney(l, BigInt.parse(a.totalCreditPaise))}'),
-                                              Text(
-                                                  '${l.khataPaid}: ${subscriptionMoney(l, BigInt.parse(a.totalPaidPaise))}'),
-                                              Text(
-                                                  '${l.khataDue}: ${subscriptionMoney(l, BigInt.parse(a.duePaise))}'),
-                                            ]),
+                                        SbMetadata(children: [
+                                          Text(
+                                              '${l.khataDebit}: ${subscriptionMoney(l, BigInt.parse(a.totalDebitPaise))}'),
+                                          Text(
+                                              '${l.khataCredit}: ${subscriptionMoney(l, BigInt.parse(a.totalCreditPaise))}'),
+                                          Text(
+                                              '${l.khataPaid}: ${subscriptionMoney(l, BigInt.parse(a.totalPaidPaise))}'),
+                                          Text(
+                                              '${l.khataDue}: ${subscriptionMoney(l, BigInt.parse(a.duePaise))}'),
+                                        ]),
                                         if (a.archived) Text(l.khataArchived)
                                       ]),
                                   onTap: () =>
@@ -229,20 +228,14 @@ class _VendorKhataState extends ConsumerState<VendorKhataPage>
                                             CrossAxisAlignment.stretch,
                                         spacing: 8,
                                         children: [
-                                          Wrap(
-                                              spacing: 12,
-                                              runSpacing: 4,
-                                              children: [
-                                                Text(subscriptionDate(
-                                                    e.entryDate)),
-                                                Text(e.type.value == 'DEBIT'
-                                                    ? l.khataDebit
-                                                    : l.khataCredit),
-                                                Text(subscriptionMoney(
-                                                    l,
-                                                    BigInt.parse(
-                                                        e.amountPaise))),
-                                              ]),
+                                          SbMetadata(children: [
+                                            Text(subscriptionDate(e.entryDate)),
+                                            Text(e.type.value == 'DEBIT'
+                                                ? l.khataDebit
+                                                : l.khataCredit),
+                                            Text(subscriptionMoney(l,
+                                                BigInt.parse(e.amountPaise))),
+                                          ]),
                                           if (e.refType == 'OPENING')
                                             Text(l.khataOpening),
                                           if (e.refType == 'REVERSAL')
@@ -272,68 +265,76 @@ class _VendorKhataState extends ConsumerState<VendorKhataPage>
                       ],
                       if (widget.paymentsOnly) ...[
                         ..._month(context, m),
-                        Text(l.khataCollections,
-                            style: Theme.of(context).textTheme.titleLarge),
-                        Text(l.khataNetInfo),
-                        if (m.collections.isEmpty && !m.busy)
-                          Text(l.khataCollectionsEmpty),
-                        for (final c in m.collections)
-                          Card(
-                              child: ListTile(
-                                  minVerticalPadding: 8,
-                                  title: Text(c.customerName),
-                                  subtitle: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      spacing: 8,
-                                      children: [
-                                        Text(c.entryDate),
-                                        Text(l.khataRecordedAt(
-                                            DateFormat('yMMMd HH:mm', 'en')
-                                                .format(
-                                                    DateTime.parse(c.createdAt)
-                                                        .toUtc()
-                                                        .add(const Duration(
-                                                            hours: 5,
-                                                            minutes: 30))))),
-                                        Text(_method(l, c.method)),
-                                        Text(subscriptionMoney(
-                                            l, BigInt.parse(c.amountPaise))),
-                                        if (c.reversal) Text(l.khataReversal)
-                                      ]))),
-                        if (m.collections.length < m.collectionTotal)
-                          SbButton(
-                              label: l.customerSubMore,
-                              onPressed: m.busy ? null : m.moreCollections),
+                        CompactSection(title: l.khataCollections, details: [
+                          Text(l.khataNetInfo)
+                        ], children: [
+                          if (m.collections.isEmpty && !m.busy)
+                            Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 16),
+                                child: Text(l.khataCollectionsEmpty,
+                                    textAlign: TextAlign.center)),
+                          for (final c in m.collections)
+                            Card(
+                                child: ListTile(
+                                    minVerticalPadding: 4,
+                                    title: Text(c.customerName),
+                                    subtitle: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        spacing: 4,
+                                        children: [
+                                          Text(c.entryDate),
+                                          Text(l.khataRecordedAt(DateFormat(
+                                                  'yMMMd HH:mm', 'en')
+                                              .format(
+                                                  DateTime.parse(c.createdAt)
+                                                      .toUtc()
+                                                      .add(const Duration(
+                                                          hours: 5,
+                                                          minutes: 30))))),
+                                          Text(_method(l, c.method)),
+                                          Text(subscriptionMoney(
+                                              l, BigInt.parse(c.amountPaise))),
+                                          if (c.reversal) Text(l.khataReversal)
+                                        ]))),
+                          if (m.collections.length < m.collectionTotal)
+                            SbButton(
+                                label: l.customerSubMore,
+                                onPressed: m.busy ? null : m.moreCollections),
+                        ]),
                       ],
                       if (widget.id != null || widget.paymentsOnly) ...[
-                        Text(l.khataClaims,
-                            style: Theme.of(context).textTheme.titleLarge),
-                        Text(l.khataClaimInfo),
-                        SbFieldLabel(
-                            label: l.khataClaims,
-                            child: DropdownButtonFormField<String>(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 4),
-                                style: SbFieldLabel.valueStyle(context),
-                                iconSize: 20,
-                                key: ValueKey(m.claimStatus),
-                                initialValue: m.claimStatus,
-                                isExpanded: true,
-                                decoration: const InputDecoration(),
-                                items: [
-                                  DropdownMenuItem(
-                                      value: 'PENDING',
-                                      child: Text(l.khataClaimPending)),
-                                  DropdownMenuItem(
-                                      value: 'CONFIRMED',
-                                      child: Text(l.khataClaimConfirmed)),
-                                  DropdownMenuItem(
-                                      value: 'REJECTED',
-                                      child: Text(l.khataClaimRejected))
-                                ],
-                                onChanged:
-                                    m.busy ? null : (v) => m.selectClaims(v!))),
+                        CompactSection(title: l.khataClaims, children: [
+                          Text(l.khataClaimInfo,
+                              style: Theme.of(context).textTheme.bodySmall),
+                          SbFieldLabel(
+                              label: l.khataClaims,
+                              showLabel: false,
+                              child: DropdownButtonFormField<String>(
+                                  padding:
+                                      const EdgeInsets.symmetric(horizontal: 4),
+                                  style: SbFieldLabel.valueStyle(context),
+                                  iconSize: 20,
+                                  key: ValueKey(m.claimStatus),
+                                  initialValue: m.claimStatus,
+                                  isExpanded: true,
+                                  decoration: const InputDecoration(),
+                                  items: [
+                                    DropdownMenuItem(
+                                        value: 'PENDING',
+                                        child: Text(l.khataClaimPending)),
+                                    DropdownMenuItem(
+                                        value: 'CONFIRMED',
+                                        child: Text(l.khataClaimConfirmed)),
+                                    DropdownMenuItem(
+                                        value: 'REJECTED',
+                                        child: Text(l.khataClaimRejected))
+                                  ],
+                                  onChanged: m.busy
+                                      ? null
+                                      : (v) => m.selectClaims(v!))),
+                        ]),
                         for (final c in m.claims.where((c) =>
                             widget.id == null ||
                             c.vendorCustomerId == widget.id))
@@ -378,22 +379,28 @@ class _VendorKhataState extends ConsumerState<VendorKhataPage>
                     ]))));
   }
 
-  List<Widget> _month(BuildContext context, VendorKhataController m) => [
-        SbFieldLabel(
-            label: context.l10n.customerSubMonth,
-            child: TextField(
-                controller: month,
-                decoration: const InputDecoration(),
-                onChanged: (_) => setState(() {}))),
-        SbButton(
-            label: context.l10n.khataShowMonth,
-            onPressed: !m.busy &&
-                    RegExp(r'^[0-9]{4}-(0[1-9]|1[0-2])$')
-                        .hasMatch(month.text) &&
-                    !month.text.startsWith('0000')
-                ? () => m.selectMonth(month.text)
-                : null),
-      ];
+  List<Widget> _month(BuildContext context, VendorKhataController m) {
+    final field = SbFieldLabel(
+        label: context.l10n.customerSubMonth,
+        child: TextField(
+            controller: month,
+            decoration: const InputDecoration(),
+            onChanged: (_) => setState(() {})));
+    final action = SbButton(
+        label: context.l10n.khataShowMonth,
+        onPressed: !m.busy &&
+                RegExp(r'^[0-9]{4}-(0[1-9]|1[0-2])$').hasMatch(month.text) &&
+                !month.text.startsWith('0000')
+            ? () => m.selectMonth(month.text)
+            : null);
+    return widget.paymentsOnly
+        ? [
+            CompactSection(
+                children: [CompactControlPair(first: field, second: action)])
+          ]
+        : [field, action];
+  }
+
   Future<void> _form(VendorKhataController m, String action,
       {VendorKhataAccount? account,
       KhataLedgerEntry? entry,

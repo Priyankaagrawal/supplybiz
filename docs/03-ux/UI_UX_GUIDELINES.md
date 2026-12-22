@@ -225,3 +225,76 @@ merely awaits user confirmation. Keep schedule fields mounted during scrolling;
 inline validation must survive long product summaries and 200% text. Review
 content scrolls, wraps exact totals and states the address/date/days/slot/payment.
 The saved subscription detail/list must represent every product and quantity.
+
+
+## Compact shared defaults (T-200, 2026-12-15 / ADR-047)
+
+The latest explicit density request supersedes previous roomy spacing defaults,
+including the older exclusion of form spacing and exact T-198 spacing. Preserve
+all reference colors/artwork/fonts and functional content. Use SbSpacing/SbInsets:
+12dp screen insets, 10dp card padding, 8dp list/form gaps and 4dp panel gaps.
+SbAppBar is 64dp; decorative entry art is 96dp and shortcuts use 48dp art slots.
+Buttons and clickable rows retain at least 48dp targets. No font-size reduction,
+text-scaler clamp, amount ellipsis or fixed-height data cards. Metadata uses a
+shared wrapping row; order number/date share a column beside status, while amount
+and action stay aligned. Noninteractive badges may be compact; chips with actions
+keep their normal touch area. Forms retain all validation/consent/help content.
+Summary grids derive columns from available width, child count and text scale,
+including multiple columns on wide screens at 200%. Narrow/large-text content
+stacks naturally. Customer desktop art scaling is capped to avoid oversized tiles.
+Admin uses existing Tailwind components: 12dp panels, smaller section/table gaps,
+64dp toolbar and responsive metric columns; actionable rows/buttons remain >=48px.
+The final density report and host/browser evidence are in T200_COMPACT_UI.md.
+
+
+## Compact single-choice filters (T-201 / ADR-048)
+
+Use SbFilterBar with SbFilterMenu for wrapping single-choice list filters. Display
+the selected value and chevron; keep complete options, counts and a checked current
+option in a native menu. Expenses combines View and Source into one bar, using
+Entries / Upcoming orders (count) and All sources / App orders / Subscriptions /
+Outside entries. At 366dp content width the default bar is 48dp instead of the
+previous 160dp chip groups. Retain 48dp controls/menu options, localized group and
+selection semantics, full labels and natural wrapping at narrow/200% text. Disable
+menus during the same busy/pending states as before. Missing/reloading choices
+show the group label and do not invent a selected value. Keep multi-select
+weekdays/form choices visible and preserve already-horizontal navigation/status
+strips. Source implementation and review: T201_COMPACT_FILTERS.md.
+
+### T-203 compact actions and shared role presentation (ADR-049)
+
+Default SbButton is medium/content width with 36dp visual minimum, padded >=48dp
+targets, tighter horizontal/vertical padding, smaller icons/labels/shadows, and
+large-text wrapping. Explicit large/form controls remain supported. Wrappers must
+shrink in height inside bounded footer slots. Native button themes match density.
+Secondary navigation/history/legal/edit actions use underlined text-button links
+when less important than the nearby primary action; keep primary saves, approvals,
+orders, payments, delivery transitions and critical retries prominent. Do not
+automatically restyle action groups by count. Shared RoleMenuDrawer and rounded
+bottom-navigation presentation apply to both roles with role-specific routes.
+
+### T-208 reference visual language (2026-12-22, ADR-051)
+
+The supplied Vendor Dashboard/Products/Editor JPEGs guide both app roles: warm
+white backgrounds, white rounded cards, orange outlined icons/actions, dark bold
+headings, clean field outlines and rounded bottom navigation. Use shared tokens,
+components and responsive wrappers. Accessible orange text/gradient stops are
+slightly deeper than the artwork so labels meet contrast requirements. Keep
+48dp targets and normal text scaling; large values/labels wrap instead of clipping.
+
+Product media uses real uploads first. Matching water-can/bottle category art is
+only a missing-photo illustration; other existing category art is retained.
+Forms retain input limits and validation; description counts remain visible while
+unnecessary numeric counters are hidden in Product Editor. Do not copy reference
+sample data, MRP, profit metrics, unsupported actions or tab destinations. Existing
+routes, slots, plan locks, stock controls, confirmations and Details links remain.
+
+### T-210 Vendor scope correction (2026-12-22)
+
+Further exact-reference refinement is restricted to Vendor Dashboard, Products
+and Create/Edit Product. Use VendorReferenceFrame and Vendor-specific helpers;
+do not alter Customer/shared theme styling. Category tabs and data come from
+existing APIs; actual uploaded product images take priority. Preserve every
+supported field, preset, stock action, guard and confirmation. The user expressly
+approved a card Active switch using the existing partial-save API. Keep 48dp
+targets and full text scaling; compact actions may use concise visible labels.

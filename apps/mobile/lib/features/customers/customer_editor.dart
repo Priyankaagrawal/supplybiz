@@ -20,7 +20,7 @@ class CustomerEditorPage extends ConsumerWidget {
       return SbScaffold(
           appBar: SbAppBar(title: Text(l.customersEdit)),
           body: SafeArea(
-              child: SbListView(padding: const EdgeInsets.all(16), children: [
+              child: SbListView(padding: SbInsets.screen, children: [
             CustomerFeedback(model: model),
             if (!model.ready && model.failure == null) const SbSkeleton(),
             if (model.ready) Text(l.customersNotFound),
@@ -128,7 +128,7 @@ class _CustomerFormState extends ConsumerState<CustomerForm> {
             title: Text(
                 widget.customer == null ? l.customersAdd : l.customersEdit)),
         body: SafeArea(
-            child: SbListView(padding: const EdgeInsets.all(16), children: [
+            child: SbListView(padding: SbInsets.screen, children: [
           CustomerFeedback(
               model: model,
               onRetrySaved: () async {

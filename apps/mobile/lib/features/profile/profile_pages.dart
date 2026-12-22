@@ -114,7 +114,7 @@ class _ProfileState extends ConsumerState<AccountProfilePage> {
                 onRefresh: m.load,
                 child: SbListView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(16),
+                    padding: SbInsets.screen,
                     children: [
                       if (m.busy || picking) const SbSkeleton(lines: 2),
                       if (m.failure != null)
@@ -126,6 +126,7 @@ class _ProfileState extends ConsumerState<AccountProfilePage> {
                       if (m.photoUnavailable) Text(l.profilePhotoUnavailable),
                       if (localError != null) Text(localError!),
                       SbButton(
+              variant: SbButtonVariant.tertiary,
                           label: l.onboardingRefresh,
                           onPressed: m.busy || picking ? null : m.load),
                       if (m.pending) ...[
@@ -308,7 +309,7 @@ class ProfileAboutPage extends ConsumerWidget {
     return SbScaffold(
         appBar: SbAppBar(title: Text(l.profileAbout)),
         body: SafeArea(
-            child: SbListView(padding: const EdgeInsets.all(16), children: [
+            child: SbListView(padding: SbInsets.screen, children: [
           Text(l.appName, style: Theme.of(context).textTheme.headlineSmall),
           Text(l.profileVersion(version ?? l.profileUnknownVersion)),
           SbButton(
@@ -318,9 +319,11 @@ class ProfileAboutPage extends ConsumerWidget {
                   applicationName: l.appName,
                   applicationVersion: version)),
           SbButton(
+              variant: SbButtonVariant.tertiary,
               label: l.authTerms,
               onPressed: () => context.push('/account/legal/TERMS')),
           SbButton(
+              variant: SbButtonVariant.tertiary,
               label: l.authPrivacy,
               onPressed: () => context.push('/account/legal/PRIVACY')),
         ])));
@@ -362,15 +365,17 @@ class _LegalState extends ConsumerState<ProfileLegalPage> {
         appBar: SbAppBar(
             title: Text(type == 'TERMS' ? l.authTerms : l.authPrivacy)),
         body: SafeArea(
-            child: SbListView(padding: const EdgeInsets.all(16), children: [
+            child: SbListView(padding: SbInsets.screen, children: [
           if (widget.allowSwitch)
             SbActionGroup(children: [
               SbButton(
+              variant: SbButtonVariant.tertiary,
                   label: l.authTerms,
                   onPressed: m.busy || type == 'TERMS'
                       ? null
                       : () => setState(() => selectedType = 'TERMS')),
               SbButton(
+              variant: SbButtonVariant.tertiary,
                   label: l.authPrivacy,
                   onPressed: m.busy || type == 'PRIVACY'
                       ? null

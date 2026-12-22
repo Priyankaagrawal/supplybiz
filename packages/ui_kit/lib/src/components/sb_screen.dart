@@ -7,11 +7,13 @@ import 'sb_controls.dart';
 class SbScaffold extends StatelessWidget {
   const SbScaffold(
       {this.appBar,
+      this.drawer,
       this.body,
       this.backgroundColor,
       this.bottomNavigationBar,
       super.key});
   final PreferredSizeWidget? appBar;
+  final Widget? drawer;
   final Widget? body;
   final Color? backgroundColor;
   final Widget? bottomNavigationBar;
@@ -19,6 +21,7 @@ class SbScaffold extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
       backgroundColor: backgroundColor,
       appBar: appBar,
+      drawer: drawer,
       bottomNavigationBar: bottomNavigationBar,
       body: body == null
           ? null
@@ -39,18 +42,18 @@ class SbEntryHero extends StatelessWidget {
   final String title, subtitle;
   @override
   Widget build(BuildContext context) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 14),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(children: [
         ExcludeSemantics(
             child: Container(
-                width: 150,
-                height: 150,
+                width: 96,
+                height: 96,
                 decoration: const BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: LinearGradient(
                         colors: [SbColors.peach, SbColors.primaryContainer])),
-                child: Icon(icon, size: 76, color: SbColors.onSurface))),
-        const SizedBox(height: 16),
+                child: Icon(icon, size: 50, color: SbColors.onSurface))),
+        const SizedBox(height: 8),
         Semantics(
             header: true,
             child: Text(title,
@@ -70,17 +73,20 @@ class SbEntryHero extends StatelessWidget {
 class SbFormView extends StatelessWidget {
   const SbFormView(
       {required this.children,
-      this.padding = const EdgeInsets.all(18),
+      this.padding = const EdgeInsets.all(SbSpacing.screen),
       super.key});
   final List<Widget> children;
   final EdgeInsetsGeometry padding;
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-      padding: padding,
-      child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
-          children: children));
+  Widget build(BuildContext context) => DecoratedBox(
+      decoration: BoxDecoration(
+          color: SbColors.surface, borderRadius: BorderRadius.circular(24)),
+      child: SingleChildScrollView(
+          padding: padding,
+          child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: SbSpacing.listGap,
+              children: children)));
 }
 
 /// Mockup metric pairs expand to a single column at large text sizes.
@@ -89,15 +95,15 @@ class SbMetricGrid extends StatelessWidget {
   final List<Widget> children;
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
-        final columns = MediaQuery.textScalerOf(context).scale(14) >= 24
-            ? 1
-            : box.maxWidth >= 700
-                ? 4
-                : 2;
-        return Wrap(spacing: 10, runSpacing: 10, children: [
+        final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+        const gap = SbSpacing.listGap;
+        final columns = ((box.maxWidth + gap) / (136 * scale + gap))
+            .floor()
+            .clamp(1, math.max(1, math.min(4, children.length)));
+        return Wrap(spacing: gap, runSpacing: gap, children: [
           for (final child in children)
             SizedBox(
-                width: (box.maxWidth - 10 * (columns - 1)) / columns,
+                width: (box.maxWidth - gap * (columns - 1)) / columns,
                 child: child)
         ]);
       });
@@ -121,14 +127,14 @@ class SbMenuRow extends StatelessWidget {
   Widget build(BuildContext context) => Card(
       child: ListTile(
           contentPadding:
-              const EdgeInsets.symmetric(horizontal: 13, vertical: 5),
+              const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
           leading: Container(
-              width: 40,
-              height: 40,
+              width: 32,
+              height: 32,
               decoration: BoxDecoration(
-                  color: SbColors.peach,
+                  color: SbColors.primaryContainer,
                   borderRadius: BorderRadius.circular(13)),
-              child: Icon(icon, size: 21, color: SbColors.onSurface)),
+              child: Icon(icon, size: 21, color: SbColors.primaryStrong)),
           title: Text(title, style: Theme.of(context).textTheme.titleSmall),
           subtitle: subtitle == null ? null : Text(subtitle!),
           trailing: trailing ??
@@ -149,7 +155,7 @@ class SbListView extends StatelessWidget {
       this.shrinkWrap = false,
       this.primary,
       this.scrollDirection = Axis.vertical,
-      this.spacing = 12,
+      this.spacing = SbSpacing.listGap,
       super.key});
   final List<Widget> children;
   final ScrollPhysics? physics;
@@ -187,13 +193,13 @@ class SbListView extends StatelessWidget {
               itemBuilder: (_, index) => children[index]);
 }
 
-/// The mockups' rounded coral header, with decorative circles kept out of semantics.
+/// Shared orange section header; feature actions and navigation stay unchanged.
 class SbAppBar extends StatelessWidget implements PreferredSizeWidget {
   const SbAppBar(
       {required this.title,
       this.actions,
       this.leading,
-      this.height = 80,
+      this.height = 64,
       super.key});
   final Widget title;
   final List<Widget>? actions;
@@ -207,7 +213,7 @@ class SbAppBar extends StatelessWidget implements PreferredSizeWidget {
         actions: actions,
         leading: leading,
         toolbarHeight: height,
-        titleSpacing: 18,
+        titleSpacing: 12,
         foregroundColor: SbColors.surface,
         backgroundColor: Colors.transparent,
         titleTextStyle: Theme.of(context).textTheme.headlineSmall?.copyWith(
@@ -220,17 +226,8 @@ class SbAppBar extends StatelessWidget implements PreferredSizeWidget {
             child: Stack(fit: StackFit.expand, children: [
               const DecoratedBox(
                   decoration: BoxDecoration(gradient: SbColors.headerGradient)),
-              Positioned(right: -40, top: -50, child: _circle(170, 0.06)),
-              Positioned(left: -30, bottom: -60, child: _circle(120, 0.06)),
             ])),
       );
-  Widget _circle(double size, double opacity) => ExcludeSemantics(
-      child: Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: SbColors.surface.withValues(alpha: opacity))));
 }
 
 /// Explicit content grouping matching the mockups' white text/summary cards.
@@ -239,8 +236,8 @@ class SbPanel extends StatelessWidget {
       {required this.children,
       this.title,
       this.color = SbColors.surface,
-      this.padding = 14,
-      this.gap = 8,
+      this.padding = SbSpacing.card,
+      this.gap = 4,
       super.key});
   final List<Widget> children;
   final String? title;
@@ -252,12 +249,14 @@ class SbPanel extends StatelessWidget {
       padding: EdgeInsets.all(padding),
       decoration: BoxDecoration(
           color: color,
+          border: Border.all(
+              color: SbColors.outline.withValues(alpha: .65), width: .75),
           borderRadius: BorderRadius.circular(SbRadius.card),
           boxShadow: [
             BoxShadow(
                 color: SbColors.onSurface.withValues(alpha: .06),
-                blurRadius: 14,
-                offset: const Offset(0, 4))
+                blurRadius: 12,
+                offset: const Offset(0, 3))
           ]),
       child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -290,7 +289,7 @@ class SbHeroMetric extends StatelessWidget {
       child: InkWell(
           onTap: onTap,
           child: Container(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(SbSpacing.card),
               decoration: const BoxDecoration(
                   gradient: LinearGradient(
                       colors: [SbColors.onSurface, Color(0xFF38505F)],
@@ -451,8 +450,7 @@ class SbStatusPill extends StatelessWidget {
             decoration: BoxDecoration(
                 color: background, borderRadius: BorderRadius.circular(10)),
             child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 child: Wrap(
                     spacing: 5,
                     runSpacing: 2,
@@ -493,12 +491,12 @@ class SbSummaryRow extends StatelessWidget {
         return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           ExcludeSemantics(
               child: Container(
-                  width: 44,
-                  height: 44,
+                  width: 32,
+                  height: 32,
                   decoration: BoxDecoration(
                       color: tint, borderRadius: BorderRadius.circular(14)),
                   child: Icon(icon, color: SbColors.onSurface, size: 22))),
-          const SizedBox(width: 12),
+          const SizedBox(width: 8),
           Expanded(
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -551,56 +549,56 @@ class SbOrderCard extends StatelessWidget {
       'DELIVERED' => 1.0,
       _ => 0.0,
     };
-    return Padding(
-        padding: const EdgeInsets.only(bottom: 4),
-        child: SbPanel(padding: 12, gap: 6, children: [
-          SbAdaptiveRow(
-              content:
-                  Text(number, style: Theme.of(context).textTheme.titleMedium),
-              trailing: SbStatusPill(label: statusLabel, status: status)),
-          Text(date,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
-                  ?.copyWith(color: SbColors.onSurfaceVariant)),
-          SbAdaptiveRow(
-              content: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: DecoratedBox(
-                      decoration: BoxDecoration(
-                          color: SbColors.primaryContainer,
-                          borderRadius: BorderRadius.circular(10)),
-                      child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 6),
-                          child: Text(amount,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
-                                  ?.copyWith(
-                                      fontWeight: FontWeight.w700,
-                                      fontFeatures: const [
-                                    FontFeature.tabularFigures()
-                                  ]))))),
-              trailing: TextButton(
-                  style: TextButton.styleFrom(
-                      minimumSize: const Size(48, 48),
+    return SbPanel(padding: SbSpacing.card, gap: 4, children: [
+      SbAdaptiveRow(
+          content:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(number, style: Theme.of(context).textTheme.titleMedium),
+            Text(date,
+                style: Theme.of(context)
+                    .textTheme
+                    .bodyMedium
+                    ?.copyWith(color: SbColors.onSurfaceVariant)),
+          ]),
+          trailing: SbStatusPill(label: statusLabel, status: status)),
+      SbAdaptiveRow(
+          content: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: DecoratedBox(
+                  decoration: BoxDecoration(
+                      color: SbColors.primaryContainer,
+                      borderRadius: BorderRadius.circular(10)),
+                  child: Padding(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 4),
-                      textStyle: Theme.of(context).textTheme.labelMedium),
-                  onPressed: onOpen,
-                  child: Text(openLabel))),
-          ExcludeSemantics(
-              child: ClipRRect(
-                  borderRadius: BorderRadius.circular(6),
-                  child: LinearProgressIndicator(
-                      value: progress,
-                      minHeight: 3,
-                      backgroundColor: SbColors.neutralContainer,
-                      color: status == 'DELIVERED'
-                          ? SbColors.success
-                          : SbColors.primary))),
-        ]));
+                          horizontal: 10, vertical: 6),
+                      child: Text(amount,
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleMedium
+                              ?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  fontFeatures: const [
+                                FontFeature.tabularFigures()
+                              ]))))),
+          trailing: TextButton(
+              style: TextButton.styleFrom(
+                  minimumSize: const Size(48, 48),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  textStyle: Theme.of(context).textTheme.labelMedium),
+              onPressed: onOpen,
+              child: Text(openLabel))),
+      ExcludeSemantics(
+          child: ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: LinearProgressIndicator(
+                  value: progress,
+                  minHeight: 3,
+                  backgroundColor: SbColors.neutralContainer,
+                  color: status == 'DELIVERED'
+                      ? SbColors.success
+                      : SbColors.primary))),
+    ]);
   }
 }
 
@@ -635,7 +633,19 @@ class SbCompactCard extends StatelessWidget {
   final Widget content, actions;
   @override
   Widget build(BuildContext context) => SbPanel(
-      padding: 12,
-      gap: 6,
+      padding: SbSpacing.card,
+      gap: 4,
       children: [SbAdaptiveRow(content: content, trailing: actions)]);
+}
+
+/// Related noninteractive details wrap together without separate vertical rows.
+class SbMetadata extends StatelessWidget {
+  const SbMetadata({required this.children, super.key});
+  final List<Widget> children;
+  @override
+  Widget build(BuildContext context) => Wrap(
+      spacing: 8,
+      runSpacing: 2,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: children);
 }

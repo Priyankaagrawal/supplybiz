@@ -372,6 +372,9 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                                   ],
                                   if (step == 2) ...[
                                     LocationAssist(
+                                        pincode: controller('pincode', model),
+                                        city: controller('city', model),
+                                        state: controller('state', model),
                                         query: () => [
                                               'addressLine',
                                               'city',
@@ -391,14 +394,15 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                                         onBusy: (value) =>
                                             setState(() => locating = value),
                                         onChanged: () {
-                                          model.edit(
-                                              'latitude',
-                                              controller('latitude', model)
-                                                  .text);
-                                          model.edit(
-                                              'longitude',
-                                              controller('longitude', model)
-                                                  .text);
+                                          for (final key in [
+                                            'city',
+                                            'state',
+                                            'latitude',
+                                            'longitude'
+                                          ]) {
+                                            model.edit(key,
+                                                controller(key, model).text);
+                                          }
                                         }),
                                     field(model, 'businessName',
                                         l.onboardingBusinessName,

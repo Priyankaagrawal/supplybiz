@@ -21,7 +21,7 @@ Method | HTTP request | Description
 
 
 # **discoveryControllerAbout**
-> VendorAbout discoveryControllerAbout(id, lat, lng, pincode, category, sort, q, limit, cursor)
+> VendorAbout discoveryControllerAbout(id, lat, lng, pincode, category, sort, q, city, limit, cursor)
 
 
 
@@ -37,11 +37,12 @@ final String pincode = pincode_example; // String |
 final String category = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String |
 final String sort = sort_example; // String |
 final String q = q_example; // String |
+final String city = city_example; // String | Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
 final num limit = 8.14; // num |
 final String cursor = cursor_example; // String |
 
 try {
-    final response = api.discoveryControllerAbout(id, lat, lng, pincode, category, sort, q, limit, cursor);
+    final response = api.discoveryControllerAbout(id, lat, lng, pincode, category, sort, q, city, limit, cursor);
     print(response);
 } on DioException catch (e) {
     print('Exception when calling DiscoveryApi->discoveryControllerAbout: $e\n');
@@ -59,6 +60,7 @@ Name | Type | Description  | Notes
  **category** | **String**|  | [optional]
  **sort** | **String**|  | [optional]
  **q** | **String**|  | [optional]
+ **city** | **String**| Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies. | [optional]
  **limit** | **num**|  | [optional] [default to 20]
  **cursor** | **String**|  | [optional]
 
@@ -78,7 +80,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **discoveryControllerAdd**
-> FavoriteResult discoveryControllerAdd(id, lat, lng, pincode, idempotencyKey, category, sort, q, limit, cursor)
+> FavoriteResult discoveryControllerAdd(id, lat, lng, pincode, idempotencyKey, category, sort, q, city, limit, cursor)
 
 
 
@@ -95,11 +97,12 @@ final String idempotencyKey = idempotencyKey_example; // String |
 final String category = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String |
 final String sort = sort_example; // String |
 final String q = q_example; // String |
+final String city = city_example; // String | Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
 final num limit = 8.14; // num |
 final String cursor = cursor_example; // String |
 
 try {
-    final response = api.discoveryControllerAdd(id, lat, lng, pincode, idempotencyKey, category, sort, q, limit, cursor);
+    final response = api.discoveryControllerAdd(id, lat, lng, pincode, idempotencyKey, category, sort, q, city, limit, cursor);
     print(response);
 } on DioException catch (e) {
     print('Exception when calling DiscoveryApi->discoveryControllerAdd: $e\n');
@@ -118,6 +121,7 @@ Name | Type | Description  | Notes
  **category** | **String**|  | [optional]
  **sort** | **String**|  | [optional]
  **q** | **String**|  | [optional]
+ **city** | **String**| Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies. | [optional]
  **limit** | **num**|  | [optional] [default to 20]
  **cursor** | **String**|  | [optional]
 
@@ -137,7 +141,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **discoveryControllerFavorites**
-> DiscoveryPage discoveryControllerFavorites(lat, lng, pincode, category, sort, q, limit, cursor)
+> DiscoveryPage discoveryControllerFavorites(lat, lng, pincode, category, sort, q, city, limit, cursor)
 
 
 
@@ -152,11 +156,12 @@ final String pincode = pincode_example; // String |
 final String category = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String |
 final String sort = sort_example; // String |
 final String q = q_example; // String |
+final String city = city_example; // String | Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
 final num limit = 8.14; // num |
 final String cursor = cursor_example; // String |
 
 try {
-    final response = api.discoveryControllerFavorites(lat, lng, pincode, category, sort, q, limit, cursor);
+    final response = api.discoveryControllerFavorites(lat, lng, pincode, category, sort, q, city, limit, cursor);
     print(response);
 } on DioException catch (e) {
     print('Exception when calling DiscoveryApi->discoveryControllerFavorites: $e\n');
@@ -173,6 +178,7 @@ Name | Type | Description  | Notes
  **category** | **String**|  | [optional]
  **sort** | **String**|  | [optional]
  **q** | **String**|  | [optional]
+ **city** | **String**| Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies. | [optional]
  **limit** | **num**|  | [optional] [default to 20]
  **cursor** | **String**|  | [optional]
 
@@ -192,7 +198,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **discoveryControllerImage**
-> Uint8List discoveryControllerImage(id, mediaId, lat, lng, pincode, category, sort, q, limit, cursor)
+> Uint8List discoveryControllerImage(id, mediaId, lat, lng, pincode, category, sort, q, city, limit, cursor)
 
 
 
@@ -209,11 +215,12 @@ final String pincode = pincode_example; // String |
 final String category = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String |
 final String sort = sort_example; // String |
 final String q = q_example; // String |
+final String city = city_example; // String | Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
 final num limit = 8.14; // num |
 final String cursor = cursor_example; // String |
 
 try {
-    final response = api.discoveryControllerImage(id, mediaId, lat, lng, pincode, category, sort, q, limit, cursor);
+    final response = api.discoveryControllerImage(id, mediaId, lat, lng, pincode, category, sort, q, city, limit, cursor);
     print(response);
 } on DioException catch (e) {
     print('Exception when calling DiscoveryApi->discoveryControllerImage: $e\n');
@@ -232,6 +239,7 @@ Name | Type | Description  | Notes
  **category** | **String**|  | [optional]
  **sort** | **String**|  | [optional]
  **q** | **String**|  | [optional]
+ **city** | **String**| Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies. | [optional]
  **limit** | **num**|  | [optional] [default to 20]
  **cursor** | **String**|  | [optional]
 
@@ -251,7 +259,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **discoveryControllerList**
-> DiscoveryPage discoveryControllerList(lat, lng, pincode, category, sort, q, limit, cursor)
+> DiscoveryPage discoveryControllerList(lat, lng, pincode, category, sort, q, city, limit, cursor)
 
 
 
@@ -266,11 +274,12 @@ final String pincode = pincode_example; // String |
 final String category = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String |
 final String sort = sort_example; // String |
 final String q = q_example; // String |
+final String city = city_example; // String | Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
 final num limit = 8.14; // num |
 final String cursor = cursor_example; // String |
 
 try {
-    final response = api.discoveryControllerList(lat, lng, pincode, category, sort, q, limit, cursor);
+    final response = api.discoveryControllerList(lat, lng, pincode, category, sort, q, city, limit, cursor);
     print(response);
 } on DioException catch (e) {
     print('Exception when calling DiscoveryApi->discoveryControllerList: $e\n');
@@ -287,6 +296,7 @@ Name | Type | Description  | Notes
  **category** | **String**|  | [optional]
  **sort** | **String**|  | [optional]
  **q** | **String**|  | [optional]
+ **city** | **String**| Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies. | [optional]
  **limit** | **num**|  | [optional] [default to 20]
  **cursor** | **String**|  | [optional]
 
@@ -306,7 +316,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **discoveryControllerProduct**
-> ProductList discoveryControllerProduct(id, productId, lat, lng, pincode, category, sort, q, limit, cursor)
+> ProductList discoveryControllerProduct(id, productId, lat, lng, pincode, category, sort, q, city, limit, cursor)
 
 
 
@@ -323,11 +333,12 @@ final String pincode = pincode_example; // String |
 final String category = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String |
 final String sort = sort_example; // String |
 final String q = q_example; // String |
+final String city = city_example; // String | Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
 final num limit = 8.14; // num |
 final String cursor = cursor_example; // String |
 
 try {
-    final response = api.discoveryControllerProduct(id, productId, lat, lng, pincode, category, sort, q, limit, cursor);
+    final response = api.discoveryControllerProduct(id, productId, lat, lng, pincode, category, sort, q, city, limit, cursor);
     print(response);
 } on DioException catch (e) {
     print('Exception when calling DiscoveryApi->discoveryControllerProduct: $e\n');
@@ -346,6 +357,7 @@ Name | Type | Description  | Notes
  **category** | **String**|  | [optional]
  **sort** | **String**|  | [optional]
  **q** | **String**|  | [optional]
+ **city** | **String**| Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies. | [optional]
  **limit** | **num**|  | [optional] [default to 20]
  **cursor** | **String**|  | [optional]
 
@@ -365,7 +377,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **discoveryControllerProducts**
-> ProductList discoveryControllerProducts(id, lat, lng, pincode, category, sort, q, limit, cursor)
+> ProductList discoveryControllerProducts(id, lat, lng, pincode, category, sort, q, city, limit, cursor)
 
 
 
@@ -381,11 +393,12 @@ final String pincode = pincode_example; // String |
 final String category = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String |
 final String sort = sort_example; // String |
 final String q = q_example; // String |
+final String city = city_example; // String | Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
 final num limit = 8.14; // num |
 final String cursor = cursor_example; // String |
 
 try {
-    final response = api.discoveryControllerProducts(id, lat, lng, pincode, category, sort, q, limit, cursor);
+    final response = api.discoveryControllerProducts(id, lat, lng, pincode, category, sort, q, city, limit, cursor);
     print(response);
 } on DioException catch (e) {
     print('Exception when calling DiscoveryApi->discoveryControllerProducts: $e\n');
@@ -403,6 +416,7 @@ Name | Type | Description  | Notes
  **category** | **String**|  | [optional]
  **sort** | **String**|  | [optional]
  **q** | **String**|  | [optional]
+ **city** | **String**| Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies. | [optional]
  **limit** | **num**|  | [optional] [default to 20]
  **cursor** | **String**|  | [optional]
 
@@ -422,7 +436,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **discoveryControllerRemove**
-> FavoriteResult discoveryControllerRemove(id, lat, lng, pincode, idempotencyKey, category, sort, q, limit, cursor)
+> FavoriteResult discoveryControllerRemove(id, lat, lng, pincode, idempotencyKey, category, sort, q, city, limit, cursor)
 
 
 
@@ -439,11 +453,12 @@ final String idempotencyKey = idempotencyKey_example; // String |
 final String category = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String |
 final String sort = sort_example; // String |
 final String q = q_example; // String |
+final String city = city_example; // String | Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
 final num limit = 8.14; // num |
 final String cursor = cursor_example; // String |
 
 try {
-    final response = api.discoveryControllerRemove(id, lat, lng, pincode, idempotencyKey, category, sort, q, limit, cursor);
+    final response = api.discoveryControllerRemove(id, lat, lng, pincode, idempotencyKey, category, sort, q, city, limit, cursor);
     print(response);
 } on DioException catch (e) {
     print('Exception when calling DiscoveryApi->discoveryControllerRemove: $e\n');
@@ -462,6 +477,7 @@ Name | Type | Description  | Notes
  **category** | **String**|  | [optional]
  **sort** | **String**|  | [optional]
  **q** | **String**|  | [optional]
+ **city** | **String**| Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies. | [optional]
  **limit** | **num**|  | [optional] [default to 20]
  **cursor** | **String**|  | [optional]
 
@@ -481,7 +497,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **discoveryControllerSearch**
-> DiscoveryPage discoveryControllerSearch(lat, lng, pincode, category, sort, q, limit, cursor)
+> DiscoveryPage discoveryControllerSearch(lat, lng, pincode, category, sort, q, city, limit, cursor)
 
 
 
@@ -496,11 +512,12 @@ final String pincode = pincode_example; // String |
 final String category = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String |
 final String sort = sort_example; // String |
 final String q = q_example; // String |
+final String city = city_example; // String | Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
 final num limit = 8.14; // num |
 final String cursor = cursor_example; // String |
 
 try {
-    final response = api.discoveryControllerSearch(lat, lng, pincode, category, sort, q, limit, cursor);
+    final response = api.discoveryControllerSearch(lat, lng, pincode, category, sort, q, city, limit, cursor);
     print(response);
 } on DioException catch (e) {
     print('Exception when calling DiscoveryApi->discoveryControllerSearch: $e\n');
@@ -517,6 +534,7 @@ Name | Type | Description  | Notes
  **category** | **String**|  | [optional]
  **sort** | **String**|  | [optional]
  **q** | **String**|  | [optional]
+ **city** | **String**| Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies. | [optional]
  **limit** | **num**|  | [optional] [default to 20]
  **cursor** | **String**|  | [optional]
 

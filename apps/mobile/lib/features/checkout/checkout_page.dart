@@ -41,7 +41,7 @@ class CheckoutPage extends ConsumerWidget {
     return SbScaffold(
         appBar: SbAppBar(title: Text(l.checkoutTitle)),
         body: SafeArea(
-            child: SbListView(padding: const EdgeInsets.all(16), children: [
+            child: SbListView(padding: SbInsets.screen, children: [
           if (m.busy || cart.busy) const SbSkeleton(),
           if (m.failure != null)
             Semantics(

@@ -304,7 +304,7 @@ class _SetupState extends ConsumerState<CustomerSubscriptionSetup> {
                                             ? l.subInvalid
                                             : null)),
                           ])),
-                  SbPanel(padding: 12, gap: 6, children: [
+                  SbPanel(padding: SbSpacing.card, gap: 4, children: [
                     Text(l.subBasketSummary,
                         style: Theme.of(context).textTheme.titleMedium),
                     for (final entry in selected.entries)

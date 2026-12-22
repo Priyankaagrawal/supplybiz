@@ -146,7 +146,7 @@ class _DeletionPageState extends ConsumerState<AccountDeletionPage> {
     return SbScaffold(
         appBar: SbAppBar(title: Text(l.settingsDelete)),
         body: SafeArea(
-            child: SbListView(padding: const EdgeInsets.all(16), children: [
+            child: SbListView(padding: SbInsets.screen, children: [
           Text(l.deletionExplanation),
           const SizedBox(height: 12),
           Text(l.deletionRetention),

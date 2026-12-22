@@ -2574,6 +2574,14 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         ExpenseSummary: {
+            /** @description Selected-month manual earnings, integer paise. */
+            earningPaise?: string;
+            /** @description Selected-month earnings minus expenses, signed integer paise; upcoming excluded. */
+            balancePaise?: string;
+            /** @description All-time owned delivered order costs plus nondeleted external expenses. */
+            allTimeTotalPaise?: string;
+            /** @description All existing nonterminal owned orders from server IST today onward, across months. */
+            allUpcomingCount?: number;
             totalPaise: string;
             orderPaise: string;
             subscriptionPaise: string;
@@ -2582,6 +2590,11 @@ export interface components {
             upcomingCount: number;
         };
         ExpenseRecord: {
+            /**
+             * @description App purchases are always EXPENSE.
+             * @enum {string}
+             */
+            kind?: "EXPENSE" | "EARNING";
             /** Format: uuid */
             id: string;
             /** @enum {string} */
@@ -2606,6 +2619,11 @@ export interface components {
             total: number;
         };
         ExpenseInput: {
+            /**
+             * @description Defaults to EXPENSE on create; omission on edit preserves the saved kind.
+             * @enum {string}
+             */
+            kind?: "EXPENSE" | "EARNING";
             amountPaise: string;
             date: string;
             category: string;
@@ -2618,6 +2636,11 @@ export interface components {
             deleted: boolean;
         };
         ExpensePatch: {
+            /**
+             * @description Defaults to EXPENSE on create; omission on edit preserves the saved kind.
+             * @enum {string}
+             */
+            kind?: "EXPENSE" | "EARNING";
             amountPaise: string;
             date: string;
             category: string;
@@ -4000,6 +4023,14 @@ export interface components {
             /** @description Persisted order-time name, including inactive/deleted products. */
             name: string;
             qty: number;
+            /** @description Recorded pack size from the immutable order unit snapshot. */
+            unitValue?: string;
+            unitType?: string;
+            /**
+             * Format: uuid
+             * @description Current product photo; existing discovery authorization still applies.
+             */
+            imageMediaId?: string;
         };
         HomeDelivery: {
             /** Format: uuid */
@@ -4861,6 +4892,8 @@ export interface operations {
                 offset?: number;
                 /** @description Calendar month YYYY-MM; defaults to server IST current month. */
                 month?: string;
+                /** @description Defaults to EXPENSE for legacy clients; combined screen requests ALL. */
+                kind?: "ALL" | "EXPENSE" | "EARNING";
                 source?: "ALL" | "ORDER" | "SUBSCRIPTION" | "MANUAL";
                 view?: "EXPENSES" | "UPCOMING";
             };
@@ -9155,6 +9188,8 @@ export interface operations {
                 category?: string;
                 sort?: "NEARBY" | "POPULAR";
                 q?: string;
+                /** @description Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies. */
+                city?: string;
                 limit?: number;
                 cursor?: string;
             };
@@ -9204,6 +9239,8 @@ export interface operations {
                 category?: string;
                 sort?: "NEARBY" | "POPULAR";
                 q?: string;
+                /** @description Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies. */
+                city?: string;
                 limit?: number;
                 cursor?: string;
             };
@@ -9254,6 +9291,8 @@ export interface operations {
                 category?: string;
                 sort?: "NEARBY" | "POPULAR";
                 q?: string;
+                /** @description Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies. */
+                city?: string;
                 limit?: number;
                 cursor?: string;
             };
@@ -9303,6 +9342,8 @@ export interface operations {
                 category?: string;
                 sort?: "NEARBY" | "POPULAR";
                 q?: string;
+                /** @description Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies. */
+                city?: string;
                 limit?: number;
                 cursor?: string;
             };
@@ -9354,6 +9395,8 @@ export interface operations {
                 category?: string;
                 sort?: "NEARBY" | "POPULAR";
                 q?: string;
+                /** @description Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies. */
+                city?: string;
                 limit?: number;
                 cursor?: string;
             };
@@ -9405,6 +9448,8 @@ export interface operations {
                 category?: string;
                 sort?: "NEARBY" | "POPULAR";
                 q?: string;
+                /** @description Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies. */
+                city?: string;
                 limit?: number;
                 cursor?: string;
             };
@@ -9457,6 +9502,8 @@ export interface operations {
                 category?: string;
                 sort?: "NEARBY" | "POPULAR";
                 q?: string;
+                /** @description Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies. */
+                city?: string;
                 limit?: number;
                 cursor?: string;
             };
@@ -9509,6 +9556,8 @@ export interface operations {
                 category?: string;
                 sort?: "NEARBY" | "POPULAR";
                 q?: string;
+                /** @description Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies. */
+                city?: string;
                 limit?: number;
                 cursor?: string;
             };
@@ -9562,6 +9611,8 @@ export interface operations {
                 category?: string;
                 sort?: "NEARBY" | "POPULAR";
                 q?: string;
+                /** @description Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies. */
+                city?: string;
                 limit?: number;
                 cursor?: string;
             };

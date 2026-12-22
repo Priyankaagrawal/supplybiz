@@ -58,28 +58,44 @@ void main() {
   });
 
   testWidgets(
-      'T-013 five branches retain detail stacks and retapping resets the branch',
+      'T-203 customer tabs expose Khatabook/Expenses while order deep links remain valid',
       (tester) async {
     final controller = RoutingController(access: customer);
     addTearDown(controller.dispose);
     await launch(tester, controller);
-    expect(find.byType(NavigationDestination), findsNothing);
-    expect(find.byType(SbBottomNav), findsOneWidget);
+    expect(tab('Orders'), findsNothing);
+    expect(tab('Payments'), findsNothing);
+    expect(tab('Khatabook'), findsOneWidget);
+    expect(tab('Expenses'), findsOneWidget);
     const CustomerOrderRoute(id).go(pageContext(tester));
     await tester.pumpAndSettle();
     expect(title(tester), RouteTitle.order);
-    await tester.tap(tab('Home'));
+    await tester.tap(tab('Khatabook'));
     await tester.pumpAndSettle();
-    expect(title(tester), RouteTitle.home);
-    await tester.tap(tab('Orders'));
+    expect(title(tester), RouteTitle.khata);
+    await tester.tap(tab('Expenses'));
     await tester.pumpAndSettle();
-    expect(title(tester), RouteTitle.order);
-    await tester.tap(tab('Orders'));
+    expect(title(tester), RouteTitle.expenses);
+    expect(
+        GoRouter.of(pageContext(tester))
+            .routeInformationProvider
+            .value
+            .uri
+            .path,
+        '/customer/expenses');
+    final router = GoRouter.of(pageContext(tester));
+    router.go('/customer/orders/expenses');
     await tester.pumpAndSettle();
-    expect(title(tester), RouteTitle.orders);
+    expect(title(tester), RouteTitle.expenses);
+    expect(
+        router.routeInformationProvider.value.uri.path, '/customer/expenses');
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(title(tester), RouteTitle.home);
+    const CustomerOrderRoute(id).go(pageContext(tester));
+    await tester.pumpAndSettle();
+    expect(title(tester), RouteTitle.order);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets(

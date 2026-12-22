@@ -18,12 +18,14 @@ final discoveryProvider = ChangeNotifierProvider.autoDispose
 });
 
 class DiscoveryController extends ChangeNotifier {
-  DiscoveryController(this.api, this.location, this.filter);
+  DiscoveryController(this.api, this.location, this.filter)
+      : city = location?.city.trim() ?? '';
   final DiscoveryApi api;
   final HomeLocation? location;
   final DiscoveryFilter filter;
   List<DiscoveredVendor> items = [];
   String sort = 'NEARBY';
+  String term = '', city;
   String? cursor;
   bool busy = false, ready = false, _disposed = false;
   AppFailure? failure;
@@ -33,9 +35,17 @@ class DiscoveryController extends ChangeNotifier {
     super.dispose();
   }
 
-  Future<void> load({String? order, bool more = false}) async {
+  Future<void> load(
+      {String? order, String? term, String? city, bool more = false}) async {
     if (_disposed || busy || location == null) return;
+    if ((term?.trim().length ?? 0) > 120 || (city?.trim().length ?? 0) > 100) {
+      return;
+    }
     if (order != null) sort = order;
+    if (!more) {
+      if (term != null) this.term = term.trim();
+      if (city != null) this.city = city.trim();
+    }
     busy = true;
     failure = null;
     if (!more) {
@@ -51,6 +61,8 @@ class DiscoveryController extends ChangeNotifier {
               lng: location!.longitude,
               pincode: location!.pincode,
               category: filter.category,
+              q: this.term,
+              city: this.city,
               sort: sort,
               limit: 20,
               cursor: more ? cursor : null)
@@ -59,6 +71,8 @@ class DiscoveryController extends ChangeNotifier {
               lng: location!.longitude,
               pincode: location!.pincode,
               category: filter.category,
+              q: this.term,
+              city: this.city,
               sort: sort,
               limit: 20,
               cursor: more ? cursor : null);

@@ -16,6 +16,10 @@ part 'expense_summary.g.dart';
 class ExpenseSummary {
   /// Returns a new [ExpenseSummary] instance.
   ExpenseSummary({
+    this.earningPaise,
+    this.balancePaise,
+    this.allTimeTotalPaise,
+    this.allUpcomingCount,
     required this.totalPaise,
     required this.orderPaise,
     required this.subscriptionPaise,
@@ -23,6 +27,38 @@ class ExpenseSummary {
     required this.upcomingPaise,
     required this.upcomingCount,
   });
+
+  /// Selected-month manual earnings, integer paise.
+  @JsonKey(
+    name: r'earningPaise',
+    required: false,
+    includeIfNull: false,
+  )
+  final String? earningPaise;
+
+  /// Selected-month earnings minus expenses, signed integer paise; upcoming excluded.
+  @JsonKey(
+    name: r'balancePaise',
+    required: false,
+    includeIfNull: false,
+  )
+  final String? balancePaise;
+
+  /// All-time owned delivered order costs plus nondeleted external expenses.
+  @JsonKey(
+    name: r'allTimeTotalPaise',
+    required: false,
+    includeIfNull: false,
+  )
+  final String? allTimeTotalPaise;
+
+  /// All existing nonterminal owned orders from server IST today onward, across months.
+  @JsonKey(
+    name: r'allUpcomingCount',
+    required: false,
+    includeIfNull: false,
+  )
+  final int? allUpcomingCount;
 
   @JsonKey(
     name: r'totalPaise',
@@ -70,6 +106,10 @@ class ExpenseSummary {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is ExpenseSummary &&
+          other.earningPaise == earningPaise &&
+          other.balancePaise == balancePaise &&
+          other.allTimeTotalPaise == allTimeTotalPaise &&
+          other.allUpcomingCount == allUpcomingCount &&
           other.totalPaise == totalPaise &&
           other.orderPaise == orderPaise &&
           other.subscriptionPaise == subscriptionPaise &&
@@ -79,6 +119,10 @@ class ExpenseSummary {
 
   @override
   int get hashCode =>
+      earningPaise.hashCode +
+      balancePaise.hashCode +
+      allTimeTotalPaise.hashCode +
+      allUpcomingCount.hashCode +
       totalPaise.hashCode +
       orderPaise.hashCode +
       subscriptionPaise.hashCode +

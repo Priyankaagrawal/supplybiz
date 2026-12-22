@@ -7,6 +7,7 @@ import 'package:supplybiz_api_client/supplybiz_api_client.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/widgets/compact_sections.dart';
 import '../auth/session_controller.dart';
 import '../onboarding/onboarding_controller.dart';
 import 'notification_navigation.dart';
@@ -107,7 +108,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
         onRefresh: () async {
           if (role != null) await model.load(role, model.category);
         },
-        child: SbListView(padding: const EdgeInsets.all(16), children: [
+        child: SbListView(padding: SbInsets.screen, children: [
           if (user == null) Text(l10n.notificationsSignIn),
           if (model.busy) const LinearProgressIndicator(),
           if (model.failure != null) ...[
@@ -123,50 +124,54 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                         ? model.retry()
                         : model.load(role ?? 'CUSTOMER', model.category)),
           ],
-          Text(l10n.notificationsUnread(model.unread),
-              style: Theme.of(context).textTheme.titleMedium),
-          Wrap(spacing: 8, children: [
-            for (final category in [
-              'ALL',
-              'ORDERS',
-              'PAYMENTS',
-              if (role == 'VENDOR') 'DELIVERY',
-              'SYSTEM'
-            ])
-              ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  child: FilterChip(
-                      label: Text(_label(category)),
-                      selected: model.category == category,
-                      materialTapTargetSize: MaterialTapTargetSize.padded,
-                      onSelected:
-                          enabled ? (_) => model.load(role!, category) : null)),
-          ]),
-          SbActionGroup(children: [
-            SbButton(
-                label: l10n.notificationsReadAll,
-                variant: SbButtonVariant.secondary,
-                onPressed: enabled && model.unread > 0
-                    ? () => model.read(role!)
-                    : null),
-            SbButton(
-                label: l10n.notificationsClear,
-                variant: SbButtonVariant.destructive,
-                onPressed: enabled
-                    ? () async {
-                        if (await confirmNotificationAction(
-                                context, l10n.notificationsClearConfirm) &&
-                            mounted &&
-                            model.alive) {
-                          await model.clear();
+          CompactSection(children: [
+            Text(l10n.notificationsUnread(model.unread),
+                style: Theme.of(context).textTheme.titleMedium),
+            SbFilterBar(filters: [
+              SbFilterMenu<String>(
+                  key: const ValueKey('notifications-category-filter'),
+                  label: l10n.filterCategory,
+                  value: model.category,
+                  options: [
+                    for (final category in [
+                      'ALL',
+                      'ORDERS',
+                      'PAYMENTS',
+                      if (role == 'VENDOR') 'DELIVERY',
+                      'SYSTEM'
+                    ])
+                      SbFilterOption(category, _label(category))
+                  ],
+                  onChanged: enabled
+                      ? (category) => model.load(role!, category)
+                      : null),
+            ]),
+            SbActionGroup(children: [
+              SbButton(
+                  label: l10n.notificationsReadAll,
+                  variant: SbButtonVariant.secondary,
+                  onPressed: enabled && model.unread > 0
+                      ? () => model.read(role!)
+                      : null),
+              SbButton(
+                  label: l10n.notificationsClear,
+                  variant: SbButtonVariant.destructive,
+                  onPressed: enabled
+                      ? () async {
+                          if (await confirmNotificationAction(
+                                  context, l10n.notificationsClearConfirm) &&
+                              mounted &&
+                              model.alive) {
+                            await model.clear();
+                          }
                         }
-                      }
-                    : null),
+                      : null),
+            ]),
           ]),
           if (model.ready && model.items.isEmpty)
-            Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(l10n.notificationsEmpty)),
+            CompactEmpty(
+                message: l10n.notificationsEmpty,
+                icon: Icons.notifications_none_outlined),
           for (final item in model.items)
             Card(
                 child: Semantics(
@@ -175,7 +180,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                         ? l10n.notificationsUnreadItem
                         : l10n.notificationsReadItem,
                     child: ListTile(
-                      minVerticalPadding: 8,
+                      minVerticalPadding: 4,
                       leading: Icon(item.readAt == null
                           ? Icons.mark_email_unread_outlined
                           : Icons.drafts_outlined),
@@ -196,31 +201,34 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                               GoRouter.of(context), item.id, item.role.value)
                           : null,
                     ))),
-          const Divider(),
-          Text(l10n.notificationsPreferences,
-              style: Theme.of(context).textTheme.titleLarge),
-          Text(l10n.notificationsMandatory),
-          if (prefs != null) ...[
-            preference(_label('ORDERS'), prefs.orders, (v) => save(orders: v)),
-            preference(
-                _label('PAYMENTS'), prefs.payments, (v) => save(payments: v)),
-            if (role == 'VENDOR')
+          CompactSection(title: l10n.notificationsPreferences, children: [
+            Text(l10n.notificationsMandatory,
+                style: Theme.of(context).textTheme.bodySmall),
+            if (prefs != null) ...[
               preference(
-                  _label('DELIVERY'), prefs.delivery, (v) => save(delivery: v)),
-            preference(_label('SYSTEM'), prefs.system, (v) => save(system: v)),
-          ],
-          const SizedBox(height: 16),
-          Text(l10n.notificationsPermissionBody),
-          if (!ref.read(pushGatewayProvider).available)
-            Text(l10n.notificationsUnavailable),
-          if (_permissionMessage != null) Text(_permissionMessage!),
-          SbButton(
-              label: l10n.notificationsEnable,
-              loading: _permissionBusy,
-              onPressed: enabled && ref.read(pushGatewayProvider).available
-                  ? _enable
-                  : null),
-          const SizedBox(height: 24),
+                  _label('ORDERS'), prefs.orders, (v) => save(orders: v)),
+              preference(
+                  _label('PAYMENTS'), prefs.payments, (v) => save(payments: v)),
+              if (role == 'VENDOR')
+                preference(_label('DELIVERY'), prefs.delivery,
+                    (v) => save(delivery: v)),
+              preference(
+                  _label('SYSTEM'), prefs.system, (v) => save(system: v)),
+            ],
+          ]),
+          CompactSection(title: l10n.uiPushAlerts, details: [
+            Text(l10n.notificationsPermissionBody)
+          ], children: [
+            if (!ref.read(pushGatewayProvider).available)
+              Text(l10n.notificationsUnavailable),
+            if (_permissionMessage != null) Text(_permissionMessage!),
+            SbButton(
+                label: l10n.notificationsEnable,
+                loading: _permissionBusy,
+                onPressed: enabled && ref.read(pushGatewayProvider).available
+                    ? _enable
+                    : null),
+          ]),
         ]),
       )),
     );

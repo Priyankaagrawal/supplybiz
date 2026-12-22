@@ -3,6 +3,20 @@ import 'package:flutter/services.dart';
 class DeviceLocation {
   const DeviceLocation();
   static const channel = MethodChannel('in.supplybiz/location');
+  Future<List<LocationMatch>> pincode(String value) async {
+    if (!RegExp(r'^[1-9]\d{5}$').hasMatch(value)) return [];
+    final rows =
+        await channel.invokeListMethod<dynamic>('pincode', {'pincode': value});
+    return (rows ?? [])
+        .map((row) =>
+            LocationMatch.fromMap(Map<String, dynamic>.from(row as Map)))
+        .where((row) =>
+            row.pincode == value &&
+            row.countryCode?.toUpperCase() == 'IN' &&
+            (row.city?.trim().isNotEmpty ?? false))
+        .toList();
+  }
+
   Future<List<LocationMatch>> search(String query) async {
     final rows =
         await channel.invokeListMethod<dynamic>('search', {'query': query});
@@ -34,9 +48,11 @@ class DeviceLocation {
 }
 
 class LocationMatch {
-  const LocationMatch(this.label, this.latitude, this.longitude);
+  const LocationMatch(this.label, this.latitude, this.longitude,
+      {this.city, this.state, this.pincode, this.countryCode});
   final String label;
   final double latitude, longitude;
+  final String? city, state, pincode, countryCode;
   factory LocationMatch.fromMap(Map<String, dynamic> row) {
     final lat = row['latitude'], lng = row['longitude'], label = row['label'];
     if (lat is! num ||
@@ -49,6 +65,12 @@ class LocationMatch {
         lng.abs() > 180) {
       throw PlatformException(code: 'GEOCODER_UNAVAILABLE');
     }
-    return LocationMatch(label, lat.toDouble(), lng.toDouble());
+    String? text(String key) =>
+        row[key] is String ? (row[key] as String).trim() : null;
+    return LocationMatch(label, lat.toDouble(), lng.toDouble(),
+        city: text('city'),
+        state: text('state'),
+        pincode: text('pincode'),
+        countryCode: text('countryCode'));
   }
 }

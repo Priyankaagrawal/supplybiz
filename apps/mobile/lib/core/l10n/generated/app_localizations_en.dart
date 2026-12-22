@@ -797,11 +797,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeSavedAddresses => 'Choose a saved address';
 
   @override
-  String get homeSearchTitle => 'Search vendors and products';
+  String get homeSearchTitle => 'Search vendors';
 
   @override
   String get homeSearchHint =>
-      'Find vendors by name or by products they carry.';
+      'Find vendors by name, city or the products they carry.';
 
   @override
   String get homeSearchAction => 'Search';
@@ -811,7 +811,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeSearchEmpty =>
-      'No vendors match in this area. Try another search or change your location.';
+      'No vendors match in this city and delivery area. Try another search, clear the city or change your location.';
 
   @override
   String get homeLocationRequired => 'Choose a location to search for vendors.';
@@ -3518,11 +3518,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Status counts may be out of date. Pull down to refresh.';
 
   @override
-  String get expensesTitle => 'Expenses';
+  String get expensesTitle => 'Earnings & Expenses';
 
   @override
   String get expensesBasis =>
-      'Delivered order costs and your outside expenses. These are not payment totals or Khata balances.';
+      'Manage your earnings and expenses together. Delivered app orders and subscriptions count as expenses.';
 
   @override
   String get expensesMonth => 'Month (YYYY-MM)';
@@ -3550,13 +3550,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Existing scheduled orders for this month, from today onward. They are separate from expenses; future subscription deliveries appear after orders are generated.';
 
   @override
-  String get expensesAdd => 'Add outside expense';
+  String get expensesAdd => 'Add entry';
 
   @override
   String get expensesAmount => 'Amount (rupees)';
 
   @override
-  String get expensesDate => 'Expense date (YYYY-MM-DD)';
+  String get expensesDate => 'Date (YYYY-MM-DD)';
 
   @override
   String get expensesCategory => 'Category';
@@ -3565,26 +3565,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expensesNote => 'Note (optional)';
 
   @override
-  String get expensesDelete => 'Delete expense';
+  String get expensesDelete => 'Delete entry';
 
   @override
   String get expensesDeleteConfirm =>
-      'Delete this outside expense? App orders and subscription deliveries are kept unchanged.';
+      'Delete this outside entry? App orders and subscription deliveries are kept unchanged.';
 
   @override
   String get expensesExternalHelp =>
-      'Record purchases outside Supply Biz. App order and subscription costs are included automatically after delivery.';
+      'Choose Expense or Earning for this outside entry. Delivered app purchases are included automatically as expenses.';
 
   @override
-  String get expensesSaved => 'Expense change saved.';
+  String get expensesSaved => 'Entry saved.';
 
   @override
   String get expensesPending =>
-      'A change is awaiting confirmation. Retry the saved request before adding another expense.';
+      'A change is awaiting confirmation. Retry the saved request before adding another entry.';
 
   @override
   String get expensesStale =>
-      'Refresh online before making changes. Previously loaded expenses may be out of date.';
+      'Refresh online before making changes. Previously loaded entries may be out of date.';
 
   @override
   String get expensesEmpty => 'No entries match this month and filter.';
@@ -3600,5 +3600,342 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expensesMonthHint => 'YYYY-MM';
 
   @override
-  String get expensesEdit => 'Edit expense';
+  String get expensesEdit => 'Edit entry';
+
+  @override
+  String get refSupply => 'Supply ';
+
+  @override
+  String get refBiz => 'Biz';
+
+  @override
+  String get refMenu => 'Menu';
+
+  @override
+  String get refMorning => 'Good Morning';
+
+  @override
+  String get refAfternoon => 'Good Afternoon';
+
+  @override
+  String get refEvening => 'Good Evening';
+
+  @override
+  String get refWelcome => 'Welcome home';
+
+  @override
+  String get refSearch => 'Search vendors & products (Milk, Tiffin, Water...)';
+
+  @override
+  String get refMilk => 'Milk & Dairy';
+
+  @override
+  String get refDairy => 'Dairy Products';
+
+  @override
+  String get refWater => 'Water Cans';
+
+  @override
+  String get refTiffin => 'Tiffin Service';
+
+  @override
+  String get refLaundry => 'Laundry';
+
+  @override
+  String get refGroceries => 'Groceries';
+
+  @override
+  String get refFood => 'Food & Restaurant';
+
+  @override
+  String get refDaily => 'Your Daily';
+
+  @override
+  String get refEssentials => 'Essentials,';
+
+  @override
+  String get refOneApp => 'One App';
+
+  @override
+  String get refSteps => '✓ Order  ✓ Manage  ✓ Pay  ✓ Relax';
+
+  @override
+  String get refFresh => 'Fresh Products';
+
+  @override
+  String get refReliable => 'Reliable Services';
+
+  @override
+  String get refOnTime => 'On-Time Delivery';
+
+  @override
+  String get refTrusted => 'Trusted Vendors';
+
+  @override
+  String get refTotalSpend => 'Total Spend';
+
+  @override
+  String get refThisMonth => 'This Month';
+
+  @override
+  String get refUnavailable => '—';
+
+  @override
+  String get refSpendRetry =>
+      'Spending totals could not refresh. Tap to retry.';
+
+  @override
+  String get refSeeAll => 'See All';
+
+  @override
+  String get refAddVendor => 'Add Vendor';
+
+  @override
+  String get refRepeatOrder => 'Repeat Order';
+
+  @override
+  String get refAddSubscription => 'Add Subscription';
+
+  @override
+  String get refClose => 'Close';
+
+  @override
+  String get refChooseSubscriptionVendor =>
+      'Choose a vendor for your subscription';
+
+  @override
+  String get refOnTheWay => 'On the way';
+
+  @override
+  String get refScheduled => 'Scheduled';
+
+  @override
+  String refGreetingName(String name) {
+    return '$name 👋';
+  }
+
+  @override
+  String refPacks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count packs',
+      one: '1 pack',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String refMoreProducts(int count) {
+    return '+$count more';
+  }
+
+  @override
+  String get refOrder => 'Order';
+
+  @override
+  String get refManage => 'Manage';
+
+  @override
+  String get refPay => 'Pay';
+
+  @override
+  String get refRelax => 'Relax';
+
+  @override
+  String get expensesMonthlyEarnings => 'Monthly earnings';
+
+  @override
+  String get expensesMonthlyExpenses => 'Monthly expenses';
+
+  @override
+  String get expensesMonthlyBalance => 'Monthly balance';
+
+  @override
+  String get expensesBalanceHelp =>
+      'Balance = earnings minus expenses for the selected month. Upcoming orders are excluded.';
+
+  @override
+  String get expensesEarning => 'Earning';
+
+  @override
+  String get expensesExpense => 'Expense';
+
+  @override
+  String get expensesEntries => 'Entries';
+
+  @override
+  String get expensesOutsideEntries => 'Outside entries';
+
+  @override
+  String get filterView => 'View';
+
+  @override
+  String get filterSource => 'Source';
+
+  @override
+  String get filterAllSources => 'All sources';
+
+  @override
+  String get filterStatus => 'Status';
+
+  @override
+  String get filterCategory => 'Category';
+
+  @override
+  String get filterProductType => 'Product type';
+
+  @override
+  String get deliveryGenerationHelp =>
+      'Subscription deliveries appear after generation at 10:00 PM IST on the previous day. Check the selected delivery date and the subscription effective date.';
+
+  @override
+  String get navExpenses => 'Expenses';
+
+  @override
+  String get navKhatabook => 'Khatabook';
+
+  @override
+  String get vendorSearchCity => 'City';
+
+  @override
+  String get vendorSearchQuery => 'Vendor, product or city';
+
+  @override
+  String get vendorSearchAreaHelp =>
+      'Results match the selected city and your delivery area. Clear the city to see all vendors serving your location.';
+
+  @override
+  String get vendorSearchAllCities => 'All serviceable cities';
+
+  @override
+  String get uiDetails => 'Details';
+
+  @override
+  String get uiOverview => 'Overview';
+
+  @override
+  String get uiPeriod => 'Date range';
+
+  @override
+  String get uiLocked => 'Locked';
+
+  @override
+  String get searchFind => 'Find';
+
+  @override
+  String get searchBrowseAll => 'Browse all';
+
+  @override
+  String get searchCityHint =>
+      'Clear City to see everyone who delivers to you.';
+
+  @override
+  String searchVendorCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vendors',
+      one: '1 vendor',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get uiSupport => 'Support';
+
+  @override
+  String get uiPushAlerts => 'Push alerts';
+
+  @override
+  String get uiExport => 'Export';
+
+  @override
+  String get pincodeAutofillHelp =>
+      'Enter a 6-digit pincode to fill the city and approximate location.';
+
+  @override
+  String get pincodeApproximate =>
+      'Pincode location is approximate. Review it in Maps or use GPS for the exact address.';
+
+  @override
+  String get pincodeChooseArea =>
+      'Choose an area to fill or replace the city and location.';
+
+  @override
+  String get pincodeUnavailable =>
+      'Pincode lookup unavailable. Enter the city and coordinates manually, use GPS, or retry.';
+
+  @override
+  String get pincodeLookup => 'Fill from pincode';
+
+  @override
+  String get refVendorPartner => 'Vendor Partner';
+
+  @override
+  String get refProductsSubtitle =>
+      'Manage your products, prices and inventory';
+
+  @override
+  String get refProductEditSubtitle =>
+      'Update product details, price and availability';
+
+  @override
+  String get refProductAddSubtitle =>
+      'Add product details, price and availability';
+
+  @override
+  String get refVendorWelcome => 'Manage orders, customers and deliveries';
+
+  @override
+  String get vendorMinOrder => 'Min. Order';
+
+  @override
+  String get vendorUpdateProduct => 'Update Product';
+
+  @override
+  String get vendorCreateProduct => 'Add Product';
+
+  @override
+  String get vendorBusinessSummary => 'Business Summary';
+
+  @override
+  String get vendorPromoTitle => 'Your supply business, made easy';
+
+  @override
+  String get vendorPromoDescription =>
+      'Manage orders, customers, deliveries and subscriptions';
+
+  @override
+  String get vendorWaterSupplier => 'Water Supplier';
+
+  @override
+  String get vendorSupplyPartner => 'Supply Partner';
+
+  @override
+  String get vendorAfternoon => 'Good Afternoon';
+
+  @override
+  String get vendorEvening => 'Good Evening';
+
+  @override
+  String get vendorWaterPromoTitle => 'Water Supply Business Made Easy!';
+
+  @override
+  String get vendorViewOrders => 'View Orders';
+
+  @override
+  String get vendorEdit => 'Edit';
+
+  @override
+  String get vendorDelete => 'Delete';
+
+  @override
+  String get vendorAdjust => 'Stock';
+
+  @override
+  String get vendorVerified => 'Verified';
+
+  @override
+  String get vendorSubscriptionPrice => 'Subscription price (₹)';
 }

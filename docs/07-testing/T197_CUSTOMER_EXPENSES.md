@@ -98,3 +98,16 @@ pending. The previously built APK does not contain this screen.
 - English ARB/localization outputs; contracts/openapi.yaml; generated Dart/TS clients
 - apps/mobile/test/features/expenses
 - ADR-044, scope, task log, API/data/screen specifications and changelog
+
+
+Authorized APK/tunnel follow-up (2026-12-15), READY_FOR_VERIFY: the user requested
+"create apk with tunnel" after T-198. Built the latest ARM64 dev/debug APK with
+T-196 approval/navigation fixes, T-197 Expenses and T-198 reference dashboard.
+Protected local test DB backup/catalog verified, only the tested expense-table
+migration and runtime grants applied, matching API restarted, expired tunnel
+replaced under prior explicit exposure approval. Build, ZIP/ABI/artwork/current URL,
+manifest version 2002, signature/update certificate and 16KB alignment pass. Local
+restricted-role Home/Expenses reads and final public readiness/auth checks pass.
+62,278,253 bytes; SHA-256 8b070bdfdb167e30ea97b7e87f2495cc3a160d10291e7950b35b631fc4ea10f6.
+No handset installation, manual PASS, production deployment or new worker.
+Handoff: build/testing-20261215-dashboard-cloudflare/README.md.

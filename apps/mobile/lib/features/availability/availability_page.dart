@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:supplybiz_api_client/supplybiz_api_client.dart';
 import 'package:ui_kit/ui_kit.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/widgets/compact_sections.dart';
 import '../subscriptions/vendor_subscriptions_controller.dart'
     show subscriptionDate, subscriptionParseDate;
 import 'availability_controller.dart';
@@ -56,7 +57,7 @@ class _AvailabilityState extends ConsumerState<AvailabilityPage>
                 onRefresh: m.load,
                 child: SbListView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(16),
+                    padding: SbInsets.screen,
                     children: [
                       if (m.busy) const SbSkeleton(lines: 2),
                       if (error != null)
@@ -79,56 +80,60 @@ class _AvailabilityState extends ConsumerState<AvailabilityPage>
                             label: l.authRetry,
                             onPressed: m.busy ? null : m.load),
                       if (s != null) ...[
-                        Text(l.availabilityBusinessDate(
-                            subscriptionDate(s.businessDate))),
-                        SwitchListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: Text(l.availabilityAccepting),
-                            subtitle: Text(l.availabilityAcceptingInfo),
-                            value: s.acceptingToday,
-                            onChanged:
-                                (s.acceptingToday ? m.canReduce : m.canResume)
-                                    ? (v) => _accepting(m, v)
+                        CompactSection(children: [
+                          Text(l.availabilityBusinessDate(
+                              subscriptionDate(s.businessDate))),
+                          SwitchListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(l.availabilityAccepting),
+                              subtitle: Text(l.availabilityAcceptingInfo),
+                              value: s.acceptingToday,
+                              onChanged:
+                                  (s.acceptingToday ? m.canReduce : m.canResume)
+                                      ? (v) => _accepting(m, v)
+                                      : null),
+                          CompactDetailsHeader(
+                              title: s.deliveryPaused
+                                  ? l.availabilityPaused
+                                  : l.availabilityRunning,
+                              details: [Text(l.availabilityPauseInfo)]),
+                          if (s.deliveryPausedUntil != null)
+                            Text(l.availabilityLegacyEnd(DateFormat(
+                                    'yMMMd HH:mm', 'en')
+                                .format(s.deliveryPausedUntil!.toUtc().add(
+                                    const Duration(hours: 5, minutes: 30))))),
+                          SbActionGroup(children: [
+                            SbButton(
+                                label: l.availabilityPause,
+                                onPressed: m.canReduce && !s.deliveryPaused
+                                    ? () => _pause(m)
                                     : null),
-                        Text(
-                            s.deliveryPaused
-                                ? l.availabilityPaused
-                                : l.availabilityRunning,
-                            style: Theme.of(context).textTheme.titleMedium),
-                        if (s.deliveryPausedUntil != null)
-                          Text(l.availabilityLegacyEnd(
-                              DateFormat('yMMMd HH:mm', 'en').format(
-                                  s.deliveryPausedUntil!.toUtc().add(
-                                      const Duration(hours: 5, minutes: 30))))),
-                        Text(l.availabilityPauseInfo),
-                        SbActionGroup(children: [
+                            SbButton(
+                                label: l.availabilityResume,
+                                onPressed: m.canResume && s.deliveryPaused
+                                    ? () => _resume(m)
+                                    : null),
+                          ]),
+                          if (!s.canResume) Text(l.availabilityPlanLocked),
                           SbButton(
-                              label: l.availabilityPause,
-                              onPressed: m.canReduce && !s.deliveryPaused
-                                  ? () => _pause(m)
-                                  : null),
-                          SbButton(
-                              label: l.availabilityResume,
-                              onPressed: m.canResume && s.deliveryPaused
-                                  ? () => _resume(m)
-                                  : null),
+                              label: l.availabilityMarkHoliday,
+                              onPressed:
+                                  m.canReduce ? () => _holiday(m) : null),
                         ]),
-                        if (!s.canResume) Text(l.availabilityPlanLocked),
-                        SbButton(
-                            label: l.availabilityMarkHoliday,
-                            onPressed: m.canReduce ? () => _holiday(m) : null),
                         Text(l.discoveryHolidays,
                             style: Theme.of(context).textTheme.titleLarge),
                         if (m.holidays.isEmpty)
-                          SbEmpty(message: l.discoveryNoHolidays),
+                          CompactEmpty(
+                              message: l.discoveryNoHolidays,
+                              icon: Icons.event_available_outlined),
                         for (final h in m.visible)
                           Card(
                               child: Padding(
-                                  padding: const EdgeInsets.all(12),
+                                  padding: const EdgeInsets.all(10),
                                   child: Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.stretch,
-                                      spacing: 8,
+                                      spacing: 4,
                                       children: [
                                         Text(subscriptionDate(h.date)),
                                         Text(h.reason),

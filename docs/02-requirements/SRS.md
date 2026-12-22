@@ -335,3 +335,12 @@ Quick sales are separate `sale` records (no state machine).
 
 ## 6. Traceability
 FR → US → TC mapping lives in [USER_STORIES](USER_STORIES.md) (FR column) and [TEST_CASES](../07-testing/TEST_CASES.md) (FR/US columns). Tasks reference FR IDs in [TASKS](../05-ai-development/TASKS.md).
+
+### Approved location-entry extension (2026-12-22, ADR-050 / T-207)
+
+FR-011/FR-018/FR-200/FR-291 forms may populate city/state and approximate area
+coordinates from a newly entered Indian pincode using the existing Android
+Geocoder. Exact postal/country/locality matching, choice for ambiguity, no silent
+replacement of existing precise values, timeout/cancellation and manual/GPS
+fallback are required. This assists a draft; all existing validation, explicit
+save/confirmation, account ownership and delivery eligibility rules remain.

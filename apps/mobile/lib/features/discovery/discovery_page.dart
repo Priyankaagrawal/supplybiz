@@ -1,5 +1,6 @@
 // S-C-05 / S-C-37 / T-044
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ui_kit/ui_kit.dart';
 import '../../core/l10n/l10n.dart';
@@ -7,17 +8,30 @@ import '../../core/router/routes.dart';
 import 'discovery_controller.dart';
 import 'favorites_controller.dart';
 import 'discovery_widgets.dart';
+import 'vendor_search_fields.dart';
 
 class DiscoveryPage extends ConsumerStatefulWidget {
-  const DiscoveryPage({this.category, this.favorites = false, super.key});
+  const DiscoveryPage(
+      {this.category,
+      this.favorites = false,
+      this.subscription = false,
+      super.key});
   final String? category;
-  final bool favorites;
+  final bool favorites, subscription;
   @override
   ConsumerState<DiscoveryPage> createState() => _DiscoveryPageState();
 }
 
 class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
   DiscoveryController? initialized;
+  final query = TextEditingController(), city = TextEditingController();
+  @override
+  void dispose() {
+    query.dispose();
+    city.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final m = ref.watch(discoveryProvider(
@@ -26,14 +40,19 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
         l = context.l10n;
     if (initialized != m) {
       initialized = m;
+      query.text = m.term;
+      city.text = m.city;
       Future.microtask(m.load);
     }
     ref.listen(
         favoritesProvider.select((m) => m.revision), (_, __) => m.load());
     return SbScaffold(
         appBar: SbAppBar(
-            title: Text(
-                widget.favorites ? l.discoveryFavorites : l.discoveryVendors),
+            title: Text(widget.favorites
+                ? l.discoveryFavorites
+                : widget.subscription
+                    ? l.refChooseSubscriptionVendor
+                    : l.discoveryVendors),
             actions: [
               const CartButton(),
               if (!widget.favorites)
@@ -49,7 +68,7 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
                 child: SbListView(
                     spacing: 8,
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(16),
+                    padding: SbInsets.screen,
                     children: [
                       const FavoriteFeedback(),
                       if (m.location == null)
@@ -58,6 +77,13 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
                             onPressed: () => const CustomerLocationRoute()
                                 .push<void>(context))
                       else ...[
+                        VendorSearchFields(
+                            query: query,
+                            city: city,
+                            busy: m.busy,
+                            onSearch: () {
+                              m.load(term: query.text, city: city.text);
+                            }),
                         SbFieldLabel(
                             label: l.discoverySort,
                             child: DropdownButtonFormField<String>(
@@ -168,19 +194,24 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
                                                   ]),
                                               SbActionGroup(children: [
                                                 SbButton(
+                                                    variant: SbButtonVariant
+                                                        .tertiary,
                                                     label:
                                                         l.discoveryOpenVendor,
-                                                    variant: SbButtonVariant
-                                                        .secondary,
                                                     onPressed: () =>
                                                         CustomerVendorRoute(
                                                                 row.id)
                                                             .push<void>(
                                                                 context)),
                                                 SbButton(
-                                                    label: l.flowOrder,
-                                                    onPressed: () =>
-                                                        CustomerNewOrderRoute(
+                                                    label: widget.subscription
+                                                        ? l.flowSubscription
+                                                        : l.flowOrder,
+                                                    onPressed: () => widget
+                                                            .subscription
+                                                        ? context.push<void>(
+                                                            '/customer/vendors/${row.id}/subscription-plans')
+                                                        : CustomerNewOrderRoute(
                                                                 row.id)
                                                             .push<void>(
                                                                 context)),

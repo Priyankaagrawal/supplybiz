@@ -17,6 +17,15 @@ describe('T-073 generation policy',()=>{
     expect(generationDueAt('2027-01-01').toISOString()).toBe('2026-12-31T16:30:00.000Z');
     expect(()=>generationDueAt('2026-02-30')).toThrow();
   });
+  it('T-202 approval effective Wednesday cannot create Tuesday orders; Thursday runs at Wednesday 22:00 IST',()=>{
+    const sub=row();sub.start_date=dateOnly('2026-12-14');sub.end_date=dateOnly('2026-12-31');
+    sub.revisions[0]!.effective_from=dateOnly('2026-12-14');sub.revisions[0]!.weekdays=90;sub.revisions[0]!.status='PENDING_APPROVAL';
+    sub.revisions.push({...sub.revisions[0]!,version:2,effective_from:dateOnly('2026-12-16'),status:'ACTIVE',action:'APPROVE'});
+    expect(subscriptionForDate(sub,'2026-12-15')).toBeNull();
+    expect(subscriptionForDate(sub,'2026-12-16')).toBeNull();
+    expect(subscriptionForDate(sub,'2026-12-17')?.version).toBe(2);
+    expect(generationDueAt('2026-12-17').toISOString()).toBe('2026-12-16T16:30:00.000Z');
+  });
   it('TC-080 deterministic property matrix matches an independent calendar oracle',()=>{
     let seed=8317;const next=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed;};
     for(let i=0;i<500;i++) {

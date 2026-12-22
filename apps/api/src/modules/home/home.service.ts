@@ -30,7 +30,7 @@ export class HomeService {
       const orders = await tx.orders.findMany({ where: { ...owned, ...(anchor ? { OR: [
         { created_at: { lt: anchor.created_at } }, { created_at: anchor.created_at, id: { lt: anchor.id } },
       ] } : {}) }, take: (query.limit ?? 20) + 1, orderBy: [{ created_at: 'desc' }, { id: 'desc' }],
-        include: { vendor: { select: { business_name: true } }, items: { orderBy: { id: 'asc' } } } });
+        include: { vendor: { select: { business_name: true } }, items: { orderBy: { id: 'asc' }, include:{product:{select:{image_media_id:true}}} } } });
       const page = orders.slice(0, query.limit ?? 20);
       return {
         serverTime: clock.now.toISOString(), businessDate: clock.day,
@@ -39,7 +39,14 @@ export class HomeService {
           productTypes: Array.isArray(c.product_types) ? c.product_types.filter((t): t is string => typeof t === 'string') : [] })),
         deliveries: page.map(o => ({ id: o.id, orderNo: o.order_no, vendorId: o.vendor_id, vendorName: o.vendor.business_name,
           source: o.source, status: o.status, deliveryDate: clock.day, timeSlot: o.time_slot,
-          items: o.items.map(i => ({ productId: i.product_id, name: i.product_name_snapshot, qty: i.qty })) })),
+          items: o.items.map(i => {
+            const unit=i.unit_snapshot && typeof i.unit_snapshot==='object' && !Array.isArray(i.unit_snapshot)?i.unit_snapshot:null;
+            const value=unit?.value;
+            return {productId:i.product_id,name:i.product_name_snapshot,qty:i.qty,
+              ...(typeof value==='string'||typeof value==='number'?{unitValue:String(value)}:{}),
+              ...(typeof unit?.type==='string'?{unitType:unit.type}:{}),
+              ...(i.product.image_media_id?{imageMediaId:i.product.image_media_id}:{})};
+          }) })),
         nextCursor: orders.length > page.length ? page.at(-1)!.id : null,
       };
     }, { isolationLevel: 'RepeatableRead' });

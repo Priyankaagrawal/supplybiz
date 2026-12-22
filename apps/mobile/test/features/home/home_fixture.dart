@@ -87,6 +87,23 @@ class HomeFixture implements HttpClientAdapter {
         return reply({'items': linkRequests, 'total': linkRequests.length});
       case '/api/v1/customer/orders':
         return reply({'items': [], 'total': 0});
+      case '/api/v1/customer/expenses':
+        return reply({
+          'businessDate': day,
+          'month': day.substring(0, 7),
+          'summary': {
+            'allTimeTotalPaise': '520000',
+            'allUpcomingCount': 3,
+            'totalPaise': '345000',
+            'orderPaise': '100000',
+            'subscriptionPaise': '70000',
+            'manualPaise': '175000',
+            'upcomingPaise': '30000',
+            'upcomingCount': 2
+          },
+          'items': [],
+          'total': 0
+        });
       case '/api/v1/customer/home':
         if (invalidCursor && options.queryParameters['cursor'] != null) {
           return reply({'code': 'INVALID_CURSOR'}, 400);

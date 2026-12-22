@@ -108,7 +108,7 @@ class OrderedVendorsPanel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final m = ref.watch(orderedVendorsProvider), l = context.l10n;
-    return SbPanel(padding: 12, gap: 6, children: [
+    return SbPanel(padding: SbSpacing.card, gap: 4, children: [
       Semantics(
           header: true,
           child: Text(l.homeMyVendors,

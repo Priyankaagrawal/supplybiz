@@ -252,7 +252,7 @@ class _SettingsState extends ConsumerState<VendorSettingsPage> {
                 onRefresh: m.load,
                 child: SbListView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(16),
+                    padding: SbInsets.screen,
                     children: [
                       if (m.busy) const SbSkeleton(lines: 2),
                       if (m.failure != null)
@@ -331,21 +331,10 @@ class _SettingsState extends ConsumerState<VendorSettingsPage> {
                                 children: [
                                   if (section == 'business') ...[
                                     Text(l.settingsReverifyWarning),
-                                    input('businessName',
-                                        l.onboardingBusinessName,
-                                        max: 80),
-                                    input('gstin', l.onboardingGstin,
-                                        max: 15,
-                                        optional: true,
-                                        pattern:
-                                            r'^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$'),
-                                    input('addressLine', l.onboardingAddress,
-                                        max: 200),
-                                    input('city', l.onboardingCity),
-                                    input('state', l.onboardingState),
-                                    input('pincode', l.onboardingPincode,
-                                        max: 6, pattern: r'^[1-9]\d{5}$'),
                                     LocationAssist(
+                                        pincode: c('pincode'),
+                                        city: c('city'),
+                                        state: c('state'),
                                         query: () => [
                                               'addressLine',
                                               'city',
@@ -360,6 +349,20 @@ class _SettingsState extends ConsumerState<VendorSettingsPage> {
                                             !m.busy && !m.stale && !m.pending,
                                         onBusy: (value) =>
                                             setState(() => locating = value)),
+                                    input('businessName',
+                                        l.onboardingBusinessName,
+                                        max: 80),
+                                    input('gstin', l.onboardingGstin,
+                                        max: 15,
+                                        optional: true,
+                                        pattern:
+                                            r'^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$'),
+                                    input('addressLine', l.onboardingAddress,
+                                        max: 200),
+                                    input('city', l.onboardingCity),
+                                    input('state', l.onboardingState),
+                                    input('pincode', l.onboardingPincode,
+                                        max: 6, pattern: r'^[1-9]\d{5}$'),
                                     input('latitude', l.onboardingLatitude,
                                         coordinate: 90),
                                     input('longitude', l.onboardingLongitude,

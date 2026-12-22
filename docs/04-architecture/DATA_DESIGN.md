@@ -661,3 +661,16 @@ payment, ledger movement, lender balance, wallet or automatic import table exist
 Rollout requires target backup, migration, matching generated Prisma/client/code,
 and runtime SELECT/INSERT/UPDATE/DELETE grants on customer_expenses. Validation
 has migrated only the isolated audit test DB; the active development DB is unchanged.
+
+
+### External entry direction (T-199 / ADR-046)
+
+Migration 202612150001_customer_earning_kind adds customer_expenses.kind VARCHAR(7)
+NOT NULL DEFAULT EXPENSE with an EXPENSE/EARNING CHECK. Existing external rows
+remain expenses, retain their IDs/amounts/dates/versions and are not rewritten or
+deleted by application code. Amounts stay positive BIGINT; kind determines direction.
+App/subscription deliveries remain read-only EXPENSE projections. Monthly balances
+use numeric SUM and signed exact paise strings; earnings never increase spend totals.
+Subject export includes kind with existing minimized financial fields; the existing
+account erasure deletes both kinds. Validate migration in the isolated audit DB;
+active database migration and matching backend deployment await a packaging request.

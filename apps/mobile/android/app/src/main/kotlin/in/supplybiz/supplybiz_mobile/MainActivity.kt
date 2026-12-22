@@ -39,6 +39,10 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "in.supplybiz/location").setMethodCallHandler { call, result ->
             when (call.method) {
                 "search" -> deviceLocation.search(call.argument<String>("query") ?: "", result)
+                "pincode" -> {
+                    val pincode = call.argument<String>("pincode") ?: ""
+                    deviceLocation.search("$pincode, India", result, pincode)
+                }
                 "map" -> deviceLocation.map(call.argument<Double>("latitude"), call.argument<Double>("longitude"), result)
                 "current" -> deviceLocation.current(result)
                 "cancel" -> { deviceLocation.dispose(); result.success(null) }

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:ui_kit/ui_kit.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/widgets/compact_sections.dart';
 import '../subscriptions/vendor_subscriptions_pages.dart'
     show subscriptionMoney;
 import 'plans_controller.dart';
@@ -91,7 +92,7 @@ class _PlansState extends ConsumerState<PlansPage> with WidgetsBindingObserver {
                 onRefresh: m.load,
                 child: SbListView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(16),
+                    padding: SbInsets.screen,
                     children: [
                       if (m.busy) const SbSkeleton(lines: 2),
                       for (final message in failures)
@@ -104,54 +105,66 @@ class _PlansState extends ConsumerState<PlansPage> with WidgetsBindingObserver {
                         SbButton(
                             label: l.authRetry,
                             onPressed: m.busy ? null : m.load),
-                      Text(l.plansSupport),
-                      Text(l.plansNoTrial),
-                      Text(l.plansCurrent,
-                          style: Theme.of(context).textTheme.titleLarge),
-                      if (m.currentStale && c != null)
-                        Text(l.plansSavedCurrent),
-                      if (c == null && !m.busy) Text(l.plansCurrentMissing),
-                      if (c != null) ...[
-                        Text(planStatus(l, c.status.value),
-                            style: Theme.of(context).textTheme.titleMedium),
-                        if (a != null) ...[
-                          Text(a.code),
-                          Text(l.plansStarts(planValidity(a.startsAt))),
-                          Text(l.plansEnds(planValidity(a.endsAt))),
+                      CompactSection(title: l.plansCurrent, children: [
+                        if (m.currentStale && c != null)
+                          Text(l.plansSavedCurrent),
+                        if (c == null && !m.busy) Text(l.plansCurrentMissing),
+                        if (c != null) ...[
+                          Text(planStatus(l, c.status.value),
+                              style: Theme.of(context).textTheme.titleMedium),
+                          if (a != null) ...[
+                            Text(a.code),
+                            Text(l.plansStarts(planValidity(a.startsAt))),
+                            Text(l.plansEnds(planValidity(a.endsAt))),
+                          ],
+                          Text(l.plansCapacity(
+                              c.activeCustomers, c.customerLimit)),
+                          if (c.status.value == 'UNASSIGNED')
+                            Text(l.plansSetup(c.customerLimit)),
+                          if (c.status.value == 'EXPIRED')
+                            Text(l.plansExpiryRules),
+                          if (c.status.value == 'SCHEDULED')
+                            Text(l.dashPlanScheduled),
+                          if (!c.canAddCustomer) ...[
+                            Text(c.activeCustomers >= c.customerLimit
+                                ? l.plansAtLimit
+                                : l.plansGrowthBlocked),
+                            Text(l.plansRetained),
+                          ],
                         ],
-                        Text(l.plansCapacity(
-                            c.activeCustomers, c.customerLimit)),
-                        if (c.status.value == 'UNASSIGNED')
-                          Text(l.plansSetup(c.customerLimit)),
-                        if (c.status.value == 'EXPIRED')
-                          Text(l.plansExpiryRules),
-                        if (c.status.value == 'SCHEDULED')
-                          Text(l.dashPlanScheduled),
-                        if (!c.canAddCustomer) ...[
-                          Text(c.activeCustomers >= c.customerLimit
-                              ? l.plansAtLimit
-                              : l.plansGrowthBlocked),
-                          Text(l.plansRetained),
-                        ],
-                        Text(l.plansAssignedFeatures,
-                            style: Theme.of(context).textTheme.titleMedium),
-                        for (final code in planFeatureCodes)
-                          Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 6),
-                              child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    ExcludeSemantics(
-                                        child: Icon(c.features.contains(code)
-                                            ? Icons.check_circle_outline
-                                            : Icons.lock_outline)),
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                        child: Text(
-                                            '${planFeature(l, code)}: ${c.features.contains(code) ? l.plansIncluded : l.plansLocked}')),
-                                  ])),
+                      ]),
+                      if (c != null)
+                        CompactSection(
+                            title: l.plansAssignedFeatures,
+                            children: [
+                              for (final code in planFeatureCodes)
+                                Padding(
+                                    padding:
+                                        const EdgeInsets.symmetric(vertical: 4),
+                                    child: Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          ExcludeSemantics(
+                                              child: Icon(
+                                                  c.features.contains(code)
+                                                      ? Icons
+                                                          .check_circle_outline
+                                                      : Icons.lock_outline,
+                                                  size: 18)),
+                                          const SizedBox(width: 8),
+                                          Expanded(
+                                              child: Text(
+                                                  '${planFeature(l, code)}: ${c.features.contains(code) ? l.plansIncluded : l.uiLocked}')),
+                                        ])),
+                            ]),
+                      CompactSection(title: l.uiSupport, details: [
+                        Text(l.plansNoTrial),
                         Text(l.plansFeatureNotice),
-                      ],
+                      ], children: [
+                        Text(l.plansSupport,
+                            style: Theme.of(context).textTheme.bodySmall),
+                      ]),
                       Text(l.plansCatalog,
                           style: Theme.of(context).textTheme.titleLarge),
                       if (m.catalogStale && m.catalogLoaded)
@@ -161,11 +174,11 @@ class _PlansState extends ConsumerState<PlansPage> with WidgetsBindingObserver {
                       for (final p in m.catalog)
                         Card(
                             child: Padding(
-                                padding: const EdgeInsets.all(16),
+                                padding: const EdgeInsets.all(12),
                                 child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.stretch,
-                                    spacing: 8,
+                                    spacing: 6,
                                     children: [
                                       Text(p.name,
                                           style: Theme.of(context)
@@ -189,8 +202,16 @@ class _PlansState extends ConsumerState<PlansPage> with WidgetsBindingObserver {
                                                 l,
                                                 BigInt.from(
                                                     price.pricePaise)))),
-                                      for (final f in p.features)
-                                        Text(planFeature(l, f)),
+                                      Wrap(
+                                          spacing: 8,
+                                          runSpacing: 4,
+                                          children: [
+                                            for (final f in p.features)
+                                              Text(planFeature(l, f),
+                                                  style: Theme.of(context)
+                                                      .textTheme
+                                                      .bodySmall),
+                                          ]),
                                     ]))),
                     ]))));
   }

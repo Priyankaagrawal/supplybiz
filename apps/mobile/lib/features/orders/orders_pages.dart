@@ -344,7 +344,7 @@ class _VendorOrderPageState extends ConsumerState<VendorOrderPage> {
                   ]),
                   const SizedBox(height: 12),
                 ],
-                SbPanel(padding: 12, gap: 4, children: [
+                SbPanel(padding: SbSpacing.card, gap: 4, children: [
                   Wrap(spacing: 8, runSpacing: 4, children: [
                     Text(l.checkoutSubtotal(
                         formatInr(int.parse(d.subtotalPaise)))),
@@ -361,7 +361,7 @@ class _VendorOrderPageState extends ConsumerState<VendorOrderPage> {
                           ?.copyWith(fontWeight: FontWeight.w700)),
                 ]),
                 const SizedBox(height: 12),
-                SbPanel(padding: 12, gap: 4, children: [
+                SbPanel(padding: SbSpacing.card, gap: 4, children: [
                   Wrap(spacing: 12, runSpacing: 4, children: [
                     Text(d.paymentMode == 'POD_CASH'
                         ? l.checkoutCash

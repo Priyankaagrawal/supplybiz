@@ -1,3 +1,12 @@
+import 'package:supplybiz_mobile/features/auth/auth_pages.dart'
+    show authEnabledProvider;
+import 'package:supplybiz_mobile/features/orders/customer_orders_controller.dart';
+import 'package:supplybiz_mobile/features/discovery/cart_controller.dart';
+import 'package:supplybiz_mobile/features/auth/session_controller.dart';
+import '../auth/auth_fixture.dart' show testAuthConfig;
+import '../notifications/notification_fixture.dart' show NotificationSession;
+import '../orders/customer_orders_test.dart' show CustomerOrdersFixture;
+import '../orders/orders_test.dart' show ordersClient;
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -86,7 +95,7 @@ void main() {
         drafts = MemoryDrafts();
     final first = expenseModel(fixture, drafts);
     await first.load();
-    await first.submit('CREATE', expenseInput());
+    await first.submit('CREATE', {...expenseInput(), 'kind': 'EARNING'});
     expect(fixture.commits, 1);
     expect(first.pending, isNotNull);
     final key = fixture.writes.last.headers['Idempotency-Key'];
@@ -102,6 +111,11 @@ void main() {
     expect(restored.savedId, isNotNull);
     expect(fixture.writes.last.headers['Idempotency-Key'], key);
     expect(fixture.writes.last.data, body);
+    expect(
+        restored.rows.singleWhere((r) => r.id == restored.savedId).kind?.value,
+        'EARNING');
+    expect(restored.data!.summary.earningPaise, '12345');
+    expect(restored.data!.summary.manualPaise, '500');
   });
   test(
       'saved acknowledgement survives refresh failure; edit/delete and authorization denial are safe',
@@ -138,12 +152,27 @@ void main() {
     await tester.runAsync(m.load);
     final routing = RoutingController()
       ..update(const RouteAccess(signedIn: true, activeRole: AppRole.customer));
+    final ordersFixture = CustomerOrdersFixture();
+    ordersFixture.rows.first['id'] = expenseOrderId;
+    final ordersNetwork = ordersClient(ordersFixture);
+    addTearDown(ordersNetwork.close);
+    final ordersModel = CustomerOrdersController(
+        CustomerOrdersApi(ordersNetwork.dio), MemoryDrafts(), 'expense-orders');
     final router =
         createAppRouter(routing, initialLocation: '/customer/orders/expenses');
     addTearDown(router.dispose);
     addTearDown(routing.dispose);
     await tester.pumpWidget(ProviderScope(
-        overrides: [customerExpensesProvider.overrideWith((ref) => m)],
+        overrides: [
+          authEnabledProvider.overrideWithValue(true),
+          authConfigProvider.overrideWithValue(testAuthConfig),
+          authAdapterProvider.overrideWithValue(fixture),
+          sessionProvider.overrideWith(() => NotificationSession()),
+          cartProvider.overrideWith(
+              (ref) => CartController(MemoryDrafts(), 'expense-cart')),
+          customerOrdersProvider.overrideWith((ref) => ordersModel),
+          customerExpensesProvider.overrideWith((ref) => m)
+        ],
         child: AppRoutingScope(
             controller: routing,
             environment: AppEnvironment.dev,
@@ -156,20 +185,104 @@ void main() {
                 ],
                 supportedLocales: AppLocalizations.supportedLocales))));
     await tester.pumpAndSettle();
-    await reveal(tester, find.widgetWithText(FilterChip, 'App orders'));
-    await tester.tap(find.widgetWithText(FilterChip, 'App orders'));
+    final sourceFilter = find.byKey(const ValueKey('expenses-source-filter'));
+    await reveal(tester, sourceFilter);
+    await tester.tap(sourceFilter);
+    await tester.pumpAndSettle();
+    await tester.tap(
+        find.widgetWithText(CheckedPopupMenuItem<String>, 'App orders').last);
     await tester.pumpAndSettle();
     await reveal(tester, find.text('View order'));
     await tester.tap(find.text('View order'));
     await tester.pumpAndSettle();
     expect(router.routerDelegate.currentConfiguration.last.matchedLocation,
-        '/customer/orders/$expenseOrderId');
+        '/customer/expenses/orders/$expenseOrderId');
+    expect(find.byType(SbBottomNav), findsOneWidget);
+    expect(ordersModel.details.containsKey(expenseOrderId), isTrue);
     expect(tester.takeException(), isNull);
     router.pop();
     await tester.pumpAndSettle();
     expect(find.byType(CustomerExpensesPage), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
+  });
+  testWidgets(
+      'T-201 View and Source menus retain independent filters and upcoming count',
+      (tester) async {
+    final fixture = ExpenseFixture();
+    final current = expenseModel(fixture, MemoryDrafts());
+    await tester.runAsync(current.load);
+    await tester.pumpWidget(expenseApp(current));
+    await tester.pumpAndSettle();
+    Future<void> choose(String key, String label) async {
+      final control = find.byKey(ValueKey(key));
+      await reveal(tester, control);
+      await tester.tap(control);
+      await tester.pumpAndSettle();
+      await tester
+          .tap(find.widgetWithText(CheckedPopupMenuItem<String>, label).last);
+      await tester.pumpAndSettle();
+    }
+
+    final bar = find.byType(SbFilterBar);
+    await reveal(tester, bar);
+    expect(tester.getSize(bar).height, 48);
+    await choose('expenses-view-filter', 'Upcoming orders (1)');
+    expect(current.view, 'UPCOMING');
+    expect(current.rows.single.upcoming, isTrue);
+    await choose('expenses-source-filter', 'Outside entries');
+    expect(current.source, 'MANUAL');
+    expect(current.view, 'UPCOMING');
+    expect(current.rows, isEmpty);
+    await choose('expenses-view-filter', 'Entries');
+    expect(current.rows.single.id, externalId);
+    expect(
+        fixture.reads.last.queryParameters, containsPair('source', 'MANUAL'));
+    expect(
+        fixture.reads.last.queryParameters, containsPair('view', 'EXPENSES'));
+    await choose('expenses-source-filter', 'All sources');
+    expect(current.rows, hasLength(3));
+    expect(fixture.writes, isEmpty);
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets(
+      'T-199 editing an earning restores its toggle and can convert it to an expense',
+      (tester) async {
+    final fixture = ExpenseFixture();
+    fixture.rows.first['kind'] = 'EARNING';
+    final model = expenseModel(fixture, MemoryDrafts());
+    await tester.runAsync(model.load);
+    await tester.pumpWidget(expenseApp(model));
+    await tester.pumpAndSettle();
+    final badge = find.byKey(const ValueKey('expense-kind:$externalId'));
+    await reveal(tester, badge);
+    expect(find.descendant(of: badge, matching: find.text('Earning')),
+        findsOneWidget);
+    final edit = find.widgetWithText(TextButton, 'Edit entry');
+    await reveal(tester, edit);
+    await tester.tap(edit);
+    await tester.pumpAndSettle();
+    expect(
+        tester
+            .widget<ChoiceChip>(
+                find.byKey(const ValueKey('expense-editor-kind:EARNING')))
+            .selected,
+        isTrue);
+    await tester.tap(find.byKey(const ValueKey('expense-editor-kind:EXPENSE')));
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      await tester.tap(find.widgetWithText(TextButton, 'Save'));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await tester.pumpAndSettle();
+    expect(model.failure, isNull);
+    expect(model.rows.single.kind?.value, 'EXPENSE');
+    expect(model.data!.summary.earningPaise, '0');
+    expect(model.data!.summary.balancePaise, '-3300');
+    await reveal(tester, badge);
+    expect(find.descendant(of: badge, matching: find.text('Expense')),
+        findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
   for (final width in [320.0, 840.0]) {
     testWidgets(
@@ -184,8 +297,15 @@ void main() {
       await tester.runAsync(m.load);
       await tester.pumpWidget(expenseApp(m, scale: 2));
       await tester.pumpAndSettle();
-      await reveal(tester, find.text('Add outside expense'));
-      await tester.tap(find.text('Add outside expense'));
+      for (final label in [
+        'Monthly earnings',
+        'Monthly expenses',
+        'Monthly balance'
+      ]) {
+        await reveal(tester, find.text(label));
+      }
+      await reveal(tester, find.text('Add entry'));
+      await tester.tap(find.text('Add entry'));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(TextButton, 'Save'));
       await tester.pumpAndSettle();
@@ -197,6 +317,14 @@ void main() {
         await tester.pumpAndSettle();
       }
 
+      if (width == 320) {
+        final toggle =
+            find.byKey(const ValueKey('expense-editor-kind:EARNING'));
+        await tester.ensureVisible(toggle);
+        expect(tester.getSize(toggle).height, greaterThanOrEqualTo(48));
+        await tester.tap(toggle);
+        await tester.pumpAndSettle();
+      }
       await fill('expense-amount', '123.45');
       await fill('expense-category', 'Groceries');
       await fill('expense-note', 'Synthetic groceries');
@@ -217,6 +345,15 @@ void main() {
       final body = jsonDecode(fixture.writes.single.data as String) as Map;
       expect(body['amountPaise'], '12345');
       expect(body['category'], 'Groceries');
+      expect(body['kind'], width == 320 ? 'EARNING' : 'EXPENSE');
+      final badge = find.byKey(
+          const ValueKey('expense-kind:44444444-4444-4444-8444-444444444444'));
+      await reveal(tester, badge);
+      expect(
+          find.descendant(
+              of: badge,
+              matching: find.text(width == 320 ? 'Earning' : 'Expense')),
+          findsOneWidget);
       expect(fixture.writes.single.headers['Idempotency-Key'], isNotEmpty);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());

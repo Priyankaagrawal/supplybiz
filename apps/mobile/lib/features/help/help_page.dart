@@ -31,18 +31,6 @@ class _HelpState extends ConsumerState<HelpPage> {
       initialized = m;
       if (v == null || m.stale) Future.microtask(m.load);
     }
-    Widget topic(String? slug) => ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 48),
-        child: FilterChip(
-            label: ConstrainedBox(
-                constraints: BoxConstraints(
-                    maxWidth: MediaQuery.sizeOf(context).width * 0.6),
-                child: Text(slug == null ? l.helpAll : helpTopic(l, slug))),
-            selected: m.topic == slug,
-            materialTapTargetSize: MaterialTapTargetSize.padded,
-            onSelected: m.busy
-                ? null
-                : (_) => m.load(topic: slug, offset: 0, all: slug == null)));
     return SbScaffold(
         appBar: SbAppBar(title: Text(l.helpTitle)),
         body: SafeArea(
@@ -50,7 +38,7 @@ class _HelpState extends ConsumerState<HelpPage> {
                 onRefresh: m.load,
                 child: SbListView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(16),
+                    padding: SbInsets.screen,
                     children: [
                       if (m.busy) const SbSkeleton(lines: 3),
                       if (m.failure != null)
@@ -70,10 +58,26 @@ class _HelpState extends ConsumerState<HelpPage> {
                             onPressed: m.busy ? null : m.load),
                       Text(l.helpTopics,
                           style: Theme.of(context).textTheme.titleLarge),
-                      Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [topic(null), ...m.topics.map(topic)]),
+                      SbFilterBar(filters: [
+                        SbFilterMenu<String>(
+                            key: const ValueKey('help-topic-filter'),
+                            label: l.helpTopics,
+                            value: m.topic ?? '',
+                            options: [
+                              SbFilterOption('', l.helpAll),
+                              for (final slug in {
+                                if (m.topic != null) m.topic!,
+                                ...m.topics
+                              })
+                                SbFilterOption(slug, helpTopic(l, slug)),
+                            ],
+                            onChanged: m.busy
+                                ? null
+                                : (slug) => m.load(
+                                    topic: slug.isEmpty ? null : slug,
+                                    offset: 0,
+                                    all: slug.isEmpty)),
+                      ]),
                       Text(l.helpFaqs,
                           style: Theme.of(context).textTheme.titleLarge),
                       if (v != null) ...[
@@ -119,15 +123,18 @@ class _HelpState extends ConsumerState<HelpPage> {
                       // User explicitly requested TBD; never use fabricated numbers or email addresses.
                       SbActionGroup(children: [
                         SbButton(label: l.helpCall, onPressed: null),
-                        SbButton(label: l.helpEmail, onPressed: null)
+                        SbButton(
+              variant: SbButtonVariant.tertiary,label: l.helpEmail, onPressed: null)
                       ]),
                       Text(l.helpLegal,
                           style: Theme.of(context).textTheme.titleLarge),
                       SbButton(
+              variant: SbButtonVariant.tertiary,
                           label: l.authTerms,
                           onPressed: () =>
                               context.push('/account/legal/TERMS')),
                       SbButton(
+              variant: SbButtonVariant.tertiary,
                           label: l.authPrivacy,
                           onPressed: () =>
                               context.push('/account/legal/PRIVACY')),

@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:go_router/go_router.dart';
+import 'package:supplybiz_mobile/features/home/dashboard_spending.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -61,14 +63,16 @@ HomeSearchController searchModel(HomeFixture fixture, MemoryDrafts store,
 Widget homeApp(HomeController model, HomeFixture fixture,
     {Widget home = const CustomerHomePage(),
     double scale = 1,
-    HomeSearchController? search}) {
+    HomeSearchController? search,
+    SessionController Function()? sessionBuilder}) {
   final client = fixtureClient(fixture);
   addTearDown(client.close);
   return ProviderScope(
       overrides: [
         authConfigProvider.overrideWithValue(testAuthConfig),
         authAdapterProvider.overrideWithValue(fixture),
-        sessionProvider.overrideWith(() => NotificationSession()),
+        sessionProvider
+            .overrideWith(sessionBuilder ?? () => NotificationSession()),
         customerLinksProvider.overrideWith((ref) => CustomerLinksController(
             client,
             MemoryDrafts(),
@@ -95,7 +99,98 @@ Widget homeApp(HomeController model, HomeFixture fixture,
 }
 
 void main() {
+  test(
+      'T-203 search defaults to delivery city and resets pagination when city changes',
+      () async {
+    final f = HomeFixture(), m = searchModel(f, MemoryDrafts());
+    addTearDown(m.dispose);
+    await m.search('milk');
+    expect(f.calls.last.uri.queryParameters['city'], manualLocation.city);
+    await m.search('milk', city: '  Synthetic Other  ');
+    expect(m.city, 'Synthetic Other');
+    expect(f.calls.last.uri.queryParameters['city'], 'Synthetic Other');
+    expect(f.calls.last.uri.queryParameters['cursor'], isNull);
+    await m.search('city', city: '');
+    expect(m.city, '');
+  });
+
   TestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets(
+      'T-198 quick actions and reference controls navigate to existing flows',
+      (tester) async {
+    final fixture = HomeFixture(), model = homeModel(fixture, MemoryDrafts());
+    await tester.runAsync(model.load);
+    final router = GoRouter(initialLocation: '/customer/home', routes: [
+      GoRoute(
+          path: '/customer/home', builder: (_, __) => const CustomerHomePage()),
+      for (final path in [
+        '/customer/vendors',
+        '/customer/favorites',
+        '/customer/search',
+        '/customer/expenses',
+        '/customer/orders',
+        '/customer/services'
+      ])
+        GoRoute(
+            path: path,
+            builder: (_, state) => Scaffold(body: Text(state.uri.toString()))),
+    ]);
+    addTearDown(router.dispose);
+    await tester.pumpWidget(homeApp(model, fixture,
+        home: MaterialApp.router(
+            routerConfig: router,
+            theme: sbLightTheme(const Locale('en')),
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              ...SbLocalizations.delegates
+            ],
+            supportedLocales: AppLocalizations.supportedLocales)));
+    await tester.pumpAndSettle();
+    // The production stateful shell retains Home; retain its fixture here too.
+    final keepHome =
+        ProviderScope.containerOf(tester.element(find.byType(CustomerHomePage)))
+            .listen(homeProvider, (_, __) {});
+    addTearDown(keepHome.close);
+    final cases = <(Finder, String)>[
+      (find.text('Add Vendor'), '/customer/vendors'),
+      (find.text('Place Order'), '/customer/vendors'),
+      (find.text('Add Subscription'), '/customer/vendors?subscription=true'),
+      (find.text('Repeat Order'), '/customer/orders?tab=DELIVERED'),
+      (find.text('Outside expenses'), '/customer/expenses'),
+      (find.text('Explore Services'), '/customer/services'),
+      (find.byTooltip('Favorites'), '/customer/favorites'),
+    ];
+    for (final entry in cases) {
+      await reveal(tester, entry.$1);
+      await tester.tap(entry.$1);
+      await tester.pumpAndSettle();
+      expect(find.text(entry.$2), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      router.go('/customer/home');
+      await tester.pumpAndSettle();
+    }
+  });
+  test(
+      'T-198 spend metrics retain offline values and purge them on role denial',
+      () async {
+    final fixture = HomeFixture(), client = fixtureClient(fixture);
+    addTearDown(client.close);
+    final model = DashboardSpending(CustomerExpensesApi(client.dio));
+    addTearDown(model.dispose);
+    await model.load();
+    expect(model.data!.summary.allTimeTotalPaise, '520000');
+    fixture.offline = true;
+    await model.load();
+    expect(model.stale, isTrue);
+    expect(model.data, isNotNull);
+    fixture
+      ..offline = false
+      ..deny = true;
+    await model.load();
+    expect(model.failure, isA<ForbiddenFailure>());
+    expect(model.data, isNull);
+    expect(fixture.calls.every((r) => r.method == 'GET'), isTrue);
+  });
   testWidgets(
       'Home hides vendor linking when no request, including read failure',
       (tester) async {
@@ -141,7 +236,7 @@ void main() {
     expect(find.text('Link vendor accounts'), findsNothing);
     expect(tester.takeException(), isNull);
   });
-  for (final width in [320.0, 390.0, 840.0]) {
+  for (final width in [320.0, 390.0, 840.0, 1280.0]) {
     for (final scale in [1.0, 2.0]) {
       testWidgets('Customer reference dashboard fits $width at $scale text',
           (tester) async {
@@ -157,12 +252,11 @@ void main() {
         expect(find.text('Your Daily Supply Partner'), findsOneWidget);
         expect(tester.takeException(), isNull);
         for (final label in [
-          'Milk and Dairy',
+          'Milk & Dairy',
           'Explore Services',
           'Quick Actions',
           'Place Order',
-          "Today's deliveries",
-          'Refresh home'
+          "Today's deliveries"
         ]) {
           await reveal(tester, find.text(label));
           expect(tester.takeException(), isNull);
@@ -281,7 +375,7 @@ void main() {
                 ],
                 supportedLocales: AppLocalizations.supportedLocales))));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(
+    await tester.tap(find.byTooltip(
         '${m.location!.address}, ${m.location!.city} · ${m.location!.pincode}'));
     await tester.pumpAndSettle();
     expect(find.byType(CustomerLocationPage), findsOneWidget);
@@ -295,8 +389,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(CustomerHomePage), findsOneWidget);
     expect(m.location!.address, 'Another synthetic area');
-    await reveal(tester, find.text('Milk and Dairy'));
-    await tester.tap(find.text('Milk and Dairy'));
+    await reveal(tester, find.text('Milk & Dairy'));
+    await tester.tap(find.text('Milk & Dairy'));
     await tester.pumpAndSettle();
     expect(find.byType(CustomerSearchPage), findsOneWidget);
     expect(find.text('Synthetic search vendor'), findsOneWidget);
@@ -451,11 +545,17 @@ void main() {
     await tester.runAsync(m.load);
     await tester.pumpWidget(homeApp(m, f, scale: 2));
     await tester.pumpAndSettle();
-    final coming = find.widgetWithText(DashboardTile, 'Tiffin — Coming soon');
+    final coming = find.byKey(const ValueKey('home-category:3'));
     await reveal(tester, coming);
-    expect(tester.widget<DashboardTile>(coming).onPressed, isNull);
-    await reveal(tester, find.text('Accepted'));
-    expect(find.text('Synthetic milk × 2'), findsOneWidget);
+    expect(tester.widget<DashboardCategoryTile>(coming).available, isFalse);
+    await tester.tap(coming);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Coming soon'), findsOneWidget);
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+    await reveal(tester, find.text('Scheduled'));
+    expect(find.text('Synthetic milk'), findsOneWidget);
+    expect(find.text('2 packs'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
   testWidgets(
@@ -492,6 +592,7 @@ void main() {
     await tester.pumpWidget(homeApp(m, f,
         home: const CustomerSearchPage(), search: search, scale: 2));
     await tester.pumpAndSettle();
+    await reveal(tester, find.textContaining('No vendors match'));
     expect(find.textContaining('No vendors match'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

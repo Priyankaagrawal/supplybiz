@@ -22,7 +22,7 @@ export class DiscoveryService {
     if (!user || user.status !== 'ACTIVE' || user.active_role !== 'CUSTOMER' || !user.roles.some(r => r.role === 'CUSTOMER')) throw new ForbiddenException({ code: 'CUSTOMER_ROLE_REQUIRED' });
   }
   private context(userId: string, q: DiscoveryQuery, favorites: boolean) {
-    return createHash('sha256').update(JSON.stringify([userId,q.lat,q.lng,q.pincode,q.category,q.q,q.sort ?? 'NEARBY',favorites])).digest('hex');
+    return createHash('sha256').update(JSON.stringify([userId,q.lat,q.lng,q.pincode,q.category,q.q,q.sort ?? 'NEARBY',favorites,q.city?.trim().toLowerCase() ?? ''])).digest('hex');
   }
   private sign(payload: string) { return createHmac('sha256', this.cursorKey).update(payload).digest(); }
   private encode(c: Cursor) { const p = Buffer.from(JSON.stringify(c)).toString('base64url'); return `${p}.${this.sign(p).toString('base64url')}`; }
@@ -52,6 +52,7 @@ export class DiscoveryService {
         AND c.status='ENABLED' AND c.type='SUPPLY' AND v.business_name IS NOT NULL AND v.location IS NOT NULL
         AND (${options.id ?? null}::uuid IS NULL OR v.id=${options.id ?? null}::uuid)
         AND (${q.category ?? null}::uuid IS NULL OR v.category_id=${q.category ?? null}::uuid)
+        AND (${q.city?.trim() ?? ''}='' OR lower(btrim(v.city))=lower(${q.city?.trim() ?? ''}))
         AND (COALESCE(ST_DWithin(v.location,ST_SetSRID(ST_MakePoint(${q.lng},${q.lat}),4326)::geography,s.service_radius_km*1000),false)
           OR EXISTS(SELECT 1 FROM vendor_service_pincodes p WHERE p.vendor_id=v.id AND p.pincode=${q.pincode}))
         AND EXISTS(SELECT 1 FROM vendor_plan_assignments a JOIN plans p ON p.id=a.plan_id JOIN audit_logs l ON l.id=a.audit_id
@@ -59,6 +60,7 @@ export class DiscoveryService {
             AND a.starts_at <= statement_timestamp() AND a.ends_at > statement_timestamp()
             AND l.actor_type='ADMIN' AND l.actor_id=a.granted_by_admin AND l.entity='VENDOR' AND l.entity_id=v.id AND l.action='PLAN_ASSIGNED')
         AND (${term}='' OR position(lower(${term}) in lower(v.business_name))>0
+          OR position(lower(${term}) in lower(COALESCE(v.city,'')))>0
           OR EXISTS(SELECT 1 FROM products p WHERE p.vendor_id=v.id AND p.is_active AND p.deleted_at IS NULL AND position(lower(${term}) in lower(p.name))>0))
     ), ranked AS (SELECT id,"businessName","categoryId","shopPhotoMediaId",badges,"distanceMeters",favorite,
       completed AS "completedOrders30Days", CASE WHEN favorite THEN 0 ELSE 1 END AS priority, ${score} AS score
@@ -82,7 +84,7 @@ export class DiscoveryService {
   private async eligible(tx: Tx,userId: string,id: string,q: DiscoveryQuery) {
     await this.customer(tx,userId);
     const [clock] = await tx.$queryRaw<{now:Date}[]>`SELECT statement_timestamp() AS now`;
-    const row = (await this.rows(tx,userId,{...q,q:undefined,category:undefined},clock!.now,{id}))[0];
+    const row = (await this.rows(tx,userId,{...q,q:undefined,category:undefined,city:undefined},clock!.now,{id}))[0];
     if (!row) throw new NotFoundException({code:'VENDOR_UNAVAILABLE'});
     return row;
   }

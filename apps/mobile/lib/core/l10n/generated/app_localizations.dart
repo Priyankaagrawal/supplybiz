@@ -1490,13 +1490,13 @@ abstract class AppLocalizations {
   /// No description provided for @homeSearchTitle.
   ///
   /// In en, this message translates to:
-  /// **'Search vendors and products'**
+  /// **'Search vendors'**
   String get homeSearchTitle;
 
   /// No description provided for @homeSearchHint.
   ///
   /// In en, this message translates to:
-  /// **'Find vendors by name or by products they carry.'**
+  /// **'Find vendors by name, city or the products they carry.'**
   String get homeSearchHint;
 
   /// No description provided for @homeSearchAction.
@@ -1514,7 +1514,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeSearchEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No vendors match in this area. Try another search or change your location.'**
+  /// **'No vendors match in this city and delivery area. Try another search, clear the city or change your location.'**
   String get homeSearchEmpty;
 
   /// No description provided for @homeLocationRequired.
@@ -6278,13 +6278,13 @@ abstract class AppLocalizations {
   /// No description provided for @expensesTitle.
   ///
   /// In en, this message translates to:
-  /// **'Expenses'**
+  /// **'Earnings & Expenses'**
   String get expensesTitle;
 
   /// No description provided for @expensesBasis.
   ///
   /// In en, this message translates to:
-  /// **'Delivered order costs and your outside expenses. These are not payment totals or Khata balances.'**
+  /// **'Manage your earnings and expenses together. Delivered app orders and subscriptions count as expenses.'**
   String get expensesBasis;
 
   /// No description provided for @expensesMonth.
@@ -6338,7 +6338,7 @@ abstract class AppLocalizations {
   /// No description provided for @expensesAdd.
   ///
   /// In en, this message translates to:
-  /// **'Add outside expense'**
+  /// **'Add entry'**
   String get expensesAdd;
 
   /// No description provided for @expensesAmount.
@@ -6350,7 +6350,7 @@ abstract class AppLocalizations {
   /// No description provided for @expensesDate.
   ///
   /// In en, this message translates to:
-  /// **'Expense date (YYYY-MM-DD)'**
+  /// **'Date (YYYY-MM-DD)'**
   String get expensesDate;
 
   /// No description provided for @expensesCategory.
@@ -6368,37 +6368,37 @@ abstract class AppLocalizations {
   /// No description provided for @expensesDelete.
   ///
   /// In en, this message translates to:
-  /// **'Delete expense'**
+  /// **'Delete entry'**
   String get expensesDelete;
 
   /// No description provided for @expensesDeleteConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Delete this outside expense? App orders and subscription deliveries are kept unchanged.'**
+  /// **'Delete this outside entry? App orders and subscription deliveries are kept unchanged.'**
   String get expensesDeleteConfirm;
 
   /// No description provided for @expensesExternalHelp.
   ///
   /// In en, this message translates to:
-  /// **'Record purchases outside Supply Biz. App order and subscription costs are included automatically after delivery.'**
+  /// **'Choose Expense or Earning for this outside entry. Delivered app purchases are included automatically as expenses.'**
   String get expensesExternalHelp;
 
   /// No description provided for @expensesSaved.
   ///
   /// In en, this message translates to:
-  /// **'Expense change saved.'**
+  /// **'Entry saved.'**
   String get expensesSaved;
 
   /// No description provided for @expensesPending.
   ///
   /// In en, this message translates to:
-  /// **'A change is awaiting confirmation. Retry the saved request before adding another expense.'**
+  /// **'A change is awaiting confirmation. Retry the saved request before adding another entry.'**
   String get expensesPending;
 
   /// No description provided for @expensesStale.
   ///
   /// In en, this message translates to:
-  /// **'Refresh online before making changes. Previously loaded expenses may be out of date.'**
+  /// **'Refresh online before making changes. Previously loaded entries may be out of date.'**
   String get expensesStale;
 
   /// No description provided for @expensesEmpty.
@@ -6428,8 +6428,614 @@ abstract class AppLocalizations {
   /// No description provided for @expensesEdit.
   ///
   /// In en, this message translates to:
-  /// **'Edit expense'**
+  /// **'Edit entry'**
   String get expensesEdit;
+
+  /// No description provided for @refSupply.
+  ///
+  /// In en, this message translates to:
+  /// **'Supply '**
+  String get refSupply;
+
+  /// No description provided for @refBiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Biz'**
+  String get refBiz;
+
+  /// No description provided for @refMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get refMenu;
+
+  /// No description provided for @refMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good Morning'**
+  String get refMorning;
+
+  /// No description provided for @refAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good Afternoon'**
+  String get refAfternoon;
+
+  /// No description provided for @refEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good Evening'**
+  String get refEvening;
+
+  /// No description provided for @refWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome home'**
+  String get refWelcome;
+
+  /// No description provided for @refSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search vendors & products (Milk, Tiffin, Water...)'**
+  String get refSearch;
+
+  /// No description provided for @refMilk.
+  ///
+  /// In en, this message translates to:
+  /// **'Milk & Dairy'**
+  String get refMilk;
+
+  /// No description provided for @refDairy.
+  ///
+  /// In en, this message translates to:
+  /// **'Dairy Products'**
+  String get refDairy;
+
+  /// No description provided for @refWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water Cans'**
+  String get refWater;
+
+  /// No description provided for @refTiffin.
+  ///
+  /// In en, this message translates to:
+  /// **'Tiffin Service'**
+  String get refTiffin;
+
+  /// No description provided for @refLaundry.
+  ///
+  /// In en, this message translates to:
+  /// **'Laundry'**
+  String get refLaundry;
+
+  /// No description provided for @refGroceries.
+  ///
+  /// In en, this message translates to:
+  /// **'Groceries'**
+  String get refGroceries;
+
+  /// No description provided for @refFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Food & Restaurant'**
+  String get refFood;
+
+  /// No description provided for @refDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Daily'**
+  String get refDaily;
+
+  /// No description provided for @refEssentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Essentials,'**
+  String get refEssentials;
+
+  /// No description provided for @refOneApp.
+  ///
+  /// In en, this message translates to:
+  /// **'One App'**
+  String get refOneApp;
+
+  /// No description provided for @refSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'✓ Order  ✓ Manage  ✓ Pay  ✓ Relax'**
+  String get refSteps;
+
+  /// No description provided for @refFresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Fresh Products'**
+  String get refFresh;
+
+  /// No description provided for @refReliable.
+  ///
+  /// In en, this message translates to:
+  /// **'Reliable Services'**
+  String get refReliable;
+
+  /// No description provided for @refOnTime.
+  ///
+  /// In en, this message translates to:
+  /// **'On-Time Delivery'**
+  String get refOnTime;
+
+  /// No description provided for @refTrusted.
+  ///
+  /// In en, this message translates to:
+  /// **'Trusted Vendors'**
+  String get refTrusted;
+
+  /// No description provided for @refTotalSpend.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Spend'**
+  String get refTotalSpend;
+
+  /// No description provided for @refThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This Month'**
+  String get refThisMonth;
+
+  /// No description provided for @refUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'—'**
+  String get refUnavailable;
+
+  /// No description provided for @refSpendRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending totals could not refresh. Tap to retry.'**
+  String get refSpendRetry;
+
+  /// No description provided for @refSeeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See All'**
+  String get refSeeAll;
+
+  /// No description provided for @refAddVendor.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Vendor'**
+  String get refAddVendor;
+
+  /// No description provided for @refRepeatOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat Order'**
+  String get refRepeatOrder;
+
+  /// No description provided for @refAddSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Subscription'**
+  String get refAddSubscription;
+
+  /// No description provided for @refClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get refClose;
+
+  /// No description provided for @refChooseSubscriptionVendor.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a vendor for your subscription'**
+  String get refChooseSubscriptionVendor;
+
+  /// No description provided for @refOnTheWay.
+  ///
+  /// In en, this message translates to:
+  /// **'On the way'**
+  String get refOnTheWay;
+
+  /// No description provided for @refScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get refScheduled;
+
+  /// No description provided for @refGreetingName.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} 👋'**
+  String refGreetingName(String name);
+
+  /// No description provided for @refPacks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 pack} other{{count} packs}}'**
+  String refPacks(int count);
+
+  /// No description provided for @refMoreProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more'**
+  String refMoreProducts(int count);
+
+  /// No description provided for @refOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Order'**
+  String get refOrder;
+
+  /// No description provided for @refManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get refManage;
+
+  /// No description provided for @refPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay'**
+  String get refPay;
+
+  /// No description provided for @refRelax.
+  ///
+  /// In en, this message translates to:
+  /// **'Relax'**
+  String get refRelax;
+
+  /// No description provided for @expensesMonthlyEarnings.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly earnings'**
+  String get expensesMonthlyEarnings;
+
+  /// No description provided for @expensesMonthlyExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly expenses'**
+  String get expensesMonthlyExpenses;
+
+  /// No description provided for @expensesMonthlyBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly balance'**
+  String get expensesMonthlyBalance;
+
+  /// No description provided for @expensesBalanceHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance = earnings minus expenses for the selected month. Upcoming orders are excluded.'**
+  String get expensesBalanceHelp;
+
+  /// No description provided for @expensesEarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Earning'**
+  String get expensesEarning;
+
+  /// No description provided for @expensesExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get expensesExpense;
+
+  /// No description provided for @expensesEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries'**
+  String get expensesEntries;
+
+  /// No description provided for @expensesOutsideEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'Outside entries'**
+  String get expensesOutsideEntries;
+
+  /// No description provided for @filterView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get filterView;
+
+  /// No description provided for @filterSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get filterSource;
+
+  /// No description provided for @filterAllSources.
+  ///
+  /// In en, this message translates to:
+  /// **'All sources'**
+  String get filterAllSources;
+
+  /// No description provided for @filterStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get filterStatus;
+
+  /// No description provided for @filterCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get filterCategory;
+
+  /// No description provided for @filterProductType.
+  ///
+  /// In en, this message translates to:
+  /// **'Product type'**
+  String get filterProductType;
+
+  /// No description provided for @deliveryGenerationHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription deliveries appear after generation at 10:00 PM IST on the previous day. Check the selected delivery date and the subscription effective date.'**
+  String get deliveryGenerationHelp;
+
+  /// No description provided for @navExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get navExpenses;
+
+  /// No description provided for @navKhatabook.
+  ///
+  /// In en, this message translates to:
+  /// **'Khatabook'**
+  String get navKhatabook;
+
+  /// No description provided for @vendorSearchCity.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get vendorSearchCity;
+
+  /// No description provided for @vendorSearchQuery.
+  ///
+  /// In en, this message translates to:
+  /// **'Vendor, product or city'**
+  String get vendorSearchQuery;
+
+  /// No description provided for @vendorSearchAreaHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Results match the selected city and your delivery area. Clear the city to see all vendors serving your location.'**
+  String get vendorSearchAreaHelp;
+
+  /// No description provided for @vendorSearchAllCities.
+  ///
+  /// In en, this message translates to:
+  /// **'All serviceable cities'**
+  String get vendorSearchAllCities;
+
+  /// No description provided for @uiDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get uiDetails;
+
+  /// No description provided for @uiOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get uiOverview;
+
+  /// No description provided for @uiPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Date range'**
+  String get uiPeriod;
+
+  /// No description provided for @uiLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get uiLocked;
+
+  /// No description provided for @searchFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find'**
+  String get searchFind;
+
+  /// No description provided for @searchBrowseAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse all'**
+  String get searchBrowseAll;
+
+  /// No description provided for @searchCityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear City to see everyone who delivers to you.'**
+  String get searchCityHint;
+
+  /// No description provided for @searchVendorCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 vendor} other{{count} vendors}}'**
+  String searchVendorCount(int count);
+
+  /// No description provided for @uiSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get uiSupport;
+
+  /// No description provided for @uiPushAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Push alerts'**
+  String get uiPushAlerts;
+
+  /// No description provided for @uiExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get uiExport;
+
+  /// No description provided for @pincodeAutofillHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a 6-digit pincode to fill the city and approximate location.'**
+  String get pincodeAutofillHelp;
+
+  /// No description provided for @pincodeApproximate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pincode location is approximate. Review it in Maps or use GPS for the exact address.'**
+  String get pincodeApproximate;
+
+  /// No description provided for @pincodeChooseArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an area to fill or replace the city and location.'**
+  String get pincodeChooseArea;
+
+  /// No description provided for @pincodeUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Pincode lookup unavailable. Enter the city and coordinates manually, use GPS, or retry.'**
+  String get pincodeUnavailable;
+
+  /// No description provided for @pincodeLookup.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill from pincode'**
+  String get pincodeLookup;
+
+  /// No description provided for @refVendorPartner.
+  ///
+  /// In en, this message translates to:
+  /// **'Vendor Partner'**
+  String get refVendorPartner;
+
+  /// No description provided for @refProductsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage your products, prices and inventory'**
+  String get refProductsSubtitle;
+
+  /// No description provided for @refProductEditSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update product details, price and availability'**
+  String get refProductEditSubtitle;
+
+  /// No description provided for @refProductAddSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add product details, price and availability'**
+  String get refProductAddSubtitle;
+
+  /// No description provided for @refVendorWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage orders, customers and deliveries'**
+  String get refVendorWelcome;
+
+  /// No description provided for @vendorMinOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Min. Order'**
+  String get vendorMinOrder;
+
+  /// No description provided for @vendorUpdateProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Product'**
+  String get vendorUpdateProduct;
+
+  /// No description provided for @vendorCreateProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Product'**
+  String get vendorCreateProduct;
+
+  /// No description provided for @vendorBusinessSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Business Summary'**
+  String get vendorBusinessSummary;
+
+  /// No description provided for @vendorPromoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your supply business, made easy'**
+  String get vendorPromoTitle;
+
+  /// No description provided for @vendorPromoDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage orders, customers, deliveries and subscriptions'**
+  String get vendorPromoDescription;
+
+  /// No description provided for @vendorWaterSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Water Supplier'**
+  String get vendorWaterSupplier;
+
+  /// No description provided for @vendorSupplyPartner.
+  ///
+  /// In en, this message translates to:
+  /// **'Supply Partner'**
+  String get vendorSupplyPartner;
+
+  /// No description provided for @vendorAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good Afternoon'**
+  String get vendorAfternoon;
+
+  /// No description provided for @vendorEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good Evening'**
+  String get vendorEvening;
+
+  /// No description provided for @vendorWaterPromoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Water Supply Business Made Easy!'**
+  String get vendorWaterPromoTitle;
+
+  /// No description provided for @vendorViewOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'View Orders'**
+  String get vendorViewOrders;
+
+  /// No description provided for @vendorEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get vendorEdit;
+
+  /// No description provided for @vendorDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get vendorDelete;
+
+  /// No description provided for @vendorAdjust.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock'**
+  String get vendorAdjust;
+
+  /// No description provided for @vendorVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get vendorVerified;
+
+  /// No description provided for @vendorSubscriptionPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription price (₹)'**
+  String get vendorSubscriptionPrice;
 }
 
 class _AppLocalizationsDelegate

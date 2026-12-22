@@ -1,4 +1,4 @@
-// S-C-02 / T-043: explicit GPS or manual location, never inferred from pincode.
+// S-C-02 / T-207: pincode-assisted draft with explicit selection and GPS/manual review.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -79,13 +79,25 @@ class _HomeLocationFormState extends ConsumerState<HomeLocationForm> {
         body: SafeArea(
             child: Form(
                 key: form,
-                child: SbListView(padding: const EdgeInsets.all(16), children: [
+                child: SbListView(padding: SbInsets.screen, children: [
                   Text(l.homeLocationHelp),
                   if (model.busy) const SbSkeleton(),
                   if (model.failure != null)
                     Semantics(
                         liveRegion: true,
                         child: Text(model.failure!.toMessage(l))),
+                  LocationAssist(
+                      pincode: fields['pincode']!,
+                      city: fields['city']!,
+                      query: () => [
+                            fields['address']!.text,
+                            fields['city']!.text,
+                            fields['pincode']!.text
+                          ].join(', '),
+                      latitude: fields['latitude']!,
+                      longitude: fields['longitude']!,
+                      enabled: !model.busy,
+                      onBusy: (value) => setState(() => locating = value)),
                   for (final entry in labels.entries)
                     Padding(
                         padding: const EdgeInsets.symmetric(vertical: 0),
@@ -126,16 +138,6 @@ class _HomeLocationFormState extends ConsumerState<HomeLocationForm> {
                                         entry.key, value ?? '')
                                     ? null
                                     : l.customersInvalid))),
-                  LocationAssist(
-                      query: () => [
-                            fields['address']!.text,
-                            fields['city']!.text,
-                            fields['pincode']!.text
-                          ].join(', '),
-                      latitude: fields['latitude']!,
-                      longitude: fields['longitude']!,
-                      enabled: !model.busy,
-                      onBusy: (value) => setState(() => locating = value)),
                   const SizedBox(height: 12),
                   SbButton(
                       label: l.homeUseLocation,
@@ -165,7 +167,9 @@ class _HomeLocationFormState extends ConsumerState<HomeLocationForm> {
                           ? () async {
                               await const CustomerAddressesRoute()
                                   .push<void>(context);
-                              if (mounted) await ref.read(homeProvider).load();
+                              if (mounted) {
+                                await ref.read(homeProvider).load();
+                              }
                             }
                           : null),
                   for (final row in model.addresses)

@@ -15,7 +15,7 @@ import 'expenses_controller.dart';
 String expenseSource(AppLocalizations l, String source) => switch (source) {
       'ORDER' => l.expensesOrders,
       'SUBSCRIPTION' => l.expensesSubscriptions,
-      'MANUAL' => l.expensesOther,
+      'MANUAL' => l.expensesOutsideEntries,
       _ => l.customersAll,
     };
 
@@ -107,7 +107,7 @@ class _ExpensesState extends ConsumerState<CustomerExpensesPage>
     }
     String money(String value) => subscriptionMoney(l, BigInt.parse(value));
     Widget metric(String label, String value) =>
-        SbPanel(padding: 12, gap: 4, children: [
+        SbPanel(padding: SbSpacing.card, gap: 4, children: [
           Text(label, style: Theme.of(context).textTheme.labelMedium),
           Text(money(value), style: Theme.of(context).textTheme.titleLarge)
         ]);
@@ -118,7 +118,7 @@ class _ExpensesState extends ConsumerState<CustomerExpensesPage>
                 onRefresh: m.load,
                 child: SbListView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(16),
+                    padding: SbInsets.screen,
                     children: [
                       Text(l.expensesBasis),
                       SbAdaptiveRow(
@@ -168,7 +168,18 @@ class _ExpensesState extends ConsumerState<CustomerExpensesPage>
                             onPressed: m.busy ? null : m.load,
                             child: Text(l.authRetry)),
                       if (m.data != null) ...[
-                        metric(l.expensesTotal, m.data!.summary.totalPaise),
+                        SbMetricGrid(children: [
+                          metric(l.expensesMonthlyEarnings,
+                              m.data!.summary.earningPaise ?? '0'),
+                          metric(l.expensesMonthlyExpenses,
+                              m.data!.summary.totalPaise),
+                          metric(
+                              l.expensesMonthlyBalance,
+                              m.data!.summary.balancePaise ??
+                                  (-BigInt.parse(m.data!.summary.totalPaise))
+                                      .toString()),
+                        ]),
+                        Text(l.expensesBalanceHelp),
                         SbMetricGrid(children: [
                           metric(l.expensesOrders, m.data!.summary.orderPaise),
                           metric(l.expensesSubscriptions,
@@ -182,42 +193,50 @@ class _ExpensesState extends ConsumerState<CustomerExpensesPage>
                           label: l.expensesAdd,
                           onPressed: m.canWrite ? () => edit(m) : null,
                           icon: Icons.add),
-                      Wrap(spacing: 8, runSpacing: 8, children: [
-                        ChoiceChip(
-                            label: Text(l.expensesTitle),
-                            selected: m.view == 'EXPENSES',
-                            onSelected: m.busy
+                      SbFilterBar(filters: [
+                        SbFilterMenu<String>(
+                            key: const ValueKey('expenses-view-filter'),
+                            label: l.filterView,
+                            value: m.view,
+                            options: [
+                              SbFilterOption('EXPENSES', l.expensesEntries),
+                              SbFilterOption(
+                                  'UPCOMING',
+                                  m.data == null
+                                      ? l.expensesUpcoming
+                                      : l.vendorManagementCount(
+                                          l.expensesUpcoming,
+                                          m.data!.summary.upcomingCount)),
+                            ],
+                            onChanged: m.busy
                                 ? null
-                                : (_) => m.load(selectedView: 'EXPENSES')),
-                        ChoiceChip(
-                            label: Text(m.data == null
-                                ? l.expensesUpcoming
-                                : l.vendorManagementCount(l.expensesUpcoming,
-                                    m.data!.summary.upcomingCount)),
-                            selected: m.view == 'UPCOMING',
-                            onSelected: m.busy
+                                : (value) => m.load(selectedView: value)),
+                        SbFilterMenu<String>(
+                            key: const ValueKey('expenses-source-filter'),
+                            label: l.filterSource,
+                            value: m.source,
+                            options: [
+                              for (final source in [
+                                'ALL',
+                                'ORDER',
+                                'SUBSCRIPTION',
+                                'MANUAL'
+                              ])
+                                SbFilterOption(
+                                    source,
+                                    source == 'ALL'
+                                        ? l.filterAllSources
+                                        : expenseSource(l, source))
+                            ],
+                            onChanged: m.busy
                                 ? null
-                                : (_) => m.load(selectedView: 'UPCOMING')),
+                                : (value) => m.load(selectedSource: value)),
                       ]),
                       if (m.view == 'UPCOMING') Text(l.expensesUpcomingHelp),
-                      Wrap(spacing: 8, runSpacing: 8, children: [
-                        for (final source in [
-                          'ALL',
-                          'ORDER',
-                          'SUBSCRIPTION',
-                          'MANUAL'
-                        ])
-                          FilterChip(
-                              label: Text(expenseSource(l, source)),
-                              selected: m.source == source,
-                              onSelected: m.busy
-                                  ? null
-                                  : (_) => m.load(selectedSource: source))
-                      ]),
                       if (!m.busy && m.failure == null && m.rows.isEmpty)
                         SbEmpty(message: l.expensesEmpty),
                       for (final row in m.rows)
-                        SbPanel(padding: 12, gap: 6, children: [
+                        SbPanel(padding: SbSpacing.card, gap: 4, children: [
                           SbAdaptiveRow(
                               content: Text(
                                   row.source_.value == 'MANUAL'
@@ -228,10 +247,32 @@ class _ExpensesState extends ConsumerState<CustomerExpensesPage>
                               trailing: Text(money(row.amountPaise),
                                   style:
                                       Theme.of(context).textTheme.titleMedium)),
-                          Text(
-                              '${row.date} - ${expenseSource(l, row.source_.value)}'),
-                          if (row.orderNo != null)
-                            Text(l.homeOrder(row.orderNo!)),
+                          SbMetadata(children: [
+                            Chip(
+                              key: ValueKey('expense-kind:${row.id}'),
+                              materialTapTargetSize:
+                                  MaterialTapTargetSize.shrinkWrap,
+                              visualDensity: VisualDensity.compact,
+                              avatar: Icon(
+                                  row.kind?.value == 'EARNING'
+                                      ? Icons.south_west
+                                      : Icons.north_east,
+                                  size: 18,
+                                  color: row.kind?.value == 'EARNING'
+                                      ? const Color(0xFF16743B)
+                                      : const Color(0xFFAC3D0B)),
+                              backgroundColor: row.kind?.value == 'EARNING'
+                                  ? const Color(0xFFE8F7ED)
+                                  : const Color(0xFFFFEFE4),
+                              label: Text(row.kind?.value == 'EARNING'
+                                  ? l.expensesEarning
+                                  : l.expensesExpense),
+                            ),
+                            Text(
+                                '${row.date} - ${expenseSource(l, row.source_.value)}'),
+                            if (row.orderNo != null)
+                              Text(l.homeOrder(row.orderNo!)),
+                          ]),
                           if (row.note.isNotEmpty) Text(row.note),
                           if (row.source_.value == 'MANUAL')
                             SbActionGroup(children: [
@@ -251,7 +292,8 @@ class _ExpensesState extends ConsumerState<CustomerExpensesPage>
                                 child: TextButton(
                                     onPressed: row.orderId == null
                                         ? null
-                                        : () => CustomerOrderRoute(row.orderId!)
+                                        : () => CustomerExpenseOrderRoute(
+                                                row.orderId!)
                                             .push<void>(context),
                                     child: Text(l.ordersOpen))),
                         ]),
@@ -277,10 +319,12 @@ class ExpenseEditor extends StatefulWidget {
 class _EditorState extends State<ExpenseEditor> {
   final form = GlobalKey<FormState>();
   late final TextEditingController amount, date, category, note;
+  late String kind;
   @override
   void initState() {
     super.initState();
     final row = widget.row;
+    kind = row?.kind?.value ?? 'EXPENSE';
     amount = TextEditingController(
         text: row == null ? '' : saleDecimal(BigInt.parse(row.amountPaise)));
     date = TextEditingController(text: row?.date ?? widget.businessDate);
@@ -314,6 +358,19 @@ class _EditorState extends State<ExpenseEditor> {
                             spacing: 8,
                             children: [
                               Text(l.expensesExternalHelp),
+                              Wrap(spacing: 8, runSpacing: 8, children: [
+                                for (final value in ['EXPENSE', 'EARNING'])
+                                  ChoiceChip(
+                                    key: ValueKey('expense-editor-kind:$value'),
+                                    label: Text(value == 'EARNING'
+                                        ? l.expensesEarning
+                                        : l.expensesExpense),
+                                    selected: kind == value,
+                                    onSelected: widget.model.canWrite
+                                        ? (_) => setState(() => kind = value)
+                                        : null,
+                                  ),
+                              ]),
                               if (widget.model.busy)
                                 const LinearProgressIndicator(),
                               if (widget.model.failure != null) ...[
@@ -390,6 +447,7 @@ class _EditorState extends State<ExpenseEditor> {
                       : () {
                           if (form.currentState!.validate()) {
                             Navigator.pop(context, <String, dynamic>{
+                              'kind': kind,
                               'amountPaise':
                                   saleRupees(amount.text.trim()).toString(),
                               'date': date.text.trim(),

@@ -17,7 +17,7 @@ export function AdminIcon({ name, className = 'h-5 w-5' }: { name: string; class
 }
 
 export function AdminPageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
- return <div className="flex flex-wrap items-end justify-between gap-4 pb-1"><div><h1>{title}</h1>{subtitle && <p className="mt-1 max-w-3xl text-brand-muted">{subtitle}</p>}</div>{actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}</div>;
+ return <div className="flex flex-wrap items-end justify-between gap-3"><div><h1>{title}</h1>{subtitle && <p className="mt-1 max-w-3xl text-brand-muted">{subtitle}</p>}</div>{actions && <div className="flex flex-wrap items-center gap-2 [&>a]:inline-flex [&>a]:min-h-12 [&>a]:items-center">{actions}</div>}</div>;
 }
 
 export function AdminPanel({ title, children, className = '' }: { title?: string; children: ReactNode; className?: string }) {

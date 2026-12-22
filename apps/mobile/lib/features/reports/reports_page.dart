@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ui_kit/ui_kit.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/widgets/compact_sections.dart';
 import '../dashboard/dashboard_page.dart'
     show dashboardLitres, dashboardUpdated;
 import '../subscriptions/vendor_subscriptions_pages.dart'
@@ -48,7 +49,7 @@ class _ReportsState extends ConsumerState<ReportsPage> {
     final disabled = m.busy || m.exporting;
     String money(String value) => subscriptionMoney(l, BigInt.parse(value));
     Widget metric(String label, String value) => SbPanel(
-            padding: 12,
+            padding: SbSpacing.card,
             gap: 4,
             key: ValueKey('reports-metric-$label'),
             color: SbColors.metricTints[0],
@@ -57,6 +58,23 @@ class _ReportsState extends ConsumerState<ReportsPage> {
               SelectableText(value,
                   style: Theme.of(context).textTheme.headlineSmall)
             ]);
+    Widget metrics(List<(String, String)> values) =>
+        LayoutBuilder(builder: (context, box) {
+          final columns = MediaQuery.textScalerOf(context).scale(14) > 21
+              ? 1
+              : box.maxWidth >= 600
+                  ? 3
+                  : box.maxWidth >= 320
+                      ? 2
+                      : 1;
+          final width = (box.maxWidth - (columns - 1) * 8) / columns;
+          return Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final value in values)
+              SizedBox(
+                  width: value.$2.length > 13 ? box.maxWidth : width,
+                  child: metric(value.$1, value.$2)),
+          ]);
+        });
     void preset(int kind) {
       final date = s!.businessDate;
       final day = DateTime.utc(date.year, date.month, date.day);
@@ -74,7 +92,7 @@ class _ReportsState extends ConsumerState<ReportsPage> {
                 child: SbListView(
                     spacing: 8,
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(16),
+                    padding: SbInsets.screen,
                     children: [
                       if (disabled) const SbSkeleton(lines: 2),
                       if (m.failure != null)
@@ -87,74 +105,85 @@ class _ReportsState extends ConsumerState<ReportsPage> {
                         SbButton(
                             label: l.authRetry,
                             onPressed: disabled ? null : m.load),
-                      Text(l.reportsRangeHelp),
-                      SbActionGroup(children: [
+                      CompactSection(title: l.uiPeriod, details: [
+                        Text(l.reportsRangeHelp)
+                      ], children: [
+                        SbActionGroup(children: [
+                          SbButton(
+                              label: l.dashToday,
+                              onPressed:
+                                  disabled ? null : () => m.load(today: true)),
+                          SbButton(
+                              label: l.reportsWeek,
+                              variant: SbButtonVariant.secondary,
+                              onPressed: disabled || s == null || m.stale
+                                  ? null
+                                  : () => preset(1)),
+                          SbButton(
+                              label: l.reportsMonth,
+                              variant: SbButtonVariant.secondary,
+                              onPressed: disabled || s == null || m.stale
+                                  ? null
+                                  : () => preset(2)),
+                        ]),
+                        CompactControlPair(
+                            first: SbFieldLabel(
+                                label: l.reportsFrom,
+                                child: TextField(
+                                    controller: from,
+                                    enabled: !disabled,
+                                    decoration: const InputDecoration())),
+                            second: SbFieldLabel(
+                                label: l.reportsTo,
+                                child: TextField(
+                                    controller: to,
+                                    enabled: !disabled,
+                                    decoration: InputDecoration(
+                                        errorText: validation)))),
                         SbButton(
-                            label: l.dashToday,
-                            onPressed:
-                                disabled ? null : () => m.load(today: true)),
-                        SbButton(
-                            label: l.reportsWeek,
-                            onPressed: disabled || s == null || m.stale
+                            label: l.dashApplyDate,
+                            onPressed: disabled
                                 ? null
-                                : () => preset(1)),
-                        SbButton(
-                            label: l.reportsMonth,
-                            onPressed: disabled || s == null || m.stale
-                                ? null
-                                : () => preset(2)),
+                                : () {
+                                    final valid =
+                                        validReportRange(from.text, to.text);
+                                    setState(() => validation =
+                                        valid ? null : l.reportsInvalidRange);
+                                    if (valid) {
+                                      m.load(from: from.text, to: to.text);
+                                    }
+                                  }),
                       ]),
-                      SbFieldLabel(
-                          label: l.reportsFrom,
-                          child: TextField(
-                              controller: from,
-                              enabled: !disabled,
-                              decoration: const InputDecoration())),
-                      SbFieldLabel(
-                          label: l.reportsTo,
-                          child: TextField(
-                              controller: to,
-                              enabled: !disabled,
-                              decoration:
-                                  InputDecoration(errorText: validation))),
-                      SbButton(
-                          label: l.dashApplyDate,
-                          onPressed: disabled
-                              ? null
-                              : () {
-                                  final valid =
-                                      validReportRange(from.text, to.text);
-                                  setState(() => validation =
-                                      valid ? null : l.reportsInvalidRange);
-                                  if (valid) {
-                                    m.load(from: from.text, to: to.text);
-                                  }
-                                }),
                       if (s != null) ...[
                         Text(l.reportsSelected(m.from!, m.to!)),
                         Text(l.dashUpdated(dashboardUpdated(s.serverTime))),
-                        Text(l.reportsBasis),
-                        SbMetricGrid(children: [
-                          metric(l.reportsSales, money(s.totalSalesPaise)),
-                          metric(l.reportsOrders, '${s.totalOrders}'),
-                          metric(l.reportsDelivered, '${s.deliveredOrders}'),
-                          metric(l.reportsCancelled, '${s.cancelledOrders}'),
-                          metric(
-                              l.reportsMilk, dashboardLitres(s.milkSoldLitres)),
+                        Text(l.reportsBasis,
+                            style: Theme.of(context).textTheme.bodySmall),
+                        metrics([
+                          (l.reportsSales, money(s.totalSalesPaise)),
+                          (l.reportsOrders, '${s.totalOrders}'),
+                          (l.reportsDelivered, '${s.deliveredOrders}'),
+                          (l.reportsCancelled, '${s.cancelledOrders}'),
+                          (l.reportsMilk, dashboardLitres(s.milkSoldLitres)),
                         ]),
                         if (s.milkSoldUnmeasuredLines > 0)
                           Text(l.reportsUnknownMilk(s.milkSoldUnmeasuredLines)),
-                        metric(l.reportsEarnings, money(s.totalEarningsPaise)),
-                        metric(l.reportsPending, money(s.pendingPaymentsPaise)),
-                        metric(l.reportsActive, '${s.activeCustomers}'),
+                        metrics([
+                          (l.reportsEarnings, money(s.totalEarningsPaise)),
+                          (l.reportsPending, money(s.pendingPaymentsPaise)),
+                          (l.reportsActive, '${s.activeCustomers}'),
+                        ]),
                         Text(l.reportsCurrent),
-                        metric(
-                            l.reportsProductTotal, money(s.productSalesPaise)),
-                        metric(l.reportsCharges, money(s.deliveryChargesPaise)),
-                        metric(l.reportsDiscount, money(s.discountPaise)),
-                        metric(l.reportsGap, money(s.unitemizedSalesPaise)),
+                        metrics([
+                          (l.reportsProductTotal, money(s.productSalesPaise)),
+                          (l.reportsCharges, money(s.deliveryChargesPaise)),
+                          (l.reportsDiscount, money(s.discountPaise)),
+                          (l.reportsGap, money(s.unitemizedSalesPaise)),
+                        ]),
                       ] else if (!m.busy)
-                        Text(l.reportsNoData),
+                        CompactEmpty(
+                            message: l.reportsNoData,
+                            icon: Icons.bar_chart_outlined),
                       if (m.locked) ...[
                         Text(l.reportsLocked),
                         SbButton(
@@ -222,11 +251,13 @@ class _ReportsState extends ConsumerState<ReportsPage> {
                                     .toList())),
                         SbActionGroup(children: [
                           SbButton(
+                              variant: SbButtonVariant.tertiary,
                               label: l.reportsPrevious,
                               onPressed: disabled || m.offset == 0
                                   ? null
                                   : () => m.page(m.offset - 20)),
                           SbButton(
+                              variant: SbButtonVariant.tertiary,
                               label: l.reportsNext,
                               onPressed: disabled ||
                                       m.offset + p.items.length >= p.total
@@ -234,31 +265,34 @@ class _ReportsState extends ConsumerState<ReportsPage> {
                                   : () => m.page(m.offset + 20)),
                         ]),
                       ],
-                      Text(l.reportsCsvHelp),
-                      if (m.hasPending)
-                        Text(l.reportsPendingExport(
-                            m.pendingFrom!, m.pendingTo!)),
-                      if (m.exportFailure != null)
-                        Semantics(
-                            liveRegion: true,
-                            child: Text(m.exportFailure!.toMessage(l))),
-                      if (m.exportExpired) Text(l.reportsExportExpired),
-                      if (m.chooserOpened) Text(l.reportsChooserOpened),
-                      SbButton(
-                          label: m.hasPending
-                              ? l.reportsRetryCsv
-                              : l.reportsShareCsv,
-                          onPressed: disabled ||
-                                  m.stale ||
-                                  m.locked ||
-                                  s == null ||
-                                  m.exportExpired
-                              ? null
-                              : m.exportCsv),
-                      if (m.canResetExport)
+                      CompactSection(title: l.uiExport, details: [
+                        Text(l.reportsCsvHelp)
+                      ], children: [
+                        if (m.hasPending)
+                          Text(l.reportsPendingExport(
+                              m.pendingFrom!, m.pendingTo!)),
+                        if (m.exportFailure != null)
+                          Semantics(
+                              liveRegion: true,
+                              child: Text(m.exportFailure!.toMessage(l))),
+                        if (m.exportExpired) Text(l.reportsExportExpired),
+                        if (m.chooserOpened) Text(l.reportsChooserOpened),
                         SbButton(
-                            label: l.reportsNewCsv,
-                            onPressed: disabled ? null : m.resetExport),
+                            label: m.hasPending
+                                ? l.reportsRetryCsv
+                                : l.reportsShareCsv,
+                            onPressed: disabled ||
+                                    m.stale ||
+                                    m.locked ||
+                                    s == null ||
+                                    m.exportExpired
+                                ? null
+                                : m.exportCsv),
+                        if (m.canResetExport)
+                          SbButton(
+                              label: l.reportsNewCsv,
+                              onPressed: disabled ? null : m.resetExport),
+                      ]),
                     ]))));
   }
 }

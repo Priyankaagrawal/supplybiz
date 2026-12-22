@@ -8,6 +8,7 @@ import 'package:supplybiz_api_client/api.dart';
 ## Properties
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
+**kind** | **String** | Defaults to EXPENSE on create; omission on edit preserves the saved kind. | [optional]
 **amountPaise** | **String** |  |
 **date** | **String** |  |
 **category** | **String** |  |

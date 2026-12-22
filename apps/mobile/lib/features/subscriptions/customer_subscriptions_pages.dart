@@ -119,7 +119,7 @@ class _CustomerSubscriptionsState
                 child: SbListView(
                     spacing: 8,
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(16),
+                    padding: SbInsets.screen,
                     children: [
                       CustomerSubscriptionFeedback(m),
                       if (!m.busy && (m.failure != null || m.stale))
@@ -145,7 +145,7 @@ class _CustomerSubscriptionsState
                                   subtitle: Text(
                                       '${subscriptionStatus(l, r.status)} - ${subscriptionContents(l, r)}'),
                                   onTap: () => CustomerSubscriptionRoute(r.id)
-                                      .push<void>(context))),
+                                      .go(context))),
                         if (m.visible.length < m.rows.length)
                           SbButton(label: l.customerSubMore, onPressed: m.more),
                       ] else if (row == null && !m.busy)
@@ -153,7 +153,11 @@ class _CustomerSubscriptionsState
                       else if (row != null) ...[
                         Text(row.productName,
                             style: Theme.of(context).textTheme.headlineSmall),
-                        Text(subscriptionStatus(l, row.status)),
+                        SbMetadata(children: [
+                          Text(subscriptionStatus(l, row.status)),
+                          Text(l.subEffective(
+                              subscriptionDate(row.effectiveFrom))),
+                        ]),
                         if ((row.items?.length ?? 0) > 1)
                           for (final item in row.items!)
                             Text(
@@ -182,6 +186,7 @@ class _CustomerSubscriptionsState
                         if (['ACTIVE', 'PAUSED'].contains(row.status)) ...[
                           SbActionGroup(children: [
                             SbButton(
+              variant: SbButtonVariant.tertiary,
                                 label: l.customersEdit,
                                 onPressed: m.canWrite
                                     ? () async {
@@ -203,6 +208,10 @@ class _CustomerSubscriptionsState
                             ])
                               SbButton(
                                   label: subscriptionAction(l, action),
+              variant: action == 'APPROVE' ? SbButtonVariant.primary
+                  : action == 'REJECT' ? SbButtonVariant.destructive
+                  : ['SKIP', 'CANCEL'].contains(action) ? SbButtonVariant.tertiary
+                  : SbButtonVariant.secondary,
                                   onPressed: m.canWrite
                                       ? () => _action(m, row, action)
                                       : null),
@@ -224,6 +233,7 @@ class _CustomerSubscriptionsState
                                 decoration: const InputDecoration(),
                                 onChanged: (_) => setState(() {}))),
                         SbButton(
+              variant: SbButtonVariant.tertiary,
                             label: l.customerSubStatement,
                             onPressed: !m.busy &&
                                     RegExp(r'^[0-9]{4}-(0[1-9]|1[0-2])$')
@@ -444,7 +454,7 @@ class _EditorState extends ConsumerState<CustomerSubscriptionEditor> {
         appBar:
             SbAppBar(title: Text(r == null ? l.subCreate : l.customersEdit)),
         body: SafeArea(
-            child: SbListView(padding: const EdgeInsets.all(16), children: [
+            child: SbListView(padding: SbInsets.screen, children: [
           CustomerSubscriptionFeedback(m),
           Form(
               key: form,
@@ -477,7 +487,7 @@ class _EditorState extends ConsumerState<CustomerSubscriptionEditor> {
                       Text(r?.productName ?? widget.plan!.productName),
                     if (multi)
                       for (final item in r!.items!)
-                        SbPanel(padding: 12, gap: 4, children: [
+                        SbPanel(padding: SbSpacing.card, gap: 4, children: [
                           Text(item.productName),
                           SbQuantityStepper(
                               value: itemQuantities[item.productId]!,

@@ -8,6 +8,7 @@ import 'package:supplybiz_api_client/api.dart';
 ## Properties
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
+**kind** | **String** | App purchases are always EXPENSE. | [optional]
 **id** | **String** |  |
 **source_** | **String** |  |
 **date** | **String** |  |

@@ -1,158 +1,125 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:supplybiz_api_client/supplybiz_api_client.dart';
 import 'package:supplybiz_mobile/core/config/app_environment.dart';
 import 'package:supplybiz_mobile/core/l10n/l10n.dart';
 import 'package:supplybiz_mobile/core/router/app_router.dart';
 import 'package:supplybiz_mobile/core/router/guards.dart';
-import 'package:supplybiz_mobile/core/router/routing_controller.dart';
 import 'package:supplybiz_mobile/core/router/route_widgets.dart';
-import 'package:supplybiz_mobile/features/subscriptions/customer_subscriptions_controller.dart';
-import 'package:ui_kit/ui_kit.dart';
-import '../onboarding/onboarding_test.dart' show MemoryDrafts;
-import '../products/catalog_fixture.dart' show syntheticProductId;
-import '../addresses/addresses_test.dart' show reveal;
-import 'customer_subscription_fixture.dart';
-import '../discovery/discovery_fixture.dart';
-import '../discovery/discovery_test.dart' show discoveryClient;
-import '../home/home_test.dart' show manualLocation;
-import 'package:supplybiz_api_client/supplybiz_api_client.dart'
-    show DiscoveryApi;
+import 'package:supplybiz_mobile/core/router/routing_controller.dart';
+import 'package:supplybiz_mobile/features/auth/auth_pages.dart'
+    show authEnabledProvider;
+import 'package:supplybiz_mobile/features/auth/session_controller.dart';
 import 'package:supplybiz_mobile/features/discovery/cart_controller.dart';
-import 'package:supplybiz_mobile/features/discovery/favorites_controller.dart';
-import 'package:supplybiz_mobile/features/discovery/discovery_controller.dart';
+import 'package:supplybiz_mobile/features/orders/customer_orders_controller.dart';
+import 'package:supplybiz_mobile/features/subscriptions/customer_subscriptions_controller.dart';
+import 'package:supplybiz_mobile/features/subscriptions/customer_subscriptions_pages.dart';
+import 'package:ui_kit/ui_kit.dart';
+import '../auth/auth_fixture.dart' show testAuthConfig;
+import '../notifications/notification_fixture.dart' show NotificationSession;
+import '../onboarding/onboarding_test.dart' show MemoryDrafts;
+import '../addresses/addresses_test.dart' show reveal;
+import '../orders/orders_test.dart' show ordersClient;
+import '../orders/customer_orders_test.dart' show CustomerOrdersFixture;
 import 'customer_subscriptions_test.dart' show customerSubscriptionModel;
-
-const secondProduct = '44444444-4444-4444-8444-444444444444';
-
-class BasketFixture extends CustomerSubscriptionFixture {
-  @override
-  Map<String, dynamic> get plans {
-    final data = super.plans;
-    (data['items'] as List).add({
-      'productId': secondProduct,
-      'productName': 'Synthetic Curd',
-      'kind': 'CUSTOM',
-      'qty': 2,
-      'dailyAmountPaise': '2400',
-      'monthlyEstimatePaise': '31200',
-      'mostPopular': null
-    });
-    return data;
-  }
-}
+import 'customer_subscription_fixture.dart';
+import 'subscription_fixture.dart' show subscriptionId;
 
 void main() {
-  testWidgets(
-      'T-194 successful subscription save navigates through real shell without duplicate keys',
-      (tester) async {
-    final fixture = BasketFixture();
-    final m = customerSubscriptionModel(fixture, MemoryDrafts());
-    await tester.runAsync(() async {
-      await m.load();
-      await m.prepare(syntheticProductId);
-    });
-    final client = discoveryClient(DiscoveryFixture());
-    addTearDown(client.close);
-    final drafts = MemoryDrafts(),
-        cart = CartController(MemoryDrafts(), 'nav-cart');
-    final favorite = FavoritesController(
-        DiscoveryApi(client.dio), drafts, 'nav-fav', manualLocation);
-    final vendor =
-        VendorController(DiscoveryApi(client.dio), manualLocation, vendorId);
-    await cart.load();
-    await favorite.load();
-    final routing = RoutingController()
-      ..update(const RouteAccess(signedIn: true, activeRole: AppRole.customer));
-    final router = createAppRouter(routing, initialLocation: '/customer/home');
-    addTearDown(router.dispose);
-    addTearDown(routing.dispose);
-    addTearDown(m.client.close);
-    await tester.pumpWidget(ProviderScope(
-        overrides: [
-          customerSubscriptionsProvider.overrideWith((ref) => m),
-          vendorProvider(vendorId).overrideWith((ref) => vendor),
-          cartProvider.overrideWith((ref) => cart),
-          favoritesProvider.overrideWith((ref) => favorite)
-        ],
-        child: AppRoutingScope(
-            controller: routing,
-            environment: AppEnvironment.dev,
-            child: MaterialApp.router(
-                theme: sbLightTheme(const Locale('en')),
-                routerConfig: router,
-                localizationsDelegates: const [
-                  AppLocalizations.delegate,
-                  ...SbLocalizations.delegates
-                ],
-                supportedLocales: AppLocalizations.supportedLocales))));
-    await tester.pumpAndSettle();
-    router.push<void>('/customer/vendors/$vendorId/subscription-plans');
-    await tester.pump();
-    await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-      for (var i = 0; i < 100 && (m.busy || vendor.busy); i++) {
-        await Future<void>.delayed(const Duration(milliseconds: 10));
+  for (final config in [
+    (width: 390.0, scale: 1.0, entry: 'orders'),
+    (width: 320.0, scale: 2.0, entry: 'legacy'),
+    (width: 840.0, scale: 2.0, entry: 'detail')
+  ]) {
+    testWidgets(
+        'T-202 Customer subscription ${config.entry} at ${config.width}/${config.scale}',
+        (t) async {
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = Size(config.width, 1000);
+      addTearDown(t.view.resetDevicePixelRatio);
+      addTearDown(t.view.resetPhysicalSize);
+      final fixture = CustomerSubscriptionFixture(), store = MemoryDrafts();
+      final subscriptions = customerSubscriptionModel(fixture, store);
+      addTearDown(subscriptions.client.close);
+      if (config.entry != 'detail') await t.runAsync(subscriptions.load);
+      final http = ordersClient(CustomerOrdersFixture());
+      addTearDown(http.close);
+      final orders = CustomerOrdersController(
+          CustomerOrdersApi(http.dio), store, 'navigation-orders');
+      final routing = RoutingController()
+        ..update(
+            const RouteAccess(signedIn: true, activeRole: AppRole.customer));
+      final router = createAppRouter(routing,
+          initialLocation: config.entry == 'orders'
+              ? '/customer/orders'
+              : config.entry == 'legacy'
+                  ? '/customer/subscriptions'
+                  : '/customer/orders/subscriptions/$subscriptionId');
+      addTearDown(router.dispose);
+      addTearDown(routing.dispose);
+      await t.pumpWidget(ProviderScope(
+          overrides: [
+            authEnabledProvider.overrideWithValue(true),
+            authConfigProvider.overrideWithValue(testAuthConfig),
+            authAdapterProvider.overrideWithValue(fixture),
+            sessionProvider.overrideWith(() => NotificationSession()),
+            customerOrdersProvider.overrideWith((ref) => orders),
+            customerSubscriptionsProvider.overrideWith((ref) => subscriptions),
+            cartProvider.overrideWith(
+                (ref) => CartController(store, 'navigation-cart')),
+          ],
+          child: AppRoutingScope(
+              controller: routing,
+              environment: AppEnvironment.dev,
+              child: MaterialApp.router(
+                  routerConfig: router,
+                  builder: (context, child) => MediaQuery(
+                      data: MediaQuery.of(context).copyWith(
+                          textScaler: TextScaler.linear(config.scale)),
+                      child: child!),
+                  theme: sbLightTheme(const Locale('en')),
+                  localizationsDelegates: const [
+                    AppLocalizations.delegate,
+                    ...SbLocalizations.delegates
+                  ],
+                  supportedLocales: AppLocalizations.supportedLocales))));
+      await t.pumpAndSettle();
+      if (config.entry == 'orders') {
+        final list = find.widgetWithText(SbButton, 'My subscriptions');
+        await reveal(t, list);
+        await t.tap(list);
+        await t.pumpAndSettle();
       }
-    });
-    await tester.pumpAndSettle();
-    await tester.tap(find.byType(CheckboxListTile).first);
-    await tester.pumpAndSettle();
-    await reveal(
-        tester, find.widgetWithText(CheckboxListTile, 'Synthetic Curd'));
-    await tester.tap(find.widgetWithText(CheckboxListTile, 'Synthetic Curd'));
-    await tester.pumpAndSettle();
-    await reveal(tester, find.text('Remove Synthetic Curd'));
-    await tester.tap(find.text('Remove Synthetic Curd'));
-    await tester.pumpAndSettle();
-    expect(
-        tester
-            .widget<CheckboxListTile>(
-                find.widgetWithText(CheckboxListTile, 'Synthetic Curd'))
-            .value,
-        isFalse);
-    await tester.tap(find.widgetWithText(CheckboxListTile, 'Synthetic Curd'));
-    await tester.pumpAndSettle();
-    final more = find.descendant(
-        of: find
-            .byKey(const ValueKey('subscription-product:$syntheticProductId')),
-        matching: find.byTooltip('Increase quantity'));
-    await reveal(tester, more);
-    await tester.tap(more);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('flow-order-tab')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('flow-subscription-tab')));
-    await tester.pumpAndSettle();
-    await reveal(tester, find.widgetWithText(SbButton, 'Review subscription'));
-    await tester.tap(find.widgetWithText(SbButton, 'Review subscription'));
-    await tester.pumpAndSettle();
-    await tester.runAsync(() async {
-      await tester
-          .tap(find.widgetWithText(FilledButton, 'Confirm subscription'));
-      for (var i = 0; i < 100 && m.busy; i++) {
-        await Future<void>.delayed(const Duration(milliseconds: 10));
+      if (config.entry != 'detail') {
+        final card = find.widgetWithText(ListTile, 'Synthetic Cow Milk');
+        await reveal(t, card);
+        await t.tap(card);
+        await t.pumpAndSettle();
       }
+      expect(t.takeException(), isNull);
+      expect(router.routerDelegate.currentConfiguration.last.matchedLocation,
+          '/customer/orders/subscriptions/$subscriptionId');
+      expect(
+          find.byWidgetPredicate(
+              (w) => w is CustomerSubscriptionsPage && w.id == subscriptionId),
+          findsOneWidget);
+      expect(find.byType(SbBottomNav), findsOneWidget);
+      expect(subscriptions.failure, isNull);
+      expect(subscriptions.selectedId, subscriptionId);
+      expect(
+          fixture.calls.any((r) =>
+              r.method == 'GET' &&
+              r.uri.path == '/api/v1/customer/subscriptions/$subscriptionId'),
+          isTrue);
+      router.pop();
+      await t.pumpAndSettle();
+      expect(
+          find.byWidgetPredicate(
+              (w) => w is CustomerSubscriptionsPage && w.id == null),
+          findsOneWidget);
+      expect(t.takeException(), isNull);
+      await t.pumpWidget(const SizedBox());
     });
-    await tester.pumpAndSettle();
-    expect(fixture.commits, 1);
-    final payload = jsonDecode(fixture.writes.single.data as String)
-        as Map<String, dynamic>;
-    expect(payload['items'], [
-      {'productId': syntheticProductId, 'qty': 2},
-      {'productId': secondProduct, 'qty': 2}
-    ]);
-    expect(m.failure, isNull);
-    expect(
-        m.rows
-            .firstWhere((row) => row.id == m.savedCreationId)
-            .items!
-            .map((i) => i.qty),
-        [2, 2]);
-    expect(tester.takeException(), isNull);
-    expect(router.routerDelegate.currentConfiguration.uri.path,
-        contains('/customer/orders/subscriptions/'));
-    await tester.pumpWidget(const SizedBox());
-  });
+  }
 }

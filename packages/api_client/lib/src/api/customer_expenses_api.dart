@@ -234,6 +234,7 @@ class CustomerExpensesApi {
   /// * [limit]
   /// * [offset]
   /// * [month] - Calendar month YYYY-MM; defaults to server IST current month.
+  /// * [kind] - Defaults to EXPENSE for legacy clients; combined screen requests ALL.
   /// * [source_]
   /// * [view]
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -249,6 +250,7 @@ class CustomerExpensesApi {
     int? limit = 20,
     int? offset = 0,
     String? month,
+    String? kind,
     String? source_,
     String? view,
     CancelToken? cancelToken,
@@ -281,6 +283,7 @@ class CustomerExpensesApi {
       if (limit != null) r'limit': limit,
       if (offset != null) r'offset': offset,
       if (month != null) r'month': month,
+      if (kind != null) r'kind': kind,
       if (source_ != null) r'source': source_,
       if (view != null) r'view': view,
     };

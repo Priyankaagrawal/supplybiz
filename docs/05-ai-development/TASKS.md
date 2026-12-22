@@ -442,3 +442,254 @@ Handoff: build/testing-20261213-dashboard-cloudflare/README.md.
 | ID | Task | Layer | Refs | Deps | Done when | Status |
 |---|---|---|---|---|---|---|
 | T-197 | Customer Expenses: delivered app/subscription costs and outside-expense CRUD | API/MOB | Explicit Customer-panel request and delivered/upcoming/manual-field choices; ADR-044; narrow SR-01/Q-21 extension | Customer orders/subscriptions/identity/idempotency/privacy ready | Accurate monthly totals, no subscription double-counting, upcoming separate, private external CRUD and usable Customer routes | READY_FOR_VERIFY (2026-12-14: Dashboard/Profile Expenses access; month/source filters, full-month server totals, read-only delivered order links, separate scheduled orders and versioned external CRUD with exact paise and saved-key recovery. OpenAPI/TS/Dart regenerated. 53 focused mobile/router/Home/Profile checks plus six final overlapping feature rechecks, 21 native expense/privacy API cases, strict build/lint/analysis and generated-client consumer checks pass. New table migrated/granted only in isolated audit DB; active backend/data and existing APK preserved. No APK/manual/device PASS or DONE. Handoff: docs/07-testing/T197_CUSTOMER_EXPENSES.md.) |
+
+
+## 30. Customer dashboard exact-reference follow-up (2026-12-14)
+
+| ID | Task | Layer | Refs | Deps | Done when | Status |
+|---|---|---|---|---|---|---|
+| T-198 | Recreate supplied Customer dashboard with bundled artwork and live supported actions | API/MOB/UI | User reference and four explicit replacement choices; ADR-045; S-C-01 | T-195/T-197 READY_FOR_VERIFY | Reference presentation, live owned metrics/deliveries and supported actions, responsive/large-text checks and manual review | READY_FOR_VERIFY (2026-12-14: bundled reference artwork recreations, screenshot layout, actual account metrics and delivery metadata, subscription vendor-selection mode and delivered-history shortcut. 65 focused mobile checks plus three new shortcut/privacy checks, four reference-nav checks, ten existing component checks and twelve isolated native Home/Expenses cases pass; build/lint/analysis pass. API clients regenerated; no new schema/dependency, live deployment or APK. Original separate artwork unavailable, so no pixel-identical claim. Manual/device PASS pending. Handoff: docs/07-testing/T198_CUSTOMER_DASHBOARD_REFERENCE.md.) |
+
+
+Authorized APK/tunnel follow-up (2026-12-15), READY_FOR_VERIFY: the user requested
+"create apk with tunnel" after T-198. Built the latest ARM64 dev/debug APK with
+T-196 approval/navigation fixes, T-197 Expenses and T-198 reference dashboard.
+Protected local test DB backup/catalog verified, only the tested expense-table
+migration and runtime grants applied, matching API restarted, expired tunnel
+replaced under prior explicit exposure approval. Build, ZIP/ABI/artwork/current URL,
+manifest version 2002, signature/update certificate and 16KB alignment pass. Local
+restricted-role Home/Expenses reads and final public readiness/auth checks pass.
+62,278,253 bytes; SHA-256 8b070bdfdb167e30ea97b7e87f2495cc3a160d10291e7950b35b631fc4ea10f6.
+No handset installation, manual PASS, production deployment or new worker.
+Handoff: build/testing-20261215-dashboard-cloudflare/README.md.
+
+
+## 31. Customer earnings and expenses (2026-12-15)
+
+| ID | Task | Layer | Refs | Deps | Done when | Status |
+|---|---|---|---|---|---|---|
+| T-199 | Combined Customer earnings/expense management with type toggle, monthly totals/balance and card labels | API/MOB | Explicit user request; ADR-046; S-C-Expenses | T-197/T-198 READY_FOR_VERIFY | Durable owned earnings/expenses, accurate monthly signed balance and responsive editor/card labels; focused checks and manual review | READY_FOR_VERIFY (2026-12-15: additive earning/expense kind, legacy-safe APIs and regenerated clients, monthly exact earnings/expense/balance and typed entry cards/editor. 57 focused mobile checks and eight native PostgreSQL/HTTP cases pass; backend build/lint, mobile/client analyses and visual smoke pass. Migration applied only to isolated audit DB; active APK/backend/database preserved on frozen baseline client. No new APK or manual/device PASS. Handoff: docs/07-testing/T199_CUSTOMER_EARNINGS_EXPENSES.md.) |
+
+
+## 32. Compact UI across screens (2026-12-15)
+
+| ID | Task | Layer | Refs | Deps | Done when | Status |
+|---|---|---|---|---|---|---|
+| T-200 | Consistent compact dashboards, lists, forms, transactions/orders and summary cards | MOB/UI/ADMIN | User density request; ADR-047 | Existing screens READY_FOR_VERIFY/DONE | More content visible through shared spacing and grouped metadata, with responsive/large-text checks and unchanged behavior | READY_FOR_VERIFY (2026-12-15: shared compact spacing/insets, smaller headers/control surrounds, grouped order/transaction metadata, responsive metrics and Admin Tailwind density. Representative order height 145 to 121dp and shortcut 107 to 78dp; five complete order cards fit a 390dp phone. 347 mobile feature/router cases covered with both initial stale-fixture failures fixed in focused rechecks; 53 UI-kit checks, 14 Admin cases and six browser viewport/zoom checks pass. Mobile/UI-kit analyses, Admin types/lint/CSS and real-font render smoke pass. No API/schema/business rule/navigation/color or APK change; manual/device PASS pending. Handoff: docs/07-testing/T200_COMPACT_UI.md.) |
+
+
+Authorized final APK follow-up (2026-12-15), READY_FOR_VERIFY: user requested
+"built final apk" after T-199/T-200. Latest ARM64 dev/debug version 2003 includes
+earnings/expense management and compact mobile UI. Reused the verified approved
+Cloudflare URL, verified protected local DB backup, applied only earning-kind
+migration with existing-row fingerprint preservation and runtime grants, and
+started the current API/client without the former baseline pin. Build, archive/
+artwork/feature/URL, signature/update certificate, manifest and alignment pass;
+restricted-role combined-entry/monthly balance reads and public readiness/auth pass.
+Size 62,289,009 bytes; SHA-256 04ec5f1fb6cce3dee92ee568aec1473ee3df6e434d43d68438afcbe9eec97a59.
+No handset installation, manual PASS, production/store deployment or new worker.
+Handoff: build/testing-20261215-final-cloudflare/README.md.
+
+
+## 33. Compact reusable filter controls (2026-12-15)
+
+| ID | Task | Layer | Refs | Deps | Done when | Status |
+|---|---|---|---|---|---|---|
+| T-201 | Replace multi-row single-choice list chips with shared compact filter menus | MOB/UI | User screenshot/request; ADR-048 | T-199/T-200 READY_FOR_VERIFY | Expenses normally one row, reusable list filters, options/counts/behavior preserved, responsive and accessible | READY_FOR_VERIFY (2026-12-15: shared single-choice filter menus replace wrapping groups on Expenses, Notifications, Deliveries, Sales and Help. Default Expenses filter height 160 to 48dp at 366dp content width; options/counts/actions and independent View/Source preserved. 56 focused mobile checks, 19 UI-kit checks and clean mobile/UI-kit analyses pass; real-font menu/bar render reviewed. No backend, navigation, business-rule or APK change; manual/device PASS pending. Handoff: docs/07-testing/T201_COMPACT_FILTERS.md.) |
+
+
+## 34. Customer subscription detail crash and missing delivery generation (2026-12-15)
+
+| ID | Task | Layer | Refs | Deps | Done when | Status |
+|---|---|---|---|---|---|---|
+| T-202 | Fix Customer active-subscription navigation; diagnose reported calendar and restore subscription generation | MOB/RUNTIME | User named subscription report; T-078/T-073; TC-080-084; existing 22:00 IST generation rules | Existing subscription/customer/router tasks READY_FOR_VERIFY | Actual schedule explained, navigation failure reproduced/fixed, generation worker running without early/duplicate deliveries, focused checks | READY_FOR_VERIFY (2026-12-15: reproduced duplicate Navigator key and lost cold-detail read; nested list/detail under Orders and serialized loads. Effective date and empty-delivery generation guidance shown. First eligible delivery is 17 December, due for generation 16 December 22:00 IST; restored subscription-only worker without early orders or schedule changes. 80 mobile and 15 clean-isolated native cases, analysis, APK 2004 signature/archive/URL/alignment and runtime checks pass. Manual/device PASS pending. Handoff: docs/07-testing/T202_CUSTOMER_SUBSCRIPTION_NAVIGATION.md.) |
+
+Requested tunnel replacement follow-up (2026-12-15): old endpoint HTTP 530 with
+healthy local API/worker. APK 2005 built and signature/archive/artwork/route/URL/
+alignment checks pass, but public connectivity remains externally blocked: new
+Cloudflare hostnames are assigned and connectors registered, while public Google
+and Cloudflare DNS return NXDOMAIN. Initial/retry provisioning also returned 429.
+Do not treat this replacement as network ready or overwrite verified active
+metadata until public readiness/auth checks pass. No source/schema/data reset or
+manual PASS. Evidence: build/testing-20261215-new-tunnel/README.md.
+
+Tunnel recovery verification (2026-12-15): after user reported health, the exact
+APK 2005 endpoint passes public/local readiness 200 and protected unauthenticated
+subscription/delivery reads 401, with fresh subscription worker heartbeat. Active
+tunnel/APK metadata now references the verified replacement URL. Existing APK
+2005 already embeds that URL; no rebuild required. Network READY_FOR_VERIFY;
+handset/manual PASS pending. Initial DNS failures retained as historical evidence.
+
+New requested tunnel/APK (2026-12-16), READY_FOR_VERIFY: created and verified a new
+HTTP/2 Cloudflare URL, built ARM64 dev/debug version 2006 with that endpoint.
+Build/signature/update certificate/manifest/archive/artwork/current feature and
+URL/alignment checks pass; final public/local readiness 200, protected anonymous
+reads 401 and subscription worker heartbeat pass. 62,296,593 bytes; SHA-256
+634d7b48b86235b5b44d73bc2f90588d655ea76e2022ba7be9595c880634b6a6.
+Active runtime metadata updated after verification. Existing API/worker preserved;
+no source/schema/data changes, handset/manual PASS or production/store deployment.
+Handoff: build/testing-20261216-cloudflare/README.md.
+
+Repeated fresh tunnel/APK request (2026-12-16), READY_FOR_VERIFY: restored stopped
+existing API/subscription-only worker, created a fresh verified HTTP/2 tunnel and
+built ARM64 dev/debug APK 2007. Signature/update certificate/manifest/archive/
+artwork/feature/new URL/alignment checks pass; final public/local readiness 200,
+protected anonymous reads 401 and worker heartbeat pass. 62,296,601 bytes; SHA-256
+ad6885eb73a74ff74990aea5ce737b6da9eafe8a945aaec1fdd4db0ceea0a641.
+Runtime metadata updated; no application/schema/data reset, manual/handset PASS
+or production/store deployment. Handoff: build/testing-20261216-cloudflare-v2007/README.md.
+
+Next requested tunnel/APK (2026-12-16): APK 2008 built with another fresh HTTP/2
+tunnel; archive/artwork/feature/new URL/manifest/signature/update identity/alignment
+checks pass. Public access remains pending: both newly assigned hostnames return
+NXDOMAIN from public DNS while local readiness is 200 and worker is healthy.
+Keep embedded connector running, preserve active metadata, and promote candidate
+only after public readiness/auth checks pass. No source/schema/data reset or
+manual PASS. Evidence: build/testing-20261216-cloudflare-v2008/README.md.
+
+Fresh tunnel/APK request (2026-12-17), READY_FOR_VERIFY: new verified HTTP/2
+Cloudflare endpoint embedded in ARM64 dev/debug APK 2009. Build/signature/update
+identity/manifest/archive/artwork/feature/URL/alignment pass; final local/public
+readiness 200, protected anonymous reads 401 and subscription worker heartbeat
+pass. 62,296,605 bytes; SHA-256
+8f2ab64cd2709eced71df50736a6c4cc54b522e215c6183c4ab5124604edeff3.
+Active metadata updated, existing API/worker preserved; no source/schema/data
+reset or manual/handset PASS. Handoff: build/testing-20261217-cloudflare-v2009/README.md.
+
+Further fresh tunnel/APK request (2026-12-17), READY_FOR_VERIFY: new verified HTTP/2
+Cloudflare URL packaged in ARM64 dev/debug APK 2010. Build/archive/artwork/current
+feature/URL/signature/update identity/manifest/alignment and final public/local
+readiness/auth/worker checks pass. 62,296,589 bytes; SHA-256
+9dca5575c00c90de60cfbd5ffed340c11c3f43ab19296713fcb60e2deacc00be.
+Active metadata updated; existing API/worker preserved, no application/schema/data
+reset or handset/manual PASS. Handoff: build/testing-20261217-cloudflare-v2010/README.md.
+
+Fresh tunnel/APK request (2026-12-18), READY_FOR_VERIFY: new verified HTTP/2
+Cloudflare URL embedded in ARM64 dev/debug APK 2011. Build/archive/artwork/feature/
+URL/signature/update certificate/manifest/alignment and final public/local
+readiness/auth/worker checks pass. 62,296,593 bytes; SHA-256
+6b642ab05d54d85f177ce5315c0418bbbfe70467013fe20dd2b00fc812876f07.
+Active metadata updated; existing API/worker preserved, no application/schema/data
+reset or handset/manual PASS. Handoff: build/testing-20261218-cloudflare-v2011/README.md.
+
+Repeated fresh tunnel/APK request (2026-12-18), READY_FOR_VERIFY: new verified
+HTTP/2 URL embedded in ARM64 dev/debug APK 2012. Build/archive/artwork/feature/URL/
+signature/update identity/manifest/alignment and final public/local readiness/auth/
+worker checks pass. 62,296,589 bytes; SHA-256
+bd32dbca9257e87ecd6b11119bce2fdc88b6f97d8fca2982b2eccfdad0641448.
+Active metadata updated; existing API/worker preserved, no application/schema/data
+reset or handset/manual PASS. Handoff: build/testing-20261218-cloudflare-v2012/README.md.
+
+Fresh tunnel/APK request (2026-12-19), READY_FOR_VERIFY: restore the stopped
+existing API, preserve existing subscription worker and package a new verified
+HTTP/2 URL in ARM64 dev/debug APK 2013. Build/archive/artwork/feature/URL/signature/
+update identity/manifest/alignment and final public/local readiness/auth/worker
+checks pass. 62,296,597 bytes; SHA-256
+3e22307f9d63581f5a5db9ab643beacd1c40ebcecb001d0dff0fc32e505719ac.
+Active runtime metadata updated; no application/schema/data reset or handset/
+manual PASS. Handoff: build/testing-20261219-cloudflare-v2013/README.md.
+
+Fresh tunnel/APK request (2026-12-20), READY_FOR_VERIFY: new HTTP/2 Cloudflare URL
+packaged in ARM64 dev/debug APK 2014. Initial DNS propagation delay resolved;
+build/archive/artwork/feature/URL/signature/update identity/manifest/alignment and
+final public/local readiness/auth/worker checks pass. 62,296,585 bytes; SHA-256
+a74f7272fe4533b0a2e69ac5b81f69253317224547f6fd151140f2f88adc64d1.
+Active metadata updated; existing API/worker preserved, no application/schema/data
+reset or handset/manual PASS. Handoff: build/testing-20261220-cloudflare-v2014/README.md.
+
+Repeated fresh tunnel/APK request (2026-12-20), READY_FOR_VERIFY: new verified
+HTTP/2 URL embedded in ARM64 dev/debug APK 2015. Build/archive/artwork/feature/URL/
+signature/update certificate/manifest/alignment and final public/local readiness/
+auth/worker checks pass. 62,296,601 bytes; SHA-256
+7c10b3c0ea2f93e70f0f0f728fa12bccc20f23871fc63a90e49c5ea4dd967905.
+Active metadata updated; existing API/worker preserved, no application/schema/data
+reset or handset/manual PASS. Handoff: build/testing-20261220-cloudflare-v2015/README.md.
+
+Fresh tunnel/APK request (2026-12-21), READY_FOR_VERIFY: new verified HTTP/2 URL
+packaged in ARM64 dev/debug APK 2016. Build/archive/artwork/feature/URL/signature/
+update certificate/manifest/alignment and final public/local readiness/auth/worker
+checks pass. 62,296,613 bytes; SHA-256
+dc34959e7dd804aba179b5155f49f4370e69d8f3ea3d683b63ec9b2fac8c3005.
+Active metadata updated; existing API/worker preserved, no application/schema/data
+reset or handset/manual PASS. Handoff: build/testing-20261221-cloudflare-v2016/README.md.
+
+Admin URL follow-up (2026-12-21), READY_FOR_VERIFY: restore stopped Admin behind
+new HTTP/2 tunnel with exact public ADMIN_ORIGIN and local API. Replace obsolete
+cached build with current production build; compilation/types/pages/traces complete
+and public browser login/root redirect/CSRF/origin checks pass. Production runtime
+metadata updated. Existing credentials/authenticator retained; no account login,
+password reset, application/schema/data edit or hosted production deployment.
+Handoff: build/admin-tunnel-20261221/README.md.
+
+## 35. City search and shared role UI (2026-12-21)
+
+| ID | Task | Layer | Refs | Deps | Done when | Status |
+|---|---|---|---|---|---|---|
+| T-203 | City-aware vendor search, compact buttons/secondary links, shared role menu/navigation and Customer Expenses tab | API/MOB/UI | Explicit user request; ADR-049; existing discovery/expenses/role routes | T-198/T-199/T-200/T-202 READY_FOR_VERIFY | Same-city search works, routes/actions remain accessible, compact responsive actions and consistent role menus pass focused checks | READY_FOR_VERIFY (2026-12-21: additive city filter/search with regenerated clients, shared compact controls and role drawers/navigation, dedicated Customer Expenses branch and reviewed secondary links. 134 unique mobile, 31 unique UI-kit and six native discovery cases pass; analyses/build/lint and runtime/APK 2017 checks pass. Manual/device PASS pending. Handoff: docs/07-testing/T203_CITY_SEARCH_ROLE_UI.md.) |
+
+## 36. Reference-inspired Vendor screen presentation (2026-12-21)
+
+| ID | Task | Layer | Refs | Deps | Done when | Status |
+|---|---|---|---|---|---|---|
+| T-204 | Restyle Vendor Home, Plans, Payments, Notifications, Availability and Reports using supplied reference | MOB/UI | Explicit user confirmation: all six; existing design system | T-203 READY_FOR_VERIFY | Compact responsive presentation with existing callbacks, validations, controllers, API/routes/permissions/data unchanged | READY_FOR_VERIFY (2026-12-21: all six confirmed Vendor screens restyled with compact sections, grouped controls/status and responsive metric layouts. 66 feature and 24 layout cases pass; clean analysis, identical 89 action/validator expressions and 841 protected files unchanged. Source-only UI update; no APK/runtime/data changes or manual PASS. Handoff: docs/07-testing/T204_VENDOR_REFERENCE_UI.md.) |
+
+## 37. Compact Customer vendor search (2026-12-21)
+
+| ID | Task | Layer | Refs | Deps | Done when | Status |
+|---|---|---|---|---|---|---|
+| T-205 | Restyle Search vendors using supplied screenshot, UI only | MOB/UI | Explicit user request; T-203 search behavior retained | T-203/T-204 READY_FOR_VERIFY | Compact inline fields, clear actions/results/cards and responsive layouts; existing callbacks and protected files unchanged | READY_FOR_VERIFY (2026-12-21: compact inline search/city fields, secondary links, result count and vendor cards match supplied screenshot using existing design system. 45 focused cases and clean analysis; ten action expressions identical and 841 protected files unchanged. Source-only UI update; manual/device review pending. Handoff: docs/07-testing/T205_SEARCH_VENDOR_UI.md.) |
+
+APK follow-up (2026-12-21), READY_FOR_VERIFY: requested ARM64 dev/debug APK 2018
+packages T-204 and T-205 UI updates using the existing approved healthy tunnel.
+Build, manifest/version, archive CRC, embedded URL/UI/artwork, signature/update
+certificate and 16KB alignment pass. Final local/public readiness/auth and worker
+checks pass. No schema/data/runtime changes or handset/manual PASS.
+Handoff: build/testing-20261221-ui-v2018/README.md.
+
+## 38. Inline Vendor details links (2026-12-21)
+
+| ID | Task | Layer | Refs | Deps | Done when | Status |
+|---|---|---|---|---|---|---|
+| T-206 | Replace informational dropdowns with inline Details links and dialogs across six Vendor screens | MOB/UI | User-approved inline preview; T-204 | T-204/T-205 READY_FOR_VERIFY | Bold underlined Details beside section titles, existing information in dismissible dialogs, responsive and business behavior unchanged | READY_FOR_VERIFY (2026-12-21: approved inline title/Details presentation applied across six Vendor screens using shared dialog/header. 66 feature, 24 layout and two dialog cases pass; clean analysis, 89 existing action/validator expressions identical, 841 protected files unchanged. Source-only; manual/device PASS pending. Handoff: docs/07-testing/T206_INLINE_DETAILS.md.) |
+
+APK/Admin follow-up (2026-12-22), READY_FOR_VERIFY: new ARM64 dev/debug APK 2019
+includes T-206 inline Details changes and T-204/T-205 UI. Replace expired API and
+Admin tunnels; reuse API/worker, restart existing production Admin with exact new
+origin. APK build/archive/URL/UI/artwork/signature/update identity/version/16KB
+alignment and final readiness/auth/worker checks pass. Admin browser login/root
+redirect/CSRF/origin checks pass. No application/schema/data/credential change,
+store deployment or handset/manual PASS. Handoff:
+build/testing-20261222-ui-v2019/README.md; build/admin-tunnel-20261222/README.md.
+
+## 39. Pincode-assisted Vendor and Customer location (2026-12-22)
+
+| ID | Task | Layer | Refs | Deps | Done when | Status |
+|---|---|---|---|---|---|---|
+| T-207 | Autofill city/state and approximate coordinates from entered Indian pincode | MOB/Android | Explicit user request; ADR-050; existing location forms | T-193/T-203 READY_FOR_VERIFY | Debounced exact-pincode lookup, safe autofill/candidate selection, manual/GPS fallback, unchanged saves and delivery rules; focused host/native checks | READY_FOR_VERIFY (2026-12-22: shared exact-Indian-pincode autofill across four Vendor/Customer forms; preserve manual/GPS values and explicit saves. 70 focused cases pass, clean analysis and native Kotlin compile pass; 841 protected files unchanged. Source-only; device geocoder/manual PASS pending. Handoff: docs/07-testing/T207_PINCODE_AUTOFILL.md.) |
+
+## 40. Application-wide reference visual design (2026-12-22)
+
+| ID | Task | Layer | Refs | Deps | Done when | Status |
+|---|---|---|---|---|---|---|
+| T-208 | Apply supplied Dashboard/Product/Editor reference visual language across existing app screens | MOB/UI | Explicit user request; ADR-051; three supplied screenshots | T-206/T-207 READY_FOR_VERIFY | Consistent reference-inspired shared chrome/colors/type/cards/forms/navigation, focused Dashboard/Products/Editor layouts and matching artwork; original data, callbacks, permissions, flows and validations preserved; responsive checks | READY_FOR_VERIFY (2026-12-22: shared redesign across Customer/Vendor app, 46 presentation files; focused Dashboard/Product/Editor layouts and matching water artwork. 489 mobile regression, 67 UI-kit and final 40 responsive cases pass; clean analyses, 78 business callbacks/22 methods preserved and 841 protected files unchanged. Admin excluded; source-only, manual/device PASS pending. Handoff: docs/07-testing/T208_APPLICATION_REFERENCE_DESIGN.md.) |
+
+## 41. Customer reference design review (2026-12-22)
+
+| ID | Task | Layer | Refs | Deps | Done when | Status |
+|---|---|---|---|---|---|---|
+| T-209 | Complete Customer-specific reference card styling and provide Customer screen review board | MOB/UI | User correction: previous main preview only showed Vendor; ADR-051 | T-208 READY_FOR_VERIFY | Customer dashboard category/summary/quick-action cards match reference language; Dashboard/Search/Orders/Subscriptions/Khatabook/Expenses/Profile review captures and responsive checks; actions/data unchanged | DEFERRED (2026-12-22: user narrowed scope to three Vendor screens and requested no Customer changes. Unfinished Customer source edits restored to pre-T-209 snapshot; unfinished Customer preview test removed.) |
+
+## 42. Exact Vendor reference layouts (2026-12-22)
+
+| ID | Task | Layer | Refs | Deps | Done when | Status |
+|---|---|---|---|---|---|---|
+| T-210 | Closely match supplied Vendor Dashboard, Products and Create/Edit Product layouts | MOB/UI | User scope correction: Vendor three screens only; supplied JPEGs | T-208 READY_FOR_VERIFY | Vendor-only reference framing, cards, artwork, forms and controls; supported data/fields/actions/validators/routes unchanged; Customer untouched; responsive and functional checks | READY_FOR_VERIFY (2026-12-22: Vendor-only reference framing/cards/forms/artwork and explicitly approved product Active switch using existing idempotent save. 26 focused and 16 responsive checks pass; clean analysis, 15 business methods identical, 27 Customer files and 841 protected files unchanged. Source-only; device/manual PASS pending. Handoff: docs/07-testing/T210_VENDOR_EXACT_LAYOUTS.md.) |
+
+
+APK follow-up (2026-12-22), READY_FOR_VERIFY: requested ARM64 dev/debug APK 2020
+packages T-210 Vendor reference layouts/approved Active switch plus current T-207/
+T-208 work. Reuse verified healthy approved API tunnel. Build, archive, embedded
+URL/UI/artwork, manifest/version, signature/update certificate and 16KB alignment
+checks pass; public/local readiness/auth and subscription-worker checks pass.
+No application edits, data reset, real-account mutation or device/manual PASS.
+Handoff: build/testing-20261222-vendor-v2020/README.md.

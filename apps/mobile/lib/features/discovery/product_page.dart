@@ -93,7 +93,7 @@ class _CustomerProductPageState extends ConsumerState<CustomerProductPage> {
             title: Text(p?.name ?? l.discoveryOpenProduct),
             actions: const [CartButton()]),
         body: SafeArea(
-            child: SbListView(padding: const EdgeInsets.all(16), children: [
+            child: SbListView(padding: SbInsets.screen, children: [
           if (model.busy) const SbSkeleton(),
           if (model.failure != null)
             Semantics(

@@ -66,11 +66,12 @@ class CustomerNewOrderRoute extends GoRouteData with _$CustomerNewOrderRoute {
 
 @TypedGoRoute<CustomerDiscoveryRoute>(path: '/customer/vendors')
 class CustomerDiscoveryRoute extends GoRouteData with _$CustomerDiscoveryRoute {
-  const CustomerDiscoveryRoute({this.category});
+  const CustomerDiscoveryRoute({this.category, this.subscription = false});
   final String? category;
+  final bool subscription;
   @override
   Widget build(BuildContext context, GoRouterState state) =>
-      DiscoveryPage(category: category);
+      DiscoveryPage(category: category, subscription: subscription);
 }
 
 @TypedGoRoute<CustomerFavoritesRoute>(path: '/customer/favorites')
@@ -370,9 +371,11 @@ class ServiceAreaRoute extends GoRouteData with _$ServiceAreaRoute {
   ]),
   TypedStatefulShellBranch<CustomerOrdersBranch>(routes: [
     TypedGoRoute<CustomerOrdersRoute>(path: '/customer/orders', routes: [
-      TypedGoRoute<CustomerExpensesRoute>(path: 'expenses'),
+      TypedGoRoute<CustomerLegacyExpensesRoute>(path: 'expenses'),
+      TypedGoRoute<CustomerSubscriptionsRoute>(
+          path: 'subscriptions',
+          routes: [TypedGoRoute<CustomerSubscriptionRoute>(path: ':id')]),
       TypedGoRoute<CustomerOrderRoute>(path: ':id'),
-      TypedGoRoute<CustomerSubscriptionRoute>(path: 'subscriptions/:id')
     ])
   ]),
   TypedStatefulShellBranch<CustomerKhataBranch>(routes: [
@@ -385,6 +388,11 @@ class ServiceAreaRoute extends GoRouteData with _$ServiceAreaRoute {
   ]),
   TypedStatefulShellBranch<CustomerProfileBranch>(
       routes: [TypedGoRoute<CustomerProfileRoute>(path: '/customer/profile')]),
+  TypedStatefulShellBranch<CustomerExpensesBranch>(routes: [
+    TypedGoRoute<CustomerExpensesRoute>(
+        path: '/customer/expenses',
+        routes: [TypedGoRoute<CustomerExpenseOrderRoute>(path: 'orders/:id')])
+  ]),
 ])
 class CustomerShell extends StatefulShellRouteData {
   const CustomerShell();
@@ -427,15 +435,50 @@ class CustomerOrdersRoute extends GoRouteData with _$CustomerOrdersRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) => Consumer(
       builder: (context, ref, _) => ref.watch(authEnabledProvider)
-          ? const CustomerOrdersPage()
+          ? CustomerOrdersPage(initialTab: state.uri.queryParameters['tab'])
           : const RoutePlaceholder(title: RouteTitle.orders));
+}
+
+class CustomerExpensesBranch extends StatefulShellBranchData {
+  const CustomerExpensesBranch();
+}
+
+class CustomerLegacyExpensesRoute extends GoRouteData
+    with _$CustomerLegacyExpensesRoute {
+  const CustomerLegacyExpensesRoute();
+  @override
+  String redirect(BuildContext context, GoRouterState state) =>
+      const CustomerExpensesRoute().location;
 }
 
 class CustomerExpensesRoute extends GoRouteData with _$CustomerExpensesRoute {
   const CustomerExpensesRoute();
   @override
-  Widget build(BuildContext context, GoRouterState state) =>
-      const CustomerExpensesPage();
+  Widget build(BuildContext context, GoRouterState state) => Consumer(
+      builder: (context, ref, _) => ref.watch(authEnabledProvider)
+          ? const CustomerExpensesPage()
+          : const RoutePlaceholder(title: RouteTitle.expenses));
+}
+
+class CustomerExpenseOrderRoute extends GoRouteData
+    with _$CustomerExpenseOrderRoute {
+  const CustomerExpenseOrderRoute(this.id);
+  final String id;
+  @override
+  Widget build(BuildContext context, GoRouterState state) => Consumer(
+      builder: (context, ref, _) => ref.watch(authEnabledProvider)
+          ? CustomerOrderPage(id: id)
+          : const RoutePlaceholder(title: RouteTitle.order));
+}
+
+class CustomerSubscriptionsRoute extends GoRouteData
+    with _$CustomerSubscriptionsRoute {
+  const CustomerSubscriptionsRoute();
+  @override
+  Widget build(BuildContext context, GoRouterState state) => Consumer(
+      builder: (context, ref, _) => ref.watch(authEnabledProvider)
+          ? const CustomerSubscriptionsPage()
+          : const RoutePlaceholder(title: RouteTitle.subscription));
 }
 
 class CustomerOrderRoute extends GoRouteData with _$CustomerOrderRoute {

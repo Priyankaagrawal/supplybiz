@@ -20,7 +20,7 @@ export async function subjectSnapshot(tx:Prisma.TransactionClient,userId:string,
  const subscriptions=await bounded(tx.subscriptions.findMany({where:scope,take:LIMIT+1,select:{id:true,vendor_id:true,vendor_customer_id:true,product_id:true,start_date:true,end_date:true,payment_method:true,revisions:{take:LIMIT+1,select:{version:true,effective_from:true,qty:true,weekdays:true,time_slot:true,status:true,action:true,items:{take:51,select:{product_id:true,qty:true}}}}}}));
  if(subscriptions.some(r=>r.revisions.length>LIMIT))throw new PayloadTooLargeException({code:'SUBJECT_EXPORT_TOO_LARGE'});
  const personalEntries=await bounded(tx.personal_entries.findMany({where:{user_id:userId},take:LIMIT+1,select:{id:true,contact_id:true,direction:true,amount_paise:true,date:true,deleted_at:true}}));
- const customerExpenses=await bounded(tx.customer_expenses.findMany({where:{user_id:userId},take:LIMIT+1,select:{id:true,amount_paise:true,expense_date:true,version:true,deleted_at:true}}));
+ const customerExpenses=await bounded(tx.customer_expenses.findMany({where:{user_id:userId},take:LIMIT+1,select:{id:true,kind:true,amount_paise:true,expense_date:true,version:true,deleted_at:true}}));
  const claims=await bounded(tx.payment_claims.findMany({where:{user_id:userId},take:LIMIT+1,select:{id:true,vendor_customer_id:true,amount_paise:true,method:true,status:true,created_at:true,decided_at:true}}));
  const kyc=vendor?await bounded(tx.vendor_kyc.findMany({where:{vendor_id:vendor.id},take:LIMIT+1,select:{id:true,status:true,submitted_at:true,reviewed_at:true,verification_method:true,provider_checks:true,pan_last4:true,account_last4:true,holder_name:true,bank_name:true,ifsc:true,upi_id:true}})):[];
  return {schemaVersion:1,snapshotAt:now.toISOString(),subjectId:userId,

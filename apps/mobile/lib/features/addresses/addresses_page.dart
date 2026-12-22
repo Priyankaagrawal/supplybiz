@@ -80,7 +80,7 @@ class AddressesPage extends ConsumerWidget {
                 child: SbListView(
                     spacing: 8,
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(16),
+                    padding: SbInsets.screen,
                     children: [
                       AddressFeedback(model: model),
                       if (model.failure != null)
@@ -135,7 +135,7 @@ class AddressCard extends StatelessWidget {
                   SbActionGroup(children: [
                     SbButton(
                         label: l.addressEdit,
-                        variant: SbButtonVariant.secondary,
+                        variant: SbButtonVariant.tertiary,
                         onPressed: model.canEdit
                             ? () => CustomerAddressEditRoute(row.id)
                                 .push<void>(context)

@@ -304,3 +304,18 @@ Existing business/security rules remain; APK packaging is prohibited for T-194.
 
 
 ADR-044 (2026-12-14): user-approved Customer Expenses extension and explicit delivered/upcoming/manual-entry semantics. See [ADR-044](ADR-044_CUSTOMER_EXPENSES.md).
+
+
+ADR-045 (2026-12-14): screenshot-based Customer dashboard and explicit supported action mapping. See [ADR-045](ADR-045_CUSTOMER_DASHBOARD_REFERENCE.md).
+
+ADR-046 (2026-12-15): user-approved combined Customer earnings/expense entries and monthly balance. See [ADR-046](ADR-046_CUSTOMER_EARNINGS_EXPENSES.md).
+
+ADR-047 (2026-12-15): user-approved compact spacing across shared mobile and Admin UI. See [ADR-047](ADR-047_COMPACT_UI_DENSITY.md).
+
+ADR-048 (2026-12-15): reusable compact single-choice filter menus replace wrapping list chip groups. See [ADR-048](ADR-048_COMPACT_FILTER_MENUS.md).
+
+ADR-049 (2026-12-21): accepted city-aware discovery, compact actions and consistent role navigation per explicit user request. See [ADR-049](ADR-049_CITY_SEARCH_COMPACT_ROLE_NAVIGATION.md).
+
+ADR-050 (2026-12-22): explicit user-approved pincode-assisted city/state and approximate coordinate autofill extends ADR-042. See [ADR-050](ADR-050_PINCODE_LOCATION_AUTOFILL.md). Existing GPS/manual values, save confirmations and serviceability rules remain.
+
+ADR-051 (2026-12-22): user-approved application-wide visual redesign using supplied Dashboard/Product/Editor references, preserving all functionality and existing flows. See [ADR-051](ADR-051_REFERENCE_APPLICATION_DESIGN.md).

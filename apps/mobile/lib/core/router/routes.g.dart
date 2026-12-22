@@ -124,6 +124,9 @@ mixin _$CustomerDiscoveryRoute on GoRouteData {
   static CustomerDiscoveryRoute _fromState(GoRouterState state) =>
       CustomerDiscoveryRoute(
         category: state.uri.queryParameters['category'],
+        subscription: _$convertMapValue(
+                'subscription', state.uri.queryParameters, _$boolConverter) ??
+            false,
       );
 
   CustomerDiscoveryRoute get _self => this as CustomerDiscoveryRoute;
@@ -133,6 +136,8 @@ mixin _$CustomerDiscoveryRoute on GoRouteData {
         '/customer/vendors',
         queryParams: {
           if (_self.category != null) 'category': _self.category,
+          if (_self.subscription != false)
+            'subscription': _self.subscription.toString(),
         },
       );
 
@@ -148,6 +153,26 @@ mixin _$CustomerDiscoveryRoute on GoRouteData {
 
   @override
   void replace(BuildContext context) => context.replace(location);
+}
+
+T? _$convertMapValue<T>(
+  String key,
+  Map<String, String> map,
+  T? Function(String) converter,
+) {
+  final value = map[key];
+  return value == null ? null : converter(value);
+}
+
+bool _$boolConverter(String value) {
+  switch (value) {
+    case 'true':
+      return true;
+    case 'false':
+      return false;
+    default:
+      throw UnsupportedError('Cannot convert "$value" into a bool.');
+  }
 }
 
 RouteBase get $customerFavoritesRoute => GoRouteData.$route(
@@ -902,15 +927,21 @@ RouteBase get $customerShell => StatefulShellRouteData.$route(
               routes: [
                 GoRouteData.$route(
                   path: 'expenses',
-                  factory: _$CustomerExpensesRoute._fromState,
+                  factory: _$CustomerLegacyExpensesRoute._fromState,
+                ),
+                GoRouteData.$route(
+                  path: 'subscriptions',
+                  factory: _$CustomerSubscriptionsRoute._fromState,
+                  routes: [
+                    GoRouteData.$route(
+                      path: ':id',
+                      factory: _$CustomerSubscriptionRoute._fromState,
+                    ),
+                  ],
                 ),
                 GoRouteData.$route(
                   path: ':id',
                   factory: _$CustomerOrderRoute._fromState,
-                ),
-                GoRouteData.$route(
-                  path: 'subscriptions/:id',
-                  factory: _$CustomerSubscriptionRoute._fromState,
                 ),
               ],
             ),
@@ -943,6 +974,20 @@ RouteBase get $customerShell => StatefulShellRouteData.$route(
             GoRouteData.$route(
               path: '/customer/profile',
               factory: _$CustomerProfileRoute._fromState,
+            ),
+          ],
+        ),
+        StatefulShellBranchData.$branch(
+          routes: [
+            GoRouteData.$route(
+              path: '/customer/expenses',
+              factory: _$CustomerExpensesRoute._fromState,
+              routes: [
+                GoRouteData.$route(
+                  path: 'orders/:id',
+                  factory: _$CustomerExpenseOrderRoute._fromState,
+                ),
+              ],
             ),
           ],
         ),
@@ -1054,9 +1099,9 @@ mixin _$CustomerOrdersRoute on GoRouteData {
   void replace(BuildContext context) => context.replace(location);
 }
 
-mixin _$CustomerExpensesRoute on GoRouteData {
-  static CustomerExpensesRoute _fromState(GoRouterState state) =>
-      const CustomerExpensesRoute();
+mixin _$CustomerLegacyExpensesRoute on GoRouteData {
+  static CustomerLegacyExpensesRoute _fromState(GoRouterState state) =>
+      const CustomerLegacyExpensesRoute();
 
   @override
   String get location => GoRouteData.$location(
@@ -1077,17 +1122,13 @@ mixin _$CustomerExpensesRoute on GoRouteData {
   void replace(BuildContext context) => context.replace(location);
 }
 
-mixin _$CustomerOrderRoute on GoRouteData {
-  static CustomerOrderRoute _fromState(GoRouterState state) =>
-      CustomerOrderRoute(
-        state.pathParameters['id']!,
-      );
-
-  CustomerOrderRoute get _self => this as CustomerOrderRoute;
+mixin _$CustomerSubscriptionsRoute on GoRouteData {
+  static CustomerSubscriptionsRoute _fromState(GoRouterState state) =>
+      const CustomerSubscriptionsRoute();
 
   @override
   String get location => GoRouteData.$location(
-        '/customer/orders/${Uri.encodeComponent(_self.id)}',
+        '/customer/orders/subscriptions',
       );
 
   @override
@@ -1115,6 +1156,33 @@ mixin _$CustomerSubscriptionRoute on GoRouteData {
   @override
   String get location => GoRouteData.$location(
         '/customer/orders/subscriptions/${Uri.encodeComponent(_self.id)}',
+      );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin _$CustomerOrderRoute on GoRouteData {
+  static CustomerOrderRoute _fromState(GoRouterState state) =>
+      CustomerOrderRoute(
+        state.pathParameters['id']!,
+      );
+
+  CustomerOrderRoute get _self => this as CustomerOrderRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+        '/customer/orders/${Uri.encodeComponent(_self.id)}',
       );
 
   @override
@@ -1211,6 +1279,56 @@ mixin _$CustomerProfileRoute on GoRouteData {
   @override
   String get location => GoRouteData.$location(
         '/customer/profile',
+      );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin _$CustomerExpensesRoute on GoRouteData {
+  static CustomerExpensesRoute _fromState(GoRouterState state) =>
+      const CustomerExpensesRoute();
+
+  @override
+  String get location => GoRouteData.$location(
+        '/customer/expenses',
+      );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin _$CustomerExpenseOrderRoute on GoRouteData {
+  static CustomerExpenseOrderRoute _fromState(GoRouterState state) =>
+      CustomerExpenseOrderRoute(
+        state.pathParameters['id']!,
+      );
+
+  CustomerExpenseOrderRoute get _self => this as CustomerExpenseOrderRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+        '/customer/expenses/orders/${Uri.encodeComponent(_self.id)}',
       );
 
   @override

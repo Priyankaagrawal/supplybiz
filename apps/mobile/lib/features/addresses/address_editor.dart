@@ -1,4 +1,4 @@
-// S-C-29 / T-047: manual coordinates with optional Android GPS.
+// S-C-29 / T-207: editable addresses with pincode assistance and optional Android GPS.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -21,7 +21,7 @@ class AddressEditorPage extends ConsumerWidget {
       return SbScaffold(
           appBar: SbAppBar(title: Text(l.addressEdit)),
           body: SafeArea(
-              child: SbListView(padding: const EdgeInsets.all(16), children: [
+              child: SbListView(padding: SbInsets.screen, children: [
             AddressFeedback(model: model),
             if (model.ready) Text(l.networkNotFound),
             if (model.failure != null || model.ready)
@@ -104,7 +104,7 @@ class _AddressFormState extends ConsumerState<AddressForm> {
         body: SafeArea(
             child: Form(
                 key: form,
-                child: SbListView(padding: const EdgeInsets.all(16), children: [
+                child: SbListView(padding: SbInsets.screen, children: [
                   AddressFeedback(
                       model: model,
                       onRetrySaved: () async {
@@ -116,6 +116,21 @@ class _AddressFormState extends ConsumerState<AddressForm> {
                         label: l.authRetry,
                         variant: SbButtonVariant.secondary,
                         onPressed: model.busy || locating ? null : model.load),
+                  LocationAssist(
+                      pincode: fields['pincode']!,
+                      city: fields['city']!,
+                      state: fields['state']!,
+                      query: () => [
+                            fields['line1']!.text,
+                            fields['line2']!.text,
+                            fields['city']!.text,
+                            fields['state']!.text,
+                            fields['pincode']!.text
+                          ].join(', '),
+                      latitude: fields['latitude']!,
+                      longitude: fields['longitude']!,
+                      enabled: !model.busy,
+                      onBusy: (value) => setState(() => locating = value)),
                   for (final entry in labels.entries)
                     Padding(
                         padding: const EdgeInsets.symmetric(vertical: 0),
@@ -146,18 +161,6 @@ class _AddressFormState extends ConsumerState<AddressForm> {
                                     validAddressField(entry.key, value ?? '')
                                         ? null
                                         : l.customersInvalid))),
-                  LocationAssist(
-                      query: () => [
-                            fields['line1']!.text,
-                            fields['line2']!.text,
-                            fields['city']!.text,
-                            fields['state']!.text,
-                            fields['pincode']!.text
-                          ].join(', '),
-                      latitude: fields['latitude']!,
-                      longitude: fields['longitude']!,
-                      enabled: !model.busy,
-                      onBusy: (value) => setState(() => locating = value)),
                   CheckboxListTile(
                       contentPadding: EdgeInsets.zero,
                       title: Text(l.addressMakeDefault),

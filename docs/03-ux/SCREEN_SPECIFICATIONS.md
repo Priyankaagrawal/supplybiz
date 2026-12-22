@@ -401,3 +401,154 @@ Pending writes persist exact body/key in encrypted account/environment/role scop
 retry never mints another key. Separate known-save feedback from list refresh
 failure. Offline/stale/authorization states do not authorize new mutations. Use
 existing components, 48dp targets and responsive phone/tablet layout; no new package.
+
+
+### S-C-01 reference implementation (T-198 / ADR-045)
+
+Follow the supplied image: brand/location/notifications header, peach greeting,
+search/Favourite Vendors, eight illustrated categories, shopper promotion, four
+pastel metrics, four shortcuts, compact deliveries and five Customer tabs. Use
+Add Vendor and Add Subscription for the approved quick-action replacements and
+Outside Expenses for the approved metric replacement. Payments labels the existing
+Khata branch. All-time delivered/manual spend, monthly spend/manual spend and all
+scheduled upcoming counts are owned server values; show unknown/stale states and
+retry. Preserve unavailable categories, pending-only vendor linking and drawer access
+to ordered vendors/settings. Normal mobile uses four columns (three deliveries);
+narrow/200% layouts reflow, desktop is bounded/scrollable, targets remain >=48dp.
+Artwork provenance, action destinations and manual acceptance are in the T-198 report.
+
+
+### S-C-Expenses combined earnings and expenses (T-199 / ADR-046)
+
+Title: Earnings & Expenses. Show selected-month Earnings, Expenses and Balance
+cards, with Balance = earnings minus expenses; upcoming orders stay separate.
+Keep app/subscription/manual expense breakdown and existing month/source filters.
+The Entries view includes earnings and expenses together. Add entry/Edit entry
+opens the existing form with an Expense/Earning toggle, amount, neutral Date,
+category and optional note. Default to Expense; edits restore saved kind. Every
+card shows a textual Earning (green) or Expense (orange) chip with a directional
+icon, including app purchase cards. App rows stay read-only; manual entries retain
+versioned edit/delete/retry. Preserve 48dp targets and 200% wrapping/scrolling.
+
+
+### Shared compact spacing across screens (T-200 / ADR-047)
+
+Apply shared screen/card/list/form spacing to Customer and Vendor dashboards,
+orders/subscriptions, transactions/Khata, reports, profile/settings, forms and
+remaining feature pages. Keep all data, actions, colors, navigation and state
+handling; group related metadata and retain intrinsic heights. Admin shared panels,
+tables, toolbar and dashboard metrics use the same density intent. Normal-width
+layouts display more records; narrow/200% content wraps and scrolls as needed,
+with readable unchanged text and >=48dp interactive targets. This request changes
+presentation only. Physical-device/manual review remains required.
+
+
+### Shared compact filter menus (T-201 / ADR-048)
+
+Expenses View and Source share a single compact bar rather than wrapping chip
+rows; dropdowns keep all selections/counts. Reuse this in Notifications category,
+Deliveries status/counts, Sales product type and Help topic filters. Controller
+callbacks, scope, reset rules, source/view independence and counts remain. Long
+values/large text may reflow to a second row instead of clipping. Existing form
+choices, weekdays, navigation and already-horizontal status strips stay intact.
+<!-- T-202 subscription navigation clarification, 2026-12-15 -->
+Customer subscription list/details share the Customer Orders navigator. Legacy
+`/customer/subscriptions` redirects to `/customer/orders/subscriptions`; detail
+URLs stay `/customer/orders/subscriptions/:id`. Detail status includes the API
+effective date. An unfiltered empty Deliveries list explains existing next-day
+generation at 22:00 IST on the previous day and checking the selected delivery and
+effective dates. No calendar, approval, generation cutoff or billing change.
+
+### T-203 city discovery and role navigation (ADR-049, 2026-12-21)
+
+Discovery/Search/Favourites share city and vendor/product query inputs. Initialize
+city from the selected saved/manual delivery location; changing city/query/sort
+resets pagination. Clear city for all serviceable vendors. Explain delivery-area
+eligibility and empty states. Mobile inputs stack; wider screens group related
+fields. No remote city's results bypass a vendor's service area.
+
+Customer bottom tabs supersede earlier labels: Home, Khatabook, Expenses, Services,
+Profile. Orders remains in Home/menu/deep-link flows. Canonical Expenses is
+/customer/expenses; old /customer/orders/expenses redirects. Its source-order
+details stay in the Expenses navigator at /customer/expenses/orders/:id and Back
+returns to Expenses. Original Orders/subscription routes remain supported.
+
+Vendor Home shares the branded header, drawer/menu rows and rounded bottom-tab
+style, retaining Vendor destinations and compact business identity. Shared compact
+controls use content-sized buttons and 48dp targets; primary/frequent mutations
+remain buttons. Selected view/history/edit/legal actions become underlined links
+with original guards/disabled states and responsive reflow.
+
+### T-204 reference-inspired Vendor presentation (2026-12-21)
+
+Home, Plans, Payments, Notifications, Availability and Reports use compact white
+sections, grouped status/actions and tighter typography/spacing inspired by the
+user's six-screen HTML reference. Home quick actions precede secondary metrics;
+trial/access, dashboard-metric and collection-basis explanations remain available
+in Details. Long report values receive wider rows without changing formatting.
+Pair month/date controls only at readable widths; narrow/large-text views stack.
+All existing information, state guards, callbacks, validations, confirmation
+flows, role-specific inbox content, routes and business/API behavior remain intact.
+No disabled reference state or sample business value is hardcoded. See
+T204_VENDOR_REFERENCE_UI.md for evidence and manual review.
+
+### T-205 compact Search vendors presentation (2026-12-21)
+
+Customer Search vendors uses compact inline Find/City labels, full-width Search,
+secondary Choose location/Browse all links, a result count and compact vendor
+cards with distance and View vendor. Existing recent searches, loading, retry,
+empty and pagination states remain. Wide layouts pair fields; narrow/large-text
+layouts stack. Accessible field labels, input limits and all existing callbacks
+are retained. Shared discovery/favourites fields keep their default presentation.
+
+### T-206 inline Vendor Details links (2026-12-21)
+
+User approved the title with a right-aligned bold underlined Details link on the
+same row. Shared presentation applies to Home Overview, Plans Support, Payments
+Recorded collections, Availability delivery status, Notifications Push alerts,
+and Reports Period/Export. Tapping opens a scrollable Details dialog with the
+original information and localized Close action. Title text wraps at narrow
+widths/200% scale, retaining the inline link and 48dp target. Security notices,
+warnings, action guards, confirmations and all business actions stay visible and
+unchanged. Home's Date expansion retains its existing form behavior.
+
+### T-207 pincode-assisted location drafts (2026-12-22)
+
+Vendor business registration/settings, Customer address editor and Choose
+location share pincode autofill in LocationAssist. A newly entered valid Indian
+six-digit pincode triggers one lookup after 650ms. The existing Android Geocoder
+must return the exact postal code, IN country and a locality. A unique result
+fills empty or previously autofilled city/state and coordinate fields. Coordinate
+pairs are preserved together; existing precise/manual values are not silently
+replaced. An explicit area selection can replace values; ambiguous results require
+selection. Prefilled saved PINs trigger no automatic lookup; Fill from pincode
+allows an explicit request. Multiple candidates have 48dp selection targets.
+
+Show approximate-area guidance with Maps/GPS review. Keep forms editable after
+lookup failure, with Retry/manual/GPS fallback. In-flight lookups disable form
+save using the existing locating state. Ignore old PIN results and cancel on
+leaving; keep the helper alive through form scrolling. Autofill changes only the
+editable draft; existing Save/Use location actions and server coverage rules apply.
+
+### T-208 app-wide reference presentation (2026-12-22)
+
+Customer and Vendor app only; Admin excluded by explicit user answer. Shared theme
+updates all 46 presentation sources: orange/white/cream palette, dark typography,
+rounded bordered cards, white compact shortcut tiles, outlined icons/fields,
+semantic status colors and rounded navigation. Existing routes/tabs remain.
+
+Vendor Dashboard uses the existing identity/photo with matching water illustration
+where applicable and a responsive summary of existing order/completed/pending/
+sales metrics. Preserve date, updated time, all secondary exact metrics and taps.
+Products puts its existing Add action in the reference banner, uses larger real
+photos or matching water category illustrations, and compacts existing edit/stock/
+delete controls. Search/filter/state guards are unchanged. Product Editor places
+existing photo actions first, pairs supported fields when readable and uses
+outlined field icons. Keep subscription price, stock adjustment, unit presets,
+500-character description and 5MB image limit; do not introduce reference MRP or
+alter activation, saving or deletion confirmations. Narrow/large-text layouts stack.
+
+Customer Home retains its categories, figures and actions with shared brand
+accents and matching water category art. Other pages inherit common header/card/
+button/form/menu/status styling. T-206 Details dialogs and T-207 pincode helper
+remain intact. Handoff: T208_APPLICATION_REFERENCE_DESIGN.md.

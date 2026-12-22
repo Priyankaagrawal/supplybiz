@@ -1127,8 +1127,9 @@ model privacy_exports {
  @@index([created_at,id],map:"privacy_exports_created")
 }
 
-// T-197: only external customer expenses persist here; orders are read-only projections.
+// T-197/T-199: private external expense/earning entries; orders are read-only projections.
 model customer_expenses {
+  kind String @default("EXPENSE") @db.VarChar(7)
   id String @id @default(uuid()) @db.Uuid
   user_id String @db.Uuid
   amount_paise BigInt

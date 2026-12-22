@@ -38,7 +38,7 @@ class SbTheme extends ThemeExtension<SbTheme> {
         );
 }
 
-/// Light-only mockup palette, with stronger coral for readable white labels.
+/// Reference orange/white palette with accessible text and action contrast.
 ThemeData sbLightTheme(Locale locale) => ThemeData(
       useMaterial3: true,
       fontFamily: SbTypography.family,
@@ -86,20 +86,25 @@ ThemeData sbLightTheme(Locale locale) => ThemeData(
         color: SbColors.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 1,
+        shadowColor: SbColors.primaryStrong.withValues(alpha: .10),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(SbRadius.card),
+          side: const BorderSide(color: SbColors.outline, width: .75),
         ),
       ),
       listTileTheme: ListTileThemeData(
         tileColor: SbColors.surface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+        minTileHeight: 48,
+        minVerticalPadding: 4,
+        horizontalTitleGap: 8,
         shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(SbRadius.card)),
         iconColor: SbColors.primaryStrong,
       ),
       expansionTileTheme: ExpansionTileThemeData(
         tilePadding: const EdgeInsets.symmetric(horizontal: 12),
-        childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+        childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
         backgroundColor: SbColors.neutralContainer,
         collapsedBackgroundColor: SbColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -119,26 +124,56 @@ ThemeData sbLightTheme(Locale locale) => ThemeData(
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
+          minimumSize: const Size(48, 36),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          textStyle: SbTypography.textTheme(locale).labelMedium,
+          tapTargetSize: MaterialTapTargetSize.padded,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(SbRadius.button),
           ),
         ),
       ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+              minimumSize: const Size(48, 36),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              textStyle: SbTypography.textTheme(locale).labelMedium,
+              tapTargetSize: MaterialTapTargetSize.padded)),
+      textButtonTheme: TextButtonThemeData(
+          style: TextButton.styleFrom(
+              minimumSize: const Size(48, 36),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              textStyle: SbTypography.textTheme(locale).labelMedium,
+              tapTargetSize: MaterialTapTargetSize.padded)),
+      iconTheme: const IconThemeData(color: SbColors.primaryStrong, size: 22),
+      dividerTheme:
+          const DividerThemeData(color: SbColors.outline, thickness: .75),
+      switchTheme: SwitchThemeData(
+          thumbColor: WidgetStateProperty.resolveWith((states) =>
+              states.contains(WidgetState.disabled) ? null : SbColors.surface),
+          trackColor: WidgetStateProperty.resolveWith(
+              (states) => states.contains(WidgetState.disabled)
+                  ? null
+                  : states.contains(WidgetState.selected)
+                      ? SbColors.primaryStrong
+                      : SbColors.outline),
+          trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent)),
       inputDecorationTheme: InputDecorationTheme(
         isDense: true,
         constraints: const BoxConstraints(minHeight: 48),
         contentPadding:
-            const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         prefixIconConstraints:
             const BoxConstraints(minWidth: 48, minHeight: 48),
         suffixIconConstraints:
             const BoxConstraints(minWidth: 48, minHeight: 48),
         filled: true,
         fillColor: SbColors.surface,
+        prefixIconColor: SbColors.primaryStrong,
+        suffixIconColor: SbColors.primaryStrong,
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(SbRadius.field),
-          borderSide: BorderSide(
-              color: SbColors.onSurfaceVariant.withValues(alpha: .8)),
+          borderSide: BorderSide(color: SbColors.outline),
         ),
         focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(SbRadius.field),

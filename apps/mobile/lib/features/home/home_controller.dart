@@ -225,7 +225,8 @@ final homeSearchProvider = ChangeNotifierProvider.autoDispose
 
 class HomeSearchController extends ChangeNotifier {
   HomeSearchController(
-      this.api, this.location, this.category, this.store, this.owner);
+      this.api, this.location, this.category, this.store, this.owner)
+      : city = location?.city.trim() ?? '';
   final DiscoveryApi api;
   final HomeLocation? location;
   final String? category;
@@ -236,6 +237,7 @@ class HomeSearchController extends ChangeNotifier {
   List<DiscoveredVendor> items = [];
   AppFailure? failure;
   String term = '', _cursor = '';
+  String city;
   bool busy = false, ready = false, _disposed = false;
   bool get hasMore => _cursor.isNotEmpty;
   @override
@@ -244,12 +246,13 @@ class HomeSearchController extends ChangeNotifier {
     super.dispose();
   }
 
-  Future<void> search(String value, {bool more = false}) async {
+  Future<void> search(String value, {String? city, bool more = false}) async {
     if (_disposed || busy || location == null) return;
-    if (value.trim().length > 120) return;
+    if (value.trim().length > 120 || (city?.trim().length ?? 0) > 100) return;
     busy = true;
     failure = null;
     if (!more) {
+      if (city != null) this.city = city.trim();
       term = value.trim();
       items = [];
       ready = false;
@@ -274,6 +277,7 @@ class HomeSearchController extends ChangeNotifier {
               pincode: location!.pincode,
               category: category,
               q: term,
+              city: this.city,
               limit: 20,
               cursor: more ? _cursor : null))
           .data!;

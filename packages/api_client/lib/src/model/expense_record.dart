@@ -16,6 +16,7 @@ part 'expense_record.g.dart';
 class ExpenseRecord {
   /// Returns a new [ExpenseRecord] instance.
   ExpenseRecord({
+    this.kind,
     required this.id,
     required this.source_,
     required this.date,
@@ -28,6 +29,14 @@ class ExpenseRecord {
     required this.vendorName,
     required this.upcoming,
   });
+
+  /// App purchases are always EXPENSE.
+  @JsonKey(
+    name: r'kind',
+    required: false,
+    includeIfNull: false,
+  )
+  final ExpenseRecordKindEnum? kind;
 
   @JsonKey(
     name: r'id',
@@ -111,6 +120,7 @@ class ExpenseRecord {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is ExpenseRecord &&
+          other.kind == kind &&
           other.id == id &&
           other.source_ == source_ &&
           other.date == date &&
@@ -125,6 +135,7 @@ class ExpenseRecord {
 
   @override
   int get hashCode =>
+      kind.hashCode +
       id.hashCode +
       source_.hashCode +
       date.hashCode +
@@ -146,6 +157,21 @@ class ExpenseRecord {
   String toString() {
     return toJson().toString();
   }
+}
+
+/// App purchases are always EXPENSE.
+enum ExpenseRecordKindEnum {
+  @JsonValue(r'EXPENSE')
+  EXPENSE(r'EXPENSE'),
+  @JsonValue(r'EARNING')
+  EARNING(r'EARNING');
+
+  const ExpenseRecordKindEnum(this.value);
+
+  final String value;
+
+  @override
+  String toString() => value;
 }
 
 enum ExpenseRecordSource_Enum {

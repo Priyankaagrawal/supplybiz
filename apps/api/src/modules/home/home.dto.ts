@@ -30,6 +30,9 @@ export class HomeDeliveryItem {
   @ApiProperty({ format: 'uuid' }) productId!: string;
   @ApiProperty({ description: 'Persisted order-time name, including inactive/deleted products.' }) name!: string;
   @ApiProperty({ type: 'integer' }) qty!: number;
+  @ApiPropertyOptional({description:'Recorded pack size from the immutable order unit snapshot.'}) unitValue?: string;
+  @ApiPropertyOptional() unitType?: string;
+  @ApiPropertyOptional({format:'uuid',description:'Current product photo; existing discovery authorization still applies.'}) imageMediaId?: string;
 }
 export class HomeDelivery {
   @ApiProperty({ format: 'uuid' }) id!: string;

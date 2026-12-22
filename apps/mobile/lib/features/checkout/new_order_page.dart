@@ -110,7 +110,7 @@ class _NewOrderPageState extends ConsumerState<NewOrderPage> {
                   child: IndexedStack(index: selectedTab, children: [
                 SbListView(
                     spacing: 8,
-                    padding: const EdgeInsets.all(16),
+                    padding: SbInsets.screen,
                     children: [
                       if (widget.showVendorDetails) ...[
                         const FavoriteFeedback(),

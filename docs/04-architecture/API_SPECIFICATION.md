@@ -1269,3 +1269,43 @@ POS sale is independently added. Calendar month uses recorded delivery_date;
 queries bind explicit SQL DATE values to avoid timestamp/timezone boundary drift.
 Upcoming includes existing NEW/ACCEPTED/PREPARING/OUT_FOR_DELIVERY orders within the
 month from the server business date onward, without forecasts of ungenerated dates.
+
+
+### Dashboard read metadata (T-198 / ADR-045)
+
+GET /customer/expenses additionally returns optional summary.allTimeTotalPaise
+(all owned DELIVERED order snapshots plus nondeleted outside expenses, all dates)
+and summary.allUpcomingCount (owned generated NEW/ACCEPTED/PREPARING/OUT_FOR_DELIVERY
+orders from database IST today, all months). These do not change the existing monthly
+fields or list filters and are computed in the same RepeatableRead transaction.
+GET /customer/home delivery items additionally expose optional unitValue/unitType
+from immutable unit_snapshot and current product imageMediaId. Existing authenticated
+media access remains authoritative; no public media URL or private vendor fields.
+
+
+### Combined earnings and expenses (T-199 / ADR-046)
+
+GET /customer/expenses accepts kind=ALL|EXPENSE|EARNING, default EXPENSE for legacy
+clients. New combined-screen reads explicitly request ALL. The existing source,
+month, view and pagination filters remain. Each item includes optional kind; the
+server emits EXPENSE or EARNING and app purchase rows always emit EXPENSE. Existing
+view=EXPENSES means non-upcoming entries; with kind=ALL it includes both directions.
+Monthly summaries additionally expose earningPaise and signed balancePaise. Existing
+totalPaise/manualPaise/allTimeTotalPaise remain expense-only. Balance is earningPaise
+minus totalPaise; upcoming excluded. All summary fields remain independent of kind,
+source, view and list pagination. These are recorded amounts, not payment balances.
+POST/PATCH accept optional kind=EXPENSE|EARNING: create omission defaults EXPENSE;
+PATCH omission preserves existing kind. Type changes require current version and
+use existing durable idempotency. Null/unknown kinds fail validation. Ownership,
+positive amount bounds, read-only automatic rows, audit and deletion rules remain.
+
+### T-203 additive discovery city filter
+
+Discovery list/search/favourites accept optional city (0-100 characters, trimmed).
+Match exact vendor city case-insensitively, and include vendor city in q free-text
+matching. Combine city/category/q with existing radius-or-pincode, active plan,
+verified vendor and active-user eligibility. Bind pagination context to normalized
+city so a cursor from a different city is rejected. ID-based about/product/image
+reads and favourite eligibility ignore search filters while retaining the original
+access/delivery rules. No schema migration. DTO-generated OpenAPI and regenerated
+Dart/TypeScript clients remain the contract source of truth.

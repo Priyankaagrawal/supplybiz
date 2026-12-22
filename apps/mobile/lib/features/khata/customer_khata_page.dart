@@ -70,7 +70,7 @@ class _CustomerKhataState extends ConsumerState<CustomerKhataPage>
               onRefresh: m.load,
               child: SbListView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.all(16),
+                  padding: SbInsets.screen,
                   children: [
                     if (m.busy) const SbSkeleton(lines: 2),
                     if (error != null)
@@ -224,17 +224,13 @@ class _CustomerKhataState extends ConsumerState<CustomerKhataPage>
                                           CrossAxisAlignment.stretch,
                                       spacing: 8,
                                       children: [
-                                        Wrap(
-                                            spacing: 12,
-                                            runSpacing: 4,
-                                            children: [
-                                              Text(subscriptionDate(
-                                                  e.entryDate)),
-                                              Text(e.type.value == 'DEBIT'
-                                                  ? l.khataDebit
-                                                  : l.khataCredit),
-                                              Text(money(e.amountPaise)),
-                                            ]),
+                                        SbMetadata(children: [
+                                          Text(subscriptionDate(e.entryDate)),
+                                          Text(e.type.value == 'DEBIT'
+                                              ? l.khataDebit
+                                              : l.khataCredit),
+                                          Text(money(e.amountPaise)),
+                                        ]),
                                         if (e.productSummary != null)
                                           Text(e.productSummary!),
                                         Text(
@@ -315,6 +311,7 @@ class _CustomerKhataState extends ConsumerState<CustomerKhataPage>
                                         if (e.note.isNotEmpty) Text(e.note),
                                         SbActionGroup(children: [
                                           SbButton(
+              variant: SbButtonVariant.tertiary,
                                               label: l.customerKhataEditEntry,
                                               onPressed: m.canWrite
                                                   ? () => _edit(
@@ -345,6 +342,7 @@ class _CustomerKhataState extends ConsumerState<CustomerKhataPage>
                       KhataPaymentQr(uri: m.launch!['uri'] as String),
                       SbActionGroup(children: [
                         SbButton(
+              variant: SbButtonVariant.tertiary,
                             label: l.customerKhataCopy,
                             onPressed: () async {
                               await Clipboard.setData(ClipboardData(

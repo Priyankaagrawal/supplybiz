@@ -1,4 +1,6 @@
 import '../../support/form_finders.dart';
+import 'package:supplybiz_mobile/features/auth/session_controller.dart';
+import '../auth/auth_fixture.dart' show testAuthConfig;
 // Simulated HTTP/SDK only. Real four-tier/order/link/ledger evidence is in stock-policy.postgres.spec.ts.
 import 'dart:async';
 import 'dart:convert';
@@ -249,6 +251,8 @@ void main() {
     await tester.pumpWidget(ProviderScope(
         overrides: [
           authEnabledProvider.overrideWithValue(true),
+          authConfigProvider.overrideWithValue(testAuthConfig),
+          authAdapterProvider.overrideWithValue(fixture),
           vendorOrdersProvider.overrideWith((ref) => orders),
           vendorOrderProvider(syntheticCustomerId).overrideWith((ref) => model)
         ],

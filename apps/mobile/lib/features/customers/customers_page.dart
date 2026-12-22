@@ -94,7 +94,7 @@ class CustomersPage extends ConsumerWidget {
                   },
                   child: SbListView(
                       spacing: 8,
-                      padding: const EdgeInsets.all(16),
+                      padding: SbInsets.screen,
                       physics: const AlwaysScrollableScrollPhysics(),
                       children: [
                         CustomerFeedback(model: model),
@@ -237,7 +237,7 @@ class CustomerDetailPage extends ConsumerWidget {
     return SbScaffold(
         appBar: SbAppBar(title: Text(l.customersDetail)),
         body: SafeArea(
-            child: SbListView(padding: const EdgeInsets.all(16), children: [
+            child: SbListView(padding: SbInsets.screen, children: [
           CustomerFeedback(model: model),
           if (model.failure != null)
             SbButton(
@@ -276,7 +276,7 @@ class CustomerDetailPage extends ConsumerWidget {
                   }),
               SbButton(
                   label: l.customersEdit,
-                  variant: SbButtonVariant.secondary,
+                  variant: SbButtonVariant.tertiary,
                   onPressed: model.canEdit
                       ? () => VendorCustomerEditRoute(id).push<void>(context)
                       : null),

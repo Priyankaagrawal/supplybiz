@@ -82,7 +82,7 @@ native('T-042 / TC-201 customer home native PostgreSQL/HTTP', () => {
     const response = await get({ lat: 0, lng: 0, pincode: '110001' }).expect(200);
     expect(response.body.deliveries).toHaveLength(1);
     expect(response.body.deliveries[0]).toMatchObject({ id: today.id, vendorId, status: 'ACCEPTED', timeSlot: '07:00-08:00',
-      items: [{ productId, name: 'Synthetic order-time milk', qty: 1 }] });
+      items: [{ productId, name: 'Synthetic order-time milk', qty: 1, unitValue: '1', unitType: 'L' }] });
     const text = JSON.stringify(response.body); for (const row of [yesterday, tomorrow, foreign, unmatched]) expect(text).not.toContain(row.id);
     for (const field of ['mobile', 'address_snapshot', 'vendor_customer_id', 'subtotal_paise']) expect(text).not.toContain(field);
     expect((await get({}, b).expect(200)).body.deliveries.map((r: { id: string }) => r.id)).toEqual([foreign.id]);

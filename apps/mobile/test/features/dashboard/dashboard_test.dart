@@ -118,6 +118,7 @@ Widget app(DashboardController m,
       overrides: [dashboardProvider.overrideWith((ref) => m), ...overrides],
       child: router == null
           ? MaterialApp(
+              debugShowCheckedModeBanner: false,
               theme: sbLightTheme(const Locale('en')),
               localizationsDelegates: const [
                 AppLocalizations.delegate,
@@ -127,6 +128,7 @@ Widget app(DashboardController m,
               builder: builder,
               home: page ?? const VendorDashboardPage())
           : MaterialApp.router(
+              debugShowCheckedModeBanner: false,
               theme: sbLightTheme(const Locale('en')),
               localizationsDelegates: const [
                 AppLocalizations.delegate,
@@ -310,13 +312,13 @@ void main() {
     await settle(t, m);
     expect(find.text('Synthetic dashboard shop'), findsOneWidget);
     expect(find.text('Retry'), findsNothing);
+    await reveal(t, find.text('Quick actions'));
     await reveal(t, find.text('Orders for date'));
     expect(find.text('Orders for date'), findsOneWidget);
     await reveal(t, find.text('Lifetime recorded sales'));
     expect(find.textContaining('9,00,71,99,25,47,409.93'), findsOneWidget);
     await reveal(t, find.text('12,34,56,789.125 L'));
     expect(find.text('12,34,56,789.125 L'), findsOneWidget);
-    await reveal(t, find.text('Quick actions'));
     expect(t.takeException(), isNull);
     await t.pumpWidget(const SizedBox());
     m.client.close();

@@ -15,14 +15,14 @@ class SbButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.variant = SbButtonVariant.primary,
-    this.size = SbButtonSize.large,
+    this.size = SbButtonSize.medium,
     this.loading = false,
     this.icon,
     this.tile = false,
     this.tileHorizontal = false,
     this.tint = SbColors.primaryContainer,
     super.key,
-  }) : assert(size != SbButtonSize.small || variant != SbButtonVariant.primary);
+  });
   final String label;
   final VoidCallback? onPressed;
   final SbButtonVariant variant;
@@ -36,88 +36,55 @@ class SbButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (tile) {
+      final foreground = onPressed == null
+          ? SbColors.onSurfaceVariant
+          : SbColors.primaryStrong;
+      final glyph =
+          ExcludeSemantics(child: Icon(icon, size: 30, color: foreground));
+      final text = Text(label,
+          textAlign: tileHorizontal ? TextAlign.start : TextAlign.center,
+          style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: onPressed == null
+                  ? SbColors.onSurfaceVariant
+                  : SbColors.onSurface));
       return TextButton(
           onPressed: loading ? null : onPressed,
           style: TextButton.styleFrom(
               minimumSize: const Size(48, 48),
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-              foregroundColor: SbColors.onSurface),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+              foregroundColor: SbColors.onSurface,
+              backgroundColor: SbColors.surface,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(SbRadius.card),
+                  side: const BorderSide(color: SbColors.outline, width: .6))),
           child: tileHorizontal
               ? Row(children: [
-                  ExcludeSemantics(
-                      child: Container(
-                          width: 48,
-                          height: 48,
-                          decoration: BoxDecoration(
-                              color: tint,
-                              borderRadius: BorderRadius.circular(15)),
-                          child: Icon(icon,
-                              color: onPressed == null
-                                  ? SbColors.onSurfaceVariant
-                                  : SbColors.onSurface))),
-                  const SizedBox(width: 12),
-                  Expanded(
-                      child: Text(label,
-                          style: Theme.of(context)
-                              .textTheme
-                              .labelMedium
-                              ?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  color: onPressed == null
-                                      ? SbColors.onSurfaceVariant
-                                      : SbColors.onSurface))),
+                  glyph,
+                  const SizedBox(width: 10),
+                  Expanded(child: text)
                 ])
-              : Column(mainAxisSize: MainAxisSize.min, children: [
-                  ExcludeSemantics(
-                      child: Container(
-                          width: 64,
-                          height: 64,
-                          margin: const EdgeInsets.only(bottom: 9),
-                          decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [
-                                    tint,
-                                    Color.lerp(tint, SbColors.surface, .42)!
-                                  ]),
-                              border:
-                                  Border.all(color: SbColors.surface, width: 2),
-                              borderRadius: BorderRadius.circular(20)),
-                          child: Icon(icon,
-                              size: 30,
-                              color: onPressed == null
-                                  ? SbColors.onSurfaceVariant
-                                  : SbColors.onSurface))),
-                  Text(label,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: onPressed == null
-                              ? SbColors.onSurfaceVariant
-                              : SbColors.onSurface)),
-                ]));
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 6,
+                  children: [glyph, text]));
     }
     final group = _SbActionScope.maybeOf(context);
-    final minimum = group != null
-        ? 48.0
-        : switch (size) {
-            SbButtonSize.large => 52.0,
-            SbButtonSize.medium => 44.0,
-            SbButtonSize.small => 36.0,
-          };
+    const minimum = 36.0;
     final style = ButtonStyle(
       minimumSize: WidgetStatePropertyAll(Size(48, minimum)),
       padding: WidgetStatePropertyAll(
-        EdgeInsets.symmetric(
-            horizontal: group != null ? 12 : 16,
-            vertical: group != null || size == SbButtonSize.small ? 8 : 12),
+        EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       ),
       shape: WidgetStatePropertyAll(
         RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(SbRadius.button),
         ),
       ),
+      tapTargetSize: MaterialTapTargetSize.padded,
+      visualDensity: VisualDensity.standard,
+      textStyle:
+          WidgetStatePropertyAll(Theme.of(context).textTheme.labelMedium),
     );
     final child = Wrap(
       alignment: WrapAlignment.center,
@@ -129,8 +96,12 @@ class SbButton extends StatelessWidget {
             dimension: 16,
             child: CircularProgressIndicator(strokeWidth: 2),
           ),
-        if (icon != null) Icon(icon, size: 20),
-        Text(label, textAlign: TextAlign.center),
+        if (icon != null) Icon(icon, size: 18),
+        Text(label,
+            textAlign: TextAlign.center,
+            style: variant == SbButtonVariant.tertiary
+                ? const TextStyle(decoration: TextDecoration.underline)
+                : null),
       ],
     );
     final action = loading ? null : onPressed;
@@ -145,11 +116,11 @@ class SbButton extends StatelessWidget {
             foregroundColor: WidgetStateProperty.resolveWith((states) =>
                 states.contains(WidgetState.disabled)
                     ? null
-                    : const Color(0xFF17232D)),
+                    : SbColors.surface),
             textStyle: WidgetStatePropertyAll(Theme.of(context)
                 .textTheme
-                .labelLarge
-                ?.copyWith(fontSize: 14, fontWeight: FontWeight.w800)),
+                .labelMedium
+                ?.copyWith(fontWeight: FontWeight.w800)),
           ),
           onPressed: action,
           child: child,
@@ -182,29 +153,38 @@ class SbButton extends StatelessWidget {
           child: child,
         ),
     };
+    final control = SizedBox(
+      width: group != null
+          ? (group.stacked ? double.infinity : null)
+          : size == SbButtonSize.large
+              ? double.infinity
+              : null,
+      child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          child: variant == SbButtonVariant.primary && action != null
+              ? DecoratedBox(
+                  decoration: BoxDecoration(
+                      gradient: SbColors.buttonGradient,
+                      borderRadius: BorderRadius.circular(SbRadius.button),
+                      boxShadow: [
+                        BoxShadow(
+                            color: SbColors.primary.withValues(alpha: .15),
+                            blurRadius: 6,
+                            offset: const Offset(0, 2))
+                      ]),
+                  child: button)
+              : button),
+    );
     return Semantics(
       liveRegion: loading,
       value: loading ? SbLocalizations.of(context).text('loading') : null,
-      child: SizedBox(
-        width: group != null
-            ? (group.stacked ? double.infinity : null)
-            : size == SbButtonSize.large
-                ? double.infinity
-                : null,
-        child: variant == SbButtonVariant.primary && action != null
-            ? DecoratedBox(
-                decoration: BoxDecoration(
-                    gradient: SbColors.buttonGradient,
-                    borderRadius: BorderRadius.circular(SbRadius.button),
-                    boxShadow: [
-                      BoxShadow(
-                          color: SbColors.primary.withValues(alpha: .22),
-                          blurRadius: 16,
-                          offset: const Offset(0, 6))
-                    ]),
-                child: button)
-            : button,
-      ),
+      child: group == null && size != SbButtonSize.large
+          ? Align(
+              alignment: Alignment.center,
+              widthFactor: 1,
+              heightFactor: 1,
+              child: control)
+          : control,
     );
   }
 }

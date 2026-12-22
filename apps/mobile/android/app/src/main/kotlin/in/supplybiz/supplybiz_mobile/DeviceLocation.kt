@@ -68,8 +68,9 @@ class DeviceLocation(private val activity: Activity) : LocationListener {
         result?.error("GEOCODER_UNAVAILABLE", null, null)
     }
 
-    fun search(query: String, result: MethodChannel.Result) {
-        if (query.length !in 5..500 || !Geocoder.isPresent()) {
+    fun search(query: String, result: MethodChannel.Result, pincode: String? = null) {
+        if (query.length !in 5..500 || !Geocoder.isPresent() ||
+            (pincode != null && !Regex("^[1-9][0-9]{5}$").matches(pincode))) {
             result.error("GEOCODER_UNAVAILABLE", null, null); return
         }
         if (searchResult != null) { result.error("LOCATION_BUSY", null, null); return }
@@ -80,10 +81,10 @@ class DeviceLocation(private val activity: Activity) : LocationListener {
             if (Build.VERSION.SDK_INT >= 33) {
                 geocoder.getFromLocationName(query, 5, object : Geocoder.GeocodeListener {
                     override fun onGeocode(addresses: MutableList<Address>) {
-                        finishSearch(result, addresses, query)
+                        finishSearch(result, addresses, query, pincode)
                     }
                     override fun onError(errorMessage: String?) {
-                        finishSearch(result, null, query)
+                        finishSearch(result, null, query, pincode)
                     }
                 })
             } else {
@@ -92,19 +93,23 @@ class DeviceLocation(private val activity: Activity) : LocationListener {
                     try {
                         @Suppress("DEPRECATION")
                         val rows = geocoder.getFromLocationName(query, 5).orEmpty()
-                        finishSearch(result, rows, query)
-                    } catch (_: Exception) { finishSearch(result, null, query) }
+                        finishSearch(result, rows, query, pincode)
+                    } catch (_: Exception) { finishSearch(result, null, query, pincode) }
                 }.start()
             }
-        } catch (_: Exception) { finishSearch(result, null, query) }
+        } catch (_: Exception) { finishSearch(result, null, query, pincode) }
     }
 
-    private fun finishSearch(result: MethodChannel.Result, addresses: List<Address>?, query: String) {
+    private fun finishSearch(result: MethodChannel.Result, addresses: List<Address>?, query: String, pincode: String?) {
         val rows = addresses?.take(5)?.filter { it.hasLatitude() && it.hasLongitude() &&
             it.latitude.isFinite() && it.longitude.isFinite() &&
-            it.latitude in -90.0..90.0 && it.longitude in -180.0..180.0 }
+            it.latitude in -90.0..90.0 && it.longitude in -180.0..180.0 &&
+            (pincode == null || (it.countryCode.equals("IN", ignoreCase = true) &&
+                it.postalCode?.trim() == pincode && !it.locality.isNullOrBlank())) }
             ?.map { mapOf("label" to (it.getAddressLine(0) ?: query),
-                "latitude" to it.latitude, "longitude" to it.longitude) }
+                "latitude" to it.latitude, "longitude" to it.longitude,
+                "city" to it.locality, "state" to it.adminArea,
+                "pincode" to it.postalCode, "countryCode" to it.countryCode) }
         handler.post {
             if (searchResult === result) {
                 searchResult = null

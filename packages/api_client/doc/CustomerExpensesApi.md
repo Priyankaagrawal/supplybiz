@@ -104,7 +104,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **customerExpensesControllerList**
-> ExpenseList customerExpensesControllerList(limit, offset, month, source_, view)
+> ExpenseList customerExpensesControllerList(limit, offset, month, kind, source_, view)
 
 
 
@@ -116,11 +116,12 @@ final api = SupplybizApiClient().getCustomerExpensesApi();
 final int limit = 56; // int |
 final int offset = 56; // int |
 final String month = month_example; // String | Calendar month YYYY-MM; defaults to server IST current month.
+final String kind = kind_example; // String | Defaults to EXPENSE for legacy clients; combined screen requests ALL.
 final String source_ = source__example; // String |
 final String view = view_example; // String |
 
 try {
-    final response = api.customerExpensesControllerList(limit, offset, month, source_, view);
+    final response = api.customerExpensesControllerList(limit, offset, month, kind, source_, view);
     print(response);
 } on DioException catch (e) {
     print('Exception when calling CustomerExpensesApi->customerExpensesControllerList: $e\n');
@@ -134,6 +135,7 @@ Name | Type | Description  | Notes
  **limit** | **int**|  | [optional] [default to 20]
  **offset** | **int**|  | [optional] [default to 0]
  **month** | **String**| Calendar month YYYY-MM; defaults to server IST current month. | [optional]
+ **kind** | **String**| Defaults to EXPENSE for legacy clients; combined screen requests ALL. | [optional]
  **source_** | **String**|  | [optional]
  **view** | **String**|  | [optional]
 

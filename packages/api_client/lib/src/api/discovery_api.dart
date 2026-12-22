@@ -31,6 +31,7 @@ class DiscoveryApi {
   /// * [category]
   /// * [sort]
   /// * [q]
+  /// * [city] - Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
   /// * [limit]
   /// * [cursor]
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -50,6 +51,7 @@ class DiscoveryApi {
     String? category,
     String? sort,
     String? q,
+    String? city,
     num? limit = 20,
     String? cursor,
     CancelToken? cancelToken,
@@ -86,6 +88,7 @@ class DiscoveryApi {
       if (category != null) r'category': category,
       if (sort != null) r'sort': sort,
       if (q != null) r'q': q,
+      if (city != null) r'city': city,
       if (limit != null) r'limit': limit,
       if (cursor != null) r'cursor': cursor,
     };
@@ -141,6 +144,7 @@ class DiscoveryApi {
   /// * [category]
   /// * [sort]
   /// * [q]
+  /// * [city] - Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
   /// * [limit]
   /// * [cursor]
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -161,6 +165,7 @@ class DiscoveryApi {
     String? category,
     String? sort,
     String? q,
+    String? city,
     num? limit = 20,
     String? cursor,
     CancelToken? cancelToken,
@@ -198,6 +203,7 @@ class DiscoveryApi {
       if (category != null) r'category': category,
       if (sort != null) r'sort': sort,
       if (q != null) r'q': q,
+      if (city != null) r'city': city,
       if (limit != null) r'limit': limit,
       if (cursor != null) r'cursor': cursor,
     };
@@ -252,6 +258,7 @@ class DiscoveryApi {
   /// * [category]
   /// * [sort]
   /// * [q]
+  /// * [city] - Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
   /// * [limit]
   /// * [cursor]
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -270,6 +277,7 @@ class DiscoveryApi {
     String? category,
     String? sort,
     String? q,
+    String? city,
     num? limit = 20,
     String? cursor,
     CancelToken? cancelToken,
@@ -305,6 +313,7 @@ class DiscoveryApi {
       if (category != null) r'category': category,
       if (sort != null) r'sort': sort,
       if (q != null) r'q': q,
+      if (city != null) r'city': city,
       if (limit != null) r'limit': limit,
       if (cursor != null) r'cursor': cursor,
     };
@@ -360,6 +369,7 @@ class DiscoveryApi {
   /// * [category]
   /// * [sort]
   /// * [q]
+  /// * [city] - Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
   /// * [limit]
   /// * [cursor]
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -380,6 +390,7 @@ class DiscoveryApi {
     String? category,
     String? sort,
     String? q,
+    String? city,
     num? limit = 20,
     String? cursor,
     CancelToken? cancelToken,
@@ -418,6 +429,7 @@ class DiscoveryApi {
       if (category != null) r'category': category,
       if (sort != null) r'sort': sort,
       if (q != null) r'q': q,
+      if (city != null) r'city': city,
       if (limit != null) r'limit': limit,
       if (cursor != null) r'cursor': cursor,
     };
@@ -468,6 +480,7 @@ class DiscoveryApi {
   /// * [category]
   /// * [sort]
   /// * [q]
+  /// * [city] - Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
   /// * [limit]
   /// * [cursor]
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -486,6 +499,7 @@ class DiscoveryApi {
     String? category,
     String? sort,
     String? q,
+    String? city,
     num? limit = 20,
     String? cursor,
     CancelToken? cancelToken,
@@ -521,6 +535,7 @@ class DiscoveryApi {
       if (category != null) r'category': category,
       if (sort != null) r'sort': sort,
       if (q != null) r'q': q,
+      if (city != null) r'city': city,
       if (limit != null) r'limit': limit,
       if (cursor != null) r'cursor': cursor,
     };
@@ -576,6 +591,7 @@ class DiscoveryApi {
   /// * [category]
   /// * [sort]
   /// * [q]
+  /// * [city] - Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
   /// * [limit]
   /// * [cursor]
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -596,6 +612,7 @@ class DiscoveryApi {
     String? category,
     String? sort,
     String? q,
+    String? city,
     num? limit = 20,
     String? cursor,
     CancelToken? cancelToken,
@@ -633,6 +650,7 @@ class DiscoveryApi {
       if (category != null) r'category': category,
       if (sort != null) r'sort': sort,
       if (q != null) r'q': q,
+      if (city != null) r'city': city,
       if (limit != null) r'limit': limit,
       if (cursor != null) r'cursor': cursor,
     };
@@ -687,6 +705,7 @@ class DiscoveryApi {
   /// * [category]
   /// * [sort]
   /// * [q]
+  /// * [city] - Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
   /// * [limit]
   /// * [cursor]
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -706,6 +725,7 @@ class DiscoveryApi {
     String? category,
     String? sort,
     String? q,
+    String? city,
     num? limit = 20,
     String? cursor,
     CancelToken? cancelToken,
@@ -742,6 +762,7 @@ class DiscoveryApi {
       if (category != null) r'category': category,
       if (sort != null) r'sort': sort,
       if (q != null) r'q': q,
+      if (city != null) r'city': city,
       if (limit != null) r'limit': limit,
       if (cursor != null) r'cursor': cursor,
     };
@@ -797,6 +818,7 @@ class DiscoveryApi {
   /// * [category]
   /// * [sort]
   /// * [q]
+  /// * [city] - Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
   /// * [limit]
   /// * [cursor]
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -817,6 +839,7 @@ class DiscoveryApi {
     String? category,
     String? sort,
     String? q,
+    String? city,
     num? limit = 20,
     String? cursor,
     CancelToken? cancelToken,
@@ -854,6 +877,7 @@ class DiscoveryApi {
       if (category != null) r'category': category,
       if (sort != null) r'sort': sort,
       if (q != null) r'q': q,
+      if (city != null) r'city': city,
       if (limit != null) r'limit': limit,
       if (cursor != null) r'cursor': cursor,
     };
@@ -908,6 +932,7 @@ class DiscoveryApi {
   /// * [category]
   /// * [sort]
   /// * [q]
+  /// * [city] - Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
   /// * [limit]
   /// * [cursor]
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -926,6 +951,7 @@ class DiscoveryApi {
     String? category,
     String? sort,
     String? q,
+    String? city,
     num? limit = 20,
     String? cursor,
     CancelToken? cancelToken,
@@ -961,6 +987,7 @@ class DiscoveryApi {
       if (category != null) r'category': category,
       if (sort != null) r'sort': sort,
       if (q != null) r'q': q,
+      if (city != null) r'city': city,
       if (limit != null) r'limit': limit,
       if (cursor != null) r'cursor': cursor,
     };

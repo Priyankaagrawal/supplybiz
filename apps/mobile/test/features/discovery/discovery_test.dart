@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:go_router/go_router.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -69,7 +70,71 @@ Widget discoveryApp(
                     id: vendorId, productId: discoveryProductId)));
 
 void main() {
+  test(
+      'T-203 discovery defaults city and combines city/name/category/sort filters',
+      () async {
+    final f = DiscoveryFixture(), client = discoveryClient(f);
+    addTearDown(client.close);
+    final m = DiscoveryController(DiscoveryApi(client.dio), manualLocation,
+        (category: null, favorites: false));
+    addTearDown(m.dispose);
+    await m.load();
+    expect(f.calls.last.uri.queryParameters['city'], manualLocation.city);
+    await m.load(term: ' milk ', city: ' Other City ', order: 'POPULAR');
+    expect(f.calls.last.uri.queryParameters['city'], 'Other City');
+    expect(f.calls.last.uri.queryParameters['q'], 'milk');
+    expect(f.calls.last.uri.queryParameters['sort'], 'POPULAR');
+    expect(f.calls.last.uri.queryParameters['cursor'], isNull);
+    await m.load(city: '');
+    expect(m.city, '');
+  });
+
   TestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets('T-198 subscription discovery opens selected vendor plans',
+      (tester) async {
+    final f = DiscoveryFixture(),
+        client = discoveryClient(f),
+        store = MemoryDrafts();
+    addTearDown(client.close);
+    final api = DiscoveryApi(client.dio);
+    final cart = CartController(store, 'subscription:cart'),
+        fav =
+            FavoritesController(api, store, 'subscription:fav', manualLocation),
+        vendor = VendorController(api, manualLocation, vendorId),
+        list = DiscoveryController(
+            api, manualLocation, (category: null, favorites: false));
+    final router = GoRouter(
+        initialLocation: '/customer/vendors?subscription=true',
+        routes: [
+          GoRoute(
+              path: '/customer/vendors',
+              builder: (_, __) => const DiscoveryPage(subscription: true)),
+          GoRoute(
+              path: '/customer/vendors/:id/subscription-plans',
+              builder: (_, state) =>
+                  Scaffold(body: Text('plans:${state.pathParameters['id']}'))),
+        ]);
+    addTearDown(router.dispose);
+    await tester.pumpWidget(discoveryApp(
+        cart: cart,
+        favorites: fav,
+        vendor: vendor,
+        list: list,
+        child: MaterialApp.router(
+            routerConfig: router,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              ...SbLocalizations.delegates
+            ],
+            supportedLocales: AppLocalizations.supportedLocales)));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose a vendor for your subscription'), findsOneWidget);
+    await reveal(tester, find.text('Subscription'));
+    await tester.tap(find.text('Subscription'));
+    await tester.pumpAndSettle();
+    expect(find.text('plans:$vendorId'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
   testWidgets('T-044 Home to discovery to vendor and back preserves navigation',
       (tester) async {
     final f = DiscoveryFixture(),

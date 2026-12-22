@@ -89,7 +89,7 @@ class _DeliveriesPageState extends ConsumerState<DeliveriesPage> {
                 child: SbListView(
                     spacing: 8,
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(16),
+                    padding: SbInsets.screen,
                     children: [
                       if (m.busy) const SbSkeleton(),
                       if (m.failure != null)
@@ -124,29 +124,30 @@ class _DeliveriesPageState extends ConsumerState<DeliveriesPage> {
                                     m.load(day: s);
                                   }
                                 })),
-                        Wrap(spacing: 8, children: [
-                          for (final tab in [
-                            'ALL',
-                            'PENDING',
-                            'PREPARING',
-                            'OUT_FOR_DELIVERY',
-                            'DELIVERED',
-                            'FAILED'
-                          ])
-                            Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 4),
-                                child: ConstrainedBox(
-                                    constraints:
-                                        const BoxConstraints(minHeight: 48),
-                                    child: ChoiceChip(
-                                        label: Text(
-                                            '${tab == 'ALL' ? l.customersAll : tab == 'PENDING' ? l.deliveryPending : homeStatus(l, tab)} (${m.count(tab)})'),
-                                        selected: m.filter == tab,
-                                        onSelected: (_) => m.select(tab)))),
+                        SbFilterBar(filters: [
+                          SbFilterMenu<String>(
+                              key: const ValueKey('deliveries-status-filter'),
+                              label: l.filterStatus,
+                              value: m.filter,
+                              options: [
+                                for (final tab in [
+                                  'ALL',
+                                  'PENDING',
+                                  'PREPARING',
+                                  'OUT_FOR_DELIVERY',
+                                  'DELIVERED',
+                                  'FAILED'
+                                ])
+                                  SbFilterOption(
+                                      tab,
+                                      '${tab == 'ALL' ? l.customersAll : tab == 'PENDING' ? l.deliveryPending : homeStatus(l, tab)} (${m.count(tab)})')
+                              ],
+                              onChanged: m.select),
                         ]),
-                        if (m.restored && m.visible.isEmpty && !m.busy)
+                        if (m.restored && m.visible.isEmpty && !m.busy) ...[
                           SbEmpty(message: l.deliveryEmpty),
+                          if (m.rows.isEmpty) Text(l.deliveryGenerationHelp),
+                        ],
                         for (final row in m.visible) _card(context, m, row),
                       ] else ...[
                         Text(l.deliveryQueueHelp),
@@ -243,6 +244,7 @@ class _DeliveriesPageState extends ConsumerState<DeliveriesPage> {
                   Text(formatInr(int.parse(row.totalPaise))),
                   SbActionGroup(children: [
                     SbButton(
+              variant: SbButtonVariant.tertiary,
                         label: l.customersCall,
                         onPressed: () async {
                           final ok = await const CustomerDevice()

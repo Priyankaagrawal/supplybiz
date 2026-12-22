@@ -22,6 +22,8 @@ ExpensePatch _$ExpensePatchFromJson(Map<String, dynamic> json) =>
           ],
         );
         final val = ExpensePatch(
+          kind: $checkedConvert('kind',
+              (v) => $enumDecodeNullable(_$ExpensePatchKindEnumEnumMap, v)),
           amountPaise: $checkedConvert('amountPaise', (v) => v as String),
           date: $checkedConvert('date', (v) => v as String),
           category: $checkedConvert('category', (v) => v as String),
@@ -34,9 +36,16 @@ ExpensePatch _$ExpensePatchFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$ExpensePatchToJson(ExpensePatch instance) =>
     <String, dynamic>{
+      if (_$ExpensePatchKindEnumEnumMap[instance.kind] case final value?)
+        'kind': value,
       'amountPaise': instance.amountPaise,
       'date': instance.date,
       'category': instance.category,
       'note': instance.note,
       'version': instance.version,
     };
+
+const _$ExpensePatchKindEnumEnumMap = {
+  ExpensePatchKindEnum.EXPENSE: 'EXPENSE',
+  ExpensePatchKindEnum.EARNING: 'EARNING',
+};

@@ -5,10 +5,12 @@ import { KhataMonthQuery } from '../khata/khata.dto';
 import { ValidateIf } from 'class-validator';
 const defined = (_: unknown, value: unknown) => value !== undefined;
 export class ExpenseQuery extends KhataMonthQuery {
+  @ApiPropertyOptional({enum:['ALL','EXPENSE','EARNING'],description:'Defaults to EXPENSE for legacy clients; combined screen requests ALL.'}) @ValidateIf(defined) @IsIn(['ALL','EXPENSE','EARNING']) kind?: string;
   @ApiPropertyOptional({enum:['ALL','ORDER','SUBSCRIPTION','MANUAL']}) @ValidateIf(defined) @IsIn(['ALL','ORDER','SUBSCRIPTION','MANUAL']) source?: string;
   @ApiPropertyOptional({enum:['EXPENSES','UPCOMING']}) @ValidateIf(defined) @IsIn(['EXPENSES','UPCOMING']) view?: string;
 }
 export class ExpenseInput {
+  @ApiPropertyOptional({enum:['EXPENSE','EARNING'],description:'Defaults to EXPENSE on create; omission on edit preserves the saved kind.'}) @ValidateIf(defined) @IsIn(['EXPENSE','EARNING']) kind?: string;
   @ApiProperty({type:String,pattern:'^[1-9][0-9]{0,18}$'}) @IsString() @Matches(/^[1-9]\d{0,18}$/) amountPaise!: string;
   @ApiProperty({type:String,pattern:'^\\d{4}-\\d{2}-\\d{2}$'}) @IsString() @Matches(/^\d{4}-\d{2}-\d{2}$/) date!: string;
   @ApiProperty({maxLength:60}) @IsString() @Length(1,60) category!: string;
@@ -22,6 +24,7 @@ export class ExpenseMutation {
   @ApiProperty() deleted!: boolean;
 }
 export class ExpenseRecord {
+  @ApiPropertyOptional({enum:['EXPENSE','EARNING'],description:'App purchases are always EXPENSE.'}) kind?: string;
   @ApiProperty({format:'uuid'}) id!: string;
   @ApiProperty({enum:['ORDER','SUBSCRIPTION','MANUAL']}) source!: string;
   @ApiProperty() date!: string;
@@ -35,6 +38,10 @@ export class ExpenseRecord {
   @ApiProperty() upcoming!: boolean;
 }
 export class ExpenseSummary {
+  @ApiPropertyOptional({description:'Selected-month manual earnings, integer paise.'}) earningPaise?: string;
+  @ApiPropertyOptional({description:'Selected-month earnings minus expenses, signed integer paise; upcoming excluded.'}) balancePaise?: string;
+  @ApiPropertyOptional({description:'All-time owned delivered order costs plus nondeleted external expenses.'}) allTimeTotalPaise?: string;
+  @ApiPropertyOptional({type:'integer',description:'All existing nonterminal owned orders from server IST today onward, across months.'}) allUpcomingCount?: number;
   @ApiProperty() totalPaise!: string;
   @ApiProperty() orderPaise!: string;
   @ApiProperty() subscriptionPaise!: string;

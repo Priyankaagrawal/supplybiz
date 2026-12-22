@@ -23,7 +23,7 @@ class ServicesPage extends ConsumerWidget {
                 onRefresh: model.load,
                 child: SbListView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(16),
+                    padding: SbInsets.screen,
                     children: [
                       Text(l.servicesDescription),
                       if (model.busy) const SbSkeleton(lines: 2),

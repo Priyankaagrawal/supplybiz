@@ -19,6 +19,9 @@ class HomeDeliveryItem {
     required this.productId,
     required this.name,
     required this.qty,
+    this.unitValue,
+    this.unitType,
+    this.imageMediaId,
   });
 
   @JsonKey(
@@ -43,16 +46,48 @@ class HomeDeliveryItem {
   )
   final int qty;
 
+  /// Recorded pack size from the immutable order unit snapshot.
+  @JsonKey(
+    name: r'unitValue',
+    required: false,
+    includeIfNull: false,
+  )
+  final String? unitValue;
+
+  @JsonKey(
+    name: r'unitType',
+    required: false,
+    includeIfNull: false,
+  )
+  final String? unitType;
+
+  /// Current product photo; existing discovery authorization still applies.
+  @JsonKey(
+    name: r'imageMediaId',
+    required: false,
+    includeIfNull: false,
+  )
+  final String? imageMediaId;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is HomeDeliveryItem &&
           other.productId == productId &&
           other.name == name &&
-          other.qty == qty;
+          other.qty == qty &&
+          other.unitValue == unitValue &&
+          other.unitType == unitType &&
+          other.imageMediaId == imageMediaId;
 
   @override
-  int get hashCode => productId.hashCode + name.hashCode + qty.hashCode;
+  int get hashCode =>
+      productId.hashCode +
+      name.hashCode +
+      qty.hashCode +
+      unitValue.hashCode +
+      unitType.hashCode +
+      imageMediaId.hashCode;
 
   factory HomeDeliveryItem.fromJson(Map<String, dynamic> json) =>
       _$HomeDeliveryItemFromJson(json);

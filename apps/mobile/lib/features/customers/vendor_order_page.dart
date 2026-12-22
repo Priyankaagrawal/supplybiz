@@ -208,7 +208,7 @@ class _VendorCustomerOrderPageState
     return SbScaffold(
         appBar: SbAppBar(title: Text(l.customersAddOrder)),
         body: SafeArea(
-            child: SbListView(padding: const EdgeInsets.all(16), children: [
+            child: SbListView(padding: SbInsets.screen, children: [
           if (model.customer != null)
             Text(model.customer!.name,
                 style: Theme.of(context).textTheme.headlineSmall),
@@ -246,6 +246,7 @@ class _VendorCustomerOrderPageState
             Text(money(receipt.totalPaise)),
             SbActionGroup(children: [
               SbButton(
+              variant: SbButtonVariant.tertiary,
                   label: l.vendorOrderView,
                   // Re-enter the existing Orders shell; pushing it above the
                   // creation route duplicates the shell's navigator page keys.

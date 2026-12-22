@@ -56,7 +56,7 @@ class _DashboardProductNewState extends ConsumerState<DashboardProductNewPage> {
     return SbScaffold(
         appBar: SbAppBar(title: Text(l.productsAdd)),
         body: SafeArea(
-            child: SbListView(padding: const EdgeInsets.all(16), children: [
+            child: SbListView(padding: SbInsets.screen, children: [
           if (m.busy) const SbSkeleton(),
           if (m.failure != null) Text(m.failure!.toMessage(l)),
           if (m.cached) Text(l.productsOffline),

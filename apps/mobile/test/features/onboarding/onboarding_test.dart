@@ -417,7 +417,9 @@ void main() {
     await tester.scrollUntilVisible(find.text('Service area'), 160,
         scrollable: find.byType(Scrollable).first);
     expect(find.text('Service area'), findsOneWidget);
-    await tester.tap(find.text('Service area'));
+    await tester.ensureVisible(find.text('Service area'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Service area').hitTestable());
     await tester.pumpAndSettle();
     expect(find.byType(ServiceAreaPage), findsOneWidget);
     expect(find.text('Save coverage'), findsOneWidget);

@@ -10,6 +10,7 @@ export class DiscoveryQuery {
   @ApiPropertyOptional({ format: 'uuid' }) @ValidateIf(defined) @IsUUID() category?: string;
   @ApiPropertyOptional({ enum: ['NEARBY','POPULAR'] }) @ValidateIf(defined) @IsIn(['NEARBY','POPULAR']) sort?: string;
   @ApiPropertyOptional() @ValidateIf(defined) @Transform(({ value }: { value: unknown }) => typeof value === 'string' ? value.trim() : value) @IsString() @Length(0,120) q?: string;
+  @ApiPropertyOptional({ description: 'Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.' }) @ValidateIf(defined) @Transform(({ value }: { value: unknown }) => typeof value === 'string' ? value.trim() : value) @IsString() @Length(0,100) city?: string;
   @ApiPropertyOptional({ maximum: 50, default: 20 }) @ValidateIf(defined) @Type(() => Number) @IsInt() @Min(1) @Max(50) limit?: number;
   @ApiPropertyOptional() @ValidateIf(defined) @IsString() @Length(1,2048) cursor?: string;
 }
