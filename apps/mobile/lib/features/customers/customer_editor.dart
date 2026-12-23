@@ -6,6 +6,8 @@ import 'package:supplybiz_api_client/supplybiz_api_client.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/widgets/vendor_reference.dart';
+import 'customer_reference.dart';
 import 'customers_controller.dart';
 import 'customers_page.dart';
 
@@ -17,17 +19,18 @@ class CustomerEditorPage extends ConsumerWidget {
     final model = ref.watch(customersProvider), l = context.l10n;
     final customer = id == null ? null : model.find(id!);
     if (!model.ready || (id != null && customer == null)) {
-      return SbScaffold(
-          appBar: SbAppBar(title: Text(l.customersEdit)),
-          body: SafeArea(
-              child: SbListView(padding: SbInsets.screen, children: [
+      return VendorReferenceFrame(
+          contentMaxWidth: 720,
+          title: l.customersEdit,
+          headerIcon: Icons.person_outline,
+          body: SbListView(padding: SbInsets.screen, children: [
             CustomerFeedback(model: model),
             if (!model.ready && model.failure == null) const SbSkeleton(),
             if (model.ready) Text(l.customersNotFound),
             if (model.failure != null || model.ready)
               SbButton(
                   label: l.authRetry, onPressed: model.busy ? null : model.load)
-          ])));
+          ]));
     }
     return CustomerForm(
         key: ValueKey('${model.owner}:$id'),
@@ -123,105 +126,130 @@ class _CustomerFormState extends ConsumerState<CustomerForm> {
   Widget build(BuildContext context) {
     final model = ref.watch(customersProvider), l = context.l10n;
     final enabled = model.canEdit && model.owner == widget.owner;
-    return SbScaffold(
-        appBar: SbAppBar(
-            title: Text(
-                widget.customer == null ? l.customersAdd : l.customersEdit)),
-        body: SafeArea(
-            child: SbListView(padding: SbInsets.screen, children: [
-          CustomerFeedback(
-              model: model,
-              onRetrySaved: () async {
-                final current = ref.read(customersProvider);
-                await current.retryPending();
-                finish(current);
-              }),
-          Form(
-              key: form,
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 4,
-                  children: [
-                    for (final field in fields.keys)
-                      Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: SbFieldLabel(
-                              label: switch (field) {
-                                'name' => l.customersName,
-                                'mobile' => l.customersMobile,
-                                'email' => l.customersEmail,
-                                _ => l.customersAddress
-                              },
-                              controller: fields[field],
-                              maxLength: switch (field) {
-                                'name' => 120,
-                                'mobile' => 13,
-                                'email' => 254,
-                                _ => 500
-                              },
-                              child: TextFormField(
-                                  key: ValueKey(field),
+    return VendorReferenceFrame(
+        contentMaxWidth: 720,
+        title: widget.customer == null ? l.customersAdd : l.customersEdit,
+        headerIcon: Icons.person_add_alt_1_outlined,
+        body: Form(
+            key: form,
+            child: SbListView(
+                spacing: 8,
+                padding: const EdgeInsets.all(12),
+                children: [
+                  VendorCustomerIntroduction(editing: widget.customer != null),
+                  if (model.busy ||
+                      model.failure != null ||
+                      model.cached ||
+                      model.pending != null)
+                    CustomerFeedback(
+                        model: model,
+                        onRetrySaved: () async {
+                          final current = ref.read(customersProvider);
+                          await current.retryPending();
+                          finish(current);
+                        }),
+                  Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 4,
+                      children: [
+                        for (final field in fields.keys)
+                          Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: SbFieldLabel(
+                                  label: switch (field) {
+                                    'name' => l.customersName,
+                                    'mobile' => l.customersMobile,
+                                    'email' => l.customersEmail,
+                                    _ => l.customersAddress
+                                  },
                                   controller: fields[field],
-                                  focusNode: focuses[field],
-                                  enabled: enabled &&
-                                      (field != 'mobile' ||
-                                          widget.customer?.userId == null),
-                                  maxLength: switch (field) {
-                                    'name' => 120,
-                                    'mobile' => 13,
-                                    'email' => 254,
-                                    _ => 500
-                                  },
-                                  maxLines: field == 'address' ? 3 : 1,
-                                  keyboardType: switch (field) {
-                                    'mobile' => TextInputType.phone,
-                                    'email' => TextInputType.emailAddress,
-                                    _ => TextInputType.text
-                                  },
-                                  autovalidateMode:
-                                      AutovalidateMode.onUserInteraction,
-                                  decoration: InputDecoration(
-                                      counterText: SbFieldLabel.counterText(
-                                          fields[field]),
-                                      helperText: field == 'mobile' &&
-                                              widget.customer?.userId != null
-                                          ? l.customersLinkedMobile
-                                          : null),
-                                  validator: (_) => valid(field)
-                                      ? null
-                                      : l.customersInvalid))),
-                    SbFieldLabel(
-                        label: l.customersPayment,
-                        child: DropdownButtonFormField<String>(
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            style: SbFieldLabel.valueStyle(context),
-                            iconSize: 20,
-                            initialValue: payment,
-                            isExpanded: true,
-                            decoration: const InputDecoration(),
-                            items: [
-                              for (final value in [
-                                'CASH',
-                                'UPI',
-                                'BANK',
-                                'WALLET'
-                              ])
-                                DropdownMenuItem(
-                                    value: value,
-                                    child: Text(customerPayment(l, value)))
-                            ],
-                            onChanged: enabled
-                                ? (value) => setState(() => payment = value!)
-                                : null)),
-                    const SizedBox(height: 16),
-                    SbButton(
-                        label: l.customersSave,
-                        onPressed: enabled ? save : null),
-                    SbButton(
-                        label: l.productsCancel,
-                        variant: SbButtonVariant.secondary,
-                        onPressed: () => context.pop()),
-                  ])),
-        ])));
+                                  maxLength: field == 'address' ? 500 : null,
+                                  child: TextFormField(
+                                      key: ValueKey(field),
+                                      controller: fields[field],
+                                      focusNode: focuses[field],
+                                      enabled: enabled &&
+                                          (field != 'mobile' ||
+                                              widget.customer?.userId == null),
+                                      maxLength: switch (field) {
+                                        'name' => 120,
+                                        'mobile' => 13,
+                                        'email' => 254,
+                                        _ => 500
+                                      },
+                                      maxLines: field == 'address' ? 3 : 1,
+                                      keyboardType: switch (field) {
+                                        'mobile' => TextInputType.phone,
+                                        'email' => TextInputType.emailAddress,
+                                        _ => TextInputType.text
+                                      },
+                                      autovalidateMode:
+                                          AutovalidateMode.onUserInteraction,
+                                      decoration: InputDecoration(
+                                          prefixIcon: Icon(switch (field) {
+                                            'name' => Icons.person_outline,
+                                            'mobile' => Icons.phone_outlined,
+                                            'email' => Icons.mail_outline,
+                                            _ => Icons.location_on_outlined
+                                          }),
+                                          hintText: switch (field) {
+                                            'name' => l.vendorCustomerNameHint,
+                                            'mobile' =>
+                                              l.vendorCustomerMobileHint,
+                                            'email' =>
+                                              l.vendorCustomerEmailHint,
+                                            _ => l.vendorCustomerAddressHint
+                                          },
+                                          counterText: SbFieldLabel.counterText(
+                                              fields[field]),
+                                          helperText: field == 'mobile' &&
+                                                  widget.customer?.userId !=
+                                                      null
+                                              ? l.customersLinkedMobile
+                                              : null),
+                                      validator: (_) => valid(field)
+                                          ? null
+                                          : l.customersInvalid))),
+                        SbFieldLabel(
+                            label: l.customersPayment,
+                            child: DropdownButtonFormField<String>(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 4),
+                                style: SbFieldLabel.valueStyle(context),
+                                iconSize: 20,
+                                initialValue: payment,
+                                isExpanded: true,
+                                decoration: const InputDecoration(
+                                    prefixIcon: Icon(
+                                        Icons.account_balance_wallet_outlined)),
+                                items: [
+                                  for (final value in [
+                                    'CASH',
+                                    'UPI',
+                                    'BANK',
+                                    'WALLET'
+                                  ])
+                                    DropdownMenuItem(
+                                        value: value,
+                                        child: Text(customerPayment(l, value)))
+                                ],
+                                onChanged: enabled
+                                    ? (value) =>
+                                        setState(() => payment = value!)
+                                    : null)),
+                        const SizedBox(height: 16),
+                        SbButton(
+                            label: l.customersSave,
+                            size: SbButtonSize.large,
+                            icon: widget.customer == null
+                                ? Icons.person_add_alt_1
+                                : Icons.check,
+                            onPressed: enabled ? save : null),
+                        SbButton(
+                            label: l.productsCancel,
+                            variant: SbButtonVariant.tertiary,
+                            onPressed: () => context.pop()),
+                      ]),
+                ])));
   }
 }

@@ -1514,7 +1514,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeSearchEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No vendors match in this city and delivery area. Try another search, clear the city or change your location.'**
+  /// **'No vendors match in this city. Try another search or change your city.'**
   String get homeSearchEmpty;
 
   /// No description provided for @homeLocationRequired.
@@ -2840,7 +2840,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingHidden.
   ///
   /// In en, this message translates to:
-  /// **'Your shop is hidden from customer discovery until verification is approved.'**
+  /// **'Your shop can appear in your city with an Unverified badge. Complete verification to show Verified.'**
   String get onboardingHidden;
 
   /// No description provided for @onboardingManualMethod.
@@ -4664,7 +4664,7 @@ abstract class AppLocalizations {
   /// No description provided for @dashVerification.
   ///
   /// In en, this message translates to:
-  /// **'Verification is incomplete. Your shop is hidden from customer discovery until verified.'**
+  /// **'Verification is incomplete. Customers can find your shop with an Unverified badge.'**
   String get dashVerification;
 
   /// No description provided for @dashPlanUnavailable.
@@ -6848,7 +6848,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchCityHint.
   ///
   /// In en, this message translates to:
-  /// **'Clear City to see everyone who delivers to you.'**
+  /// **'Same-city vendors are shown even outside their delivery area. Check coverage before ordering.'**
   String get searchCityHint;
 
   /// No description provided for @searchVendorCount.
@@ -7036,6 +7036,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Subscription price (₹)'**
   String get vendorSubscriptionPrice;
+
+  /// No description provided for @vendorListingVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get vendorListingVerified;
+
+  /// No description provided for @vendorListingUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Unverified'**
+  String get vendorListingUnverified;
+
+  /// No description provided for @vendorOutsideCoverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Outside delivery radius or unsupported pincode. Orders and subscriptions are unavailable for this location.'**
+  String get vendorOutsideCoverage;
+
+  /// No description provided for @vendorCustomersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage your customers, orders and khata'**
+  String get vendorCustomersSubtitle;
+
+  /// No description provided for @vendorCustomersTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get vendorCustomersTotal;
+
+  /// No description provided for @vendorCustomersSubscribed.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribed'**
+  String get vendorCustomersSubscribed;
+
+  /// No description provided for @vendorCustomerSearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Customer'**
+  String get vendorCustomerSearchTitle;
+
+  /// No description provided for @vendorCustomerClearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get vendorCustomerClearSearch;
+
+  /// No description provided for @vendorCustomerClearFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear customer filter'**
+  String get vendorCustomerClearFilter;
+
+  /// No description provided for @vendorCustomerResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Search results ({count})'**
+  String vendorCustomerResults(int count);
+
+  /// No description provided for @vendorCustomerAddIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new customer and start taking orders.'**
+  String get vendorCustomerAddIntro;
+
+  /// No description provided for @vendorCustomerEditIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Update customer details and payment preference.'**
+  String get vendorCustomerEditIntro;
+
+  /// No description provided for @vendorCustomerNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter customer name'**
+  String get vendorCustomerNameHint;
+
+  /// No description provided for @vendorCustomerMobileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter mobile number'**
+  String get vendorCustomerMobileHint;
+
+  /// No description provided for @vendorCustomerEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter email address'**
+  String get vendorCustomerEmailHint;
+
+  /// No description provided for @vendorCustomerAddressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter complete address'**
+  String get vendorCustomerAddressHint;
 }
 
 class _AppLocalizationsDelegate

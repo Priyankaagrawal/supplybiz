@@ -9,6 +9,7 @@ import '../../core/router/routes.dart';
 import 'cart_controller.dart';
 import 'discovery_controller.dart';
 import 'discovery_widgets.dart';
+import 'vendor_status.dart';
 
 class CustomerProductPage extends ConsumerStatefulWidget {
   const CustomerProductPage(
@@ -126,6 +127,7 @@ class _CustomerProductPageState extends ConsumerState<CustomerProductPage> {
                 _ => l.productsOther
               })),
             Text(p.description),
+            if (model.about?.serviceable == false) const VendorCoverageNotice(),
             Text(l.discoveryMoq(p.moq)),
             if (p.tracksStock && p.stockQty < p.moq)
               Text(l.discoveryOutOfStock),
@@ -154,7 +156,8 @@ class _CustomerProductPageState extends ConsumerState<CustomerProductPage> {
             SbButton(
                 label: l.discoveryAddCart,
                 loading: checking,
-                onPressed: cart.canEdit &&
+                onPressed: model.about?.serviceable != false &&
+                        cart.canEdit &&
                         !model.busy &&
                         p.quantityLimit >= qty! &&
                         qty! >= p.moq

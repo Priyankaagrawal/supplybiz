@@ -24,6 +24,7 @@ class DiscoveredVendor {
     required this.distanceMeters,
     required this.completedOrders30Days,
     required this.favorite,
+    this.serviceable = true,
   });
 
   @JsonKey(
@@ -54,6 +55,7 @@ class DiscoveredVendor {
   )
   final String? shopPhotoMediaId;
 
+  /// Includes exactly one KYC label: VERIFIED or UNVERIFIED. Verification is informational.
   @JsonKey(
     name: r'badges',
     required: true,
@@ -82,6 +84,15 @@ class DiscoveredVendor {
   )
   final bool favorite;
 
+  /// False when outside the delivery radius and supported pincodes. Browsing is allowed; ordering and subscriptions remain blocked.
+  @JsonKey(
+    defaultValue: true,
+    name: r'serviceable',
+    required: false,
+    includeIfNull: false,
+  )
+  final bool? serviceable;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -93,7 +104,8 @@ class DiscoveredVendor {
           other.badges == badges &&
           other.distanceMeters == distanceMeters &&
           other.completedOrders30Days == completedOrders30Days &&
-          other.favorite == favorite;
+          other.favorite == favorite &&
+          other.serviceable == serviceable;
 
   @override
   int get hashCode =>
@@ -104,7 +116,8 @@ class DiscoveredVendor {
       badges.hashCode +
       distanceMeters.hashCode +
       completedOrders30Days.hashCode +
-      favorite.hashCode;
+      favorite.hashCode +
+      serviceable.hashCode;
 
   factory DiscoveredVendor.fromJson(Map<String, dynamic> json) =>
       _$DiscoveredVendorFromJson(json);

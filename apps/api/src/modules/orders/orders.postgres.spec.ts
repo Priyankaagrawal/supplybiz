@@ -210,10 +210,10 @@ native('T-045 native order HTTP/DB critical checks',()=>{
     await settings({min_order_paise:0,delivery_paused:true});await expectCode(place().expect(422),'DELIVERY_PAUSED');
     await settings({delivery_paused:false});await db.vendor_holidays.create({data:{vendor_id:vendorId,date:new Date(input.deliveryDate),reason:'Synthetic holiday'}});await expectCode(place().expect(422),'VENDOR_HOLIDAY');
   });
-  it('TC-206/228 enforces self-order, KYC/suspension/owner status and active assignment at placement',async()=>{
+  it('TC-206/228 allows unverified orders while enforcing self-order, suspension/owner status and active assignment',async()=>{
     await db.users.update({where:{id:owner.id},data:{active_role:'CUSTOMER',roles:{create:{role:'CUSTOMER'}}}});
     await expectCode(post('customer/orders',input,owner).expect(422),'SELF_ORDER_NOT_ALLOWED');
-    await db.vendors.update({where:{id:vendorId},data:{kyc_status:'NOT_VERIFIED'}});await place().expect(404);
+    await db.vendors.update({where:{id:vendorId},data:{kyc_status:'NOT_VERIFIED'}});await place().expect(201);
     await db.vendors.update({where:{id:vendorId},data:{kyc_status:'VERIFIED',is_suspended:true}});await place().expect(404);
     await db.vendors.update({where:{id:vendorId},data:{is_suspended:false}});
     await db.users.update({where:{id:owner.id},data:{status:'BLOCKED'}});await place().expect(404);

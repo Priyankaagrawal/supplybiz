@@ -10,7 +10,7 @@ export class DiscoveryQuery {
   @ApiPropertyOptional({ format: 'uuid' }) @ValidateIf(defined) @IsUUID() category?: string;
   @ApiPropertyOptional({ enum: ['NEARBY','POPULAR'] }) @ValidateIf(defined) @IsIn(['NEARBY','POPULAR']) sort?: string;
   @ApiPropertyOptional() @ValidateIf(defined) @Transform(({ value }: { value: unknown }) => typeof value === 'string' ? value.trim() : value) @IsString() @Length(0,120) q?: string;
-  @ApiPropertyOptional({ description: 'Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.' }) @ValidateIf(defined) @Transform(({ value }: { value: unknown }) => typeof value === 'string' ? value.trim() : value) @IsString() @Length(0,100) city?: string;
+  @ApiPropertyOptional({ description: 'Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering.' }) @ValidateIf(defined) @Transform(({ value }: { value: unknown }) => typeof value === 'string' ? value.trim() : value) @IsString() @Length(0,100) city?: string;
   @ApiPropertyOptional({ maximum: 50, default: 20 }) @ValidateIf(defined) @Type(() => Number) @IsInt() @Min(1) @Max(50) limit?: number;
   @ApiPropertyOptional() @ValidateIf(defined) @IsString() @Length(1,2048) cursor?: string;
 }
@@ -19,10 +19,11 @@ export class DiscoveredVendor {
   @ApiProperty() businessName!: string;
   @ApiProperty({ format: 'uuid' }) categoryId!: string;
   @ApiProperty({ type: String, nullable: true, format: 'uuid' }) shopPhotoMediaId!: string | null;
-  @ApiProperty({ type: [String] }) badges!: string[];
+  @ApiProperty({ type: [String], description: 'Includes exactly one KYC label: VERIFIED or UNVERIFIED. Verification is informational.' }) badges!: string[];
   @ApiProperty() distanceMeters!: number;
   @ApiProperty({ type: 'integer' }) completedOrders30Days!: number;
   @ApiProperty() favorite!: boolean;
+  @ApiPropertyOptional({ type: Boolean, default: true, description: 'False when outside the delivery radius and supported pincodes. Browsing is allowed; ordering and subscriptions remain blocked.' }) serviceable?: boolean;
 }
 export class DiscoveryPage {
   @ApiProperty({ type: [DiscoveredVendor] }) items!: DiscoveredVendor[];
@@ -31,6 +32,7 @@ export class DiscoveryPage {
 export class FavoriteResult {
   @ApiProperty({ format: 'uuid' }) vendorId!: string;
   @ApiProperty() favorite!: boolean;
+  @ApiPropertyOptional({ type: Boolean, default: true, description: 'False when outside the delivery radius and supported pincodes. Browsing is allowed; ordering and subscriptions remain blocked.' }) serviceable?: boolean;
 }
 export class VendorAbout extends DiscoveredVendor {
   @ApiProperty({ type: String, nullable: true }) address!: string | null;

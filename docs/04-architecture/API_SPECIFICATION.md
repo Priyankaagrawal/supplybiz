@@ -1309,3 +1309,8 @@ city so a cursor from a different city is rejected. ID-based about/product/image
 reads and favourite eligibility ignore search filters while retaining the original
 access/delivery rules. No schema migration. DTO-generated OpenAPI and regenerated
 Dart/TypeScript clients remain the contract source of truth.
+
+
+### Registration and discovery update (2026-12-22)
+
+T-211 / ADR-052: discovery badges include one canonical VERIFIED/UNVERIFIED token. Optional serviceable defaults true for backward compatibility and is always emitted by the current server. Same-city queries include outside-coverage vendors. Explicit vendor detail/media reads retain role, account, suspension, category and audited active-plan checks and expose the coverage result independently of the listing city filter. Assignment history grantedByAdmin is nullable for SYSTEM registration grants.

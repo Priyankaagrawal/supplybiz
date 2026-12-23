@@ -811,7 +811,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeSearchEmpty =>
-      'No vendors match in this city and delivery area. Try another search, clear the city or change your location.';
+      'No vendors match in this city. Try another search or change your city.';
 
   @override
   String get homeLocationRequired => 'Choose a location to search for vendors.';
@@ -1538,7 +1538,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingHidden =>
-      'Your shop is hidden from customer discovery until verification is approved.';
+      'Your shop can appear in your city with an Unverified badge. Complete verification to show Verified.';
 
   @override
   String get onboardingManualMethod => 'Verification method: manual review';
@@ -2571,7 +2571,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashVerification =>
-      'Verification is incomplete. Your shop is hidden from customer discovery until verified.';
+      'Verification is incomplete. Customers can find your shop with an Unverified badge.';
 
   @override
   String get dashPlanUnavailable =>
@@ -3828,7 +3828,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchCityHint =>
-      'Clear City to see everyone who delivers to you.';
+      'Same-city vendors are shown even outside their delivery area. Check coverage before ordering.';
 
   @override
   String searchVendorCount(int count) {
@@ -3938,4 +3938,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vendorSubscriptionPrice => 'Subscription price (₹)';
+
+  @override
+  String get vendorListingVerified => 'Verified';
+
+  @override
+  String get vendorListingUnverified => 'Unverified';
+
+  @override
+  String get vendorOutsideCoverage =>
+      'Outside delivery radius or unsupported pincode. Orders and subscriptions are unavailable for this location.';
+
+  @override
+  String get vendorCustomersSubtitle =>
+      'Manage your customers, orders and khata';
+
+  @override
+  String get vendorCustomersTotal => 'Total';
+
+  @override
+  String get vendorCustomersSubscribed => 'Subscribed';
+
+  @override
+  String get vendorCustomerSearchTitle => 'Search Customer';
+
+  @override
+  String get vendorCustomerClearSearch => 'Clear search';
+
+  @override
+  String get vendorCustomerClearFilter => 'Clear customer filter';
+
+  @override
+  String vendorCustomerResults(int count) {
+    return 'Search results ($count)';
+  }
+
+  @override
+  String get vendorCustomerAddIntro =>
+      'Create a new customer and start taking orders.';
+
+  @override
+  String get vendorCustomerEditIntro =>
+      'Update customer details and payment preference.';
+
+  @override
+  String get vendorCustomerNameHint => 'Enter customer name';
+
+  @override
+  String get vendorCustomerMobileHint => 'Enter mobile number';
+
+  @override
+  String get vendorCustomerEmailHint => 'Enter email address';
+
+  @override
+  String get vendorCustomerAddressHint => 'Enter complete address';
 }

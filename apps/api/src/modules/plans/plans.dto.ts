@@ -59,7 +59,7 @@ export class AssignmentResponse {
   @ApiProperty({ format: 'date-time' }) startsAt!: string;
   @ApiProperty({ format: 'date-time' }) endsAt!: string;
   @ApiProperty() reason!: string;
-  @ApiProperty({ format: 'uuid' }) grantedByAdmin!: string;
+  @ApiProperty({ type: String, nullable: true, format: 'uuid', description: 'Null for the automatic registration Basic grant.' }) grantedByAdmin!: string | null;
   @ApiProperty({ format: 'uuid' }) auditId!: string;
 }
 export class PlanHistoryRow extends AssignmentResponse {

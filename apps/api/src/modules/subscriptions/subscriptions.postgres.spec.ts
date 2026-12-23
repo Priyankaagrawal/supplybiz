@@ -63,6 +63,12 @@ native('T-072 native subscription consent/cutoff/ownership transactions',()=>{
   });
   afterEach(()=>jest.restoreAllMocks());
   afterAll(async()=>{if(categoryId)await db.categories.update({where:{id:categoryId},data:{status:'HIDDEN'}});await app?.close();await db.$disconnect();for(const k of Object.keys(process.env))if(!(k in env))delete process.env[k];Object.assign(process.env,env);});
+  it('T-211 permits unverified subscriptions but rejects out-of-area delivery',async()=>{
+    await db.vendors.update({where:{id:vendorId},data:{kyc_status:'NOT_VERIFIED'}});
+    await create().expect(201);
+    await db.addresses.update({where:{id:addressId},data:{longitude:80}});
+    expect((await create().expect(422)).body.code).toBe('NOT_SERVICEABLE');
+  });
   it('T-078 TC-077/FR-233 delivered snapshots and paged totals reconcile with shared ledger, payments and reversal',async()=>{
     const id=await active(),otherId=await active(),clock=await db.$transaction(tx=>homeClock(tx)),month=clock.day.slice(0,7);
     async function deliver(sub:string,paid=false,day=`${month}-02`){

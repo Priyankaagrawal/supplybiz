@@ -76,12 +76,13 @@ class AssignmentResponse {
   )
   final String reason;
 
+  /// Null for the automatic registration Basic grant.
   @JsonKey(
     name: r'grantedByAdmin',
     required: true,
-    includeIfNull: false,
+    includeIfNull: true,
   )
-  final String grantedByAdmin;
+  final String? grantedByAdmin;
 
   @JsonKey(
     name: r'auditId',
@@ -113,7 +114,7 @@ class AssignmentResponse {
       startsAt.hashCode +
       endsAt.hashCode +
       reason.hashCode +
-      grantedByAdmin.hashCode +
+      (grantedByAdmin == null ? 0 : grantedByAdmin.hashCode) +
       auditId.hashCode;
 
   factory AssignmentResponse.fromJson(Map<String, dynamic> json) =>

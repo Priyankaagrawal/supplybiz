@@ -18,6 +18,8 @@ FavoriteResult _$FavoriteResultFromJson(Map<String, dynamic> json) =>
         final val = FavoriteResult(
           vendorId: $checkedConvert('vendorId', (v) => v as String),
           favorite: $checkedConvert('favorite', (v) => v as bool),
+          serviceable:
+              $checkedConvert('serviceable', (v) => v as bool? ?? true),
         );
         return val;
       },
@@ -27,4 +29,5 @@ Map<String, dynamic> _$FavoriteResultToJson(FavoriteResult instance) =>
     <String, dynamic>{
       'vendorId': instance.vendorId,
       'favorite': instance.favorite,
+      if (instance.serviceable case final value?) 'serviceable': value,
     };

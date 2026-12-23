@@ -74,15 +74,9 @@ native('T-021 TC-020–TC-022 vendor onboarding HTTP → PostgreSQL', () => {
   });
   afterAll(async () => {
     await app?.close();
-    const vendors = await prisma.vendors.findMany({ where: { user_id: { in: users } } });
-    await prisma.vendor_service_pincodes.deleteMany({ where: { vendor_id: { in: vendors.map(v => v.id) } } });
-    await prisma.vendor_settings.deleteMany({ where: { vendor_id: { in: vendors.map(v => v.id) } } });
-    await prisma.vendors.deleteMany({ where: { user_id: { in: users } } });
-    await prisma.idempotency_keys.deleteMany({ where: { user_id: { in: users } } });
-    await prisma.media_files.deleteMany({ where: { id: { in: media } } });
-    await prisma.sessions.deleteMany({ where: { user_id: { in: users } } });
-    await prisma.users.deleteMany({ where: { id: { in: users } } });
-    await prisma.categories.deleteMany({ where: { id: { in: categories } } });
+    // Audited registration grants are durable history; retain these isolated fixtures.
+    await prisma.users.updateMany({ where: { id: { in: users } }, data: { status: 'BLOCKED' } });
+    await prisma.categories.updateMany({ where: { id: { in: categories } }, data: { status: 'HIDDEN' } });
     await operator.$disconnect(); await prisma.$disconnect();
     for (const path of files) await unlink(path);
     for (const key of Object.keys(process.env)) if (!(key in before)) delete process.env[key];

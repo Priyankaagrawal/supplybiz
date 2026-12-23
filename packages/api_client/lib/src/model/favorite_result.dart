@@ -18,6 +18,7 @@ class FavoriteResult {
   FavoriteResult({
     required this.vendorId,
     required this.favorite,
+    this.serviceable = true,
   });
 
   @JsonKey(
@@ -34,15 +35,26 @@ class FavoriteResult {
   )
   final bool favorite;
 
+  /// False when outside the delivery radius and supported pincodes. Browsing is allowed; ordering and subscriptions remain blocked.
+  @JsonKey(
+    defaultValue: true,
+    name: r'serviceable',
+    required: false,
+    includeIfNull: false,
+  )
+  final bool? serviceable;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is FavoriteResult &&
           other.vendorId == vendorId &&
-          other.favorite == favorite;
+          other.favorite == favorite &&
+          other.serviceable == serviceable;
 
   @override
-  int get hashCode => vendorId.hashCode + favorite.hashCode;
+  int get hashCode =>
+      vendorId.hashCode + favorite.hashCode + serviceable.hashCode;
 
   factory FavoriteResult.fromJson(Map<String, dynamic> json) =>
       _$FavoriteResultFromJson(json);

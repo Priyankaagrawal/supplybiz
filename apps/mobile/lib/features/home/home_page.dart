@@ -43,6 +43,23 @@ class CustomerHomePage extends ConsumerStatefulWidget {
 class _CustomerHomePageState extends ConsumerState<CustomerHomePage>
     with WidgetsBindingObserver {
   final scaffold = GlobalKey<ScaffoldState>();
+  bool? wasVisible;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final visible =
+        TickerMode.of(context) && ModalRoute.isCurrentOf(context) != false;
+    if (wasVisible == false && visible) {
+      Future.microtask(() {
+        if (mounted &&
+            ref.read(sessionProvider).user?.activeRole?.value == 'CUSTOMER') {
+          unawaited(refresh());
+        }
+      });
+    }
+    wasVisible = visible;
+  }
+
   @override
   void initState() {
     super.initState();

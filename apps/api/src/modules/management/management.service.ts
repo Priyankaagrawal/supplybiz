@@ -5,6 +5,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { AdminAuthService } from '../admin-auth/admin-auth.service';
 import { auditContext } from '../audit/audit-context';
 import { IdempotencyService } from '../idempotency/idempotency.service';
+import { auditedAssignment } from '../plans/plan-audit';
 import { CUSTOMER_LIMITS } from '../plans/plan-policy';
 import { BadgeInput, ManagementInput, ManagementQuery } from './management.dto';
 type Tx = Prisma.TransactionClient;
@@ -30,7 +31,7 @@ export class ManagementService {
    if (!row) throw new NotFoundException({ code: 'VENDOR_NOT_FOUND' });
    const plan = await tx.vendor_plan_assignments.findFirst({ where: { vendor_id: id, superseded_at: null }, include: { plan: true, audit: true } });
    const [clock] = await tx.$queryRaw<{ now: Date }[]>`SELECT clock_timestamp() AS now`;
-   const audited = plan?.audit.actor_type === 'ADMIN' && plan.audit.actor_id === plan.granted_by_admin && plan.audit.action === 'PLAN_ASSIGNED' && plan.audit.entity === 'VENDOR' && plan.audit.entity_id === id;
+   const audited = plan && auditedAssignment(plan);
    const available = audited && !row.is_suspended && row.user.status === 'ACTIVE' && plan.plan.status === 'ACTIVE';
    return { ...this.vendor(row), planCode: plan?.plan.code ?? null, planStartsAt: plan?.starts_at.toISOString() ?? null, planEndsAt: plan?.ends_at.toISOString() ?? null,
     planStatus: plan ? !available ? 'UNAVAILABLE' : plan.ends_at <= clock!.now ? 'EXPIRED' : plan.starts_at > clock!.now ? 'SCHEDULED' : 'ACTIVE' : row.assigned_customer_limit === null ? 'UNASSIGNED' : 'UNAVAILABLE',

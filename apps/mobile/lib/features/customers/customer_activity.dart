@@ -74,6 +74,7 @@ class _CustomerActivityState extends ConsumerState<CustomerActivity> {
         Text(l.customersOrderCount(data.ordersTotal)),
         Text(l.customersPurchaseTotal(money(data.purchaseTotalPaise))),
         Text(l.customersBalanceDue(money(data.duePaise))),
+        const SizedBox(height: 12),
         ExpansionTile(title: Text(l.customersOrders), children: [
           if (data.orders.isEmpty) Text(l.customersEmptyActivity),
           for (final row in data.orders)
@@ -84,9 +85,10 @@ class _CustomerActivityState extends ConsumerState<CustomerActivity> {
                   Text(homeStatus(l, row.status)),
                   Text(money(row.totalPaise))
                 ]),
-                onTap: () => VendorOrderRoute(row.id).push<void>(context)),
+                onTap: () => VendorOrderRoute(row.id).go(context)),
           pages(0, data.ordersHasMore),
         ]),
+        const SizedBox(height: 12),
         ExpansionTile(title: Text(l.customersSubscriptions), children: [
           if (data.subscriptions.isEmpty) Text(l.customersEmptyActivity),
           for (final row in data.subscriptions)
@@ -98,6 +100,7 @@ class _CustomerActivityState extends ConsumerState<CustomerActivity> {
                     VendorSubscriptionRoute(row.id).push<void>(context)),
           pages(2, data.subscriptionsHasMore),
         ]),
+        const SizedBox(height: 12),
         ExpansionTile(title: Text(l.customersPayments), children: [
           if (data.payments.isEmpty) Text(l.customersEmptyActivity),
           for (final row in data.payments)

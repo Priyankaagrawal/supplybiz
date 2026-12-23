@@ -90,6 +90,65 @@ void main() {
   });
 
   TestWidgetsFlutterBinding.ensureInitialized();
+  for (final subscription in [false, true]) {
+    testWidgets(
+        'T-211 outside-area vendor has Unverified badge and disabled ${subscription ? 'subscription' : 'order'} action',
+        (tester) async {
+      final f = DiscoveryFixture()
+        ..serviceable = false
+        ..verification = 'UNVERIFIED';
+      final client = discoveryClient(f), store = MemoryDrafts();
+      addTearDown(client.close);
+      final api = DiscoveryApi(client.dio);
+      final cart = CartController(store, 'coverage:cart'),
+          fav = FavoritesController(api, store, 'coverage:fav', manualLocation),
+          vendor = VendorController(api, manualLocation, vendorId),
+          list = DiscoveryController(
+              api, manualLocation, (category: null, favorites: false));
+      await tester.pumpWidget(discoveryApp(
+          cart: cart,
+          favorites: fav,
+          vendor: vendor,
+          list: list,
+          scale: 2,
+          child: DiscoveryPage(subscription: subscription)));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.text('Unverified'));
+      expect(find.text('Unverified'), findsOneWidget);
+      final action = find.widgetWithText(
+          SbButton, subscription ? 'Subscription' : 'Order');
+      await reveal(tester, action);
+      expect(tester.widget<SbButton>(action).onPressed, isNull);
+      expect(
+          tester
+              .widget<SbButton>(find.widgetWithText(SbButton, 'View vendor'))
+              .onPressed,
+          isNotNull);
+      await reveal(tester, find.textContaining('Outside delivery radius'));
+      expect(find.textContaining('Outside delivery radius'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+  testWidgets('T-211 direct product page cannot add outside-area items to cart',
+      (tester) async {
+    final f = DiscoveryFixture()..serviceable = false;
+    final client = discoveryClient(f), store = MemoryDrafts();
+    addTearDown(client.close);
+    final api = DiscoveryApi(client.dio);
+    final cart = CartController(store, 'outside:cart'),
+        fav = FavoritesController(api, store, 'outside:fav', manualLocation),
+        vendor = VendorController(api, manualLocation, vendorId);
+    await tester.runAsync(cart.load);
+    await tester
+        .pumpWidget(discoveryApp(cart: cart, favorites: fav, vendor: vendor));
+    await tester.pumpAndSettle();
+    final action = find.widgetWithText(SbButton, 'Add to cart');
+    await reveal(tester, action);
+    expect(tester.widget<SbButton>(action).onPressed, isNull);
+    expect(cart.lines, isEmpty);
+    await tester.pumpWidget(const SizedBox());
+  });
   testWidgets('T-198 subscription discovery opens selected vendor plans',
       (tester) async {
     final f = DiscoveryFixture(),

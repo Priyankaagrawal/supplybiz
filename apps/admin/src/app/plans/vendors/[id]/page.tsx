@@ -49,7 +49,7 @@ export default async function VendorPlan({ params, searchParams }: { params: Pro
  <h2 className="text-xl font-semibold">Assignment history and audit</h2>
  {history.data.items.length === 0 ? <p className="my-4">No assignment history.</p> : <ol className="my-4 grid gap-3">{history.data.items.map(item => <li key={item.id} className="break-words rounded border p-4">
  <h3 className="font-semibold">{item.code} · {item.supersededAt ? 'Superseded' : 'Current record'}</h3><p>{showDate(item.startsAt)} – {showDate(item.endsAt)} IST</p><p>Reason: {item.reason}</p>
- <p className="break-all">Assignment: {item.id}. Admin: {item.grantedByAdmin}. Audit: {item.auditId}.</p>
- {me.data.permissions.includes('audit.read') && <Link className="inline-flex min-h-12 items-center underline" href={`/audit-logs?action=PLAN_ASSIGNED&actorId=${item.grantedByAdmin}`}>Open assignment audit events</Link>}</li>)}</ol>}
+ <p className="break-all">Assignment: {item.id}. Granted by: {item.grantedByAdmin ?? "Automatic registration"}. Audit: {item.auditId}.</p>
+ {item.grantedByAdmin && me.data.permissions.includes('audit.read') && <Link className="inline-flex min-h-12 items-center underline" href={`/audit-logs?action=PLAN_ASSIGNED&actorId=${item.grantedByAdmin}`}>Open assignment audit events</Link>}</li>)}</ol>}
  <nav aria-label="Assignment history pages" className="flex gap-6">{offset > 0 && <Link className="inline-flex min-h-12 items-center underline" href={`/plans/vendors/${id}?offset=${Math.max(0, offset - 20)}`}>Previous assignments</Link>}{offset + 20 < history.data.total && <Link className="inline-flex min-h-12 items-center underline" href={`/plans/vendors/${id}?offset=${offset + 20}`}>Next assignments</Link>}</nav></>;
 }

@@ -37,7 +37,7 @@ final String pincode = pincode_example; // String |
 final String category = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String |
 final String sort = sort_example; // String |
 final String q = q_example; // String |
-final String city = city_example; // String | Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
+final String city = city_example; // String | Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering.
 final num limit = 8.14; // num |
 final String cursor = cursor_example; // String |
 
@@ -60,7 +60,7 @@ Name | Type | Description  | Notes
  **category** | **String**|  | [optional]
  **sort** | **String**|  | [optional]
  **q** | **String**|  | [optional]
- **city** | **String**| Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies. | [optional]
+ **city** | **String**| Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering. | [optional]
  **limit** | **num**|  | [optional] [default to 20]
  **cursor** | **String**|  | [optional]
 
@@ -97,7 +97,7 @@ final String idempotencyKey = idempotencyKey_example; // String |
 final String category = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String |
 final String sort = sort_example; // String |
 final String q = q_example; // String |
-final String city = city_example; // String | Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
+final String city = city_example; // String | Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering.
 final num limit = 8.14; // num |
 final String cursor = cursor_example; // String |
 
@@ -121,7 +121,7 @@ Name | Type | Description  | Notes
  **category** | **String**|  | [optional]
  **sort** | **String**|  | [optional]
  **q** | **String**|  | [optional]
- **city** | **String**| Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies. | [optional]
+ **city** | **String**| Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering. | [optional]
  **limit** | **num**|  | [optional] [default to 20]
  **cursor** | **String**|  | [optional]
 
@@ -156,7 +156,7 @@ final String pincode = pincode_example; // String |
 final String category = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String |
 final String sort = sort_example; // String |
 final String q = q_example; // String |
-final String city = city_example; // String | Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
+final String city = city_example; // String | Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering.
 final num limit = 8.14; // num |
 final String cursor = cursor_example; // String |
 
@@ -178,7 +178,7 @@ Name | Type | Description  | Notes
  **category** | **String**|  | [optional]
  **sort** | **String**|  | [optional]
  **q** | **String**|  | [optional]
- **city** | **String**| Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies. | [optional]
+ **city** | **String**| Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering. | [optional]
  **limit** | **num**|  | [optional] [default to 20]
  **cursor** | **String**|  | [optional]
 
@@ -215,7 +215,7 @@ final String pincode = pincode_example; // String |
 final String category = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String |
 final String sort = sort_example; // String |
 final String q = q_example; // String |
-final String city = city_example; // String | Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
+final String city = city_example; // String | Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering.
 final num limit = 8.14; // num |
 final String cursor = cursor_example; // String |
 
@@ -239,7 +239,7 @@ Name | Type | Description  | Notes
  **category** | **String**|  | [optional]
  **sort** | **String**|  | [optional]
  **q** | **String**|  | [optional]
- **city** | **String**| Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies. | [optional]
+ **city** | **String**| Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering. | [optional]
  **limit** | **num**|  | [optional] [default to 20]
  **cursor** | **String**|  | [optional]
 
@@ -274,7 +274,7 @@ final String pincode = pincode_example; // String |
 final String category = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String |
 final String sort = sort_example; // String |
 final String q = q_example; // String |
-final String city = city_example; // String | Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
+final String city = city_example; // String | Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering.
 final num limit = 8.14; // num |
 final String cursor = cursor_example; // String |
 
@@ -296,7 +296,7 @@ Name | Type | Description  | Notes
  **category** | **String**|  | [optional]
  **sort** | **String**|  | [optional]
  **q** | **String**|  | [optional]
- **city** | **String**| Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies. | [optional]
+ **city** | **String**| Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering. | [optional]
  **limit** | **num**|  | [optional] [default to 20]
  **cursor** | **String**|  | [optional]
 
@@ -333,7 +333,7 @@ final String pincode = pincode_example; // String |
 final String category = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String |
 final String sort = sort_example; // String |
 final String q = q_example; // String |
-final String city = city_example; // String | Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
+final String city = city_example; // String | Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering.
 final num limit = 8.14; // num |
 final String cursor = cursor_example; // String |
 
@@ -357,7 +357,7 @@ Name | Type | Description  | Notes
  **category** | **String**|  | [optional]
  **sort** | **String**|  | [optional]
  **q** | **String**|  | [optional]
- **city** | **String**| Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies. | [optional]
+ **city** | **String**| Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering. | [optional]
  **limit** | **num**|  | [optional] [default to 20]
  **cursor** | **String**|  | [optional]
 
@@ -393,7 +393,7 @@ final String pincode = pincode_example; // String |
 final String category = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String |
 final String sort = sort_example; // String |
 final String q = q_example; // String |
-final String city = city_example; // String | Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
+final String city = city_example; // String | Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering.
 final num limit = 8.14; // num |
 final String cursor = cursor_example; // String |
 
@@ -416,7 +416,7 @@ Name | Type | Description  | Notes
  **category** | **String**|  | [optional]
  **sort** | **String**|  | [optional]
  **q** | **String**|  | [optional]
- **city** | **String**| Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies. | [optional]
+ **city** | **String**| Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering. | [optional]
  **limit** | **num**|  | [optional] [default to 20]
  **cursor** | **String**|  | [optional]
 
@@ -453,7 +453,7 @@ final String idempotencyKey = idempotencyKey_example; // String |
 final String category = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String |
 final String sort = sort_example; // String |
 final String q = q_example; // String |
-final String city = city_example; // String | Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
+final String city = city_example; // String | Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering.
 final num limit = 8.14; // num |
 final String cursor = cursor_example; // String |
 
@@ -477,7 +477,7 @@ Name | Type | Description  | Notes
  **category** | **String**|  | [optional]
  **sort** | **String**|  | [optional]
  **q** | **String**|  | [optional]
- **city** | **String**| Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies. | [optional]
+ **city** | **String**| Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering. | [optional]
  **limit** | **num**|  | [optional] [default to 20]
  **cursor** | **String**|  | [optional]
 
@@ -512,7 +512,7 @@ final String pincode = pincode_example; // String |
 final String category = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String |
 final String sort = sort_example; // String |
 final String q = q_example; // String |
-final String city = city_example; // String | Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
+final String city = city_example; // String | Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering.
 final num limit = 8.14; // num |
 final String cursor = cursor_example; // String |
 
@@ -534,7 +534,7 @@ Name | Type | Description  | Notes
  **category** | **String**|  | [optional]
  **sort** | **String**|  | [optional]
  **q** | **String**|  | [optional]
- **city** | **String**| Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies. | [optional]
+ **city** | **String**| Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering. | [optional]
  **limit** | **num**|  | [optional] [default to 20]
  **cursor** | **String**|  | [optional]
 

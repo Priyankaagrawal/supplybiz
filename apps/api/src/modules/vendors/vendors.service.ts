@@ -5,13 +5,15 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { IdempotencyService } from '../idempotency/idempotency.service';
 import { ServiceAreaDto, VendorBusinessDto, VendorCategoryDto, VendorBusinessEditDto, VendorDeliveryDto } from './vendors.dto';
 import { KycService } from '../kyc/kyc.service';
+import { RegistrationPlanService } from '../plans/registration-plan.service';
 import { cutoffForSlot, readSlotCutoffs, slotCutoffsValid } from './delivery-cutoffs';
 
 const include = { settings: true, service_pincodes: { orderBy: { pincode: 'asc' as const } } } satisfies Prisma.vendorsInclude;
 type Profile = Prisma.vendorsGetPayload<{ include: typeof include }>;
 @Injectable()
 export class VendorsService {
-  constructor(private readonly prisma: PrismaService, private readonly idempotency: IdempotencyService, private readonly kyc: KycService) {}
+  constructor(private readonly prisma: PrismaService, private readonly idempotency: IdempotencyService, private readonly kyc: KycService,
+    private readonly registrationPlan: RegistrationPlanService) {}
 
   async categories(userId: string) {
     await this.authorize(this.prisma, userId);
@@ -50,11 +52,13 @@ export class VendorsService {
           owner_user_id: userId, purpose: 'SHOP_PHOTO', status: 'READY' } });
         if (!media) throw new NotFoundException({ code: 'MEDIA_NOT_FOUND' });
       }
-      return tx.vendors.update({ where: { id: vendor.id }, data: {
+      const row = await tx.vendors.update({ where: { id: vendor.id }, data: {
         business_name: input.businessName, gstin: input.gstin || null, address_line: input.addressLine,
         city: input.city, state: input.state, pincode: input.pincode, latitude: input.latitude, longitude: input.longitude,
         shop_photo_media_id: input.shopPhotoMediaId, onboarding_step: Math.max(3, vendor.onboarding_step),
       }, include });
+      if (vendor.business_name === null) await this.registrationPlan.assign(tx, vendor.id);
+      return row;
     });
   }
   serviceArea(userId: string, key: string, input: ServiceAreaDto) {

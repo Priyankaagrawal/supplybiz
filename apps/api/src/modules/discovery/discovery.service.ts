@@ -6,9 +6,10 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { MediaService } from '../media/media.service';
 import { DiscoveryQuery, DiscoveredVendor } from './discovery.dto';
 import { PlanEntitlementsService } from '../plans/plan-entitlements.service';
+import { auditedAssignmentSql } from '../plans/plan-audit';
 import { stockTrackingEnabled } from '../plans/plan-policy';
 type Tx = Prisma.TransactionClient;
-type Row = DiscoveredVendor & { priority: number; score: number };
+type Row = DiscoveredVendor & { priority: number; score: number; kycStatus: string };
 type Cursor = { context: string; at: string; priority: number; score: number; distanceMeters: number; id: string };
 @Injectable()
 export class DiscoveryService {
@@ -41,28 +42,30 @@ export class DiscoveryService {
     const term = q.q ?? '';
     const score = q.sort === 'POPULAR' ? Prisma.sql`-completed` : Prisma.sql`0`;
     return tx.$queryRaw<Row[]>`WITH eligible AS (
-      SELECT v.id, v.business_name AS "businessName", v.category_id AS "categoryId", v.shop_photo_media_id AS "shopPhotoMediaId", v.badges,
+      SELECT v.id, v.business_name AS "businessName", v.category_id AS "categoryId", v.shop_photo_media_id AS "shopPhotoMediaId", v.badges, v.kyc_status AS "kycStatus",
+        (COALESCE(ST_DWithin(v.location,ST_SetSRID(ST_MakePoint(${q.lng},${q.lat}),4326)::geography,s.service_radius_km*1000),false)
+          OR EXISTS(SELECT 1 FROM vendor_service_pincodes p WHERE p.vendor_id=v.id AND p.pincode=${q.pincode})) AS serviceable,
         ST_Distance(v.location, ST_SetSRID(ST_MakePoint(${q.lng},${q.lat}),4326)::geography) AS "distanceMeters",
         EXISTS(SELECT 1 FROM favorites f WHERE f.vendor_id=v.id AND f.user_id=${userId}::uuid) AS favorite,
         (SELECT count(*)::int FROM orders o WHERE o.vendor_id=v.id AND o.status='DELIVERED'
           AND o.completed_at >= ${at}::timestamptz - interval '30 days' AND o.completed_at <= ${at}::timestamptz) AS completed
       FROM vendors v JOIN users u ON u.id=v.user_id JOIN vendor_settings s ON s.vendor_id=v.id
       JOIN categories c ON c.id=v.category_id
-      WHERE v.kyc_status='VERIFIED' AND NOT v.is_suspended AND u.status='ACTIVE'
+      WHERE NOT v.is_suspended AND u.status='ACTIVE'
         AND c.status='ENABLED' AND c.type='SUPPLY' AND v.business_name IS NOT NULL AND v.location IS NOT NULL
         AND (${options.id ?? null}::uuid IS NULL OR v.id=${options.id ?? null}::uuid)
         AND (${q.category ?? null}::uuid IS NULL OR v.category_id=${q.category ?? null}::uuid)
         AND (${q.city?.trim() ?? ''}='' OR lower(btrim(v.city))=lower(${q.city?.trim() ?? ''}))
-        AND (COALESCE(ST_DWithin(v.location,ST_SetSRID(ST_MakePoint(${q.lng},${q.lat}),4326)::geography,s.service_radius_km*1000),false)
+        AND (${options.id ?? null}::uuid IS NOT NULL OR ${q.city?.trim() ?? ''}<>'' OR COALESCE(ST_DWithin(v.location,ST_SetSRID(ST_MakePoint(${q.lng},${q.lat}),4326)::geography,s.service_radius_km*1000),false)
           OR EXISTS(SELECT 1 FROM vendor_service_pincodes p WHERE p.vendor_id=v.id AND p.pincode=${q.pincode}))
         AND EXISTS(SELECT 1 FROM vendor_plan_assignments a JOIN plans p ON p.id=a.plan_id JOIN audit_logs l ON l.id=a.audit_id
           WHERE a.vendor_id=v.id AND a.superseded_at IS NULL AND p.status='ACTIVE'
             AND a.starts_at <= statement_timestamp() AND a.ends_at > statement_timestamp()
-            AND l.actor_type='ADMIN' AND l.actor_id=a.granted_by_admin AND l.entity='VENDOR' AND l.entity_id=v.id AND l.action='PLAN_ASSIGNED')
+            AND ${auditedAssignmentSql})
         AND (${term}='' OR position(lower(${term}) in lower(v.business_name))>0
           OR position(lower(${term}) in lower(COALESCE(v.city,'')))>0
           OR EXISTS(SELECT 1 FROM products p WHERE p.vendor_id=v.id AND p.is_active AND p.deleted_at IS NULL AND position(lower(${term}) in lower(p.name))>0))
-    ), ranked AS (SELECT id,"businessName","categoryId","shopPhotoMediaId",badges,"distanceMeters",favorite,
+    ), ranked AS (SELECT id,"businessName","categoryId","shopPhotoMediaId",badges,"kycStatus",serviceable,"distanceMeters",favorite,
       completed AS "completedOrders30Days", CASE WHEN favorite THEN 0 ELSE 1 END AS priority, ${score} AS score
       FROM eligible WHERE (${options.favorites ?? false}=false OR favorite))
       SELECT * FROM ranked WHERE ${options.cursor ? Prisma.sql`(priority,score,"distanceMeters",id) > (${options.cursor.priority},${options.cursor.score},${options.cursor.distanceMeters},${options.cursor.id}::uuid)` : Prisma.sql`true`}
@@ -80,7 +83,7 @@ export class DiscoveryService {
       return { items: page.map(r=>this.present(r)), nextCursor: after.length>page.length && last ? this.encode({context,at:at.toISOString(),priority:last.priority,score:last.score,distanceMeters:last.distanceMeters,id:last.id}) : null };
     }, { isolationLevel:'RepeatableRead' });
   }
-  private present(row: Row) { return {id:row.id,businessName:row.businessName,categoryId:row.categoryId,shopPhotoMediaId:row.shopPhotoMediaId,badges:row.badges,distanceMeters:row.distanceMeters,completedOrders30Days:row.completedOrders30Days,favorite:row.favorite}; }
+  private present(row: Row) { return {id:row.id,businessName:row.businessName,categoryId:row.categoryId,shopPhotoMediaId:row.shopPhotoMediaId,badges:[...row.badges.filter(b=>!['verified','unverified'].includes(b.toLowerCase())),row.kycStatus==='VERIFIED'?'VERIFIED':'UNVERIFIED'],serviceable:row.serviceable,distanceMeters:row.distanceMeters,completedOrders30Days:row.completedOrders30Days,favorite:row.favorite}; }
   private async eligible(tx: Tx,userId: string,id: string,q: DiscoveryQuery) {
     await this.customer(tx,userId);
     const [clock] = await tx.$queryRaw<{now:Date}[]>`SELECT statement_timestamp() AS now`;

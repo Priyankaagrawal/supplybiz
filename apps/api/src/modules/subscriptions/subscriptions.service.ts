@@ -53,7 +53,7 @@ export class SubscriptionsService {
   private async available(tx:Tx,vendorId:string,customer=false) {
     const v=await tx.vendors.findUnique({where:{id:vendorId},include:{settings:true,user:true,category:true}});
     if(!v || v.is_suspended || v.user.status!=='ACTIVE' || !v.settings ||
-      customer && (v.kyc_status!=='VERIFIED' || v.category.status!=='ENABLED' || v.category.type!=='SUPPLY')) throw new NotFoundException({code:'VENDOR_UNAVAILABLE'});
+      customer && (v.category.status!=='ENABLED' || v.category.type!=='SUPPLY')) throw new NotFoundException({code:'VENDOR_UNAVAILABLE'});
     const entitlement=await this.plans.requireOperation(tx,vendorId,'SUBSCRIPTION');
     return {v,entitlement};
   }

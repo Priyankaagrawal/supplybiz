@@ -13,7 +13,7 @@ Map<String, dynamic> vendorJson({bool favorite = false}) => {
       'businessName': 'Synthetic discovery vendor',
       'categoryId': homeCategoryId,
       'shopPhotoMediaId': null,
-      'badges': ['Verified'],
+      'badges': ['VERIFIED'],
       'distanceMeters': 500,
       'completedOrders30Days': 4,
       'favorite': favorite,
@@ -26,6 +26,11 @@ class DiscoveryFixture implements HttpClientAdapter {
   bool favorite = false, loseResponse = false, offline = false;
   int? denial;
   int commits = 0;
+  bool serviceable = true;
+  String verification = 'VERIFIED';
+  Map<String, dynamic> vendorRow() => vendorJson(favorite: favorite)
+    ..['serviceable'] = serviceable
+    ..['badges'] = [verification];
   Completer<void>? gate;
   final reached = Completer<void>();
   Map<String, dynamic> product = productJson()..['moq'] = 2;
@@ -72,7 +77,7 @@ class DiscoveryFixture implements HttpClientAdapter {
     }
     if (path.endsWith('/vendors/$vendorId')) {
       return reply({
-        ...vendorJson(favorite: favorite),
+        ...vendorRow(),
         'address': 'Synthetic street',
         'city': 'Synthetic city',
         'state': 'Synthetic state',
@@ -87,9 +92,7 @@ class DiscoveryFixture implements HttpClientAdapter {
     }
     if (path.endsWith('/vendors') || path.endsWith('/favorites')) {
       return reply({
-        'items': path.endsWith('/favorites') && !favorite
-            ? []
-            : [vendorJson(favorite: favorite)],
+        'items': path.endsWith('/favorites') && !favorite ? [] : [vendorRow()],
         'nextCursor':
             r.queryParameters['cursor'] == null ? 'synthetic-cursor' : null
       });

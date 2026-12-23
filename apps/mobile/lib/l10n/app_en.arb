@@ -399,7 +399,7 @@
   "homeSearchHint": "Find vendors by name, city or the products they carry.",
   "homeSearchAction": "Search",
   "homeRecentSearches": "Recent searches",
-  "homeSearchEmpty": "No vendors match in this city and delivery area. Try another search, clear the city or change your location.",
+  "homeSearchEmpty": "No vendors match in this city. Try another search or change your city.",
   "homeLocationRequired": "Choose a location to search for vendors.",
   "homeDistance": "{distance} km away",
   "@homeDistance": {
@@ -706,7 +706,7 @@
   "onboardingRejected": "Verification rejected",
   "onboardingReview": "Awaiting manual review",
   "onboardingNotVerified": "Not verified",
-  "onboardingHidden": "Your shop is hidden from customer discovery until verification is approved.",
+  "onboardingHidden": "Your shop can appear in your city with an Unverified badge. Complete verification to show Verified.",
   "onboardingManualMethod": "Verification method: manual review",
   "onboardingProviderNotRun": "Automated provider checks: NOT_RUN",
   "onboardingMaskedAccount": "Account ending {last4}",
@@ -1223,7 +1223,7 @@
   },
   "dashOffline": "Showing saved dashboard data. Connect and refresh for current values.",
   "dashCacheUnavailable": "Could not save the dashboard for offline use.",
-  "dashVerification": "Verification is incomplete. Your shop is hidden from customer discovery until verified.",
+  "dashVerification": "Verification is incomplete. Customers can find your shop with an Unverified badge.",
   "dashPlanUnavailable": "Plan details are unavailable. Refresh to check your current access.",
   "dashPlanExpired": "Your plan has expired. History and eligible settlement remain available.",
   "dashPlanScheduled": "Your plan is scheduled to start later. Paid features require an active assignment.",
@@ -1817,7 +1817,7 @@
   "uiLocked": "Locked",
   "searchFind": "Find",
   "searchBrowseAll": "Browse all",
-  "searchCityHint": "Clear City to see everyone who delivers to you.",
+  "searchCityHint": "Same-city vendors are shown even outside their delivery area. Check coverage before ordering.",
   "searchVendorCount": "{count, plural, one{1 vendor} other{{count} vendors}}",
   "@searchVendorCount": {
     "placeholders": {
@@ -1855,5 +1855,28 @@
   "vendorDelete": "Delete",
   "vendorAdjust": "Stock",
   "vendorVerified": "Verified",
-  "vendorSubscriptionPrice": "Subscription price (₹)"
+  "vendorSubscriptionPrice": "Subscription price (₹)",
+  "vendorListingVerified": "Verified",
+  "vendorListingUnverified": "Unverified",
+  "vendorOutsideCoverage": "Outside delivery radius or unsupported pincode. Orders and subscriptions are unavailable for this location.",
+  "vendorCustomersSubtitle": "Manage your customers, orders and khata",
+  "vendorCustomersTotal": "Total",
+  "vendorCustomersSubscribed": "Subscribed",
+  "vendorCustomerSearchTitle": "Search Customer",
+  "vendorCustomerClearSearch": "Clear search",
+  "vendorCustomerClearFilter": "Clear customer filter",
+  "vendorCustomerResults": "Search results ({count})",
+  "@vendorCustomerResults": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vendorCustomerAddIntro": "Create a new customer and start taking orders.",
+  "vendorCustomerEditIntro": "Update customer details and payment preference.",
+  "vendorCustomerNameHint": "Enter customer name",
+  "vendorCustomerMobileHint": "Enter mobile number",
+  "vendorCustomerEmailHint": "Enter email address",
+  "vendorCustomerAddressHint": "Enter complete address"
 }

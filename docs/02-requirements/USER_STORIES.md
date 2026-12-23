@@ -28,7 +28,7 @@
 | RULE-10 | DEBIT is posted when an order becomes DELIVERED or a customer quick sale completes; CREDIT is posted when a payment is recorded or a claim confirmed. If payment is collected at delivery, both entries are posted. | FR-111 |
 | RULE-11 | Walk-in POS sales must be fully paid (Paid = Total). | FR-053 |
 | RULE-12 | Before any plan assignment allow up to 50 active customers (ADR-028); otherwise use the assigned cap: BASIC 100 / STANDARD 250 / BUSINESS 500 / PREMIUM 1000. Inactive customers are excluded. Create/reactivate attempts exceeding the cap return `PLAN_CUSTOMER_LIMIT` with support-assisted guidance. An approved downgrade may leave existing active count above the new cap: keep records, allow business permitted by the new active tier, and block additions/reactivations while at/above the cap. Expired assignments block additions/reactivations until renewed and never fall back to 50 (ADR-029). | FR-061, FR-122 |
-| RULE-13 | Customers see only vendors that are VERIFIED, not suspended, with active plan, serving the selected location. | FR-017, FR-210 |
+| RULE-13 | ADR-052: customers see active-plan, non-suspended vendors in the selected city regardless of KYC/coverage. Show Verified/Unverified and outside-coverage warning; ordering/subscription require coverage. New business registration receives one calendar month of Basic once. | FR-017, FR-210 |
 | RULE-14 | Subscription orders use subscription price (else selling price). | FR-036 |
 | RULE-15 | Orders store a price snapshot; later product price changes do not alter existing orders or subscriptions' generated orders. Subscriptions use the price current at generation time. | FR-032 |
 | RULE-16 | Monthly estimate = daily amount × count of selected weekdays in the calendar month between max(start, 1st) and min(end, last day). | FR-071 |
@@ -238,7 +238,7 @@
 - AC1: Results only include serviceable vendors (RULE-13); empty state suggests changing location.
 
 **US-210** As a customer, I want to browse milk vendors nearby. — FR-210, FR-214 · P0
-- AC1: Favorites appear first among RULE-13-eligible vendors. Nearby orders each group by distance ascending; Popular orders each group by completed (DELIVERED) orders in the preceding 30 days descending, then distance ascending, with vendor ID breaking remaining ties (ADR-031). Use completion time and count zero when there are no qualifying orders. Rating sort, ratings and review counts are absent (SR-05); outside-area/unverified/suspended/inactive-plan vendors never appear.
+- AC1: Favorites appear first among RULE-13-eligible vendors. Nearby orders each group by distance ascending; Popular orders each group by completed (DELIVERED) orders in the preceding 30 days descending, then distance ascending, with vendor ID breaking remaining ties (ADR-031). Use completion time and count zero when there are no qualifying orders. Rating sort, ratings and review counts are absent (SR-05); ADR-052 supersedes KYC/coverage hiding: same-city unverified/outside-area vendors appear with factual status and coverage warning; suspended/inactive-plan vendors remain excluded.
 
 **US-211** As a customer, I want vendor and product details. — FR-211, FR-212 · P0
 - AC1: Tabs Products/Subscription/About load; Reviews is absent (SR-05); qty stepper respects MOQ; Add to Cart updates cart badge.

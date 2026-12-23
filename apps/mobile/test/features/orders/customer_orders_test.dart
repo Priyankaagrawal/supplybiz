@@ -12,6 +12,8 @@ import 'package:supplybiz_mobile/features/discovery/cart_controller.dart';
 import 'package:supplybiz_mobile/features/orders/customer_orders_controller.dart';
 import 'package:supplybiz_mobile/features/orders/customer_orders_pages.dart';
 import 'package:ui_kit/ui_kit.dart';
+import 'package:supplybiz_mobile/features/auth/session_controller.dart';
+import '../notifications/notification_fixture.dart' show NotificationSession;
 import '../onboarding/onboarding_test.dart' show MemoryDrafts;
 import '../products/catalog_fixture.dart' show productJson;
 import '../addresses/addresses_test.dart' show reveal;
@@ -106,9 +108,14 @@ class CustomerOrdersFixture extends OrdersFixture {
 }
 
 Widget customerOrdersApp(CustomerOrdersController m,
-        {Widget? child, double scale = 1, CartController? cart}) =>
+        {Widget? child,
+        double scale = 1,
+        CartController? cart,
+        SessionController Function()? sessionBuilder}) =>
     ProviderScope(
         overrides: [
+          sessionProvider
+              .overrideWith(sessionBuilder ?? () => NotificationSession()),
           customerOrdersProvider.overrideWith((ref) => m),
           cartProvider.overrideWith(
               (ref) => cart ?? CartController(MemoryDrafts(), 'test-cart'))
@@ -127,6 +134,46 @@ Widget customerOrdersApp(CustomerOrdersController m,
             home: child ?? const CustomerOrderPage(id: orderId)));
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets(
+      'T-213 returning to the customer app reloads vendor-created orders and respects role changes',
+      (tester) async {
+    final f = CustomerOrdersFixture(),
+        http = ordersClient(f),
+        store = MemoryDrafts();
+    addTearDown(http.close);
+    final saved = Map<String, dynamic>.from(f.rows.first);
+    f.rows.clear();
+    final m = CustomerOrdersController(
+        CustomerOrdersApi(http.dio), store, 'customer-resume');
+    final session = NotificationSession();
+    await tester.pumpWidget(customerOrdersApp(m,
+        child: const CustomerOrdersPage(), sessionBuilder: () => session));
+    await tester.pumpAndSettle();
+    expect(m.items, isEmpty);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    f.rows.add(saved);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(m.items.single.id, saved['id']);
+    expect(m.stale, isFalse);
+    final navigator =
+        tester.state<NavigatorState>(find.byType(Navigator).first);
+    unawaited(navigator.push<void>(MaterialPageRoute(
+        builder: (_) => const Scaffold(body: Text('Covered order panel')))));
+    await tester.pumpAndSettle();
+    f.rows.add({...saved, 'id': '99999999-9999-4999-8999-999999999999'});
+    navigator.pop();
+    await tester.pumpAndSettle();
+    expect(m.items, hasLength(2));
+    await session.selectRole('VENDOR');
+    final reads = f.requests.length;
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(f.requests.length, reads);
+    expect(f.requests.every((r) => r.method == 'GET'), isTrue);
+    await tester.pumpWidget(const SizedBox());
+  });
   test(
       'TC-240 owned tabs/pagination/cache use customer endpoint and account isolation',
       () async {

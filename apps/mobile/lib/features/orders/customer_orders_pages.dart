@@ -1,4 +1,5 @@
 // S-C-13/14 / T-051. Owned snapshots and server event times; no live map.
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -10,6 +11,7 @@ import '../../core/storage/customer_device.dart';
 import '../discovery/cart_controller.dart';
 import '../discovery/discovery_widgets.dart';
 import '../home/home_page.dart' show homeStatus;
+import '../auth/session_controller.dart';
 import 'customer_orders_controller.dart';
 import 'orders_pages.dart' show orderFailure, orderReason;
 
@@ -49,8 +51,45 @@ class CustomerOrdersPage extends ConsumerStatefulWidget {
   ConsumerState<CustomerOrdersPage> createState() => _CustomerOrdersPageState();
 }
 
-class _CustomerOrdersPageState extends ConsumerState<CustomerOrdersPage> {
+class _CustomerOrdersPageState extends ConsumerState<CustomerOrdersPage>
+    with WidgetsBindingObserver {
   CustomerOrdersController? initialized;
+  bool? wasVisible;
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  void refreshOwnedOrders() {
+    if (!mounted ||
+        ref.read(sessionProvider).user?.activeRole?.value != 'CUSTOMER') {
+      return;
+    }
+    final model = ref.read(customerOrdersProvider);
+    if (identical(model, initialized)) unawaited(model.load());
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) refreshOwnedOrders();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final visible =
+        TickerMode.of(context) && ModalRoute.isCurrentOf(context) != false;
+    if (wasVisible == false && visible) Future.microtask(refreshOwnedOrders);
+    wasVisible = visible;
+  }
+
   @override
   Widget build(BuildContext context) {
     final m = ref.watch(customerOrdersProvider), l = context.l10n;

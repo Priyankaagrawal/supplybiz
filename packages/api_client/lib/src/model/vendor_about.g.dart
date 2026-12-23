@@ -43,6 +43,8 @@ VendorAbout _$VendorAboutFromJson(Map<String, dynamic> json) => $checkedCreate(
           completedOrders30Days: $checkedConvert(
               'completedOrders30Days', (v) => (v as num).toInt()),
           favorite: $checkedConvert('favorite', (v) => v as bool),
+          serviceable:
+              $checkedConvert('serviceable', (v) => v as bool? ?? true),
           address: $checkedConvert('address', (v) => v as String?),
           city: $checkedConvert('city', (v) => v as String?),
           state: $checkedConvert('state', (v) => v as String?),
@@ -77,6 +79,7 @@ Map<String, dynamic> _$VendorAboutToJson(VendorAbout instance) =>
       'distanceMeters': instance.distanceMeters,
       'completedOrders30Days': instance.completedOrders30Days,
       'favorite': instance.favorite,
+      if (instance.serviceable case final value?) 'serviceable': value,
       'address': instance.address,
       'city': instance.city,
       'state': instance.state,

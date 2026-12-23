@@ -9,6 +9,7 @@ import 'discovery_controller.dart';
 import 'favorites_controller.dart';
 import 'discovery_widgets.dart';
 import 'vendor_search_fields.dart';
+import 'vendor_status.dart';
 
 class DiscoveryPage extends ConsumerStatefulWidget {
   const DiscoveryPage(
@@ -180,18 +181,7 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
                                                   style: Theme.of(context)
                                                       .textTheme
                                                       .bodySmall),
-                                              Wrap(
-                                                  spacing: 6,
-                                                  runSpacing: 6,
-                                                  children: [
-                                                    for (final badge
-                                                        in row.badges)
-                                                      Chip(
-                                                          label: Text(badge),
-                                                          visualDensity:
-                                                              VisualDensity
-                                                                  .compact)
-                                                  ]),
+                                              VendorBadges(badges: row.badges),
                                               SbActionGroup(children: [
                                                 SbButton(
                                                     variant: SbButtonVariant
@@ -207,15 +197,22 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
                                                     label: widget.subscription
                                                         ? l.flowSubscription
                                                         : l.flowOrder,
-                                                    onPressed: () => widget
-                                                            .subscription
-                                                        ? context.push<void>(
-                                                            '/customer/vendors/${row.id}/subscription-plans')
-                                                        : CustomerNewOrderRoute(
-                                                                row.id)
-                                                            .push<void>(
-                                                                context)),
+                                                    onPressed: row
+                                                                .serviceable ==
+                                                            false
+                                                        ? null
+                                                        : () => widget
+                                                                .subscription
+                                                            ? context.push<
+                                                                    void>(
+                                                                '/customer/vendors/${row.id}/subscription-plans')
+                                                            : CustomerNewOrderRoute(
+                                                                    row.id)
+                                                                .push<void>(
+                                                                    context)),
                                               ]),
+                                              if (row.serviceable == false)
+                                                const VendorCoverageNotice(),
                                             ])),
                                   ])),
                         if (m.cursor != null)

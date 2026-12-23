@@ -77,12 +77,13 @@ class PlanHistoryRow {
   )
   final String reason;
 
+  /// Null for the automatic registration Basic grant.
   @JsonKey(
     name: r'grantedByAdmin',
     required: true,
-    includeIfNull: false,
+    includeIfNull: true,
   )
-  final String grantedByAdmin;
+  final String? grantedByAdmin;
 
   @JsonKey(
     name: r'auditId',
@@ -122,7 +123,7 @@ class PlanHistoryRow {
       startsAt.hashCode +
       endsAt.hashCode +
       reason.hashCode +
-      grantedByAdmin.hashCode +
+      (grantedByAdmin == null ? 0 : grantedByAdmin.hashCode) +
       auditId.hashCode +
       (supersededAt == null ? 0 : supersededAt.hashCode);
 

@@ -18,15 +18,26 @@ class VendorReferenceFrame extends StatelessWidget {
       this.title,
       this.subtitle,
       this.action,
+      this.headerIcon,
+      this.contentMaxWidth,
       super.key});
   final Widget body;
   final Widget? drawer, action;
+  final IconData? headerIcon;
+  final double? contentMaxWidth;
   final String? title, subtitle;
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final content = title == null
+    final pageBody = contentMaxWidth == null
         ? body
+        : Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: contentMaxWidth!),
+                child: body));
+    final content = title == null
+        ? pageBody
         : DecoratedBox(
             decoration: const BoxDecoration(
                 gradient: LinearGradient(
@@ -43,8 +54,11 @@ class VendorReferenceFrame extends StatelessWidget {
                         Row(children: [
                           if (MediaQuery.textScalerOf(context).scale(14) <=
                               21) ...[
-                            const VendorParcelMark(
-                                color: Colors.white, size: 34),
+                            if (headerIcon == null)
+                              const VendorParcelMark(
+                                  color: Colors.white, size: 34)
+                            else
+                              Icon(headerIcon, color: Colors.white, size: 34),
                             const SizedBox(width: 12)
                           ],
                           Expanded(
@@ -75,7 +89,7 @@ class VendorReferenceFrame extends StatelessWidget {
                           color: Colors.white,
                           borderRadius:
                               BorderRadius.vertical(top: Radius.circular(24))),
-                      child: body)),
+                      child: pageBody)),
             ]));
     return Theme(
         data: Theme.of(context).copyWith(
@@ -273,11 +287,13 @@ class VendorStatistic extends StatelessWidget {
       required this.icon,
       this.onTap,
       this.hint,
+      this.iconColor = vendorOrange,
       super.key});
   final String label, value;
   final IconData icon;
   final VoidCallback? onTap;
   final String? hint;
+  final Color iconColor;
   @override
   Widget build(BuildContext context) => Semantics(
       label: '$label: $value',
@@ -293,7 +309,7 @@ class VendorStatistic extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 6, vertical: 12),
                       child: Column(spacing: 5, children: [
-                        Icon(icon, color: vendorOrange, size: 28),
+                        Icon(icon, color: iconColor, size: 28),
                         LayoutBuilder(
                             builder: (context, box) => Text(value,
                                 textAlign: TextAlign.center,

@@ -252,8 +252,8 @@ class _VendorOrdersPageState extends ConsumerState<VendorOrdersPage> {
                                       amount:
                                           formatInr(int.parse(row.totalPaise)),
                                       openLabel: l.ordersOpen,
-                                      onOpen: () => VendorOrderRoute(row.id)
-                                          .push<void>(context));
+                                      onOpen: () =>
+                                          VendorOrderRoute(row.id).go(context));
                                 }),
                           ])),
                     ]))));

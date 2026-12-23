@@ -552,3 +552,8 @@ Customer Home retains its categories, figures and actions with shared brand
 accents and matching water category art. Other pages inherit common header/card/
 button/form/menu/status styling. T-206 Details dialogs and T-207 pincode helper
 remain intact. Handoff: T208_APPLICATION_REFERENCE_DESIGN.md.
+
+
+### Registration and discovery update (2026-12-22)
+
+T-211 / ADR-052: Customer vendor Search/Discovery/Favorites cards show Verified or Unverified. Same-city out-of-area vendors remain visible; show the coverage warning at the bottom and disable Order/Subscription. Vendor/product details remain browsable, with cart/subscription creation disabled when not covered. All server coverage checks remain.

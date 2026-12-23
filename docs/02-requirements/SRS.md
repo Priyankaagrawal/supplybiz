@@ -344,3 +344,8 @@ Geocoder. Exact postal/country/locality matching, choice for ambiguity, no silen
 replacement of existing precise values, timeout/cancellation and manual/GPS
 fallback are required. This assists a draft; all existing validation, explicit
 save/confirmation, account ownership and delivery eligibility rules remain.
+
+
+### Registration and discovery update (2026-12-22)
+
+T-211 / ADR-052: first business registration atomically assigns one calendar month of Basic once with SYSTEM audit. Same-city discovery no longer requires KYC or delivery coverage. Show truthful verification/coverage labels; disable orders/subscriptions outside coverage. Unverified vendors may receive orders/subscriptions subject to existing plan features and server delivery validation.

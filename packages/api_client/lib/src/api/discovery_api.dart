@@ -31,7 +31,7 @@ class DiscoveryApi {
   /// * [category]
   /// * [sort]
   /// * [q]
-  /// * [city] - Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
+  /// * [city] - Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering.
   /// * [limit]
   /// * [cursor]
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -144,7 +144,7 @@ class DiscoveryApi {
   /// * [category]
   /// * [sort]
   /// * [q]
-  /// * [city] - Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
+  /// * [city] - Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering.
   /// * [limit]
   /// * [cursor]
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -258,7 +258,7 @@ class DiscoveryApi {
   /// * [category]
   /// * [sort]
   /// * [q]
-  /// * [city] - Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
+  /// * [city] - Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering.
   /// * [limit]
   /// * [cursor]
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -369,7 +369,7 @@ class DiscoveryApi {
   /// * [category]
   /// * [sort]
   /// * [q]
-  /// * [city] - Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
+  /// * [city] - Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering.
   /// * [limit]
   /// * [cursor]
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -480,7 +480,7 @@ class DiscoveryApi {
   /// * [category]
   /// * [sort]
   /// * [q]
-  /// * [city] - Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
+  /// * [city] - Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering.
   /// * [limit]
   /// * [cursor]
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -591,7 +591,7 @@ class DiscoveryApi {
   /// * [category]
   /// * [sort]
   /// * [q]
-  /// * [city] - Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
+  /// * [city] - Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering.
   /// * [limit]
   /// * [cursor]
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -705,7 +705,7 @@ class DiscoveryApi {
   /// * [category]
   /// * [sort]
   /// * [q]
-  /// * [city] - Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
+  /// * [city] - Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering.
   /// * [limit]
   /// * [cursor]
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -818,7 +818,7 @@ class DiscoveryApi {
   /// * [category]
   /// * [sort]
   /// * [q]
-  /// * [city] - Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
+  /// * [city] - Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering.
   /// * [limit]
   /// * [cursor]
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -932,7 +932,7 @@ class DiscoveryApi {
   /// * [category]
   /// * [sort]
   /// * [q]
-  /// * [city] - Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
+  /// * [city] - Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering.
   /// * [limit]
   /// * [cursor]
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation

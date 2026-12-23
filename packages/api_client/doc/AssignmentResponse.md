@@ -15,7 +15,7 @@ Name | Type | Description | Notes
 **startsAt** | [**DateTime**](DateTime.md) |  |
 **endsAt** | [**DateTime**](DateTime.md) |  |
 **reason** | **String** |  |
-**grantedByAdmin** | **String** |  |
+**grantedByAdmin** | **String** | Null for the automatic registration Basic grant. |
 **auditId** | **String** |  |
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

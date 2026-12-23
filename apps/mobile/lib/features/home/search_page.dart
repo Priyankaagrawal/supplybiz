@@ -7,6 +7,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/router/routes.dart';
 import 'home_controller.dart';
 import '../discovery/vendor_search_fields.dart';
+import '../discovery/vendor_status.dart';
 
 class CustomerSearchPage extends ConsumerStatefulWidget {
   const CustomerSearchPage({this.category, super.key});
@@ -120,6 +121,7 @@ class _CustomerSearchPageState extends ConsumerState<CustomerSearchPage> {
                             child: Text(row.businessName,
                                 style:
                                     Theme.of(context).textTheme.titleMedium)),
+                        VendorBadges(badges: row.badges),
                         Text(
                             l.homeDistance(
                                 (row.distanceMeters / 1000).toStringAsFixed(1)),
@@ -127,6 +129,8 @@ class _CustomerSearchPageState extends ConsumerState<CustomerSearchPage> {
                                 .textTheme
                                 .bodySmall
                                 ?.copyWith(color: SbColors.onSurfaceVariant)),
+                        if (row.serviceable == false)
+                          const VendorCoverageNotice(),
                       ]),
                   actions: SbButton(
                       size: SbButtonSize.large,

@@ -693,3 +693,55 @@ URL/UI/artwork, manifest/version, signature/update certificate and 16KB alignmen
 checks pass; public/local readiness/auth and subscription-worker checks pass.
 No application edits, data reset, real-account mutation or device/manual PASS.
 Handoff: build/testing-20261222-vendor-v2020/README.md.
+
+## 43. Registration plan and verification-independent discovery (2026-12-22)
+
+| ID | Task | Layer | Refs | Deps | Done when | Status |
+|---|---|---|---|---|---|---|
+| T-211 | Assign one-month Basic plan at business registration; discover unverified vendors with status badges | API/MOB/DB | Explicit user request; ADR-052 | T-210 READY_FOR_VERIFY | Atomic one-time audited default Basic grant; new registrations discoverable by same city without KYC; truthful Verified/Unverified listing badges; preserve other approved rules and existing assignments; focused integration tests | READY_FOR_VERIFY (2026-12-22: one-time audited calendar-month Basic grant at business registration; KYC-independent same-city discovery and unverified orders/subscriptions, truthful badges/coverage flags and disabled outside-area actions. 86 unique native/unit and 53 mobile cases pass; clean API/mobile/Admin checks and additive development migration/API update. Existing plans/data retained; Android/manual PASS pending. Handoff: docs/07-testing/T211_REGISTRATION_DISCOVERY.md.) |
+
+T-211 APK/runtime follow-up (2026-12-22), READY_FOR_VERIFY: ARM64 testing APK 2021
+includes the new registration/discovery behavior and latest Vendor UI. Existing
+tunnel retained, API updated with additive migration and existing worker restored.
+Archive/URL/features/assets/signature/update version/16KB alignment and final
+readiness/auth/worker checks pass. No handset/manual PASS or production release.
+Handoff: build/testing-20261222-registration-v2021/README.md.
+
+APK follow-up (2026-12-23), READY_FOR_VERIFY: requested ARM64 dev/debug APK 2022
+packages current approved T-210/T-211 source with a fresh healthy API tunnel after
+the previous hostname expired. Existing API/worker/data/assignments retained; no
+source or delivery-hours change. Build/archive/feature/artwork/URL/signature/update
+version/16KB alignment and final readiness/auth/worker checks pass. No device/manual
+PASS; Review Bill still requires the vendor's actual configured slots. Handoff:
+build/testing-20261223-cloudflare-v2022/README.md.
+
+## 44. Vendor confirmation and Customer order visibility (2026-12-23)
+
+| ID | Task | Layer | Refs | Deps | Done when | Status |
+|---|---|---|---|---|---|---|
+| T-213 | Fix Vendor order confirmation navigation and refresh Customer order panels | MOB | User report; existing order/link rules | T-211 READY_FOR_VERIFY | Reproduced Navigator failure fixed, details/accept/Back work; Customer Home/Orders refresh on visibility/resume without cross-role reads | READY_FOR_VERIFY (2026-12-23: reproduced !keyReservation.contains(key) on Dashboard order drill-down; order links now re-enter existing shell with go. Exact account's saved customer-side order returned by Orders/Home; no DB repair. Customer visibility/resume refresh added. 40 scoped cases pass; analysis/build/APK checks. Client/Android manual PASS pending. Handoff: docs/07-testing/T213_VENDOR_CONFIRMATION_VISIBILITY.md.) |
+
+T-213 APK follow-up (2026-12-23), READY_FOR_VERIFY: final ARM64 testing APK 2023
+contains the reproduced Vendor order navigation fix and Customer visibility/
+resume refresh. 40 scoped checks, clean analysis and final build/packaging/URL/
+signature/update/16KB alignment and API/worker checks pass. Existing runtime and
+data retained; client/manual PASS pending. Handoff:
+build/testing-20261223-orders-v2023/README.md.
+
+## 45. Vendor customer reference design (2026-12-23)
+
+| ID | Task | Layer | Refs | Deps | Done when | Status |
+|---|---|---|---|---|---|---|
+| T-214 | Match Vendor customer management to supplied list/search/add reference | MOB | User reference; FR-060–063; S-V-12–14 | T-208/T-210 READY_FOR_VERIFY | Vendor list/search/Add/Edit/Details share reference styling; existing rules/fields/routes preserved; approved existing-order shortcut works; responsive/large-text checks and manual PASS | READY_FOR_VERIFY (2026-12-23; 35 scoped cases pass, analysis clean, original editor rules preserved. Customer/Admin excluded, no backend/data changes. Manual Android PASS pending. Evidence: docs/07-testing/T214_VENDOR_CUSTOMER_REFERENCE.md.) |
+
+T-214 approved compact-actions follow-up (2026-12-23), READY_FOR_VERIFY: search
+cart action moved beside customer information; Call/cart icons inside Details
+card; Edit/Status buttons aligned in one row; activity dropdowns spaced by 12dp.
+36 focused checks pass and analysis is clean; original page/activity callbacks
+are token-identical. Requested testing APK build evidence:
+build/testing-20261223-customers-v2024. Manual Android PASS pending.
+
+T-214 APK follow-up (2026-12-23): ARM64 dev/debug APK 2024 built and verified with
+the approved compact-actions layout. Archive/features/URL/artwork, package/version,
+signature/update certificate and 16KB alignment pass. Existing API/tunnel/worker
+remain healthy; no data changes. See build/testing-20261223-customers-v2024/README.md.

@@ -3791,7 +3791,9 @@ paths:
         - name: city
           required: false
           in: query
-          description: Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
+          description: >-
+            Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect
+            serviceable before ordering.
           schema:
             type: string
         - name: limit
@@ -3869,7 +3871,9 @@ paths:
         - name: city
           required: false
           in: query
-          description: Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
+          description: >-
+            Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect
+            serviceable before ordering.
           schema:
             type: string
         - name: limit
@@ -3947,7 +3951,9 @@ paths:
         - name: city
           required: false
           in: query
-          description: Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
+          description: >-
+            Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect
+            serviceable before ordering.
           schema:
             type: string
         - name: limit
@@ -4030,7 +4036,9 @@ paths:
         - name: city
           required: false
           in: query
-          description: Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
+          description: >-
+            Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect
+            serviceable before ordering.
           schema:
             type: string
         - name: limit
@@ -4113,7 +4121,9 @@ paths:
         - name: city
           required: false
           in: query
-          description: Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
+          description: >-
+            Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect
+            serviceable before ordering.
           schema:
             type: string
         - name: limit
@@ -4201,7 +4211,9 @@ paths:
         - name: city
           required: false
           in: query
-          description: Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
+          description: >-
+            Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect
+            serviceable before ordering.
           schema:
             type: string
         - name: limit
@@ -4289,7 +4301,9 @@ paths:
         - name: city
           required: false
           in: query
-          description: Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
+          description: >-
+            Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect
+            serviceable before ordering.
           schema:
             type: string
         - name: limit
@@ -4373,7 +4387,9 @@ paths:
         - name: city
           required: false
           in: query
-          description: Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
+          description: >-
+            Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect
+            serviceable before ordering.
           schema:
             type: string
         - name: limit
@@ -4460,7 +4476,9 @@ paths:
         - name: city
           required: false
           in: query
-          description: Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies.
+          description: >-
+            Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect
+            serviceable before ordering.
           schema:
             type: string
         - name: limit
@@ -10720,6 +10738,7 @@ components:
           nullable: true
           format: uuid
         badges:
+          description: 'Includes exactly one KYC label: VERIFIED or UNVERIFIED. Verification is informational.'
           type: array
           items:
             type: string
@@ -10729,6 +10748,12 @@ components:
           type: integer
         favorite:
           type: boolean
+        serviceable:
+          type: boolean
+          default: true
+          description: >-
+            False when outside the delivery radius and supported pincodes. Browsing is allowed; ordering and
+            subscriptions remain blocked.
       required:
         - id
         - businessName
@@ -10767,6 +10792,7 @@ components:
           nullable: true
           format: uuid
         badges:
+          description: 'Includes exactly one KYC label: VERIFIED or UNVERIFIED. Verification is informational.'
           type: array
           items:
             type: string
@@ -10776,6 +10802,12 @@ components:
           type: integer
         favorite:
           type: boolean
+        serviceable:
+          type: boolean
+          default: true
+          description: >-
+            False when outside the delivery radius and supported pincodes. Browsing is allowed; ordering and
+            subscriptions remain blocked.
         address:
           type: string
           nullable: true
@@ -10844,6 +10876,12 @@ components:
           format: uuid
         favorite:
           type: boolean
+        serviceable:
+          type: boolean
+          default: true
+          description: >-
+            False when outside the delivery radius and supported pincodes. Browsing is allowed; ordering and
+            subscriptions remain blocked.
       required:
         - vendorId
         - favorite
@@ -11296,7 +11334,9 @@ components:
           type: string
         grantedByAdmin:
           type: string
+          nullable: true
           format: uuid
+          description: Null for the automatic registration Basic grant.
         auditId:
           type: string
           format: uuid
@@ -11425,7 +11465,9 @@ components:
           type: string
         grantedByAdmin:
           type: string
+          nullable: true
           format: uuid
+          description: Null for the automatic registration Basic grant.
         auditId:
           type: string
           format: uuid

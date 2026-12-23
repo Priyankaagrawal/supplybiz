@@ -55,14 +55,18 @@ native('T-041 TC-202/204/206/209/210 native discovery', () => {
     await app?.close(); await db.$disconnect();
     for(const key of Object.keys(process.env)) if(!(key in env)) delete process.env[key]; Object.assign(process.env,env);
   });
-  it('TC-202/206 excludes unverified/suspended/outside/unassigned/expired/blocked vendors across every read',async()=>{
+  it('T-211 includes unverified vendors and preserves suspension/account/plan and coverage locks',async()=>{
     const good=await vendor('Eligible'), bad=await vendor('Unverified'), suspended=await vendor('Suspended'), outside=await vendor('Outside',80), unassigned=await vendor('Unassigned',q.lng,false), expired=await vendor('Expired'), blocked=await vendor('Blocked');
     await db.vendors.update({where:{id:bad.id},data:{kyc_status:'NOT_VERIFIED'}});
     await db.vendors.update({where:{id:suspended.id},data:{is_suspended:true}});
     await db.users.update({where:{id:blocked.user_id},data:{status:'BLOCKED'}});
     await db.vendor_plan_assignments.updateMany({where:{vendor_id:expired.id},data:{starts_at:new Date(Date.now()-120000),ends_at:new Date(Date.now()-1000)}});
-    const result=await get().expect(200); expect(result.body.items.map((r:{id:string})=>r.id)).toEqual([good.id]);
-    for(const v of [bad,suspended,outside,unassigned,expired,blocked]) {
+    const result=await get().expect(200); expect(new Set(result.body.items.map((r:{id:string})=>r.id))).toEqual(new Set([good.id,bad.id]));
+    expect(result.body.items.find((r:{id:string})=>r.id===bad.id)).toMatchObject({badges:['UNVERIFIED'],serviceable:true});
+    expect(result.body.items.find((r:{id:string})=>r.id===good.id)).toMatchObject({badges:['VERIFIED'],serviceable:true});
+    await get(`vendors/${bad.id}`).expect(200);
+    expect((await get(`vendors/${outside.id}`).expect(200)).body.serviceable).toBe(false);
+    for(const v of [suspended,unassigned,expired,blocked]) {
       await get(`vendors/${v.id}`).expect(404); await get(`vendors/${v.id}/products`).expect(404); await favorite(v.id).expect(404);
     }
     await db.vendor_service_pincodes.create({data:{vendor_id:outside.id,pincode:q.pincode}});
@@ -116,19 +120,21 @@ native('T-041 TC-202/204/206/209/210 native discovery', () => {
     await get(`vendors/${v.id}/products/${p.id}`).expect(404); await get(`vendors/${v.id}/media/${image}/content`).expect(404);
     const about=(await get(`vendors/${v.id}`).expect(200)).body; expect(about.holidays).toEqual([]); expect(about).not.toHaveProperty('gstin'); expect(about).not.toHaveProperty('rating');
   });
-  it('T-203 city search is trimmed/case-insensitive and retains delivery eligibility and cursor scope',async()=>{
+  it('T-211 same-city search includes out-of-coverage vendors with truthful flags and scoped cursors',async()=>{
     const north=await vendor('CityCase Alpha'),north2=await vendor('CityCase Beta'),south=await vendor('CityCase Gamma'),outside=await vendor('CityCase Outside',80);
     await db.vendors.updateMany({where:{id:{in:[north.id,north2.id,outside.id]}},data:{city:'Synthetic North'}});
     await db.vendors.update({where:{id:south.id},data:{city:'Synthetic South'}});
     const first=await get('vendors',{q:'CityCase',city:'  sYnThEtIc NoRtH  ',limit:1}).expect(200);
     const next=await get('vendors',{q:'CityCase',city:'synthetic north',limit:1,cursor:first.body.nextCursor}).expect(200);
-    expect(new Set([...first.body.items,...next.body.items].map((r:{id:string})=>r.id))).toEqual(new Set([north.id,north2.id]));
+    const last=await get('vendors',{q:'CityCase',city:'synthetic north',limit:1,cursor:next.body.nextCursor}).expect(200);
+    expect(new Set([...first.body.items,...next.body.items,...last.body.items].map((r:{id:string})=>r.id))).toEqual(new Set([north.id,north2.id,outside.id]));
+    expect(last.body.items[0]).toMatchObject({id:outside.id,serviceable:false});
     await get('vendors',{q:'CityCase',city:'Synthetic South',cursor:first.body.nextCursor}).expect(400);
     expect((await get('search',{q:'synthetic NORTH'}).expect(200)).body.items.map((r:{id:string})=>r.id).sort()).toEqual([north.id,north2.id].sort());
     expect((await get('vendors',{q:'CityCase',city:''}).expect(200)).body.items).toHaveLength(3);
     expect((await get('vendors',{q:'CityCase',city:'North'}).expect(200)).body.items).toHaveLength(0);
     await get('vendors',{city:'x'.repeat(101)}).expect(400);
-    await get(`vendors/${outside.id}`,{city:'Synthetic North'}).expect(404);
+    await get(`vendors/${outside.id}`,{city:'Synthetic North'}).expect(200);
     await get(`vendors/${south.id}`,{city:'Synthetic North'}).expect(200);
   });
 

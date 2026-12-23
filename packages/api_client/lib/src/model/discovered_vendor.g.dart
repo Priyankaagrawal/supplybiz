@@ -36,6 +36,8 @@ DiscoveredVendor _$DiscoveredVendorFromJson(Map<String, dynamic> json) =>
           completedOrders30Days: $checkedConvert(
               'completedOrders30Days', (v) => (v as num).toInt()),
           favorite: $checkedConvert('favorite', (v) => v as bool),
+          serviceable:
+              $checkedConvert('serviceable', (v) => v as bool? ?? true),
         );
         return val;
       },
@@ -51,4 +53,5 @@ Map<String, dynamic> _$DiscoveredVendorToJson(DiscoveredVendor instance) =>
       'distanceMeters': instance.distanceMeters,
       'completedOrders30Days': instance.completedOrders30Days,
       'favorite': instance.favorite,
+      if (instance.serviceable case final value?) 'serviceable': value,
     };

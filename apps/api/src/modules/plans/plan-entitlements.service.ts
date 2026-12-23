@@ -1,6 +1,7 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { CUSTOMER_LIMITS, EXPIRY_OPERATIONS, OPERATION_FEATURES, PLAN_FEATURES, PlanFeature, PlanOperation } from './plan-policy';
+import { auditedAssignment, auditedAssignmentSql } from './plan-audit';
 
 export const PRE_ASSIGNMENT_CUSTOMER_LIMIT = 50;
 type Tx = Prisma.TransactionClient;
@@ -17,8 +18,7 @@ export class PlanEntitlementsService {
     const [clock] = await tx.$queryRaw<{ now: Date }[]>`SELECT clock_timestamp() AS now`;
     const assignment = await tx.vendor_plan_assignments.findFirst({ where: { vendor_id: vendorId, superseded_at: null },
       include: { plan: true, audit: true } });
-    const audited = assignment && assignment.audit.actor_type === 'ADMIN' && assignment.audit.actor_id === assignment.granted_by_admin &&
-      assignment.audit.entity === 'VENDOR' && assignment.audit.entity_id === vendorId && assignment.audit.action === 'PLAN_ASSIGNED';
+    const audited = assignment && auditedAssignment(assignment);
     const active = !!(audited && assignment.plan.status === 'ACTIVE' && assignment.starts_at <= clock!.now && clock!.now < assignment.ends_at);
     const history = !assignment && await tx.vendor_plan_assignments.findFirst({ where: { vendor_id: vendorId }, select: { id: true } });
     return { assignment, active, scheduled: !!(audited && assignment.plan.status === 'ACTIVE' && assignment.starts_at > clock!.now), expired: !!(audited && assignment.ends_at <= clock!.now), everAssigned: !!assignment || !!history || vendor.assigned_customer_limit !== null,
@@ -38,11 +38,10 @@ export class PlanEntitlementsService {
         // A future-dated replacement must preserve earlier history/settlement access.
         // A first future assignment still grants no paid features before its start.
         const [history] = await tx.$queryRaw<{ allowed: boolean }[]>`SELECT EXISTS (
-          SELECT 1 FROM vendor_plan_assignments a JOIN audit_logs l ON l.id = a.audit_id
+          SELECT 1 FROM vendor_plan_assignments a JOIN audit_logs l ON l.id = a.audit_id JOIN plans p ON p.id=a.plan_id
           WHERE a.vendor_id = ${vendorId}::uuid AND a.superseded_at IS NOT NULL
             AND a.starts_at <= a.superseded_at AND a.starts_at <= clock_timestamp()
-            AND l.actor_type = 'ADMIN' AND l.actor_id = a.granted_by_admin
-            AND l.action = 'PLAN_ASSIGNED' AND l.entity = 'VENDOR' AND l.entity_id = a.vendor_id
+            AND ${auditedAssignmentSql}
         ) AS allowed`;
         if (history?.allowed) return state;
       }

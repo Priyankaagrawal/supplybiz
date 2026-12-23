@@ -25,6 +25,7 @@ class VendorAbout {
     required this.distanceMeters,
     required this.completedOrders30Days,
     required this.favorite,
+    this.serviceable = true,
     required this.address,
     required this.city,
     required this.state,
@@ -63,6 +64,7 @@ class VendorAbout {
   )
   final String? shopPhotoMediaId;
 
+  /// Includes exactly one KYC label: VERIFIED or UNVERIFIED. Verification is informational.
   @JsonKey(
     name: r'badges',
     required: true,
@@ -90,6 +92,15 @@ class VendorAbout {
     includeIfNull: false,
   )
   final bool favorite;
+
+  /// False when outside the delivery radius and supported pincodes. Browsing is allowed; ordering and subscriptions remain blocked.
+  @JsonKey(
+    defaultValue: true,
+    name: r'serviceable',
+    required: false,
+    includeIfNull: false,
+  )
+  final bool? serviceable;
 
   @JsonKey(
     name: r'address',
@@ -160,6 +171,7 @@ class VendorAbout {
           other.distanceMeters == distanceMeters &&
           other.completedOrders30Days == completedOrders30Days &&
           other.favorite == favorite &&
+          other.serviceable == serviceable &&
           other.address == address &&
           other.city == city &&
           other.state == state &&
@@ -179,6 +191,7 @@ class VendorAbout {
       distanceMeters.hashCode +
       completedOrders30Days.hashCode +
       favorite.hashCode +
+      serviceable.hashCode +
       (address == null ? 0 : address.hashCode) +
       (city == null ? 0 : city.hashCode) +
       (state == null ? 0 : state.hashCode) +

@@ -113,7 +113,7 @@ export class OrdersService {
       await this.plans.requireOperation(tx,vendorId,'NEW_ORDER');
       const vendor=await tx.vendors.findUniqueOrThrow({where:{id:vendorId},include:{settings:true,user:true,category:true}});
       if (vendor.user_id===customerUserId) throw new UnprocessableEntityException({code:'SELF_ORDER_NOT_ALLOWED'});
-      if (vendor.kyc_status!=='VERIFIED' || vendor.user.status!=='ACTIVE' || vendor.category.type!=='SUPPLY' || vendor.category.status!=='ENABLED' || !vendor.settings) throw new NotFoundException({code:'VENDOR_UNAVAILABLE'});
+      if (vendor.user.status!=='ACTIVE' || vendor.category.type!=='SUPPLY' || vendor.category.status!=='ENABLED' || !vendor.settings) throw new NotFoundException({code:'VENDOR_UNAVAILABLE'});
       if (!await this.vendors.covers(vendorId,address.latitude,address.longitude,address.pincode,tx)) throw new UnprocessableEntityException({code:'NOT_SERVICEABLE'});
       const clock=await homeClock(tx),settings=vendor.settings;
       const holidays=await tx.vendor_holidays.findMany({where:{vendor_id:vendorId}});
@@ -134,11 +134,11 @@ export class OrdersService {
     if (!['POD_CASH','POD_UPI'].includes(input.paymentMode)) throw new BadRequestException({code:'PAYMENT_MODE_NOT_ALLOWED'});
     const vendor = await tx.vendors.findUnique({where:{id:input.vendorId},include:{settings:true,user:true,category:true}});
     if (!context && vendor?.user_id===userId) throw new UnprocessableEntityException({code:'SELF_ORDER_NOT_ALLOWED'});
-    if (!vendor || vendor.is_suspended || vendor.kyc_status!=='VERIFIED' || vendor.user.status!=='ACTIVE' || vendor.category.status!=='ENABLED' || vendor.category.type!=='SUPPLY' || !vendor.settings) throw new NotFoundException({code:'VENDOR_UNAVAILABLE'});
+    if (!vendor || vendor.is_suspended || vendor.user.status!=='ACTIVE' || vendor.category.status!=='ENABLED' || vendor.category.type!=='SUPPLY' || !vendor.settings) throw new NotFoundException({code:'VENDOR_UNAVAILABLE'});
     // Assignment/settings/customer writers use this vendor lock too; re-read after it.
     const entitlement = await this.plans.requireOperation(tx,vendor.id,'NEW_ORDER');
     const current = await tx.vendors.findUniqueOrThrow({where:{id:vendor.id},include:{settings:true,user:true,category:true}});
-    if (current.is_suspended || current.kyc_status!=='VERIFIED' || current.user.status!=='ACTIVE' || current.category.status!=='ENABLED' || current.category.type!=='SUPPLY') throw new NotFoundException({code:'VENDOR_UNAVAILABLE'});
+    if (current.is_suspended || current.user.status!=='ACTIVE' || current.category.status!=='ENABLED' || current.category.type!=='SUPPLY') throw new NotFoundException({code:'VENDOR_UNAVAILABLE'});
     const settings = current.settings!;
     const address:ShippingAddress = context?.address ?? await this.addresses.requireOwned(tx,userId,input.addressId!);
     if (!await this.vendors.covers(vendor.id,address.latitude,address.longitude,address.pincode,tx)) throw new UnprocessableEntityException({code:'NOT_SERVICEABLE'});
@@ -228,7 +228,7 @@ export class OrdersService {
       const inventory=await this.plans.requireOperation(tx,order.vendor_id,'NEW_ORDER');
       const stockTracked=stockTrackingEnabled(inventory.assignment?.plan.code);
       const vendor=await tx.vendors.findUniqueOrThrow({where:{id:order.vendor_id},include:{user:true,category:true}});
-      if(vendor.kyc_status!=='VERIFIED' || vendor.user.status!=='ACTIVE' || vendor.category.status!=='ENABLED' || vendor.category.type!=='SUPPLY') throw new NotFoundException({code:'VENDOR_UNAVAILABLE'});
+      if(vendor.user.status!=='ACTIVE' || vendor.category.status!=='ENABLED' || vendor.category.type!=='SUPPLY') throw new NotFoundException({code:'VENDOR_UNAVAILABLE'});
       const customer=await tx.vendor_customers.findUniqueOrThrow({where:{id:order.vendor_customer_id}});
       if(customer.deleted_at || customer.status!=='ACTIVE') throw new UnprocessableEntityException({code:'CUSTOMER_INACTIVE'});
       const saved=await tx.order_items.findMany({where:{order_id:id},orderBy:{id:'asc'}});

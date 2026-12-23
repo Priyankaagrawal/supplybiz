@@ -4069,10 +4069,16 @@ export interface components {
             categoryId: string;
             /** Format: uuid */
             shopPhotoMediaId: string | null;
+            /** @description Includes exactly one KYC label: VERIFIED or UNVERIFIED. Verification is informational. */
             badges: string[];
             distanceMeters: number;
             completedOrders30Days: number;
             favorite: boolean;
+            /**
+             * @description False when outside the delivery radius and supported pincodes. Browsing is allowed; ordering and subscriptions remain blocked.
+             * @default true
+             */
+            serviceable: boolean;
         };
         DiscoveryPage: {
             items: components["schemas"]["DiscoveredVendor"][];
@@ -4086,10 +4092,16 @@ export interface components {
             categoryId: string;
             /** Format: uuid */
             shopPhotoMediaId: string | null;
+            /** @description Includes exactly one KYC label: VERIFIED or UNVERIFIED. Verification is informational. */
             badges: string[];
             distanceMeters: number;
             completedOrders30Days: number;
             favorite: boolean;
+            /**
+             * @description False when outside the delivery radius and supported pincodes. Browsing is allowed; ordering and subscriptions remain blocked.
+             * @default true
+             */
+            serviceable: boolean;
             address: string | null;
             city: string | null;
             state: string | null;
@@ -4114,6 +4126,11 @@ export interface components {
             /** Format: uuid */
             vendorId: string;
             favorite: boolean;
+            /**
+             * @description False when outside the delivery radius and supported pincodes. Browsing is allowed; ordering and subscriptions remain blocked.
+             * @default true
+             */
+            serviceable: boolean;
         };
         AddressList: {
             items: components["schemas"]["AddressResponse"][];
@@ -4285,8 +4302,11 @@ export interface components {
             /** Format: date-time */
             endsAt: string;
             reason: string;
-            /** Format: uuid */
-            grantedByAdmin: string;
+            /**
+             * Format: uuid
+             * @description Null for the automatic registration Basic grant.
+             */
+            grantedByAdmin: string | null;
             /** Format: uuid */
             auditId: string;
             /** Format: date-time */
@@ -4338,8 +4358,11 @@ export interface components {
             /** Format: date-time */
             endsAt: string;
             reason: string;
-            /** Format: uuid */
-            grantedByAdmin: string;
+            /**
+             * Format: uuid
+             * @description Null for the automatic registration Basic grant.
+             */
+            grantedByAdmin: string | null;
             /** Format: uuid */
             auditId: string;
         };
@@ -9188,7 +9211,7 @@ export interface operations {
                 category?: string;
                 sort?: "NEARBY" | "POPULAR";
                 q?: string;
-                /** @description Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies. */
+                /** @description Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering. */
                 city?: string;
                 limit?: number;
                 cursor?: string;
@@ -9239,7 +9262,7 @@ export interface operations {
                 category?: string;
                 sort?: "NEARBY" | "POPULAR";
                 q?: string;
-                /** @description Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies. */
+                /** @description Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering. */
                 city?: string;
                 limit?: number;
                 cursor?: string;
@@ -9291,7 +9314,7 @@ export interface operations {
                 category?: string;
                 sort?: "NEARBY" | "POPULAR";
                 q?: string;
-                /** @description Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies. */
+                /** @description Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering. */
                 city?: string;
                 limit?: number;
                 cursor?: string;
@@ -9342,7 +9365,7 @@ export interface operations {
                 category?: string;
                 sort?: "NEARBY" | "POPULAR";
                 q?: string;
-                /** @description Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies. */
+                /** @description Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering. */
                 city?: string;
                 limit?: number;
                 cursor?: string;
@@ -9395,7 +9418,7 @@ export interface operations {
                 category?: string;
                 sort?: "NEARBY" | "POPULAR";
                 q?: string;
-                /** @description Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies. */
+                /** @description Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering. */
                 city?: string;
                 limit?: number;
                 cursor?: string;
@@ -9448,7 +9471,7 @@ export interface operations {
                 category?: string;
                 sort?: "NEARBY" | "POPULAR";
                 q?: string;
-                /** @description Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies. */
+                /** @description Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering. */
                 city?: string;
                 limit?: number;
                 cursor?: string;
@@ -9502,7 +9525,7 @@ export interface operations {
                 category?: string;
                 sort?: "NEARBY" | "POPULAR";
                 q?: string;
-                /** @description Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies. */
+                /** @description Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering. */
                 city?: string;
                 limit?: number;
                 cursor?: string;
@@ -9556,7 +9579,7 @@ export interface operations {
                 category?: string;
                 sort?: "NEARBY" | "POPULAR";
                 q?: string;
-                /** @description Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies. */
+                /** @description Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering. */
                 city?: string;
                 limit?: number;
                 cursor?: string;
@@ -9611,7 +9634,7 @@ export interface operations {
                 category?: string;
                 sort?: "NEARBY" | "POPULAR";
                 q?: string;
-                /** @description Exact city name, trimmed and case-insensitive. Delivery-area eligibility still applies. */
+                /** @description Exact city name, trimmed and case-insensitive. Same-city vendors may be outside coverage; inspect serviceable before ordering. */
                 city?: string;
                 limit?: number;
                 cursor?: string;

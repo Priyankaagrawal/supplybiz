@@ -674,3 +674,8 @@ use numeric SUM and signed exact paise strings; earnings never increase spend to
 Subject export includes kind with existing minimized financial fields; the existing
 account erasure deletes both kinds. Validate migration in the isolated audit DB;
 active database migration and matching backend deployment await a packaging request.
+
+
+### Registration and discovery update (2026-12-22)
+
+T-211 / ADR-052: additive migration 202612220001_registration_basic adds vendor_plan_assignments.grant_source (ADMIN default or REGISTRATION), makes granted_by_admin nullable only for registration, enforces actor/source check and a lifetime partial unique registration grant per vendor. Existing grants remain ADMIN. New registration uses existing plan/audit/reminder tables, no backfill or catalog changes. Registration audits use SYSTEM, vendor ID actor/entity, VENDOR_DEFAULT_PLAN_ASSIGNED and immutable assignment/date evidence.

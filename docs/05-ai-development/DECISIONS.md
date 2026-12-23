@@ -319,3 +319,9 @@ ADR-049 (2026-12-21): accepted city-aware discovery, compact actions and consist
 ADR-050 (2026-12-22): explicit user-approved pincode-assisted city/state and approximate coordinate autofill extends ADR-042. See [ADR-050](ADR-050_PINCODE_LOCATION_AUTOFILL.md). Existing GPS/manual values, save confirmations and serviceability rules remain.
 
 ADR-051 (2026-12-22): user-approved application-wide visual redesign using supplied Dashboard/Product/Editor references, preserving all functionality and existing flows. See [ADR-051](ADR-051_REFERENCE_APPLICATION_DESIGN.md).
+
+### ADR-052 Registration Basic plan and verification-independent discovery - Accepted, 2026-12-22
+- Authority: user requests one month of default Basic after registration and same-city discovery without KYC. Follow-up explicitly allows unverified orders and requires outside-area listing warning with disabled Order/Subscription actions.
+- Supersedes the no-default/manual-only portions of ADR-029 and KYC/coverage hiding of RULE-13/ADR-031. Preserve all existing Basic caps/features, server coverage enforcement, suspension/account/category locks, idempotency and audited admin grants.
+- One-time SYSTEM registration grant when the business profile first becomes complete; database clock, calendar month in IST with month-end clamping; no payment/revenue fabrication or renewal by editing/retry. No automatic backfill/overwrite of existing assignments.
+- Details: [ADR-052](ADR-052_REGISTRATION_PLAN_DISCOVERY.md).

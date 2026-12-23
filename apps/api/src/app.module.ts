@@ -50,6 +50,7 @@ import { ManagementService } from './modules/management/management.service';
 import { PlanEntitlementsService } from './modules/plans/plan-entitlements.service';
 import { PlanGuard } from './modules/plans/plan.guard';
 import { PlansService } from './modules/plans/plans.service';
+import { RegistrationPlanService } from './modules/plans/registration-plan.service';
 import { PlanRemindersService } from './modules/plans/plan-reminders.service';
 import { AdminPlansController, VendorPlansController } from './modules/plans/plans.controller';
 import { LedgerService } from './modules/ledger/ledger.service';
@@ -144,6 +145,7 @@ import { PostgresThrottlerStorage } from "./common/abuse/postgres-throttler.stor
     PlanEntitlementsService,
     PlanGuard,
     PlansService,
+    RegistrationPlanService,
     PlanRemindersService,
     LedgerService,
     PaymentsService,

@@ -9,6 +9,7 @@ import '../discovery/cart_controller.dart';
 import '../discovery/discovery_controller.dart';
 import '../discovery/discovery_widgets.dart';
 import '../discovery/favorites_controller.dart';
+import '../discovery/vendor_status.dart';
 import '../subscriptions/customer_subscription_setup.dart';
 
 class NewOrderPage extends ConsumerStatefulWidget {
@@ -86,6 +87,9 @@ class _NewOrderPageState extends ConsumerState<NewOrderPage> {
                 ]),
             body: SafeArea(
                 child: Column(children: [
+              if (vendor?.serviceable == false)
+                const Padding(
+                    padding: EdgeInsets.all(12), child: VendorCoverageNotice()),
               TabBar(
                   onTap: (index) => setState(() {
                         selectedTab = index;
@@ -108,161 +112,157 @@ class _NewOrderPageState extends ConsumerState<NewOrderPage> {
                   ]),
               Expanded(
                   child: IndexedStack(index: selectedTab, children: [
-                SbListView(
-                    spacing: 8,
-                    padding: SbInsets.screen,
-                    children: [
-                      if (widget.showVendorDetails) ...[
-                        const FavoriteFeedback(),
-                        if (vendor != null)
-                          ExpansionTile(
-                              title: Text(l.subVendorAbout),
-                              children: [
-                                VendorImage(
-                                    key: ValueKey(
-                                        '${identityHashCode(m)}:${vendor.shopPhotoMediaId}'),
-                                    model: m,
-                                    mediaId: vendor.shopPhotoMediaId),
-                                Text([
-                                  vendor.address,
-                                  vendor.city,
-                                  vendor.state,
-                                  vendor.pincode
-                                ]
-                                    .whereType<String>()
-                                    .where((s) => s.isNotEmpty)
-                                    .join(', ')),
-                                Text(l.homeDistance(
-                                    (vendor.distanceMeters / 1000)
-                                        .toStringAsFixed(1))),
-                                for (final badge in vendor.badges) Text(badge),
-                                Text(l.discoveryDeliveryCharge(
-                                    formatInr(vendor.deliveryChargePaise))),
-                                Text(l.discoveryMinimumOrder(
-                                    formatInr(vendor.minOrderPaise))),
-                                Text(l.discoveryHoursUnavailable),
-                                Text(l.discoveryHolidays),
-                                if (vendor.holidays.isEmpty)
-                                  Text(l.discoveryNoHolidays),
-                                for (final h in vendor.holidays)
-                                  Text(
-                                      '${h.date?.toIso8601String().substring(0, 10) ?? ''}: ${h.reason ?? ''}'),
-                              ]),
-                      ],
-                      Wrap(spacing: 8, children: [
-                        for (final entry in {
-                          'ALL': l.flowAllProducts,
-                          'MILK': l.checkoutMilk,
-                          'WATER': l.checkoutWater
-                        }.entries)
-                          ChoiceChip(
-                              label: Text(entry.value),
-                              selected: productFilter == entry.key,
-                              onSelected: (_) =>
-                                  setState(() => productFilter = entry.key))
+                SbListView(spacing: 8, padding: SbInsets.screen, children: [
+                  if (widget.showVendorDetails) ...[
+                    const FavoriteFeedback(),
+                    if (vendor != null)
+                      ExpansionTile(title: Text(l.subVendorAbout), children: [
+                        VendorImage(
+                            key: ValueKey(
+                                '${identityHashCode(m)}:${vendor.shopPhotoMediaId}'),
+                            model: m,
+                            mediaId: vendor.shopPhotoMediaId),
+                        Text([
+                          vendor.address,
+                          vendor.city,
+                          vendor.state,
+                          vendor.pincode
+                        ]
+                            .whereType<String>()
+                            .where((s) => s.isNotEmpty)
+                            .join(', ')),
+                        Text(l.homeDistance(
+                            (vendor.distanceMeters / 1000).toStringAsFixed(1))),
+                        VendorBadges(badges: vendor.badges),
+                        Text(l.discoveryDeliveryCharge(
+                            formatInr(vendor.deliveryChargePaise))),
+                        Text(l.discoveryMinimumOrder(
+                            formatInr(vendor.minOrderPaise))),
+                        Text(l.discoveryHoursUnavailable),
+                        Text(l.discoveryHolidays),
+                        if (vendor.holidays.isEmpty)
+                          Text(l.discoveryNoHolidays),
+                        for (final h in vendor.holidays)
+                          Text(
+                              '${h.date?.toIso8601String().substring(0, 10) ?? ''}: ${h.reason ?? ''}'),
                       ]),
-                      if (m.busy) const SbSkeleton(),
-                      if (m.failure != null) Text(m.failure!.toMessage(l)),
-                      if (!m.busy && products.isEmpty)
-                        SbEmpty(message: l.discoveryNoProducts),
-                      if (m.failure != null)
-                        SbButton(
-                            label: l.authRetry,
-                            variant: SbButtonVariant.secondary,
-                            onPressed: m.busy ? null : m.load),
-                      for (final p in products)
-                        SbCompactCard(
-                            content: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                spacing: 8,
-                                children: [
-                                  Text(p.name),
-                                  Text(l.discoveryPack(
-                                      '${p.unitValue}', p.unitType.value)),
-                                  Text(formatInr(p.sellingPricePaise)),
-                                  Text(l.checkoutQuantity(
-                                      quantities[p.id] ?? p.moq)),
-                                  Wrap(children: [
-                                    SbIconButton(
-                                        icon: Icons.remove,
-                                        semanticLabel: l.checkoutLess,
-                                        onPressed: (quantities[p.id] ?? p.moq) >
-                                                p.moq
-                                            ? () => setState(() => quantities[
-                                                    p.id] =
+                  ],
+                  Wrap(spacing: 8, children: [
+                    for (final entry in {
+                      'ALL': l.flowAllProducts,
+                      'MILK': l.checkoutMilk,
+                      'WATER': l.checkoutWater
+                    }.entries)
+                      ChoiceChip(
+                          label: Text(entry.value),
+                          selected: productFilter == entry.key,
+                          onSelected: (_) =>
+                              setState(() => productFilter = entry.key))
+                  ]),
+                  if (m.busy) const SbSkeleton(),
+                  if (m.failure != null) Text(m.failure!.toMessage(l)),
+                  if (!m.busy && products.isEmpty)
+                    SbEmpty(message: l.discoveryNoProducts),
+                  if (m.failure != null)
+                    SbButton(
+                        label: l.authRetry,
+                        variant: SbButtonVariant.secondary,
+                        onPressed: m.busy ? null : m.load),
+                  for (final p in products)
+                    SbCompactCard(
+                        content: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: 8,
+                            children: [
+                              Text(p.name),
+                              Text(l.discoveryPack(
+                                  '${p.unitValue}', p.unitType.value)),
+                              Text(formatInr(p.sellingPricePaise)),
+                              Text(l
+                                  .checkoutQuantity(quantities[p.id] ?? p.moq)),
+                              Wrap(children: [
+                                SbIconButton(
+                                    icon: Icons.remove,
+                                    semanticLabel: l.checkoutLess,
+                                    onPressed: (quantities[p.id] ?? p.moq) >
+                                            p.moq
+                                        ? () => setState(() =>
+                                            quantities[p.id] =
                                                 (quantities[p.id] ?? p.moq) - 1)
-                                            : null),
-                                    SbIconButton(
-                                        icon: Icons.add,
-                                        semanticLabel: l.checkoutMore,
-                                        onPressed: (quantities[p.id] ?? p.moq) <
-                                                p.quantityLimit
-                                            ? () => setState(() => quantities[
-                                                    p.id] =
+                                        : null),
+                                SbIconButton(
+                                    icon: Icons.add,
+                                    semanticLabel: l.checkoutMore,
+                                    onPressed: (quantities[p.id] ?? p.moq) <
+                                            p.quantityLimit
+                                        ? () => setState(() =>
+                                            quantities[p.id] =
                                                 (quantities[p.id] ?? p.moq) + 1)
-                                            : null),
-                                  ]),
-                                ]),
-                            actions: SbActionGroup(children: [
-                              if (widget.showVendorDetails)
-                                SbButton(
-                                    label: l.discoveryOpenProduct,
-                                    variant: SbButtonVariant.tertiary,
-                                    onPressed: () =>
-                                        CustomerProductRoute(widget.id, p.id)
-                                            .push<void>(context)),
-                              SbButton(
-                                  label: l.discoveryAddCart,
-                                  onPressed: cart.canEdit &&
-                                          !m.busy &&
-                                          p.quantityLimit >= p.moq
-                                      ? () async {
-                                          final fresh = await m.fresh(p.id);
-                                          if (fresh == null ||
-                                              !context.mounted) {
-                                            return;
-                                          }
-                                          var changed = await cart.add(
-                                              widget.id,
-                                              m.about?.businessName ??
-                                                  l.homeVendor,
-                                              fresh,
-                                              quantities[p.id] ?? p.moq);
-                                          if (changed ==
-                                                  CartChange.replaceVendor &&
-                                              context.mounted &&
-                                              await discoveryConfirm(context,
-                                                  l.discoveryReplaceCart)) {
-                                            changed = await cart.add(
-                                                widget.id,
-                                                m.about?.businessName ??
-                                                    l.homeVendor,
-                                                fresh,
-                                                quantities[p.id] ?? p.moq,
-                                                replace: true);
-                                          }
-                                          if (context.mounted) {
-                                            ScaffoldMessenger.of(context)
-                                                .showSnackBar(SnackBar(
-                                                    content: Text(changed ==
-                                                            CartChange.saved
+                                        : null),
+                              ]),
+                            ]),
+                        actions: SbActionGroup(children: [
+                          if (widget.showVendorDetails)
+                            SbButton(
+                                label: l.discoveryOpenProduct,
+                                variant: SbButtonVariant.tertiary,
+                                onPressed: () =>
+                                    CustomerProductRoute(widget.id, p.id)
+                                        .push<void>(context)),
+                          SbButton(
+                              label: l.discoveryAddCart,
+                              onPressed: vendor?.serviceable != false &&
+                                      cart.canEdit &&
+                                      !m.busy &&
+                                      p.quantityLimit >= p.moq
+                                  ? () async {
+                                      final fresh = await m.fresh(p.id);
+                                      if (fresh == null || !context.mounted) {
+                                        return;
+                                      }
+                                      var changed = await cart.add(
+                                          widget.id,
+                                          m.about?.businessName ?? l.homeVendor,
+                                          fresh,
+                                          quantities[p.id] ?? p.moq);
+                                      if (changed == CartChange.replaceVendor &&
+                                          context.mounted &&
+                                          await discoveryConfirm(context,
+                                              l.discoveryReplaceCart)) {
+                                        changed = await cart.add(
+                                            widget.id,
+                                            m.about?.businessName ??
+                                                l.homeVendor,
+                                            fresh,
+                                            quantities[p.id] ?? p.moq,
+                                            replace: true);
+                                      }
+                                      if (context.mounted) {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(SnackBar(
+                                                content: Text(
+                                                    changed == CartChange.saved
                                                         ? l.discoveryAdded
                                                         : l.checkoutStock)));
-                                          }
-                                        }
-                                      : null)
-                            ])),
-                      SbButton(
-                          label: l.checkoutTitle,
-                          onPressed: cart.lines.isEmpty
-                              ? null
-                              : () => const CustomerCartRoute()
-                                  .push<void>(context)),
-                    ]),
-                if (visitedSubscription)
+                                      }
+                                    }
+                                  : null)
+                        ])),
+                  SbButton(
+                      label: l.checkoutTitle,
+                      onPressed: cart.lines.isEmpty
+                          ? null
+                          : () =>
+                              const CustomerCartRoute().push<void>(context)),
+                ]),
+                if (visitedSubscription && vendor?.serviceable != false)
                   CustomerSubscriptionSetup(
                       key: ValueKey('subscription:${widget.id}'),
                       vendorId: widget.id)
+                else if (vendor?.serviceable == false)
+                  const Padding(
+                      padding: EdgeInsets.all(16),
+                      child: VendorCoverageNotice())
                 else
                   const SizedBox.shrink(),
               ])),

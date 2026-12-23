@@ -35,7 +35,8 @@ PlanHistoryRow _$PlanHistoryRowFromJson(Map<String, dynamic> json) =>
               $checkedConvert('startsAt', (v) => DateTime.parse(v as String)),
           endsAt: $checkedConvert('endsAt', (v) => DateTime.parse(v as String)),
           reason: $checkedConvert('reason', (v) => v as String),
-          grantedByAdmin: $checkedConvert('grantedByAdmin', (v) => v as String),
+          grantedByAdmin:
+              $checkedConvert('grantedByAdmin', (v) => v as String?),
           auditId: $checkedConvert('auditId', (v) => v as String),
           supersededAt: $checkedConvert('supersededAt',
               (v) => v == null ? null : DateTime.parse(v as String)),
