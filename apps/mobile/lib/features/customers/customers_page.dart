@@ -8,6 +8,7 @@ import '../../core/widgets/vendor_reference.dart';
 import '../../core/router/role_menu_drawer.dart';
 import '../../core/router/guards.dart';
 import 'customer_reference.dart';
+import 'customer_reference_accounts.dart';
 import '../../core/network/app_failure.dart';
 import '../../core/router/routes.dart';
 import '../../core/storage/customer_device.dart';
@@ -84,18 +85,22 @@ class _CustomersPageState extends ConsumerState<CustomersPage> {
       source = model;
       search.text = model.search;
     }
+    final accounts = ref.watch(customerReferenceAccountsProvider).asData?.value;
     final visible = model.visible;
     final searching = model.search.isNotEmpty;
     return VendorReferenceFrame(
         contentMaxWidth: 1040,
+        singleLineAction: true,
+        actionBesideTitle: true,
         drawer: const RoleMenuDrawer(role: AppRole.vendor),
         title: searching ? l.vendorCustomerSearchTitle : l.navCustomers,
         subtitle: searching ? l.customersSearch : l.vendorCustomersSubtitle,
         headerIcon: searching ? Icons.search : Icons.people_outline,
-        action: SbButton(
+        action: VendorAction(
             label: l.customersAdd,
             icon: Icons.add,
-            variant: SbButtonVariant.secondary,
+            outline: true,
+            inline: true,
             onPressed: model.canEdit
                 ? () => const VendorCustomerNewRoute().push<void>(context)
                 : null),
@@ -121,7 +126,7 @@ class _CustomersPageState extends ConsumerState<CustomersPage> {
                             variant: SbButtonVariant.secondary,
                             onPressed: model.busy ? null : model.load),
                       if (model.ready && !searching)
-                        VendorSummaryGrid(children: [
+                        VendorSummaryGrid(singleRow: true, children: [
                           for (final stat in [
                             (
                               l.vendorCustomersTotal,
@@ -156,6 +161,7 @@ class _CustomersPageState extends ConsumerState<CustomersPage> {
                             ),
                           ])
                             VendorStatistic(
+                                fitValue: true,
                                 label: stat.$1,
                                 value: '${stat.$2}',
                                 icon: stat.$3,
@@ -261,6 +267,9 @@ class _CustomersPageState extends ConsumerState<CustomersPage> {
                       for (final customer in visible)
                         VendorCustomerCard(
                             key: ValueKey(customer.id),
+                            referenceList: true,
+                            duePaise: accounts?[customer.id]?.duePaise ??
+                                model.activityData[customer.id]?.duePaise,
                             customer: customer,
                             subscribed:
                                 model.subscriptions.contains(customer.id),
@@ -328,6 +337,7 @@ class CustomerDetailPage extends ConsumerWidget {
                 statusLabel: customerFilter(l, customer.status.value),
                 onOpen: null,
                 selectable: true,
+                fullAddress: true,
                 callAction: VendorCustomerIconAction(
                     label: l.customersCall,
                     icon: Icons.phone_outlined,

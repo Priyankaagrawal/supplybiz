@@ -117,6 +117,9 @@ class OnboardingFixture implements HttpClientAdapter {
         code = 201;
         response = profile;
       }
+    } else if (path.endsWith('/register')) {
+      step = 4;
+      response = profile;
     } else if (path.endsWith('/business')) {
       step = 3;
       response = profile;
@@ -290,7 +293,11 @@ void main() {
   Future<void> launch(WidgetTester tester, OnboardingController model,
       {double scale = 1}) async {
     await tester.pumpWidget(ProviderScope(
-        overrides: [onboardingProvider.overrideWith((ref) => model)],
+        overrides: [
+          onboardingProvider.overrideWith((ref) => model),
+          authConfigProvider.overrideWithValue(testAuthConfig),
+          authStorageProvider.overrideWithValue(MemoryAuthStorage())
+        ],
         child: MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -309,7 +316,7 @@ void main() {
                 data: MediaQuery.of(context)
                     .copyWith(textScaler: TextScaler.linear(scale)),
                 child: child!),
-            home: const OnboardingPage())));
+            home: OnboardingPage(kycOnly: model.step == 3))));
     await tester.pumpAndSettle();
   }
 
@@ -318,24 +325,18 @@ void main() {
     final model = makeController(OnboardingFixture(), MemoryDrafts());
     await tester.runAsync(model.load);
     await launch(tester, model, scale: 2);
-    expect(
-        tester
-            .widget<FilledButton>(
-                find.widgetWithText(FilledButton, 'Save & Continue'))
-            .onPressed,
-        isNull);
+    expect(find.text('Business category *'), findsOneWidget);
     final semantics = tester.ensureSemantics();
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     semantics.dispose();
-    await tester.tap(find.text('Dairy / Milk Supplier'));
+    final category = find.byType(DropdownButtonFormField<String>);
+    await tester.ensureVisible(category);
+    await tester.tap(category);
     await tester.pumpAndSettle();
-    expect(
-        tester
-            .widget<FilledButton>(
-                find.widgetWithText(FilledButton, 'Save & Continue'))
-            .onPressed,
-        isNotNull);
+    await tester.tap(find.text('Dairy / Milk Supplier').last);
+    await tester.pumpAndSettle();
+    expect(model.values['categoryId'], categoryId);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
@@ -376,12 +377,17 @@ void main() {
         child: const SupplyBizApp(
             environment: AppEnvironment.dev, enableAuth: true)));
     await tester.pumpAndSettle();
-    expect(find.text('Step 2 of 4'), findsOneWidget);
-    expect(find.text('Synthetic shop'), findsOneWidget);
-    await tester.ensureVisible(find.text('Save & Continue'));
-    await tester.tap(find.text('Save & Continue'));
+    expect(find.text('Register your business'), findsNWidgets(2));
+    await tester.enterText(find.byKey(const ValueKey('registration:ownerName')),
+        'Synthetic owner');
+    await tester.ensureVisible(find.text('Create vendor account'));
+    await tester.tap(find.text('Create vendor account'));
     await tester.pumpAndSettle();
-    expect(find.text('Step 3 of 4'), findsOneWidget);
+    expect(find.text('Your business is registered!'), findsOneWidget);
+    expect(
+        api.vendor.calls
+            .where((c) => c.uri.path.endsWith('/kyc') && c.method == 'POST'),
+        isEmpty);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });

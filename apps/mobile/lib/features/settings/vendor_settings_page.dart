@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:supplybiz_api_client/supplybiz_api_client.dart';
 import 'package:ui_kit/ui_kit.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/widgets/vendor_reference.dart';
+import 'vendor_profile_reference.dart';
 import '../../core/widgets/location_assist.dart';
 import '../../core/router/routes.dart';
 import '../auth/session_controller.dart';
@@ -123,18 +125,74 @@ class _SettingsState extends ConsumerState<VendorSettingsPage> {
       }
     }
     final disabled = m.busy || m.stale || m.pending || locating;
-    Widget row(String label, String? path) => ListTile(
-        minVerticalPadding: 16,
-        title: Text(label),
-        enabled: path != null,
-        subtitle: path == null ? Text(l.dashAvailableSoon) : null,
-        trailing: path == null ? null : const Icon(Icons.chevron_right),
-        onTap: path == null
-            ? null
-            : () async {
-                await context.push(path);
-                await m.load();
-              });
+    Widget row(String label, String? path) {
+      final tile = ListTile(
+          minVerticalPadding: 8,
+          leading: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                  color: const Color(0xFFFFEBDC),
+                  borderRadius: BorderRadius.circular(12)),
+              child: Icon(
+                  switch (path) {
+                    '/vendor/settings/business' => Icons.storefront_outlined,
+                    '/vendor/settings/kyc' => Icons.verified_user_outlined,
+                    '/vendor/settings/delivery' =>
+                      Icons.local_shipping_outlined,
+                    '/vendor/plans' => Icons.workspace_premium_outlined,
+                    '/account/profile' => Icons.person_outline,
+                    '/account/delete' => Icons.delete_outline,
+                    _ => path?.contains('notification') == true
+                        ? Icons.notifications_none_outlined
+                        : path?.contains('service-area') == true
+                            ? Icons.map_outlined
+                            : Icons.settings_outlined,
+                  },
+                  color: vendorOrange)),
+          title: Text(label,
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w800)),
+          enabled: path != null,
+          subtitle: path == null
+              ? Text(l.dashAvailableSoon)
+              : path == '/vendor/plans'
+                  ? const VendorProfilePlanLabel()
+                  : path == '/vendor/settings/kyc' && p != null
+                      ? Text(
+                          switch (p.kycStatus) {
+                            'VERIFIED' => l.onboardingVerified,
+                            'REJECTED' => l.onboardingRejected,
+                            'PENDING' || 'MANUAL_REVIEW' => l.onboardingReview,
+                            _ => l.onboardingNotVerified,
+                          },
+                          style: TextStyle(
+                              color: p.kycStatus == 'VERIFIED'
+                                  ? const Color(0xFF18752A)
+                                  : vendorOrange))
+                      : null,
+          trailing: path == null ? null : const Icon(Icons.chevron_right),
+          onTap: path == null
+              ? null
+              : () async {
+                  await context.push(path);
+                  await m.load();
+                });
+      if (section != null) return tile;
+      return Card(
+          margin: EdgeInsets.zero,
+          color: Colors.white,
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            tile,
+            if (path == '/vendor/settings/business' && p != null)
+              VendorProfileBusinessFacts(business: p),
+          ]));
+    }
+
     Widget input(String key, String label,
             {int max = 120,
             String? pattern,
@@ -240,70 +298,83 @@ class _SettingsState extends ConsumerState<VendorSettingsPage> {
       }
     }
 
-    return SbScaffold(
-        appBar: SbAppBar(
-            title: Text(section == 'business'
-                ? l.settingsBusiness
-                : section == 'delivery'
-                    ? l.settingsDelivery
-                    : l.dashVendorSettings)),
-        body: SafeArea(
-            child: RefreshIndicator(
-                onRefresh: m.load,
-                child: SbListView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: SbInsets.screen,
-                    children: [
-                      if (m.busy) const SbSkeleton(lines: 2),
-                      if (m.failure != null)
-                        Semantics(
-                            liveRegion: true,
-                            child: Text(m.failure!.toMessage(l))),
-                      if (m.stale && p != null) Text(l.settingsOffline),
-                      if (m.cacheUnavailable) Text(l.dashCacheUnavailable),
-                      if (section == null && p != null)
-                        Text(switch (p.kycStatus) {
-                          'VERIFIED' => l.onboardingVerified,
-                          'REJECTED' => l.onboardingRejected,
-                          'PENDING' || 'MANUAL_REVIEW' => l.onboardingReview,
-                          _ => l.onboardingNotVerified,
+    return VendorSettingsReferenceFrame(
+        section: section,
+        contentMaxWidth: 960,
+        title: section == 'business'
+            ? l.settingsBusiness
+            : section == 'delivery'
+                ? l.settingsDelivery
+                : l.vendorProfileTitle,
+        subtitle: section == null ? l.vendorProfileSubtitle : null,
+        headerIcon: section == 'delivery'
+            ? Icons.local_shipping_outlined
+            : Icons.person_outline,
+        appBarActions: [
+          SbIconButton(
+              icon: Icons.refresh,
+              semanticLabel: l.onboardingRefresh,
+              onPressed: m.busy ? null : m.load)
+        ],
+        body: RefreshIndicator(
+            onRefresh: m.load,
+            child: SbListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                spacing: 8,
+                padding: const EdgeInsets.all(12),
+                children: [
+                  if (m.busy) const SbSkeleton(lines: 2),
+                  if (m.failure != null)
+                    Semantics(
+                        liveRegion: true, child: Text(m.failure!.toMessage(l))),
+                  if (m.stale && p != null) Text(l.settingsOffline),
+                  if (m.cacheUnavailable) Text(l.dashCacheUnavailable),
+                  if (section == null && p != null)
+                    VendorProfileIdentity(
+                        business: p,
+                        onEdit: () async {
+                          await context.push('/vendor/settings/business');
+                          await m.load();
                         }),
+                  if (m.pending) ...[
+                    Text(l.settingsFrozen),
+                    SbButton(
+                        label: l.settingsRetry,
+                        onPressed:
+                            m.busy || m.stale || m.terminal ? null : m.retry),
+                    if (m.terminal)
                       SbButton(
-                          label: l.onboardingRefresh,
-                          onPressed: m.busy ? null : m.load),
-                      if (m.pending) ...[
-                        Text(l.settingsFrozen),
-                        SbButton(
-                            label: l.settingsRetry,
-                            onPressed: m.busy || m.stale || m.terminal
-                                ? null
-                                : m.retry),
-                        if (m.terminal)
-                          SbButton(
-                              label: l.settingsReviewConflict,
-                              onPressed: m.busy ? null : m.reviewConflict)
-                      ],
-                      if (section == null) ...[
-                        row(l.settingsProfile, '/account/profile'),
-                        row(l.settingsBusiness, '/vendor/settings/business'),
-                        row(l.settingsKyc, '/vendor/settings/kyc'),
-                        row(l.areaTitle, const ServiceAreaRoute().location),
-                        row(l.settingsDelivery, '/vendor/settings/delivery'),
-                        row(
-                            l.notificationsPreferences,
-                            const CommonRoute(CommonPage.notifications)
-                                .location),
-                        row(l.dashSubscriptions,
-                            '/vendor/subscription-settings'),
-                        row(l.dashPlans, '/vendor/plans'),
-                        row(l.authPrivacy, '/account/legal/PRIVACY'),
-                        row(l.authTerms, '/account/legal/TERMS'),
-                        row(l.dashHelp, '/account/help'),
-                        row(l.settingsSwitch,
-                            const CommonRoute(CommonPage.switchRole).location),
-                        ListTile(
-                            minVerticalPadding: 16,
-                            title: Text(l.authLogout),
+                          label: l.settingsReviewConflict,
+                          onPressed: m.busy ? null : m.reviewConflict)
+                  ],
+                  if (section == null) ...[
+                    row(l.regCompleteProfile, '/vendor/registration-profile'),
+                    row(l.settingsProfile, '/account/profile'),
+                    row(l.settingsBusiness, '/vendor/settings/business'),
+                    row(l.settingsKyc, '/vendor/settings/kyc'),
+                    row(l.dashPlans, '/vendor/plans'),
+                    row(l.areaTitle, const ServiceAreaRoute().location),
+                    row(l.settingsDelivery, '/vendor/settings/delivery'),
+                    row(l.notificationsPreferences,
+                        const CommonRoute(CommonPage.notifications).location),
+                    row(l.dashSubscriptions, '/vendor/subscription-settings'),
+                    row(l.authPrivacy, '/account/legal/PRIVACY'),
+                    row(l.authTerms, '/account/legal/TERMS'),
+                    row(l.dashHelp, '/account/help'),
+                    row(l.settingsSwitch,
+                        const CommonRoute(CommonPage.switchRole).location),
+                    Card(
+                        margin: EdgeInsets.zero,
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                            side: const BorderSide(color: Color(0xFFBD241C))),
+                        child: ListTile(
+                            minVerticalPadding: 8,
+                            leading: const Icon(Icons.logout,
+                                color: Color(0xFFBD241C)),
+                            title: Text(l.authLogout,
+                                style:
+                                    const TextStyle(color: Color(0xFFBD241C))),
                             onTap: m.busy
                                 ? null
                                 : () async {
@@ -319,110 +390,104 @@ class _SettingsState extends ConsumerState<VendorSettingsPage> {
                                               content:
                                                   Text(failure.toMessage(l))));
                                     }
-                                  }),
-                        row(l.settingsDelete,
-                            const AccountDeletionRoute().location),
-                      ] else if (p != null)
-                        Form(
-                            key: form,
-                            child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                spacing: 8,
-                                children: [
-                                  if (section == 'business') ...[
-                                    Text(l.settingsReverifyWarning),
-                                    LocationAssist(
-                                        pincode: c('pincode'),
-                                        city: c('city'),
-                                        state: c('state'),
-                                        query: () => [
-                                              'addressLine',
-                                              'city',
-                                              'state',
-                                              'pincode'
-                                            ]
-                                                .map((key) => c(key).text)
-                                                .join(', '),
-                                        latitude: c('latitude'),
-                                        longitude: c('longitude'),
-                                        enabled:
-                                            !m.busy && !m.stale && !m.pending,
-                                        onBusy: (value) =>
-                                            setState(() => locating = value)),
-                                    input('businessName',
-                                        l.onboardingBusinessName,
-                                        max: 80),
-                                    input('gstin', l.onboardingGstin,
-                                        max: 15,
-                                        optional: true,
-                                        pattern:
-                                            r'^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$'),
-                                    input('addressLine', l.onboardingAddress,
-                                        max: 200),
-                                    input('city', l.onboardingCity),
-                                    input('state', l.onboardingState),
-                                    input('pincode', l.onboardingPincode,
-                                        max: 6, pattern: r'^[1-9]\d{5}$'),
-                                    input('latitude', l.onboardingLatitude,
-                                        coordinate: 90),
-                                    input('longitude', l.onboardingLongitude,
-                                        coordinate: 180),
-                                  ] else ...[
-                                    Text(l.settingsDeliveryInfo),
-                                    input('charge', l.settingsCharge,
-                                        money: true, max: 12),
-                                    input('minimum', l.settingsMinimum,
-                                        money: true, max: 12),
-                                    Text(l.settingsSlotHelp),
-                                    input('slots', l.settingsSlots,
-                                        max: 200,
-                                        optional: true,
-                                        lines: 4,
-                                        onChanged: (_) => setState(() {})),
-                                    SwitchListTile(
-                                        title: Text(l.settingsSameDay),
-                                        value: sameDay,
-                                        onChanged: disabled
-                                            ? null
-                                            : (v) =>
-                                                setState(() => sameDay = v)),
-                                    SwitchListTile(
-                                        title: Text(l.settingsPerSlotCutoffs),
-                                        value: perSlotCutoffs,
-                                        onChanged: disabled
-                                            ? null
-                                            : (value) => setState(
-                                                () => perSlotCutoffs = value)),
-                                    if (perSlotCutoffs) ...[
-                                      Text(l.settingsSlotCutoffHelp),
-                                      for (final slot in c('slots')
-                                          .text
-                                          .split('\n')
-                                          .map((s) => s.trim())
-                                          .where((s) => RegExp(
-                                                  r'^(?:[01]\d|2[0-3]):[0-5]\d-(?:[01]\d|2[0-3]):[0-5]\d$')
-                                              .hasMatch(s))
-                                          .toSet())
-                                        input('slotCutoff:$slot',
-                                            l.settingsSlotCutoff(slot),
-                                            max: 5, cutoffSlot: slot),
-                                    ] else
-                                      input('cutoff', l.settingsCutoff,
-                                          max: 5,
-                                          optional: !sameDay,
-                                          pattern:
-                                              r'^(?:[01]\d|2[0-3]):[0-5]\d$'),
-                                    if (deliveryError != null)
-                                      Semantics(
-                                          liveRegion: true,
-                                          child: Text(deliveryError!)),
-                                    row(l.availabilityTitle,
-                                        '/vendor/availability'),
-                                  ],
-                                  SbButton(
-                                      label: l.settingsSave,
-                                      onPressed: disabled ? null : save),
-                                ])),
-                    ]))));
+                                  })),
+                    row(l.settingsDelete,
+                        const AccountDeletionRoute().location),
+                  ] else if (p != null)
+                    Form(
+                        key: form,
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: 8,
+                            children: [
+                              if (section == 'business') ...[
+                                Text(l.settingsReverifyWarning),
+                                LocationAssist(
+                                    pincode: c('pincode'),
+                                    city: c('city'),
+                                    state: c('state'),
+                                    query: () => [
+                                          'addressLine',
+                                          'city',
+                                          'state',
+                                          'pincode'
+                                        ].map((key) => c(key).text).join(', '),
+                                    latitude: c('latitude'),
+                                    longitude: c('longitude'),
+                                    enabled: !m.busy && !m.stale && !m.pending,
+                                    onBusy: (value) =>
+                                        setState(() => locating = value)),
+                                input('businessName', l.onboardingBusinessName,
+                                    max: 80),
+                                input('gstin', l.onboardingGstin,
+                                    max: 15,
+                                    optional: true,
+                                    pattern:
+                                        r'^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$'),
+                                input('addressLine', l.onboardingAddress,
+                                    max: 200),
+                                input('city', l.onboardingCity),
+                                input('state', l.onboardingState),
+                                input('pincode', l.onboardingPincode,
+                                    max: 6, pattern: r'^[1-9]\d{5}$'),
+                                input('latitude', l.onboardingLatitude,
+                                    coordinate: 90),
+                                input('longitude', l.onboardingLongitude,
+                                    coordinate: 180),
+                              ] else ...[
+                                Text(l.settingsDeliveryInfo),
+                                input('charge', l.settingsCharge,
+                                    money: true, max: 12),
+                                input('minimum', l.settingsMinimum,
+                                    money: true, max: 12),
+                                Text(l.settingsSlotHelp),
+                                input('slots', l.settingsSlots,
+                                    max: 200,
+                                    optional: true,
+                                    lines: 4,
+                                    onChanged: (_) => setState(() {})),
+                                SwitchListTile(
+                                    title: Text(l.settingsSameDay),
+                                    value: sameDay,
+                                    onChanged: disabled
+                                        ? null
+                                        : (v) => setState(() => sameDay = v)),
+                                SwitchListTile(
+                                    title: Text(l.settingsPerSlotCutoffs),
+                                    value: perSlotCutoffs,
+                                    onChanged: disabled
+                                        ? null
+                                        : (value) => setState(
+                                            () => perSlotCutoffs = value)),
+                                if (perSlotCutoffs) ...[
+                                  Text(l.settingsSlotCutoffHelp),
+                                  for (final slot in c('slots')
+                                      .text
+                                      .split('\n')
+                                      .map((s) => s.trim())
+                                      .where((s) => RegExp(
+                                              r'^(?:[01]\d|2[0-3]):[0-5]\d-(?:[01]\d|2[0-3]):[0-5]\d$')
+                                          .hasMatch(s))
+                                      .toSet())
+                                    input('slotCutoff:$slot',
+                                        l.settingsSlotCutoff(slot),
+                                        max: 5, cutoffSlot: slot),
+                                ] else
+                                  input('cutoff', l.settingsCutoff,
+                                      max: 5,
+                                      optional: !sameDay,
+                                      pattern: r'^(?:[01]\d|2[0-3]):[0-5]\d$'),
+                                if (deliveryError != null)
+                                  Semantics(
+                                      liveRegion: true,
+                                      child: Text(deliveryError!)),
+                                row(l.availabilityTitle,
+                                    '/vendor/availability'),
+                              ],
+                              SbButton(
+                                  label: l.settingsSave,
+                                  onPressed: disabled ? null : save),
+                            ])),
+                ])));
   }
 }

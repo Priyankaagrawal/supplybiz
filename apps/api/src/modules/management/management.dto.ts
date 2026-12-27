@@ -21,6 +21,7 @@ export class ManagedCustomer {
  @ApiProperty({ format: 'date-time' }) updatedAt!: string;
 }
 export class ManagedVendor {
+ @ApiPropertyOptional({type:[String]}) lifecycleStatuses?: string[];
  @ApiProperty({ format: 'uuid' }) id!: string;
  @ApiProperty({ nullable: true, type: String }) businessName!: string | null;
  @ApiProperty({ type: ManagedCustomer }) account!: ManagedCustomer;

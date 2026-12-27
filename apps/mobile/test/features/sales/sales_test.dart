@@ -1,4 +1,5 @@
 import '../../support/form_finders.dart';
+import 'package:supplybiz_mobile/core/widgets/vendor_finance_reference.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -286,8 +287,8 @@ void main() {
     await tester.runAsync(m.load);
     await tester.pumpWidget(salesApp(m, scale: 2));
     await settleSales(tester, m);
-    await reveal(tester, find.widgetWithText(SbButton, 'Add product').first);
-    await tester.tap(find.widgetWithText(SbButton, 'Add product').first);
+    await reveal(tester, find.byTooltip('Add product').first);
+    await tester.tap(find.byTooltip('Add product').first);
     await tester.pumpAndSettle();
     await reveal(
         tester, labeledControl(TextFormField, 'Quantity (whole packs)'));
@@ -301,10 +302,11 @@ void main() {
     await reveal(tester, find.byType(SwitchListTile));
     await tester.tap(find.byType(SwitchListTile));
     await tester.pumpAndSettle();
-    await reveal(tester, find.widgetWithText(SbButton, 'Complete Sale'));
+    await reveal(tester, find.widgetWithText(VendorFinanceButton, 'Save Sale'));
     expect(
         tester
-            .widget<SbButton>(find.widgetWithText(SbButton, 'Complete Sale'))
+            .widget<VendorFinanceButton>(
+                find.widgetWithText(VendorFinanceButton, 'Save Sale'))
             .onPressed,
         isNull);
     expect(f.commits, 0);
@@ -319,11 +321,11 @@ void main() {
     await tester.runAsync(m.load);
     await tester.pumpWidget(salesApp(m));
     await settleSales(tester, m);
-    await reveal(tester, find.widgetWithText(SbButton, 'Add product').first);
-    await tester.tap(find.widgetWithText(SbButton, 'Add product').first);
+    await reveal(tester, find.byTooltip('Add product').first);
+    await tester.tap(find.byTooltip('Add product').first);
     await tester.pumpAndSettle();
-    await reveal(tester, find.widgetWithText(SbButton, 'Complete Sale'));
-    await tester.tap(find.widgetWithText(SbButton, 'Complete Sale'));
+    await reveal(tester, find.widgetWithText(VendorFinanceButton, 'Save Sale'));
+    await tester.tap(find.widgetWithText(VendorFinanceButton, 'Save Sale'));
     await tester.pumpAndSettle();
     expect(f.commits, 0);
     await tester.runAsync(() async {
@@ -332,7 +334,7 @@ void main() {
     });
     await tester.pumpAndSettle();
     expect(f.commits, 1);
-    expect(find.widgetWithText(SbButton, 'Complete Sale'), findsNothing);
+    expect(find.widgetWithText(VendorFinanceButton, 'Save Sale'), findsNothing);
     tester
         .state<ScrollableState>(find.byType(Scrollable).first)
         .position

@@ -40,6 +40,10 @@ OrderDetail _$OrderDetailFromJson(Map<String, dynamic> json) => $checkedCreate(
           ],
         );
         final val = OrderDetail(
+          customerDisplayName:
+              $checkedConvert('customerDisplayName', (v) => v as String?),
+          customerDisplayMobile:
+              $checkedConvert('customerDisplayMobile', (v) => v as String?),
           itemSummary: $checkedConvert('itemSummary',
               (v) => (v as List<dynamic>?)?.map((e) => e as String).toList()),
           id: $checkedConvert('id', (v) => v as String),
@@ -88,6 +92,10 @@ OrderDetail _$OrderDetailFromJson(Map<String, dynamic> json) => $checkedCreate(
 
 Map<String, dynamic> _$OrderDetailToJson(OrderDetail instance) =>
     <String, dynamic>{
+      if (instance.customerDisplayName case final value?)
+        'customerDisplayName': value,
+      if (instance.customerDisplayMobile case final value?)
+        'customerDisplayMobile': value,
       if (instance.itemSummary case final value?) 'itemSummary': value,
       'id': instance.id,
       'orderNo': instance.orderNo,

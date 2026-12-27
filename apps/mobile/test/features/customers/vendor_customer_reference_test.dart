@@ -205,6 +205,9 @@ void main() {
         addTearDown(t.view.resetDevicePixelRatio);
         addTearDown(t.view.resetPhysicalSize);
         final f = CustomerFixture()..entries.clear();
+        const longAddress =
+            'Apartment 204, Example Residency, Example Road, near the community library, '
+            'Example District, Synthetic City\nExample State, Example Landmark';
         for (var i = 0; i < 4; i++) {
           f.entries.add(customerJson(
               id: i == 0 ? syntheticCustomerId : 'synthetic-$i',
@@ -215,7 +218,7 @@ void main() {
                 'Synthetic Ravi'
               ][i],
               status: i == 3 ? 'INACTIVE' : 'ACTIVE')
-            ..['address'] = 'Example Road, Synthetic City');
+            ..['address'] = longAddress);
         }
         f.subscribed.add(syntheticCustomerId);
         final m = customers.customerModel(f, MemoryDrafts());
@@ -233,6 +236,19 @@ void main() {
             child: customers.customerApp(m, child: page, scale: config.$2)));
         await t.pumpAndSettle();
         expect(t.takeException(), isNull);
+        if (['list', 'search', 'detail'].contains(screen)) {
+          final target = screen == 'list'
+              ? find.descendant(
+                  of: find.byKey(const ValueKey(syntheticCustomerId)),
+                  matching: find.text(longAddress))
+              : find.text(longAddress);
+          await customers.reveal(t, target);
+          final address = t.renderObject<RenderParagraph>(target);
+          expect(address.didExceedMaxLines, screen != 'detail');
+          if (screen == 'detail') {
+            expect(address.size.height, greaterThan(24));
+          }
+        }
         if (Platform.environment['T214_RENDER'] == '1' && config.$1 == 390) {
           await t.runAsync(() async {
             final image = await (boundary.currentContext!.findRenderObject()!

@@ -4,7 +4,7 @@ import { Prisma } from '@prisma/client';
 import { PlanEntitlementsService } from '../plans/plan-entitlements.service';
 import { homeClock } from '../home/home.service';
 import { KhataAccess,KhataTx,khataMonth,khataUnavailable } from './khata-access.service';
-import { KhataMonthQuery,KhataSummaryQuery } from './khata.dto';
+import { CustomerKhataTransaction,KhataMonthQuery,KhataPage,KhataSummaryQuery } from './khata.dto';
 import { ledgerRoots } from '../ledger/ledger-roots';
 @Injectable()
 export class KhataReadService {
@@ -34,6 +34,28 @@ export class KhataReadService {
     if(v.is_suspended||v.user.status!=='ACTIVE'||!v.user.roles.some(r=>r.role==='VENDOR'))return false;
     try{await this.plans.requireOperation(tx,vendorId,'CONFIRM_PAYMENT');return true;}catch(error){if(error instanceof ForbiddenException)return false;throw error;}
   }
+  customerHistory(userId:string,q:KhataPage){return this.access.db.$transaction(async tx=>{
+    await this.access.actor(tx,userId,'CUSTOMER');
+    // Same accepted customer links and personal ownership as the existing readers.
+    // Claims appear only after confirmation has written an immutable ledger entry.
+    const history=Prisma.sql`WITH history AS (
+      SELECT e.id,v.id AS "accountId",'VENDOR'::text AS kind,COALESCE(v.business_name,'') AS "accountName",
+        e.type AS direction,e.amount_paise::text AS "amountPaise",e.entry_date AS date,e.created_at,
+        e.note,(e.reverses_entry_id IS NOT NULL) AS "isReversal"
+      FROM ledger_entries e JOIN vendor_customers c ON c.id=e.vendor_customer_id
+        JOIN vendors v ON v.id=c.vendor_id AND v.id=e.vendor_id
+      WHERE c.user_id=${userId}::uuid
+      UNION ALL
+      SELECT e.id,c.id,'PERSONAL'::text,c.name,e.direction,e.amount_paise::text,e.date,e.created_at,e.note,false
+      FROM personal_entries e JOIN personal_contacts c ON c.id=e.contact_id
+      WHERE e.user_id=${userId}::uuid AND c.user_id=${userId}::uuid AND e.deleted_at IS NULL AND c.deleted_at IS NULL
+    )`;
+    const items=await tx.$queryRaw<CustomerKhataTransaction[]>`${history}
+      SELECT id,"accountId",kind,"accountName",direction,"amountPaise",to_char(date,'YYYY-MM-DD') AS "entryDate",note,"isReversal"
+      FROM history ORDER BY date DESC,created_at DESC,kind DESC,id DESC LIMIT ${q.limit??20} OFFSET ${q.offset??0}`;
+    const [count]=await tx.$queryRaw<{total:number}[]>`${history} SELECT COUNT(*)::int AS total FROM history`;
+    return {items,total:count!.total};
+  },{isolationLevel:'RepeatableRead',timeout:15000}).catch(khataUnavailable);}
   customerEntries(userId:string,vendorId:string,q:KhataMonthQuery){return this.access.db.$transaction(async tx=>{
     await this.access.actor(tx,userId,'CUSTOMER');const links=await tx.vendor_customers.findMany({where:{user_id:userId,vendor_id:vendorId}});
     if(!links.length)throw new NotFoundException({code:'KHATA_LINK_NOT_FOUND'});return this.entries(tx,vendorId,links,q);

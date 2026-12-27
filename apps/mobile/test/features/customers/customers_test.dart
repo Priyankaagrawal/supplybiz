@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_kit/ui_kit.dart';
+import 'package:supplybiz_mobile/core/widgets/vendor_reference.dart';
 import 'package:supplybiz_mobile/core/l10n/l10n.dart';
 import 'package:supplybiz_mobile/core/network/app_failure.dart';
 import 'package:supplybiz_mobile/core/network/network_client.dart';
@@ -267,7 +268,8 @@ void main() {
     await reveal(tester, find.text('Add customer'));
     expect(
         tester
-            .widget<SbButton>(find.widgetWithText(SbButton, 'Add customer'))
+            .widget<VendorAction>(
+                find.widgetWithText(VendorAction, 'Add customer'))
             .onPressed,
         isNull);
     await tester.pumpWidget(customerApp(model,

@@ -42,6 +42,8 @@ import 'package:supplybiz_api_client/src/model/customer_activity_response.dart';
 import 'package:supplybiz_api_client/src/model/customer_activity_subscription.dart';
 import 'package:supplybiz_api_client/src/model/customer_home.dart';
 import 'package:supplybiz_api_client/src/model/customer_input.dart';
+import 'package:supplybiz_api_client/src/model/customer_khata_history.dart';
+import 'package:supplybiz_api_client/src/model/customer_khata_transaction.dart';
 import 'package:supplybiz_api_client/src/model/customer_list.dart';
 import 'package:supplybiz_api_client/src/model/customer_patch.dart';
 import 'package:supplybiz_api_client/src/model/customer_response.dart';
@@ -215,6 +217,7 @@ import 'package:supplybiz_api_client/src/model/totp_dto.dart';
 import 'package:supplybiz_api_client/src/model/vendor_about.dart';
 import 'package:supplybiz_api_client/src/model/vendor_about_holidays_inner.dart';
 import 'package:supplybiz_api_client/src/model/vendor_assignment_response.dart';
+import 'package:supplybiz_api_client/src/model/vendor_bank_profile_dto.dart';
 import 'package:supplybiz_api_client/src/model/vendor_business_dto.dart';
 import 'package:supplybiz_api_client/src/model/vendor_business_edit_dto.dart';
 import 'package:supplybiz_api_client/src/model/vendor_category_dto.dart';
@@ -225,12 +228,14 @@ import 'package:supplybiz_api_client/src/model/vendor_dashboard.dart';
 import 'package:supplybiz_api_client/src/model/vendor_delivery_dto.dart';
 import 'package:supplybiz_api_client/src/model/vendor_khata_account.dart';
 import 'package:supplybiz_api_client/src/model/vendor_khata_list.dart';
+import 'package:supplybiz_api_client/src/model/vendor_optional_profile_dto.dart';
 import 'package:supplybiz_api_client/src/model/vendor_order_address.dart';
 import 'package:supplybiz_api_client/src/model/vendor_order_options_input.dart';
 import 'package:supplybiz_api_client/src/model/vendor_order_place_input.dart';
 import 'package:supplybiz_api_client/src/model/vendor_order_quote_input.dart';
 import 'package:supplybiz_api_client/src/model/vendor_payment_details.dart';
 import 'package:supplybiz_api_client/src/model/vendor_profile_response.dart';
+import 'package:supplybiz_api_client/src/model/vendor_registration_dto.dart';
 import 'package:supplybiz_api_client/src/model/vendor_settings_response.dart';
 import 'package:supplybiz_api_client/src/model/vendor_subscription_input.dart';
 import 'package:supplybiz_api_client/src/model/verify_otp_dto.dart';
@@ -375,6 +380,12 @@ ReturnType deserialize<ReturnType, BaseType>(dynamic value, String targetType,
       return CustomerHome.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'CustomerInput':
       return CustomerInput.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'CustomerKhataHistory':
+      return CustomerKhataHistory.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'CustomerKhataTransaction':
+      return CustomerKhataTransaction.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'CustomerList':
       return CustomerList.fromJson(value as Map<String, dynamic>) as ReturnType;
@@ -851,6 +862,9 @@ ReturnType deserialize<ReturnType, BaseType>(dynamic value, String targetType,
     case 'VendorAssignmentResponse':
       return VendorAssignmentResponse.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'VendorBankProfileDto':
+      return VendorBankProfileDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'VendorBusinessDto':
       return VendorBusinessDto.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -881,6 +895,9 @@ ReturnType deserialize<ReturnType, BaseType>(dynamic value, String targetType,
     case 'VendorKhataList':
       return VendorKhataList.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'VendorOptionalProfileDto':
+      return VendorOptionalProfileDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'VendorOrderAddress':
       return VendorOrderAddress.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -898,6 +915,9 @@ ReturnType deserialize<ReturnType, BaseType>(dynamic value, String targetType,
           as ReturnType;
     case 'VendorProfileResponse':
       return VendorProfileResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'VendorRegistrationDto':
+      return VendorRegistrationDto.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'VendorSettingsResponse':
       return VendorSettingsResponse.fromJson(value as Map<String, dynamic>)

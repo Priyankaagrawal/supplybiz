@@ -54,7 +54,7 @@ const url = process.env.NATIVE_TEST_DATABASE_URL;
     expect(rows).toHaveLength(1);
     const a = rows[0]!;
     expect(a).toMatchObject({ grant_source: 'REGISTRATION', granted_by_admin: null, plan: { code: 'BASIC' }, audit: { actor_type: 'SYSTEM', action: 'VENDOR_DEFAULT_PLAN_ASSIGNED' } });
-    const [expected] = await db.$queryRaw<{ ends: Date }[]>`SELECT ((${a.starts_at}::timestamptz AT TIME ZONE 'Asia/Kolkata') + interval '1 month') AT TIME ZONE 'Asia/Kolkata' AS ends`;
+    const [expected] = await db.$queryRaw<{ ends: Date }[]>`SELECT ${a.starts_at}::timestamptz + interval '30 days' AS ends`;
     expect(a.ends_at).toEqual(expected!.ends);
     expect(await db.outbox_events.count({ where: { aggregate_id: a.id, event_type: 'PLAN_REMINDER' } })).toBe(4);
     const current = await db.$transaction(tx => app.get(PlanEntitlementsService).requireOperation(tx, vendorId, 'NEW_ORDER'));

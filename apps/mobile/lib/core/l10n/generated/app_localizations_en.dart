@@ -9,6 +9,63 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get refAddProducts => 'Add Products';
+
+  @override
+  String get refDeliveryDetails => 'Delivery Details';
+
+  @override
+  String get refBusinessSettings => 'Business Settings';
+
+  @override
+  String get refBusinessSettingsSubtitle => 'Manage your business preferences';
+
+  @override
+  String get refReceivePayment => 'Receive Payment';
+
+  @override
+  String get refReceivePaymentSubtitle => 'Record a customer\'s direct payment';
+
+  @override
+  String get refIncomeExpenseEntry => 'Income & Expense Entry';
+
+  @override
+  String get vendorKhataTotalCustomers => 'Total customers';
+
+  @override
+  String get vendorSaleCash => 'Cash';
+
+  @override
+  String get vendorKhataSearchHint => 'Name or mobile';
+
+  @override
+  String get vendorSaleUpi => 'UPI';
+
+  @override
+  String get vendorSaleSave => 'Save Sale';
+
+  @override
+  String get vendorKhataHeading => 'Khata Book';
+
+  @override
+  String get vendorKhataSubtitle => 'Customer credit & payments';
+
+  @override
+  String get vendorSaleSubtitle => 'Products · Fast billing';
+
+  @override
+  String get vendorSaleSummary => 'Sale summary';
+
+  @override
+  String get vendorKhataDueBadge => 'Due';
+
+  @override
+  String get vendorKhataAdvanceBadge => 'Advance';
+
+  @override
+  String get vendorKhataReceivedMonth => 'Received this month (net)';
+
+  @override
   String get ordersFilters => 'Filters';
 
   @override
@@ -3992,4 +4049,317 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vendorCustomerAddressHint => 'Enter complete address';
+
+  @override
+  String get vendorOrdersSubtitle => 'Manage & track customer orders';
+
+  @override
+  String get vendorOrdersTotal => 'Total orders';
+
+  @override
+  String get vendorProfileTitle => 'My Profile';
+
+  @override
+  String get vendorNewOrder => 'New Order';
+
+  @override
+  String get vendorProfileSubtitle =>
+      'Manage your business and account details';
+
+  @override
+  String get generalKhataTitle => 'General Khata';
+
+  @override
+  String get generalKhataNetReceivable => 'Net receivable';
+
+  @override
+  String get generalKhataNetPayable => 'Net payable';
+
+  @override
+  String get generalKhataReceivable => 'Receivable';
+
+  @override
+  String get generalKhataPayable => 'Payable';
+
+  @override
+  String get generalKhataSettled => 'Settled';
+
+  @override
+  String get generalKhataSearch => 'Search by name';
+
+  @override
+  String get generalKhataAdd => 'Add New Khata';
+
+  @override
+  String get generalKhataPersonal => 'Personal';
+
+  @override
+  String get generalKhataVendor => 'Vendor';
+
+  @override
+  String get generalKhataRecent => 'Recent Transactions';
+
+  @override
+  String get generalKhataViewAll => 'View All';
+
+  @override
+  String get generalKhataNoHistory => 'No transactions yet';
+
+  @override
+  String get generalKhataHistoryOld => 'Showing previously loaded transactions';
+
+  @override
+  String get generalKhataLedgerDebit => 'Ledger debit';
+
+  @override
+  String get generalKhataLedgerCredit => 'Ledger credit';
+
+  @override
+  String get generalKhataReceived => 'Amount received';
+
+  @override
+  String get generalKhataGiven => 'Amount given';
+
+  @override
+  String get generalKhataReversal => 'Reversal';
+
+  @override
+  String get customerSubCalendar => 'Skipped delivery dates';
+
+  @override
+  String get customerSubCalendarHelp =>
+      'Highlighted dates are saved skips. Other dates do not confirm delivery.';
+
+  @override
+  String get customerSubSkipped => 'Skipped';
+
+  @override
+  String get customerSubFrequencyTitle => 'Delivery days';
+
+  @override
+  String get customerSubTimingTitle => 'Delivery timing';
+
+  @override
+  String get customerSubProductQuantity => 'Product & Quantity';
+
+  @override
+  String get customerSubSummaryTitle => 'Subscription Summary';
+
+  @override
+  String get customerSubManageTitle => 'Manage Subscription';
+
+  @override
+  String get customerProfileTitle => 'My Profile';
+
+  @override
+  String get customerReferenceEdit => 'Edit';
+
+  @override
+  String get customerSubEditLabel => 'Edit subscription';
+
+  @override
+  String get customerSubUpdateLabel => 'Update Subscription';
+
+  @override
+  String get customerRefUnavailableValue => '—';
+
+  @override
+  String get customerRefOverviewUnavailable =>
+      'Some profile totals are unavailable. Please retry.';
+
+  @override
+  String get customerRefTotalOrders => 'Total Orders';
+
+  @override
+  String get customerRefKhataBalance => 'My Khata Balance';
+
+  @override
+  String get customerRefTotalExpenses => 'Total Expenses';
+
+  @override
+  String get customerRefMyAccount => 'My Account';
+
+  @override
+  String get customerRefAccountHelp => 'Profile and account details';
+
+  @override
+  String get customerRefNotificationHelp => 'Order and delivery notifications';
+
+  @override
+  String get customerRefSubscription => 'Subscription';
+
+  @override
+  String get customerRefDaily => 'Daily';
+
+  @override
+  String get customerRefWeekly => 'Weekly';
+
+  @override
+  String get customerRefCustom => 'Custom (Select Days)';
+
+  @override
+  String get customerRefFrequency => 'Delivery Frequency';
+
+  @override
+  String get customerRefPerDelivery => 'Per delivery';
+
+  @override
+  String get customerRefMonthlyEstimate => 'Estimated monthly amount';
+
+  @override
+  String get customerRefCurrentQuantity => 'Current Quantity';
+
+  @override
+  String get customerRefManage => 'Manage Subscription';
+
+  @override
+  String get customerRefSkipDays => 'Skip Days';
+
+  @override
+  String get customerRefChangeQuantity => 'Change Quantity';
+
+  @override
+  String get customerRefPauseResume => 'Pause / Resume';
+
+  @override
+  String get customerRefPause => 'Pause';
+
+  @override
+  String get customerRefResume => 'Resume';
+
+  @override
+  String get customerRefBillingDetails => 'Billing & delivery details';
+
+  @override
+  String get customerRefSkipDelivery => 'Skip Delivery (No Delivery Days)';
+
+  @override
+  String get customerRefSingleSkipHelp =>
+      'Select the date on which you do not want delivery.';
+
+  @override
+  String get customerRefSelectedSkip => 'Selected skip date';
+
+  @override
+  String get customerRefSavedSkip => 'Skipped Days';
+
+  @override
+  String get customerRefCalendarDate => 'Date';
+
+  @override
+  String get customerRefSaveChanges => 'Save Changes';
+
+  @override
+  String get customerRefNewQuantity => 'New Quantity';
+
+  @override
+  String get customerRefQuantityShort => 'Quantity';
+
+  @override
+  String get customerRefPlan => 'Plan';
+
+  @override
+  String get customerRefMonthlyShort => 'Monthly Amount (Est.)';
+
+  @override
+  String get customerRefNotifications => 'Notifications';
+
+  @override
+  String get customerRefDeliveryAddresses => 'Delivery Addresses';
+
+  @override
+  String get customerRefHelpSupport => 'Help & Support';
+
+  @override
+  String get regBankMismatch => 'Account numbers do not match.';
+
+  @override
+  String get regCompleteProfile => 'Complete your profile';
+
+  @override
+  String get regComplete => 'Registration complete';
+
+  @override
+  String get regBusinessTitle => 'Register your business';
+
+  @override
+  String get regBusinessHelp => 'A few details to get started.';
+
+  @override
+  String get regSuccess => 'Your business is registered!';
+
+  @override
+  String get regTrialActive => 'Your 30-day Basic trial is now active.';
+
+  @override
+  String get regVendorId => 'Vendor ID';
+
+  @override
+  String get regBasicTrial => 'Basic plan · 30-day free trial';
+
+  @override
+  String regTrialUntil(String date) {
+    return 'Trial valid until $date IST';
+  }
+
+  @override
+  String get regKycNotRequired => 'You can start using the app without KYC.';
+
+  @override
+  String get regSkip => 'Skip for now';
+
+  @override
+  String get regOptionalHelp => 'Optional. You can finish this later.';
+
+  @override
+  String get regAddShopPhoto => 'Add shop photo';
+
+  @override
+  String get regOwnerDetails => 'Owner details';
+
+  @override
+  String get regOwnerName => 'Owner name *';
+
+  @override
+  String get regBankDetails => 'Bank details';
+
+  @override
+  String get regAddBank => 'Add or update bank details';
+
+  @override
+  String get regBankHelp =>
+      'Saved bank details do not approve KYC or activate payouts. Use KYC to verify payout details.';
+
+  @override
+  String get regSaveDashboard => 'Save & go to dashboard';
+
+  @override
+  String get regLater => 'I’ll complete this later';
+
+  @override
+  String get regMobileVerified => 'Mobile verified';
+
+  @override
+  String get regCategory => 'Business category *';
+
+  @override
+  String get regCity => 'City / Area *';
+
+  @override
+  String get regLocationDetails => 'Review location details';
+
+  @override
+  String get regCreate => 'Create vendor account';
+
+  @override
+  String get regLaterHelp =>
+      'Photo, bank details and KYC can be completed later.';
+
+  @override
+  String get regCompletionHelp =>
+      'Add your shop photo, owner and bank details.';
+
+  @override
+  String get regKycBenefits =>
+      'KYC is optional for app access. Approval is required for online settlement, bank payout and the verified badge.';
 }

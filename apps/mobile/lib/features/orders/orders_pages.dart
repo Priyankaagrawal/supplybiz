@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:ui_kit/ui_kit.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/widgets/vendor_reference.dart';
+import 'vendor_order_reference.dart';
 import '../../core/network/app_failure.dart';
 import '../../core/router/routes.dart';
 import '../../core/storage/customer_device.dart';
@@ -94,169 +96,209 @@ class _VendorOrdersPageState extends ConsumerState<VendorOrdersPage> {
       Future.microtask(
           () => m.load(filter: widget.initialFilter, day: widget.initialDate));
     }
-    return SbScaffold(
-        appBar: widget.embedded
-            ? null
-            : SbAppBar(title: Text(l.navOrders), actions: [
-                SbIconButton(
-                    icon: Icons.local_shipping_outlined,
-                    semanticLabel: l.deliveryTitle,
-                    onPressed: () => context.push('/vendor/deliveries'))
-              ]),
-        body: SafeArea(
-            child: RefreshIndicator(
-                onRefresh: m.load,
-                child: CustomScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    slivers: [
-                      SliverPadding(
-                          padding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
-                          sliver: SliverMainAxisGroup(slivers: [
-                            SliverToBoxAdapter(
-                                child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    spacing: 12,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: [
-                                  OrderFeedback(m),
-                                  if (m.failure != null)
-                                    SbButton(
-                                        label: l.authRetry,
-                                        variant: SbButtonVariant.secondary,
-                                        onPressed: m.busy ? null : m.load),
-                                  SbFieldLabel(
-                                      label: l.ordersSearch,
-                                      showLabel: false,
-                                      child: TextFormField(
-                                          key: ValueKey('search:${m.search}'),
-                                          initialValue: m.search,
-                                          enabled: !m.busy,
-                                          maxLength: 120,
-                                          textInputAction:
-                                              TextInputAction.search,
-                                          decoration: InputDecoration(
-                                              hintText: l.ordersSearch,
-                                              counterText: '',
-                                              prefixIcon: const Icon(
-                                                  Icons.search_rounded)),
-                                          onFieldSubmitted: (q) =>
-                                              m.load(query: q))),
-                                  ExpansionTile(
-                                      title: Text(l.ordersFilters),
-                                      children: [
-                                        SbFieldLabel(
-                                            label: l.ordersDate,
-                                            child: TextFormField(
-                                                key: ValueKey('day:${m.date}'),
-                                                initialValue: m.date == null
-                                                    ? ''
-                                                    : DateFormat('yyyy-MM-dd')
-                                                        .format(m.date!),
-                                                enabled: !m.busy,
-                                                decoration:
-                                                    const InputDecoration(),
-                                                autovalidateMode:
-                                                    AutovalidateMode
-                                                        .onUserInteraction,
-                                                validator: (v) => v == null ||
-                                                        v.isEmpty ||
-                                                        orderFilterDate(v) !=
-                                                            null
+    final body = SafeArea(
+        child: RefreshIndicator(
+            onRefresh: m.load,
+            child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
+                  SliverPadding(
+                      padding: const EdgeInsets.all(12),
+                      sliver: SliverMainAxisGroup(slivers: [
+                        SliverToBoxAdapter(
+                            child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                spacing: 12,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                              OrderFeedback(m),
+                              if (m.failure != null)
+                                SbButton(
+                                    label: l.authRetry,
+                                    variant: SbButtonVariant.secondary,
+                                    onPressed: m.busy ? null : m.load),
+                              SbFieldLabel(
+                                  label: l.ordersSearch,
+                                  showLabel: false,
+                                  child: TextFormField(
+                                      key: ValueKey('search:${m.search}'),
+                                      initialValue: m.search,
+                                      enabled: !m.busy,
+                                      maxLength: 120,
+                                      textInputAction: TextInputAction.search,
+                                      decoration: InputDecoration(
+                                          hintText: l.ordersSearch,
+                                          counterText: '',
+                                          prefixIcon:
+                                              const Icon(Icons.search_rounded)),
+                                      onFieldSubmitted: (q) =>
+                                          m.load(query: q))),
+                              ExpansionTile(
+                                  title: Text(l.ordersFilters),
+                                  children: [
+                                    SbFieldLabel(
+                                        label: l.ordersDate,
+                                        child: TextFormField(
+                                            key: ValueKey('day:${m.date}'),
+                                            initialValue: m.date == null
+                                                ? ''
+                                                : DateFormat('yyyy-MM-dd')
+                                                    .format(m.date!),
+                                            enabled: !m.busy,
+                                            decoration: const InputDecoration(),
+                                            autovalidateMode: AutovalidateMode
+                                                .onUserInteraction,
+                                            validator: (v) => v == null ||
+                                                    v.isEmpty ||
+                                                    orderFilterDate(v) != null
+                                                ? null
+                                                : l.ordersInvalidDate,
+                                            onFieldSubmitted: (v) {
+                                              if (v.isEmpty) {
+                                                m.load(clearDate: true);
+                                              } else if (orderFilterDate(v) !=
+                                                  null) {
+                                                m.load(day: orderFilterDate(v));
+                                              }
+                                            })),
+                                    if (m.date != null)
+                                      SbButton(
+                                          label: l.ordersAllDates,
+                                          variant: SbButtonVariant.secondary,
+                                          onPressed: m.busy
+                                              ? null
+                                              : () => m.load(clearDate: true)),
+                                  ]),
+                              LayoutBuilder(builder: (context, box) {
+                                final scale =
+                                    MediaQuery.textScalerOf(context).scale(14) /
+                                        14;
+                                final width = ((box.maxWidth - 24) / 4)
+                                        .clamp(84.0, 180.0) *
+                                    scale;
+                                return SingleChildScrollView(
+                                    scrollDirection: Axis.horizontal,
+                                    child: Row(children: [
+                                      for (final status in [
+                                        'ALL',
+                                        'NEW',
+                                        'OUT_FOR_DELIVERY',
+                                        'DELIVERED',
+                                        'PENDING',
+                                        'ACCEPTED',
+                                        'PREPARING',
+                                        'CANCELLED',
+                                        'FAILED'
+                                      ])
+                                        Padding(
+                                            padding:
+                                                const EdgeInsets.only(right: 8),
+                                            child: VendorOrderFilterTile(
+                                                status: status,
+                                                width: width,
+                                                label: () {
+                                                  final label = status == 'ALL'
+                                                      ? l.customersAll
+                                                      : status == 'PENDING'
+                                                          ? l.dashPending
+                                                          : homeStatus(
+                                                              l, status);
+                                                  final count = widget
+                                                      .statusCounts[status];
+                                                  return count == null
+                                                      ? label
+                                                      : l.vendorManagementCount(
+                                                          label, count);
+                                                }(),
+                                                selected: m.status == status,
+                                                onSelected: m.busy
                                                     ? null
-                                                    : l.ordersInvalidDate,
-                                                onFieldSubmitted: (v) {
-                                                  if (v.isEmpty) {
-                                                    m.load(clearDate: true);
-                                                  } else if (orderFilterDate(
-                                                          v) !=
-                                                      null) {
-                                                    m.load(
-                                                        day:
-                                                            orderFilterDate(v));
-                                                  }
-                                                })),
-                                        if (m.date != null)
-                                          SbButton(
-                                              label: l.ordersAllDates,
-                                              variant:
-                                                  SbButtonVariant.secondary,
-                                              onPressed: m.busy
-                                                  ? null
-                                                  : () =>
-                                                      m.load(clearDate: true)),
-                                      ]),
-                                  SingleChildScrollView(
-                                      scrollDirection: Axis.horizontal,
-                                      child: Row(children: [
-                                        for (final status in [
-                                          'ALL',
-                                          'PENDING',
-                                          'NEW',
-                                          'ACCEPTED',
-                                          'PREPARING',
-                                          'OUT_FOR_DELIVERY',
-                                          'DELIVERED',
-                                          'CANCELLED',
-                                          'FAILED'
-                                        ])
-                                          Padding(
-                                              padding: const EdgeInsets.only(
-                                                  right: 8),
-                                              child: FilterChip(
-                                                  label: Text(() {
-                                                    final label = status ==
-                                                            'ALL'
-                                                        ? l.customersAll
-                                                        : status == 'PENDING'
-                                                            ? l.dashPending
-                                                            : homeStatus(
-                                                                l, status);
-                                                    final count = widget
-                                                        .statusCounts[status];
-                                                    return count == null
-                                                        ? label
-                                                        : l.vendorManagementCount(
-                                                            label, count);
-                                                  }()),
-                                                  selected: m.status == status,
-                                                  onSelected: m.busy
-                                                      ? null
-                                                      : (_) => m.load(
-                                                          filter: status))),
-                                      ])),
-                                  if (m.ready && m.items.isEmpty)
-                                    SbEmpty(
-                                        message: l.ordersEmpty,
-                                        icon: Icons.receipt_long_outlined),
-                                ])),
-                            SliverList.builder(
-                                itemCount: m.items.length +
-                                    (m.offset < m.total ? 1 : 0),
-                                itemBuilder: (context, index) {
-                                  if (index >= m.items.length) {
-                                    return SbButton(
-                                        label: l.ordersMore,
-                                        onPressed: m.busy
-                                            ? null
-                                            : () => m.load(more: true));
-                                  }
-                                  final row = m.items[index];
-                                  return SbOrderCard(
-                                      key: ValueKey('order:${row.id}'),
-                                      number: row.orderNo,
-                                      status: row.status,
-                                      statusLabel: homeStatus(l, row.status),
-                                      date:
-                                          '${DateFormat('yyyy-MM-dd').format(row.deliveryDate)} - ${row.timeSlot}',
-                                      amount:
-                                          formatInr(int.parse(row.totalPaise)),
-                                      openLabel: l.ordersOpen,
-                                      onOpen: () =>
-                                          VendorOrderRoute(row.id).go(context));
-                                }),
-                          ])),
-                    ]))));
+                                                    : (_) => m.load(
+                                                        filter: status))),
+                                    ]));
+                              }),
+                              if (m.ready && m.items.isEmpty)
+                                SbEmpty(
+                                    message: l.ordersEmpty,
+                                    icon: Icons.receipt_long_outlined),
+                            ])),
+                        SliverList.builder(
+                            itemCount:
+                                m.items.length + (m.offset < m.total ? 1 : 0),
+                            itemBuilder: (context, index) {
+                              if (index >= m.items.length) {
+                                return SbButton(
+                                    label: l.ordersMore,
+                                    onPressed: m.busy
+                                        ? null
+                                        : () => m.load(more: true));
+                              }
+                              final row = m.items[index];
+                              return VendorReferenceOrderCard(
+                                  order: row,
+                                  customerName: row.customerDisplayName ??
+                                      m.details[row.id]?.customerName,
+                                  customerMobile: row.customerDisplayMobile ??
+                                      m.details[row.id]?.customerMobile,
+                                  key: ValueKey('order:${row.id}'),
+                                  statusLabel: homeStatus(l, row.status),
+                                  date:
+                                      '${DateFormat('yyyy-MM-dd').format(row.deliveryDate)} - ${row.timeSlot}',
+                                  amount: formatInr(int.parse(row.totalPaise)),
+                                  openLabel: l.ordersOpen,
+                                  onOpen: () =>
+                                      VendorOrderRoute(row.id).go(context));
+                            }),
+                        if (widget.statusCounts.isNotEmpty)
+                          SliverToBoxAdapter(
+                              child: Padding(
+                                  padding: const EdgeInsets.only(top: 10),
+                                  child: VendorSummaryGrid(children: [
+                                    for (final metric in [
+                                      (
+                                        'ALL',
+                                        l.vendorOrdersTotal,
+                                        Icons.shopping_cart_outlined
+                                      ),
+                                      (
+                                        'DELIVERED',
+                                        homeStatus(l, 'DELIVERED'),
+                                        Icons.check_circle_outline
+                                      ),
+                                      (
+                                        'OUT_FOR_DELIVERY',
+                                        homeStatus(l, 'OUT_FOR_DELIVERY'),
+                                        Icons.local_shipping_outlined
+                                      ),
+                                      (
+                                        'PENDING',
+                                        l.dashPending,
+                                        Icons.schedule
+                                      ),
+                                    ])
+                                      if (widget.statusCounts[metric.$1] !=
+                                          null)
+                                        VendorStatistic(
+                                            label: metric.$2,
+                                            value:
+                                                '${widget.statusCounts[metric.$1]}',
+                                            icon: metric.$3),
+                                  ]))),
+                      ])),
+                ])));
+    return widget.embedded
+        ? body
+        : VendorReferenceFrame(
+            title: l.navOrders,
+            subtitle: l.vendorOrdersSubtitle,
+            headerIcon: Icons.shopping_cart_outlined,
+            appBarActions: [
+              SbIconButton(
+                  icon: Icons.local_shipping_outlined,
+                  semanticLabel: l.deliveryTitle,
+                  onPressed: () => context.push('/vendor/deliveries'))
+            ],
+            body: body);
   }
 }
 
@@ -278,13 +320,13 @@ class _VendorOrderPageState extends ConsumerState<VendorOrderPage> {
       Future.microtask(() => m.open(widget.id));
     }
     final d = m.details[widget.id], can = m.canActOn(widget.id);
-    return SbScaffold(
-        appBar: SbAppBar(title: Text(l.ordersDetails)),
-        body: SafeArea(
-            child: SbListView(
-                spacing: 8,
-                padding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
-                children: [
+    return VendorReferenceFrame(
+        title: l.ordersDetails,
+        headerIcon: Icons.receipt_long_outlined,
+        body: SbListView(
+            spacing: 8,
+            padding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
+            children: [
               OrderFeedback(m),
               if (m.failure != null)
                 SbButton(
@@ -437,7 +479,7 @@ class _VendorOrderPageState extends ConsumerState<VendorOrderPage> {
                             can ? () => m.act(d.id, 'OUT_FOR_DELIVERY') : null),
                 ]),
               ],
-            ])));
+            ]));
   }
 }
 

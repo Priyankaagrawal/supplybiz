@@ -17,6 +17,15 @@ part 'vendor_profile_response.g.dart';
 class VendorProfileResponse {
   /// Returns a new [VendorProfileResponse] instance.
   VendorProfileResponse({
+    this.registered,
+    this.profileComplete,
+    this.ownerName,
+    this.mobile,
+    this.profileUpdatedAt,
+    this.bankAccountLast4,
+    this.trialStartsAt,
+    this.trialEndsAt,
+    this.lifecycleStatuses,
     required this.id,
     required this.categoryId,
     required this.onboardingStep,
@@ -32,6 +41,69 @@ class VendorProfileResponse {
     required this.shopPhotoMediaId,
     required this.settings,
   });
+
+  @JsonKey(
+    name: r'registered',
+    required: false,
+    includeIfNull: false,
+  )
+  final bool? registered;
+
+  @JsonKey(
+    name: r'profileComplete',
+    required: false,
+    includeIfNull: false,
+  )
+  final bool? profileComplete;
+
+  @JsonKey(
+    name: r'ownerName',
+    required: false,
+    includeIfNull: false,
+  )
+  final String? ownerName;
+
+  @JsonKey(
+    name: r'mobile',
+    required: false,
+    includeIfNull: false,
+  )
+  final String? mobile;
+
+  @JsonKey(
+    name: r'profileUpdatedAt',
+    required: false,
+    includeIfNull: false,
+  )
+  final DateTime? profileUpdatedAt;
+
+  @JsonKey(
+    name: r'bankAccountLast4',
+    required: false,
+    includeIfNull: false,
+  )
+  final String? bankAccountLast4;
+
+  @JsonKey(
+    name: r'trialStartsAt',
+    required: false,
+    includeIfNull: false,
+  )
+  final DateTime? trialStartsAt;
+
+  @JsonKey(
+    name: r'trialEndsAt',
+    required: false,
+    includeIfNull: false,
+  )
+  final DateTime? trialEndsAt;
+
+  @JsonKey(
+    name: r'lifecycleStatuses',
+    required: false,
+    includeIfNull: false,
+  )
+  final List<String>? lifecycleStatuses;
 
   @JsonKey(
     name: r'id',
@@ -136,6 +208,15 @@ class VendorProfileResponse {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is VendorProfileResponse &&
+          other.registered == registered &&
+          other.profileComplete == profileComplete &&
+          other.ownerName == ownerName &&
+          other.mobile == mobile &&
+          other.profileUpdatedAt == profileUpdatedAt &&
+          other.bankAccountLast4 == bankAccountLast4 &&
+          other.trialStartsAt == trialStartsAt &&
+          other.trialEndsAt == trialEndsAt &&
+          other.lifecycleStatuses == lifecycleStatuses &&
           other.id == id &&
           other.categoryId == categoryId &&
           other.onboardingStep == onboardingStep &&
@@ -153,6 +234,15 @@ class VendorProfileResponse {
 
   @override
   int get hashCode =>
+      registered.hashCode +
+      profileComplete.hashCode +
+      (ownerName == null ? 0 : ownerName.hashCode) +
+      mobile.hashCode +
+      profileUpdatedAt.hashCode +
+      (bankAccountLast4 == null ? 0 : bankAccountLast4.hashCode) +
+      (trialStartsAt == null ? 0 : trialStartsAt.hashCode) +
+      (trialEndsAt == null ? 0 : trialEndsAt.hashCode) +
+      lifecycleStatuses.hashCode +
       id.hashCode +
       categoryId.hashCode +
       onboardingStep.hashCode +

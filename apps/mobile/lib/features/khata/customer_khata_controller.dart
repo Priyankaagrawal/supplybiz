@@ -1,5 +1,6 @@
 // T-083: customer-owned readers/CRUD; financial attempts survive lost responses.
 import 'dart:convert';
+import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +12,7 @@ import '../../core/network/network_client.dart';
 import '../auth/session_controller.dart';
 import '../onboarding/onboarding_controller.dart';
 import 'upi_device.dart';
+import 'customer_khata_history_controller.dart';
 import '../subscriptions/vendor_subscriptions_controller.dart'
     show subscriptionDate;
 
@@ -41,6 +43,7 @@ class CustomerKhataController extends ChangeNotifier {
   final OnboardingDrafts store;
   final String owner, scope;
   final CustomerKhataApi api;
+  late final history = CustomerKhataHistoryController(api);
   final UpiDevice device;
   String? get vendorId =>
       scope.startsWith('vendor:') ? scope.substring(7) : null;
@@ -55,6 +58,7 @@ class CustomerKhataController extends ChangeNotifier {
   CustomerSettlementOptions? options;
   int personalTotal = 0, claimTotal = 0, shown = 20;
   String tab = 'ALL', query = '', claimStatus = 'PENDING';
+  String balanceFilter = 'ALL';
   String? month;
   // launch is a review draft, never a server mutation or a reason to relaunch.
   Map<String, dynamic>? launch, pending;
@@ -76,13 +80,36 @@ class CustomerKhataController extends ChangeNotifier {
       !busy &&
       !stale &&
       !_disposed;
-  List<KhataAccount> get filtered => accounts
+  List<KhataAccount> get typeFiltered => accounts
       .where((a) =>
           (tab == 'ALL' ||
               tab == 'VENDORS' && a.kind.value == 'VENDOR' ||
               tab == 'CUSTOMERS' && a.kind.value == 'PERSONAL') &&
           a.name.toLowerCase().contains(query.toLowerCase()))
       .toList();
+  List<KhataAccount> get filtered => typeFiltered
+      .where((a) =>
+          balanceFilter == 'ALL' ||
+          balanceFilter == 'RECEIVABLE' &&
+              BigInt.parse(a.balancePaise) > BigInt.zero ||
+          balanceFilter == 'PAYABLE' &&
+              BigInt.parse(a.balancePaise) < BigInt.zero)
+      .toList();
+  Map<String, int> get balanceCounts => {
+        'ALL': typeFiltered.length,
+        'RECEIVABLE': typeFiltered
+            .where((a) => BigInt.parse(a.balancePaise) > BigInt.zero)
+            .length,
+        'PAYABLE': typeFiltered
+            .where((a) => BigInt.parse(a.balancePaise) < BigInt.zero)
+            .length,
+      };
+  void selectBalance(String value) {
+    balanceFilter = value;
+    shown = 20;
+    notifyListeners();
+  }
+
   List<KhataAccount> get visible => filtered.take(shown).toList();
   void filter(String q, String t) {
     query = q;
@@ -99,6 +126,7 @@ class CustomerKhataController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    history.dispose();
     super.dispose();
   }
 
@@ -143,6 +171,7 @@ class CustomerKhataController extends ChangeNotifier {
         contact = null;
         personal = [];
         claims = [];
+        history.clear();
         // Keep uncertain keys privately until authorized retry or logout wipe.
         try {
           await _save();
@@ -215,6 +244,7 @@ class CustomerKhataController extends ChangeNotifier {
     }
     await _save();
     if (!_disposed) stale = false;
+    if (!_disposed && scope == 'home') unawaited(history.load());
   }
 
   Future<void> _entries({bool more = false}) async {

@@ -1,3 +1,5 @@
+import 'package:supplybiz_mobile/core/widgets/customer_reference.dart';
+import '../../support/customer_action_finders.dart';
 import 'dart:async';
 import 'package:go_router/go_router.dart';
 import 'dart:convert';
@@ -115,13 +117,12 @@ void main() {
       await tester.pumpAndSettle();
       await reveal(tester, find.text('Unverified'));
       expect(find.text('Unverified'), findsOneWidget);
-      final action = find.widgetWithText(
-          SbButton, subscription ? 'Subscription' : 'Order');
+      final action = customerAction(subscription ? 'Subscription' : 'Order');
       await reveal(tester, action);
-      expect(tester.widget<SbButton>(action).onPressed, isNull);
+      expect(tester.widget<CustomerCardAction>(action).onPressed, isNull);
       expect(
           tester
-              .widget<SbButton>(find.widgetWithText(SbButton, 'View vendor'))
+              .widget<CustomerCardAction>(customerAction('View vendor'))
               .onPressed,
           isNotNull);
       await reveal(tester, find.textContaining('Outside delivery radius'));
@@ -188,8 +189,8 @@ void main() {
             supportedLocales: AppLocalizations.supportedLocales)));
     await tester.pumpAndSettle();
     expect(find.text('Choose a vendor for your subscription'), findsOneWidget);
-    await reveal(tester, find.text('Subscription'));
-    await tester.tap(find.text('Subscription'));
+    await reveal(tester, customerAction('Subscription'));
+    await tester.tap(customerAction('Subscription'));
     await tester.pumpAndSettle();
     expect(find.text('plans:$vendorId'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -235,8 +236,8 @@ void main() {
     await tester.pumpAndSettle();
     router.push<void>(const CustomerDiscoveryRoute().location);
     await tester.pumpAndSettle();
-    await reveal(tester, find.text('View vendor'));
-    await tester.tap(find.text('View vendor'));
+    await reveal(tester, customerAction('View vendor'));
+    await tester.tap(customerAction('View vendor'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(
@@ -256,7 +257,7 @@ void main() {
         findsOneWidget);
     router.pop();
     await tester.pumpAndSettle();
-    expect(find.text('View vendor'), findsOneWidget);
+    expect(customerAction('View vendor'), findsOneWidget);
     router.pop();
     await tester.pumpAndSettle();
     expect(find.byType(SbBottomNav), findsOneWidget);
@@ -460,16 +461,16 @@ void main() {
             .onPressed,
         isNull);
     f.product = {...f.product, 'version': 2, 'sellingPricePaise': 7000};
-    await reveal(tester, find.text('Add to cart'));
-    await tester.tap(find.text('Add to cart'));
+    await reveal(tester, customerAction('Add to cart'));
+    await tester.tap(customerAction('Add to cart'));
     await tester.pumpAndSettle();
     expect(cart.count, 0);
     expect(
         find.text(
             'Product details changed. Review the updated price and quantity before adding.'),
         findsOneWidget);
-    await reveal(tester, find.text('Add to cart'));
-    await tester.tap(find.text('Add to cart'));
+    await reveal(tester, customerAction('Add to cart'));
+    await tester.tap(customerAction('Add to cart'));
     await tester.pumpAndSettle();
     expect(cart.count, 2);
     expect(find.byType(Badge), findsOneWidget);

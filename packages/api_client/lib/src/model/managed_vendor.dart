@@ -17,6 +17,7 @@ part 'managed_vendor.g.dart';
 class ManagedVendor {
   /// Returns a new [ManagedVendor] instance.
   ManagedVendor({
+    this.lifecycleStatuses,
     required this.id,
     required this.businessName,
     required this.account,
@@ -27,6 +28,13 @@ class ManagedVendor {
     required this.badges,
     required this.updatedAt,
   });
+
+  @JsonKey(
+    name: r'lifecycleStatuses',
+    required: false,
+    includeIfNull: false,
+  )
+  final List<String>? lifecycleStatuses;
 
   @JsonKey(
     name: r'id',
@@ -95,6 +103,7 @@ class ManagedVendor {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is ManagedVendor &&
+          other.lifecycleStatuses == lifecycleStatuses &&
           other.id == id &&
           other.businessName == businessName &&
           other.account == account &&
@@ -107,6 +116,7 @@ class ManagedVendor {
 
   @override
   int get hashCode =>
+      lifecycleStatuses.hashCode +
       id.hashCode +
       (businessName == null ? 0 : businessName.hashCode) +
       account.hashCode +

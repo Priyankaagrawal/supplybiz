@@ -148,6 +148,7 @@ Class | Method | HTTP request | Description
 [*CustomerKhataApi*](doc/CustomerKhataApi.md) | [**customerKhataControllerEntryDelete**](doc/CustomerKhataApi.md#customerkhatacontrollerentrydelete) | **DELETE** /api/v1/customer/personal-entries/{id} |
 [*CustomerKhataApi*](doc/CustomerKhataApi.md) | [**customerKhataControllerEntryGet**](doc/CustomerKhataApi.md#customerkhatacontrollerentryget) | **GET** /api/v1/customer/personal-entries/{id} |
 [*CustomerKhataApi*](doc/CustomerKhataApi.md) | [**customerKhataControllerEntryPatch**](doc/CustomerKhataApi.md#customerkhatacontrollerentrypatch) | **PATCH** /api/v1/customer/personal-entries/{id} |
+[*CustomerKhataApi*](doc/CustomerKhataApi.md) | [**customerKhataControllerHistory**](doc/CustomerKhataApi.md#customerkhatacontrollerhistory) | **GET** /api/v1/customer/khata/history |
 [*CustomerKhataApi*](doc/CustomerKhataApi.md) | [**customerKhataControllerOptions**](doc/CustomerKhataApi.md#customerkhatacontrolleroptions) | **GET** /api/v1/customer/khata/vendors/{id}/settlement-options |
 [*CustomerKhataApi*](doc/CustomerKhataApi.md) | [**customerKhataControllerPersonalEntries**](doc/CustomerKhataApi.md#customerkhatacontrollerpersonalentries) | **GET** /api/v1/customer/personal-entries |
 [*CustomerKhataApi*](doc/CustomerKhataApi.md) | [**customerKhataControllerSummary**](doc/CustomerKhataApi.md#customerkhatacontrollersummary) | **GET** /api/v1/customer/khata/summary |
@@ -232,7 +233,9 @@ Class | Method | HTTP request | Description
 [*VendorOnboardingApi*](doc/VendorOnboardingApi.md) | [**vendorsControllerCategory**](doc/VendorOnboardingApi.md#vendorscontrollercategory) | **POST** /api/v1/vendor/onboarding/category |
 [*VendorOnboardingApi*](doc/VendorOnboardingApi.md) | [**vendorsControllerDelivery**](doc/VendorOnboardingApi.md#vendorscontrollerdelivery) | **PUT** /api/v1/vendor/settings/delivery |
 [*VendorOnboardingApi*](doc/VendorOnboardingApi.md) | [**vendorsControllerEditBusiness**](doc/VendorOnboardingApi.md#vendorscontrollereditbusiness) | **PUT** /api/v1/vendor/settings/business |
+[*VendorOnboardingApi*](doc/VendorOnboardingApi.md) | [**vendorsControllerOptionalProfile**](doc/VendorOnboardingApi.md#vendorscontrolleroptionalprofile) | **PUT** /api/v1/vendor/onboarding/optional-profile |
 [*VendorOnboardingApi*](doc/VendorOnboardingApi.md) | [**vendorsControllerProfile**](doc/VendorOnboardingApi.md#vendorscontrollerprofile) | **GET** /api/v1/vendor/onboarding |
+[*VendorOnboardingApi*](doc/VendorOnboardingApi.md) | [**vendorsControllerRegister**](doc/VendorOnboardingApi.md#vendorscontrollerregister) | **PUT** /api/v1/vendor/onboarding/register |
 [*VendorOnboardingApi*](doc/VendorOnboardingApi.md) | [**vendorsControllerSaveServiceArea**](doc/VendorOnboardingApi.md#vendorscontrollersaveservicearea) | **PUT** /api/v1/vendor/settings/service-area |
 [*VendorOnboardingApi*](doc/VendorOnboardingApi.md) | [**vendorsControllerServiceArea**](doc/VendorOnboardingApi.md#vendorscontrollerservicearea) | **GET** /api/v1/vendor/settings/service-area |
 [*VendorOnboardingApi*](doc/VendorOnboardingApi.md) | [**vendorsControllerSettings**](doc/VendorOnboardingApi.md#vendorscontrollersettings) | **GET** /api/v1/vendor/settings/profile |
@@ -318,6 +321,8 @@ Class | Method | HTTP request | Description
  - [CustomerActivitySubscription](doc/CustomerActivitySubscription.md)
  - [CustomerHome](doc/CustomerHome.md)
  - [CustomerInput](doc/CustomerInput.md)
+ - [CustomerKhataHistory](doc/CustomerKhataHistory.md)
+ - [CustomerKhataTransaction](doc/CustomerKhataTransaction.md)
  - [CustomerList](doc/CustomerList.md)
  - [CustomerPatch](doc/CustomerPatch.md)
  - [CustomerResponse](doc/CustomerResponse.md)
@@ -491,6 +496,7 @@ Class | Method | HTTP request | Description
  - [VendorAbout](doc/VendorAbout.md)
  - [VendorAboutHolidaysInner](doc/VendorAboutHolidaysInner.md)
  - [VendorAssignmentResponse](doc/VendorAssignmentResponse.md)
+ - [VendorBankProfileDto](doc/VendorBankProfileDto.md)
  - [VendorBusinessDto](doc/VendorBusinessDto.md)
  - [VendorBusinessEditDto](doc/VendorBusinessEditDto.md)
  - [VendorCategoryDto](doc/VendorCategoryDto.md)
@@ -501,12 +507,14 @@ Class | Method | HTTP request | Description
  - [VendorDeliveryDto](doc/VendorDeliveryDto.md)
  - [VendorKhataAccount](doc/VendorKhataAccount.md)
  - [VendorKhataList](doc/VendorKhataList.md)
+ - [VendorOptionalProfileDto](doc/VendorOptionalProfileDto.md)
  - [VendorOrderAddress](doc/VendorOrderAddress.md)
  - [VendorOrderOptionsInput](doc/VendorOrderOptionsInput.md)
  - [VendorOrderPlaceInput](doc/VendorOrderPlaceInput.md)
  - [VendorOrderQuoteInput](doc/VendorOrderQuoteInput.md)
  - [VendorPaymentDetails](doc/VendorPaymentDetails.md)
  - [VendorProfileResponse](doc/VendorProfileResponse.md)
+ - [VendorRegistrationDto](doc/VendorRegistrationDto.md)
  - [VendorSettingsResponse](doc/VendorSettingsResponse.md)
  - [VendorSubscriptionInput](doc/VendorSubscriptionInput.md)
  - [VerifyOtpDto](doc/VerifyOtpDto.md)

@@ -745,3 +745,164 @@ T-214 APK follow-up (2026-12-23): ARM64 dev/debug APK 2024 built and verified wi
 the approved compact-actions layout. Archive/features/URL/artwork, package/version,
 signature/update certificate and 16KB alignment pass. Existing API/tunnel/worker
 remain healthy; no data changes. See build/testing-20261223-customers-v2024/README.md.
+
+Requested APK follow-up (2026-12-23), READY_FOR_VERIFY: ARM64 dev/debug APK 2025
+uses a new verified Cloudflare HTTP/2 tunnel after the old hostname returned 530.
+Application source retained from the checked T-214 compact-actions build; prior
+36 checks/analysis remain applicable. Build, archive/URL/UI/assets, manifest/version,
+signature/update certificate and 16KB alignment pass. API/worker retained and
+healthy; no data changes or handset/manual PASS. Handoff:
+build/testing-20261223-cloudflare-v2025/README.md.
+
+T-214 address display follow-up (2026-12-23), READY_FOR_VERIFY: list/search cards
+truncate long addresses to one line with ellipsis; Customer Details retains the
+full address. Original address data/actions unchanged. 23 focused cases pass,
+including multi-line addresses at phone/tablet/desktop and 200% text; analysis
+clean. Source only; APK 2025 unchanged. Manual Android PASS pending. Evidence:
+build/t214-address-ellipsis.
+
+Requested APK follow-up (2026-12-24), READY_FOR_VERIFY: ARM64 dev/debug APK 2026
+packages the approved one-line list/search address and full Details address fix.
+New healthy Cloudflare HTTP/2 tunnel replaces the unreachable prior hostname;
+API and worker retained. Prior 23 focused checks/clean analysis apply; source
+unchanged during packaging. Build, archive/URL/address/UI/assets, manifest/version,
+signature/update certificate and 16KB alignment pass. No handset/manual PASS.
+Handoff: build/testing-20261224-address-v2026/README.md.
+
+## 46. Vendor Orders and My Profile reference design (2026-12-24)
+
+| ID | Task | Layer | Refs | Deps | Done when | Status |
+|---|---|---|---|---|---|---|
+| T-215 | Apply supplied Vendor Orders/My Profile design to existing screens | MOB/API | User reference; FR-040/130; S-V-08/20; ADR-051 | T-214 READY_FOR_VERIFY | Reference-style Vendor order cards/filters and business/profile menu preserve existing statuses, routes, validations, fields and actions; factual data and existing uploaded images; responsive/200% checks | READY_FOR_VERIFY (2026-12-24; New Order shortcut explicitly approved. 62 mobile + 2 API checks pass, clean analysis/API lint/typecheck/build. Optional Vendor-owned list display fields; all business methods/callbacks preserved. Customer/Admin unchanged; local API updated, no DB changes or APK. Manual Android PASS pending. Evidence: docs/07-testing/T215_VENDOR_ORDERS_PROFILE_REFERENCE.md.) |
+
+## 47. Mobile inline Add actions and customer totals (2026-12-24)
+
+| ID | Task | Layer | Refs | Deps | Done when | Status |
+|---|---|---|---|---|---|---|
+| T-216 | Keep Customer/Product list Add icon and label inline; customer totals in one row | MOB | User approval; S-V-06/12; ADR-051 | T-210/T-214/T-215 READY_FOR_VERIFY | Actual mobile list actions stay on one line, four totals share a row/equal heights, larger text remains readable; actions/counts/guards/paging unchanged | READY_FOR_VERIFY (2026-12-24; 45 focused cases pass, analysis clean, original callbacks/methods retained. Source only; no APK/API/data changes. Manual Android PASS pending. Evidence: docs/07-testing/T216_INLINE_ACTIONS_SUMMARY_ROW.md.) |
+
+T-216 heading alignment follow-up (2026-12-24), READY_FOR_VERIFY: Add Customer now
+shares the Customers/Search Customer heading row, retaining a single-line icon/
+label and all four summary cards. Compact decoration and horizontal header access
+support large text. 55 focused checks pass; analysis clean. Source only, manual
+Android review pending. Evidence: build/t216-inline-actions/heading-row.log.
+
+## 48. Vendor Khata Book and Quick Sale reference design (2026-12-24)
+
+| ID | Task | Layer | Refs | Deps | Done when | Status |
+|---|---|---|---|---|---|---|
+| T-217 | Apply supplied Vendor Khata Book/Quick Sale reference styling | MOB | User reference; existing POS/Khata rules; S-V-10/23–26; ADR-051 | T-208/T-215 READY_FOR_VERIFY | Compact reference-style financial summaries, account/product rows, filters and inputs preserve every existing flow/guard; responsive and 200% checks | READY_FOR_VERIFY (2026-12-24; 36 focused checks pass, analysis clean. All 58 original callbacks and financial methods/validation expressions preserved. Existing Vendor menu/components reused; no Customer/Admin, API, runtime, data or APK changes. Manual Android PASS pending. Evidence: docs/07-testing/T217_VENDOR_FINANCE_REFERENCE.md.) |
+
+T-217 visual correction (2026-12-24), READY_FOR_VERIFY: reworked the rejected
+review to follow the references structurally: white headers/milk icon/Khata wave,
+compact balance rows, inline customer Add action, a single product list with
+quantity steppers, visible supported payment choices and Save Sale retaining
+review/confirmation. Existing extra ledger metadata remains in Customer Details;
+existing financial metrics and bottom navigation retained. 38 focused checks pass,
+analysis clean, original callback/guard expressions and financial methods retained.
+Fresh actual-shell captures: build/t217-vendor-finance/review.html. Manual visual
+PASS remains pending; no APK, backend, runtime or data changes.
+
+T-217 requested APK follow-up (2026-12-24), READY_FOR_VERIFY: ARM64 dev/debug APK
+2027 includes the corrected finance references and recent Vendor UI work. Fresh
+verified Cloudflare tunnel replaces the expired endpoint; API/worker/data retained.
+Prior 38 focused checks/clean analysis apply; source unchanged during packaging.
+Build, ZIP/UI/assets/API URL, package/version, signature/update certificate and
+16KB alignment pass. Manual Android/visual PASS pending. Handoff:
+build/testing-20261224-finance-v2027/README.md.
+
+Requested APK follow-up (2026-12-24), READY_FOR_VERIFY: ARM64 dev/debug APK 2028
+uses the current healthy tunnel. Source/assets match verified APK 2027; prior 38
+finance checks and clean analysis apply. Build, source stability, ZIP/UI/assets/
+URL, version, signature/update certificate and 16KB checks pass. API/worker/data
+retained; manual Android visual PASS pending. Handoff:
+build/testing-20261224-refresh-v2028/README.md.
+
+Requested APK follow-up (2026-12-25), READY_FOR_VERIFY: ARM64 dev/debug APK 2029
+replaces an unreachable Cloudflare endpoint with a fresh verified tunnel. Source/
+assets match verified APK 2028; prior 38 finance checks/clean analysis apply.
+Build, source stability, ZIP/UI/assets/API URL, version, signature/update and
+16KB alignment checks pass. Local API/worker/data retained. Manual Android visual
+PASS pending. Handoff: build/testing-20261225-cloudflare-v2029/README.md.
+
+## 49. Vendor and Customer management reference screens (2026-12-25)
+
+| ID | Task | Layer | Refs | Deps | Done when | Status |
+|---|---|---|---|---|---|---|
+| T-218 | Apply supplied Vendor/Customer management reference presentation | MOB | User references; ADR-051; existing customer/order/Khata/expense/settings rules | T-214/T-215/T-217 READY_FOR_VERIFY | Existing referenced screens and matching details/forms share reference styling; original callbacks, validations, routes, data semantics and flows retained; responsive review | READY_FOR_VERIFY for existing-screen UI (2026-12-25; 132 focused checks pass, clean analysis, original callbacks/validators/business methods retained, protected source unchanged except generated English labels. New Vendor bookkeeping, all-row Add Order and Vendor UTR/amount shortcuts await explicit approval. Source only; manual visual/Android PASS pending. Evidence: docs/07-testing/T218_VENDOR_CUSTOMER_REFERENCE.md.) |
+
+T-218 approved card-action follow-up (2026-12-25), READY_FOR_VERIFY: Customer
+discovery View Vendor/Order/Subscription and product-card View Product/Add to Cart
+move into upper side slots as localized, labelled 48dp icons. All callbacks and
+disabled/coverage/stock/cart/route rules retained; narrow/200% layouts remain
+readable. 43 focused checks pass, analysis and preservation checks clean. No new
+APK/backend/data/route changes. Manual visual PASS pending. Review:
+build/t218-compact-actions/review.html.
+
+T-218 requested APK follow-up (2026-12-25), READY_FOR_VERIFY: ARM64 dev/debug APK
+2030 packages the reference UI and compact upper card icons. Fresh verified
+Cloudflare tunnel replaces the expired URL; API/worker/data retained. Prior 132
+reference checks and 43 latest compact-action checks/clean analysis apply. Source
+stability, ZIP/UI/assets/API URL, package/version, signature/update certificate
+and 16KB alignment pass. Manual Android/visual PASS pending. Handoff:
+build/testing-20261225-cards-v2030/README.md.
+
+## 50. Customer General Khata reference (2026-12-25)
+
+| ID | Task | Layer | Refs | Deps | Done when | Status |
+|---|---|---|---|---|---|---|
+| T-219 | Apply supplied Customer General Khata reference and approved balance filters/combined history | MOB/API | User reference and explicit functional approval; S-C-17–20; FR-250–255; ADR-051 | T-218 READY_FOR_VERIFY | Reference presentation plus balance filters and owned paginated combined history retain account-type filtering, original ledger functions and navigation; responsive/200% and access checks | READY_FOR_VERIFY (2026-12-25; 27 mobile and 19 real HTTP/PostgreSQL checks pass; analysis/API typecheck/lint/build and preservation checks pass. Generated read-only history contract/clients; no schema/mutation/route changes. Source only; manual Android/visual PASS pending. Evidence: docs/07-testing/T219_CUSTOMER_GENERAL_KHATA.md.) |
+
+T-219 requested APK follow-up (2026-12-25), READY_FOR_VERIFY: ARM64 dev/debug APK
+2031 includes the General Khata reference, approved balance filters and combined
+recent history. Healthy existing Cloudflare URL retained; staged/verified local
+API updated for the new read-only endpoint. Worker/data retained; no migration.
+Prior 27 mobile + 19 native HTTP/PostgreSQL checks and clean analysis apply;
+984 source/assets unchanged during packaging. Build, package/version/signature/
+update/16KB, bundled UI/assets/API URL and runtime checks pass. Manual Android/
+visual PASS pending. Handoff: build/testing-20261225-khata-v2031/README.md.
+
+## 51. Compact Earnings & Expenses entry actions (2026-12-25)
+
+| ID | Task | Layer | Refs | Deps | Done when | Status |
+|---|---|---|---|---|---|---|
+| T-220 | Move manual entry Edit/Delete into right-side header icons | MOB | Approved preview; S-C-Expenses; ADR-046/051 | T-218 READY_FOR_VERIFY | Manual entry cards remove separate action row; labelled 48dp icons retain original guards, edit/delete confirmation and mutation behavior; responsive/200% layout | READY_FOR_VERIFY (2026-12-25; 14 focused checks pass, analysis clean, original callbacks/business methods retained; controller and other protected source unchanged. Source only; manual Android/visual PASS pending. Evidence: docs/07-testing/T220_EXPENSE_CARD_ICONS.md.) |
+
+T-220 requested APK follow-up (2026-12-26), READY_FOR_VERIFY: ARM64 dev/debug APK
+2032 packages approved inline entry Edit/Delete icons plus General Khata updates.
+Fresh verified Cloudflare tunnel replaces the unavailable endpoint; API/worker/
+data retained. Prior 14 expense + 27 Khata mobile + 19 native checks/clean analysis
+apply. 984 source/assets stable through build; package/version/signature/update/
+16KB/UI/assets/API URL and runtime checks pass. Manual Android review pending.
+Handoff: build/testing-20261226-icons-v2032/README.md.
+
+## 52. Customer Profile and subscription reference presentation (2026-12-26)
+
+| ID | Task | Layer | Refs | Deps | Done when | Status |
+|---|---|---|---|---|---|---|
+| T-221 | Apply supplied Customer Profile/subscription/editor/skip references | MOB | User references; S-C-09/10/15/16/27/33; ADR-051 | T-218/T-220 READY_FOR_VERIFY | Reference-style identity/menu, subscription hero/action cards, existing schedule/quantity editor and skip calendar preserve original facts, fields, workflows, validation, amounts and navigation; responsive/200% checks | READY_FOR_VERIFY (2026-12-26; Reworked after rejected preview; 43 focused checks pass, analysis/preservation/scope clean. Approved Profile totals/address use existing read APIs; backend/controllers unchanged. Source only; manual Android/visual PASS pending. Evidence: docs/07-testing/T221_CUSTOMER_PROFILE_SUBSCRIPTIONS.md.) |
+
+T-221 requested APK follow-up (2026-12-26), READY_FOR_VERIFY: ARM64 dev/debug APK
+2033 packages the reworked Customer Profile/subscription screens and approved
+live Profile reads. Existing healthy Cloudflare URL/API/worker/data retained.
+43 focused checks and clean analysis/preservation/scope apply; source stability,
+ZIP/UI/assets/API URL/package/version/signature/update/16KB and runtime checks
+pass. Manual Android/visual PASS pending. Handoff:
+build/testing-20261226-profile-v2033/README.md.
+
+## 53. Vendor registration, trial and optional profile
+
+| ID | Task | Layer | Refs | Deps | Done when | Status |
+|---|---|---|---|---|---|---|
+| T-222 | Implement approved post-OTP registration/trial/profile flow | API/MOB/ADMIN | ADR-053; S-V-01–05; user-approved design | T-211/T-221 READY_FOR_VERIFY | Atomic registration + one 30-day grant; optional profile/skip/resume; factual admin lifecycle; original auth screens and entitlement/KYC guards retained; focused verification | READY_FOR_VERIFY (2026-12-26; 82 focused checks pass; analysis/API build/typecheck/lint/admin typecheck/lint clean; login/OTP unchanged. Additive test migration, regenerated clients, staged API. Source only; manual Android PASS pending. Evidence: docs/07-testing/T222_VENDOR_REGISTRATION.md.) |
+
+T-222 requested APK follow-up (2026-12-26), READY_FOR_VERIFY: ARM64 dev/debug APK
+2034 includes vendor registration/30-day Basic trial/optional profile and unchanged
+mobile/OTP screens. Staged T-222 API verified then activated; healthy existing
+Cloudflare tunnel, worker and database retained. Migration already applied; no
+backfill. Prior 82 focused checks/clean analysis apply; build/source-stability/
+ZIP/UI/assets/API URL/version/signature/update/16KB and 12 runtime checks pass.
+Manual Android/visual PASS pending. Handoff:
+build/testing-20261226-onboarding-v2034/README.md.
+
+T-223 runtime correction (2026-12-26): OTP verification returned 200, but the following vendor profile read failed with Prisma P2022. The active API database differed from the native-test database and lacked migration 202612260001_optional_vendor_profile. Applied only that reviewed additive migration to the active local development database using the existing operator credential; no business records or privileges changed. Profile reads pass for three active vendors; live GET /vendor/onboarding now returns 200. Added tools/check-development-api-schema.cjs and wired the active development launcher to fail before startup if migrations/profile columns are missing. APK 2034 remains valid; no rebuild or OTP/UI change required. READY_FOR_VERIFY; user retry confirmation pending.

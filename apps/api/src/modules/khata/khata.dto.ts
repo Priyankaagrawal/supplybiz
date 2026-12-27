@@ -12,6 +12,21 @@ export class KhataSummaryQuery extends KhataPage {
   @ApiPropertyOptional({enum:['ALL','CUSTOMERS','VENDORS']}) @ValidateIf(defined) @IsIn(['ALL','CUSTOMERS','VENDORS']) tab?:string;
   @ApiPropertyOptional({maxLength:120}) @ValidateIf(defined) @IsString() @Length(1,120) q?:string;
 }
+export class CustomerKhataTransaction {
+  @ApiProperty({format:'uuid'}) id!:string;
+  @ApiProperty({format:'uuid',description:'Vendor ID or personal contact ID for the existing account Details route.'}) accountId!:string;
+  @ApiProperty({enum:['VENDOR','PERSONAL']}) kind!:string;
+  @ApiProperty() accountName!:string;
+  @ApiProperty({enum:['DEBIT','CREDIT','GAVE','GOT'],description:'Persisted ledger/personal direction; not payment-provider verification.'}) direction!:string;
+  @ApiProperty({type:String,pattern:'^[1-9][0-9]*$',description:'Positive integer paise, without conversion to floating point.'}) amountPaise!:string;
+  @ApiProperty({type:String,format:'date'}) entryDate!:string;
+  @ApiProperty() note!:string;
+  @ApiProperty() isReversal!:boolean;
+}
+export class CustomerKhataHistory {
+  @ApiProperty({type:[CustomerKhataTransaction]}) items!:CustomerKhataTransaction[];
+  @ApiProperty({type:'integer'}) total!:number;
+}
 export class KhataMonthQuery extends KhataPage {
   @ApiPropertyOptional({pattern:'^\\d{4}-(0[1-9]|1[0-2])$',description:'Calendar month YYYY-MM; defaults to server IST current month.'}) @ValidateIf(defined) @IsString() @Matches(/^\d{4}-(0[1-9]|1[0-2])$/) month?:string;
 }

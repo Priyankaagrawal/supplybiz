@@ -88,6 +88,26 @@ APK 2024 build and archive/URL/UI markers/artwork, package/version, signature/up
 certificate and 16KB alignment verification pass. Final local/public readiness and
 authentication restrictions plus worker heartbeat pass; existing runtime retained.
 
+## One-line address follow-up (2026-12-23)
+
+Customer list/search cards now display addresses on one line with an ellipsis.
+Customer Details explicitly opts into unrestricted wrapping, preserving the full
+original address, including line breaks. The underlying address and all actions
+remain unchanged. Only card/contact presentation and the Details opt-in changed.
+
+23 focused checks pass with long, multi-line synthetic addresses across phone,
+tablet, desktop and 200% text. Render assertions confirm ellipsis in list/search
+and full, unclipped address text in Details. Final analysis is clean. Evidence:
+`build/t214-address-ellipsis/final-tests.log` and `analysis.log`. Source-only change;
+the previously delivered APK 2025 is unchanged. Manual Android review pending.
+
+APK follow-up (2026-12-24): requested ARM64 testing APK 2026 now packages this
+address fix and a new verified Cloudflare URL. Build/archive/embedded address and
+UI markers/URL/assets, version/signature/update certificate and 16KB alignment
+checks pass. Existing API and worker retained and healthy; final local/public
+readiness and private-endpoint protection checked. Source unchanged during build.
+Evidence: `build/testing-20261224-address-v2026/README.md`. Device review pending.
+
 Manual Android review: open Vendor Customers; compare list/search/form to the
 references, filter/clear, open customer details, verify inactive/offline restrictions,
 open the approved Add Order shortcut and return, edit linked mobile, validate/save

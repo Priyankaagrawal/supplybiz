@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:supplybiz_api_client/supplybiz_api_client.dart';
 import 'package:ui_kit/ui_kit.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/widgets/customer_reference.dart';
 import '../../core/router/routes.dart';
 import '../../core/storage/customer_device.dart';
 import '../discovery/cart_controller.dart';
@@ -101,7 +102,7 @@ class _CustomerOrdersPageState extends ConsumerState<CustomerOrdersPage>
               ? widget.initialTab
               : null));
     }
-    return SbScaffold(
+    return CustomerReferenceFrame(
         appBar:
             SbAppBar(title: Text(l.navOrders), actions: const [CartButton()]),
         body: SafeArea(
@@ -175,7 +176,7 @@ class _CustomerOrdersPageState extends ConsumerState<CustomerOrdersPage>
                             message: l.ordersEmpty,
                             icon: Icons.receipt_long_outlined),
                       for (final o in m.items)
-                        SbOrderCard(
+                        CustomerReferenceOrderCard(
                             number: o.orderNo,
                             status: o.status,
                             statusLabel: homeStatus(l, o.status),
@@ -289,7 +290,7 @@ class _CustomerOrderPageState extends ConsumerState<CustomerOrderPage> {
       Future.microtask(() => m.open(widget.id));
     }
     final d = m.details[widget.id], can = m.canActOn(widget.id);
-    return SbScaffold(
+    return CustomerReferenceFrame(
         appBar: SbAppBar(
             title: Text(l.ordersDetails), actions: const [CartButton()]),
         body: SafeArea(

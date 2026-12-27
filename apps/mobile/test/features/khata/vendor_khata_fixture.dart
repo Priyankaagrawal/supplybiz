@@ -21,6 +21,7 @@ Map<String, dynamic> vendorAccount(
     };
 
 class VendorKhataFixture implements HttpClientAdapter {
+  String summaryReceivable = '9007199254740993', summaryReceived = '1000';
   final rows = <Map<String, dynamic>>[vendorAccount()];
   final claims = <Map<String, dynamic>>[
     {
@@ -81,8 +82,8 @@ class VendorKhataFixture implements HttpClientAdapter {
         return json({
           'items': rows.skip(offset).take(limit).toList(),
           'total': rows.length,
-          'totalReceivablePaise': '9007199254740993',
-          'thisMonthReceivedPaise': '1000',
+          'totalReceivablePaise': summaryReceivable,
+          'thisMonthReceivedPaise': summaryReceived,
           'canAdjust': canAdjust,
           'canRecordPayment': canPay,
           'serverTime': '2026-11-18T04:00:00Z',

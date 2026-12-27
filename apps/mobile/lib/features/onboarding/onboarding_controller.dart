@@ -122,7 +122,16 @@ class OnboardingController extends ChangeNotifier {
   bool ready = false, busy = false, _disposed = false;
   Future<void> _writes = Future.value();
   int get step => profile?.onboardingStep.toInt() ?? 1;
-  bool get complete => step >= 4;
+  bool registrationReview = false;
+  bool get registered =>
+      profile?.registered ??
+      (step >= 3 && profile?.businessName?.isNotEmpty == true);
+  bool get complete => registered && !registrationReview;
+  void finishRegistrationReview() {
+    registrationReview = false;
+    _notify();
+  }
+
   bool get canSubmit =>
       submission == null ||
       {'REJECTED', 'PENDING', 'NOT_VERIFIED'}.contains(submission!.status);
@@ -194,6 +203,7 @@ class OnboardingController extends ChangeNotifier {
         final p = profile;
         if (p != null) {
           final server = <String, String>{
+            'ownerName': p.ownerName ?? '',
             'categoryId': p.categoryId,
             'businessName': p.businessName ?? '',
             'gstin': p.gstin ?? '',
@@ -261,6 +271,62 @@ class OnboardingController extends ChangeNotifier {
         if (_disposed) return;
         profile = result;
         edit('categoryId', id);
+      });
+  Future<void> register() => _run(() async {
+        final payload = VendorRegistrationDto(
+            ownerName: values['ownerName']!.trim(),
+            businessName: values['businessName']!.trim(),
+            categoryId: values['categoryId']!,
+            pincode: values['pincode']!.trim(),
+            addressLine: values['addressLine']!.trim(),
+            city: values['city']!.trim(),
+            state: values['state']!.trim(),
+            latitude: num.parse(values['latitude']!),
+            longitude: num.parse(values['longitude']!));
+        final key = await _key('register', payload.toJson());
+        final result = (await vendors.vendorsControllerRegister(
+                idempotencyKey: key, vendorRegistrationDto: payload))
+            .data!;
+        if (_disposed) return;
+        registrationReview = true;
+        profile = result;
+      });
+  Future<void> saveOptionalProfile({required bool saveBank}) => _run(() async {
+        final p = profile!;
+        final payload = VendorOptionalProfileDto(
+            expectedUpdatedAt: p.profileUpdatedAt!,
+            ownerName: values['ownerName']!.trim(),
+            shopPhotoMediaId: values['shopPhotoMediaId']?.isNotEmpty == true
+                ? values['shopPhotoMediaId']
+                : null,
+            bank: saveBank
+                ? VendorBankProfileDto(
+                    holderName: values['holderName']!.trim(),
+                    bankName: values['bankName']!.trim(),
+                    accountNumber: values['accountNumber']!.trim(),
+                    accountNumberConfirmation:
+                        values['accountNumberConfirmation']!.trim(),
+                    ifsc: values['ifsc']!.trim().toUpperCase())
+                : null);
+        final key = await _key('optionalProfile', payload.toJson());
+        final result = (await vendors.vendorsControllerOptionalProfile(
+                idempotencyKey: key, vendorOptionalProfileDto: payload))
+            .data!;
+        if (_disposed) return;
+        profile = result;
+        for (final k in [
+          'holderName',
+          'bankName',
+          'accountNumber',
+          'accountNumberConfirmation',
+          'ifsc',
+          'optionalProfilePayload',
+          'optionalProfileKey'
+        ]) {
+          values.remove(k);
+        }
+        _persist();
+        await flush();
       });
   Future<void> saveBusiness() => _run(() async {
         final payload = VendorBusinessDto(

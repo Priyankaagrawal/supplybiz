@@ -1314,3 +1314,38 @@ Dart/TypeScript clients remain the contract source of truth.
 ### Registration and discovery update (2026-12-22)
 
 T-211 / ADR-052: discovery badges include one canonical VERIFIED/UNVERIFIED token. Optional serviceable defaults true for backward compatibility and is always emitted by the current server. Same-city queries include outside-coverage vendors. Explicit vendor detail/media reads retain role, account, suspension, category and audited active-plan checks and expose the coverage result independently of the listing city filter. Assignment history grantedByAdmin is nullable for SYSTEM registration grants.
+
+### Vendor order reference-card projection (T-215, 2026-12-24)
+
+The existing authenticated Vendor order list emits optional `customerDisplayName`
+and `customerDisplayMobile` on `OrderResult`, selected from the customer relation
+inside the existing owned-order transaction. Customer list responses omit them.
+No endpoint, query parameter, ownership rule, filtering, sorting, paging, count,
+pricing or transition changes. Existing required `OrderDetail.customerName` and
+`customerMobile` remain required; optional display fields do not replace them.
+Older clients/cache rows remain compatible. OpenAPI and clients are generated
+from source; no database migration. Profile presentation reuses existing owned
+Vendor/Profile/Dashboard/Plan/Media APIs and their existing authorization.
+
+### Customer combined Khata history (T-219, 2026-12-25)
+
+User-approved `GET /api/v1/customer/khata/history` accepts existing KhataPage
+limit (1–50, default 20) and offset (>=0). Authenticated active Customer only.
+Returns CustomerKhataHistory { items, total }; each CustomerKhataTransaction has
+id, accountId (existing Vendor/Personal Details ID), kind (VENDOR/PERSONAL),
+accountName, persisted direction (DEBIT/CREDIT/GAVE/GOT), positive string
+amountPaise, date-only entryDate, note and isReversal. No floating-point money.
+Only ledger entries linked through vendor_customers.user_id to the actor and
+non-deleted personal entries/contacts owned by that actor are included. Existing
+historical vendor links retain the same visibility as the per-vendor reader.
+Pending claims are excluded until confirmed into the immutable ledger. All dates
+are included, newest entry date / creation time / kind / ID first; page and count
+share a repeatable-read transaction. Header Cache-Control: no-store. No mutation,
+balance, role, route, schema or settlement-rule changes. Generated OpenAPI/clients.
+
+### T-222 / ADR-053 registration and optional profile
+Add authenticated owner-only idempotent registration and optional profile save
+operations under vendor onboarding. Registration grants Basic exactly once for
+30 days by database time. Profile reads expose masked bank status only; private
+bank values are encrypted, never returned or audited in plaintext. Existing
+legacy endpoints and KYC/manual review remain; contracts/openapi.yaml is canonical.

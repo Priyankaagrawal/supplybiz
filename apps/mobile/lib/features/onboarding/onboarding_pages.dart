@@ -14,10 +14,13 @@ import 'mask_document.dart';
 import '../../core/router/guards.dart';
 import '../../core/router/routes.dart';
 import 'onboarding_controller.dart';
+import 'vendor_registration_page.dart';
 
 class OnboardingPage extends ConsumerStatefulWidget {
-  const OnboardingPage({super.key, this.reverification = false});
+  const OnboardingPage(
+      {super.key, this.reverification = false, this.kycOnly = false});
   final bool reverification;
+  final bool kycOnly;
   @override
   ConsumerState<OnboardingPage> createState() => _OnboardingPageState();
 }
@@ -34,7 +37,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   @override
   void initState() {
     super.initState();
-    if (widget.reverification) editing = 3;
+    if (widget.reverification || widget.kycOnly) editing = 3;
     _secure();
   }
 
@@ -279,6 +282,9 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (!widget.reverification && !widget.kycOnly) {
+      return const VendorRegistrationPage();
+    }
     final model = ref.watch(
         widget.reverification ? reverificationProvider : onboardingProvider);
     final l = context.l10n;
@@ -431,6 +437,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                                         l.onboardingShopPhoto),
                                   ],
                                   if (step == 3) ...[
+                                    Text(l.regKycBenefits),
                                     if (widget.reverification) ...[
                                       Text(l.settingsReverifyWarning),
                                       if (model.revisionPending)

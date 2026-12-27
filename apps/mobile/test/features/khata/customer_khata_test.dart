@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:supplybiz_mobile/core/widgets/customer_reference.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -356,7 +357,7 @@ void main() {
     await reveal(t, find.text('Add personal entry'));
     await t.tap(find.text('Add personal entry'));
     await t.pumpAndSettle();
-    final dialog = find.byType(AlertDialog);
+    final dialog = find.byType(CustomerReferenceDialog);
     await t.ensureVisible(
         find.descendant(of: dialog, matching: find.text('Confirm')));
     await t.tap(find.descendant(of: dialog, matching: find.text('Confirm')));

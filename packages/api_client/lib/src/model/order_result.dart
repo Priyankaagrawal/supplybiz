@@ -16,6 +16,8 @@ part 'order_result.g.dart';
 class OrderResult {
   /// Returns a new [OrderResult] instance.
   OrderResult({
+    this.customerDisplayName,
+    this.customerDisplayMobile,
     this.itemSummary,
     required this.id,
     required this.orderNo,
@@ -30,6 +32,22 @@ class OrderResult {
     required this.source_,
     required this.createdAt,
   });
+
+  /// Customer name on the authenticated Vendor owned-order list.
+  @JsonKey(
+    name: r'customerDisplayName',
+    required: false,
+    includeIfNull: false,
+  )
+  final String? customerDisplayName;
+
+  /// Customer contact on the authenticated Vendor owned-order list.
+  @JsonKey(
+    name: r'customerDisplayMobile',
+    required: false,
+    includeIfNull: false,
+  )
+  final String? customerDisplayMobile;
 
   @JsonKey(
     name: r'itemSummary',
@@ -126,6 +144,8 @@ class OrderResult {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is OrderResult &&
+          other.customerDisplayName == customerDisplayName &&
+          other.customerDisplayMobile == customerDisplayMobile &&
           other.itemSummary == itemSummary &&
           other.id == id &&
           other.orderNo == orderNo &&
@@ -142,6 +162,8 @@ class OrderResult {
 
   @override
   int get hashCode =>
+      customerDisplayName.hashCode +
+      customerDisplayMobile.hashCode +
       itemSummary.hashCode +
       id.hashCode +
       orderNo.hashCode +

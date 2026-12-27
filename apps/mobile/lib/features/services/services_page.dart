@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supplybiz_api_client/supplybiz_api_client.dart';
 import 'package:ui_kit/ui_kit.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/widgets/customer_reference.dart';
 import '../../core/router/routes.dart';
 import '../home/home_controller.dart';
 
@@ -16,7 +17,7 @@ class ServicesPage extends ConsumerWidget {
     // cancellation on account/role changes and the selected discovery location.
     final model = ref.watch(homeProvider), l = context.l10n;
     final categories = model.home?.categories;
-    return SbScaffold(
+    return CustomerReferenceFrame(
         appBar: SbAppBar(title: Text(l.navServices)),
         body: SafeArea(
             child: RefreshIndicator(

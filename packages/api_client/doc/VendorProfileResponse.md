@@ -8,6 +8,15 @@ import 'package:supplybiz_api_client/api.dart';
 ## Properties
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
+**registered** | **bool** |  | [optional]
+**profileComplete** | **bool** |  | [optional]
+**ownerName** | **String** |  | [optional]
+**mobile** | **String** |  | [optional]
+**profileUpdatedAt** | [**DateTime**](DateTime.md) |  | [optional]
+**bankAccountLast4** | **String** |  | [optional]
+**trialStartsAt** | [**DateTime**](DateTime.md) |  | [optional]
+**trialEndsAt** | [**DateTime**](DateTime.md) |  | [optional]
+**lifecycleStatuses** | **List&lt;String&gt;** |  | [optional]
 **id** | **String** |  |
 **categoryId** | **String** |  |
 **onboardingStep** | **int** | Next onboarding screen: 2 business, 3 KYC, 4 status. Never regresses. |

@@ -14,7 +14,9 @@ Method | HTTP request | Description
 [**vendorsControllerCategory**](VendorOnboardingApi.md#vendorscontrollercategory) | **POST** /api/v1/vendor/onboarding/category |
 [**vendorsControllerDelivery**](VendorOnboardingApi.md#vendorscontrollerdelivery) | **PUT** /api/v1/vendor/settings/delivery |
 [**vendorsControllerEditBusiness**](VendorOnboardingApi.md#vendorscontrollereditbusiness) | **PUT** /api/v1/vendor/settings/business |
+[**vendorsControllerOptionalProfile**](VendorOnboardingApi.md#vendorscontrolleroptionalprofile) | **PUT** /api/v1/vendor/onboarding/optional-profile |
 [**vendorsControllerProfile**](VendorOnboardingApi.md#vendorscontrollerprofile) | **GET** /api/v1/vendor/onboarding |
+[**vendorsControllerRegister**](VendorOnboardingApi.md#vendorscontrollerregister) | **PUT** /api/v1/vendor/onboarding/register |
 [**vendorsControllerSaveServiceArea**](VendorOnboardingApi.md#vendorscontrollersaveservicearea) | **PUT** /api/v1/vendor/settings/service-area |
 [**vendorsControllerServiceArea**](VendorOnboardingApi.md#vendorscontrollerservicearea) | **GET** /api/v1/vendor/settings/service-area |
 [**vendorsControllerSettings**](VendorOnboardingApi.md#vendorscontrollersettings) | **GET** /api/v1/vendor/settings/profile |
@@ -229,6 +231,49 @@ Name | Type | Description  | Notes
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **vendorsControllerOptionalProfile**
+> VendorProfileResponse vendorsControllerOptionalProfile(idempotencyKey, vendorOptionalProfileDto)
+
+
+
+### Example
+```dart
+import 'package:supplybiz_api_client/api.dart';
+
+final api = SupplybizApiClient().getVendorOnboardingApi();
+final String idempotencyKey = idempotencyKey_example; // String |
+final VendorOptionalProfileDto vendorOptionalProfileDto = ; // VendorOptionalProfileDto |
+
+try {
+    final response = api.vendorsControllerOptionalProfile(idempotencyKey, vendorOptionalProfileDto);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling VendorOnboardingApi->vendorsControllerOptionalProfile: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  |
+ **vendorOptionalProfileDto** | [**VendorOptionalProfileDto**](VendorOptionalProfileDto.md)|  |
+
+### Return type
+
+[**VendorProfileResponse**](VendorProfileResponse.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **vendorsControllerProfile**
 > VendorProfileResponse vendorsControllerProfile()
 
@@ -262,6 +307,49 @@ This endpoint does not need any parameter.
 ### HTTP request headers
 
  - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **vendorsControllerRegister**
+> VendorProfileResponse vendorsControllerRegister(idempotencyKey, vendorRegistrationDto)
+
+
+
+### Example
+```dart
+import 'package:supplybiz_api_client/api.dart';
+
+final api = SupplybizApiClient().getVendorOnboardingApi();
+final String idempotencyKey = idempotencyKey_example; // String |
+final VendorRegistrationDto vendorRegistrationDto = ; // VendorRegistrationDto |
+
+try {
+    final response = api.vendorsControllerRegister(idempotencyKey, vendorRegistrationDto);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling VendorOnboardingApi->vendorsControllerRegister: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  |
+ **vendorRegistrationDto** | [**VendorRegistrationDto**](VendorRegistrationDto.md)|  |
+
+### Return type
+
+[**VendorProfileResponse**](VendorProfileResponse.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)

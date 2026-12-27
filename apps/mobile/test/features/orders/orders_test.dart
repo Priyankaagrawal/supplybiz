@@ -389,12 +389,16 @@ void main() {
     addTearDown(client.close);
     final m =
         VendorOrdersController(VendorOrdersApi(client.dio), store, 'lazy-list');
-    final router = GoRouter(routes: [
-      GoRoute(path: '/', builder: (_, __) => const VendorOrdersPage()),
+    final router = GoRouter(initialLocation: '/vendor/orders', routes: [
       GoRoute(
-          path: '/vendor/orders/:id',
-          builder: (_, s) =>
-              Scaffold(body: Text('opened:${s.pathParameters['id']}'))),
+          path: '/vendor/orders',
+          builder: (_, __) => const VendorOrdersPage(),
+          routes: [
+            GoRoute(
+                path: ':id',
+                builder: (_, s) =>
+                    Scaffold(body: Text('opened:${s.pathParameters['id']}'))),
+          ]),
     ]);
     addTearDown(router.dispose);
     await tester.pumpWidget(ProviderScope(
@@ -425,8 +429,8 @@ void main() {
     await tester.scrollUntilVisible(lastCard, 3000,
         maxScrolls: 100, scrollable: find.byType(Scrollable).first);
     await tester.ensureVisible(lastCard);
-    await tester
-        .tap(find.descendant(of: lastCard, matching: find.text('View order')));
+    await tester.tap(
+        find.descendant(of: lastCard, matching: find.byTooltip('View order')));
     await tester.pumpAndSettle();
     expect(find.text('opened:$lastId'), findsOneWidget);
     router.pop();

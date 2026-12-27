@@ -59,10 +59,12 @@ class ProductsPage extends ConsumerWidget {
             .length
     };
     return VendorReferenceFrame(
+        singleLineAction: true,
         drawer: const RoleMenuDrawer(role: AppRole.vendor),
         title: l.productsTitle,
         subtitle: l.refProductsSubtitle,
         action: VendorAction(
+            inline: true,
             label: l.productsAdd,
             icon: Icons.add,
             outline: true,

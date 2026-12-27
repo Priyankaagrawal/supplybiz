@@ -1,3 +1,4 @@
+import '../../support/customer_action_finders.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:dio/dio.dart';
@@ -419,8 +420,8 @@ void main() {
     expect(find.byType(SbEmpty), findsOneWidget);
     await tester.tap(find.text('Milk & Dairy'));
     await tester.pumpAndSettle();
-    await reveal(tester, find.text('Add to cart'));
-    await tester.tap(find.text('Add to cart'));
+    await reveal(tester, customerAction('Add to cart'));
+    await tester.tap(customerAction('Add to cart'));
     await tester.pumpAndSettle();
     expect(cart.count, 4);
     expect(tester.takeException(), isNull);

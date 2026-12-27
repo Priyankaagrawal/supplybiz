@@ -23,7 +23,7 @@ export class PersonalErasureService {
    const vendor=await tx.vendors.findUnique({where:{user_id:item.user_id}});
    if(vendor){
     await tx.vendor_kyc.updateMany({where:{vendor_id:vendor.id},data:{business_name:null,pan_enc:'',pan_last4:'',account_number_enc:'',account_last4:'',holder_name:'Deleted account',bank_name:'',ifsc:'',upi_id:null}});
-    await tx.vendors.update({where:{id:vendor.id},data:{business_name:'Deleted account',gstin:null,address_line:null,city:null,state:null,pincode:null,latitude:null,longitude:null,shop_photo_media_id:null}});
+    await tx.vendors.update({where:{id:vendor.id},data:{business_name:'Deleted account',gstin:null,address_line:null,city:null,state:null,pincode:null,latitude:null,longitude:null,shop_photo_media_id:null,profile_bank_enc:null,profile_bank_last4:null}});
     await tx.vendor_settings.updateMany({where:{vendor_id:vendor.id},data:{payment_upi_id:null}});
     await tx.vendor_service_pincodes.deleteMany({where:{vendor_id:vendor.id}});
    }

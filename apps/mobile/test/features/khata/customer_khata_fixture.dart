@@ -22,6 +22,7 @@ class TestUpi extends UpiDevice {
 }
 
 class CustomerKhataFixture implements HttpClientAdapter {
+  final historyRows = <Map<String, dynamic>>[];
   final calls = <RequestOptions>[], writes = <RequestOptions>[];
   final replay = <String, Map<String, dynamic>>{};
   final rows = <Map<String, dynamic>>[
@@ -92,6 +93,12 @@ class CustomerKhataFixture implements HttpClientAdapter {
         limit = int.parse('${o.queryParameters['limit'] ?? 50}'),
         month = o.queryParameters['month'] ?? '2026-11';
     if (o.method == 'GET') {
+      if (path.endsWith('/khata/history')) {
+        return json({
+          'items': historyRows.skip(offset).take(limit).toList(),
+          'total': historyRows.length
+        });
+      }
       if (path.endsWith('/summary')) {
         return json({
           'items': rows.skip(offset).take(limit).toList(),

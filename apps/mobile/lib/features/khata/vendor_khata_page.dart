@@ -6,6 +6,9 @@ import 'package:go_router/go_router.dart';
 import 'package:supplybiz_api_client/supplybiz_api_client.dart';
 import 'package:ui_kit/ui_kit.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/router/role_menu_drawer.dart';
+import '../../core/router/guards.dart';
+import '../../core/widgets/vendor_finance_reference.dart';
 import '../../core/widgets/compact_sections.dart';
 import '../../core/router/routes.dart';
 import '../sales/sales_controller.dart' show saleRupees, saleDecimal;
@@ -14,6 +17,8 @@ import '../subscriptions/vendor_subscriptions_pages.dart'
 import '../subscriptions/vendor_subscriptions_controller.dart'
     show subscriptionDate, subscriptionParseDate;
 import 'vendor_khata_controller.dart';
+import 'vendor_khata_reference.dart';
+import 'vendor_payment_reference.dart';
 
 class VendorKhataPage extends ConsumerStatefulWidget {
   const VendorKhataPage({this.id, this.paymentsOnly = false, super.key});
@@ -76,20 +81,24 @@ class _VendorKhataState extends ConsumerState<VendorKhataPage>
       'AMOUNT_EXCEEDS_DUE' => l.khataClaimExceeds,
       _ => m.failure?.toMessage(l)
     };
-    Widget receivable(String value) => widget.paymentsOnly
-        ? SbMetricTile(label: l.khataReceivable, value: value)
-        : SbHeroMetric(label: l.khataReceivable, value: value);
-    return SbScaffold(
-        appBar: SbAppBar(
-            title: Text(widget.paymentsOnly ? l.khataPayments : l.khataTitle)),
+    return VendorFinanceFrame(
+        drawer: widget.id == null && !widget.paymentsOnly
+            ? const RoleMenuDrawer(role: AppRole.vendor)
+            : null,
         body: SafeArea(
             child: RefreshIndicator(
                 onRefresh: () => m.load(id: widget.id),
                 child: SbListView(
                     spacing: 8,
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: SbInsets.screen,
+                    padding: const EdgeInsets.fromLTRB(10, 0, 10, 12),
                     children: [
+                      VendorFinanceHeading(
+                          title: widget.paymentsOnly
+                              ? l.khataPayments
+                              : l.vendorKhataHeading,
+                          subtitle: l.vendorKhataSubtitle,
+                          icon: Icons.menu_book_outlined),
                       if (m.busy) const SbSkeleton(lines: 2),
                       if (error != null)
                         Semantics(liveRegion: true, child: Text(error)),
@@ -109,96 +118,125 @@ class _VendorKhataState extends ConsumerState<VendorKhataPage>
                             onPressed:
                                 m.busy ? null : () => m.load(id: widget.id)),
                       if (m.summary != null) ...[
-                        receivable(subscriptionMoney(
-                            l, BigInt.parse(m.summary!.totalReceivablePaise))),
-                        Text(
-                            '${l.khataMonthReceived}: ${subscriptionMoney(l, BigInt.parse(m.summary!.thisMonthReceivedPaise))}'),
+                        VendorFinanceStrip(children: [
+                          VendorFinanceMetric(
+                              label: l.khataReceivable,
+                              value: subscriptionMoney(
+                                  l,
+                                  BigInt.parse(
+                                      m.summary!.totalReceivablePaise)),
+                              icon: Icons.arrow_downward,
+                              color: const Color(0xFF16852C)),
+                          VendorFinanceMetric(
+                              label: l.vendorKhataReceivedMonth,
+                              value: subscriptionMoney(
+                                  l,
+                                  BigInt.parse(
+                                      m.summary!.thisMonthReceivedPaise)),
+                              icon: Icons.arrow_upward,
+                              color: const Color(0xFF1264CA)),
+                          VendorFinanceMetric(
+                              label: l.vendorKhataTotalCustomers,
+                              value: '${m.summary!.total}',
+                              icon: Icons.people_outline)
+                        ]),
                         if (!m.summary!.canAdjust) Text(l.khataLocked),
-                        SbButton(
-                            label: l.khataRecord,
-                            onPressed:
-                                m.canPay && (row == null || !row.archived)
-                                    ? () => _form(m, 'PAYMENT', account: row)
-                                    : null),
-                        if (!widget.paymentsOnly)
-                          SbButton(
-                              label: l.khataOpening,
-                              onPressed:
-                                  m.canAdjust && (row == null || !row.archived)
-                                      ? () => _form(m, 'OPENING', account: row)
+                        if (widget.id != null || widget.paymentsOnly)
+                          VendorFinancePair(
+                              first: SbButton(
+                                  label: l.khataRecord,
+                                  onPressed: m.canPay &&
+                                          (row == null || !row.archived)
+                                      ? () => _form(m, 'PAYMENT', account: row)
                                       : null),
+                              second: widget.paymentsOnly
+                                  ? const SizedBox.shrink()
+                                  : SbButton(
+                                      label: l.khataOpening,
+                                      onPressed: m.canAdjust &&
+                                              (row == null || !row.archived)
+                                          ? () =>
+                                              _form(m, 'OPENING', account: row)
+                                          : null)),
                       ],
                       if (widget.id == null && !widget.paymentsOnly) ...[
-                        SbFieldLabel(
-                            label: l.customersSearch,
-                            showLabel: false,
-                            child: TextField(
-                                decoration: InputDecoration(
-                                  hintText: l.customersSearch,
-                                ),
-                                onChanged: (v) => m.filter(v, m.tab))),
-                        SbFieldLabel(
-                            label: l.customersFilter,
-                            child: DropdownButtonFormField<String>(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 4),
-                                style: SbFieldLabel.valueStyle(context),
-                                iconSize: 20,
-                                initialValue: m.tab,
-                                isExpanded: true,
-                                decoration: const InputDecoration(),
-                                items: [
-                                  DropdownMenuItem(
-                                      value: 'ALL',
-                                      child: Text(l.customersAll)),
-                                  DropdownMenuItem(
-                                      value: 'RECEIVABLE',
-                                      child: Text(l.khataReceivable)),
-                                  DropdownMenuItem(
-                                      value: 'PAID',
-                                      child: Text(l.khataSettled))
-                                ],
-                                onChanged: (v) => m.filter(m.query, v!))),
-                        SbButton(
-                            label: l.customersAdd,
-                            onPressed: () async {
-                              await const VendorCustomerNewRoute()
-                                  .push<void>(context);
-                              await m.load();
-                            }),
+                        VendorFinanceSearchRow(
+                            first: SbFieldLabel(
+                                label: l.customersSearch,
+                                showLabel: false,
+                                child: TextField(
+                                    decoration: InputDecoration(
+                                      hintText: l.vendorKhataSearchHint,
+                                      prefixIconConstraints:
+                                          const BoxConstraints(
+                                              minWidth: 36, minHeight: 48),
+                                      suffixIconConstraints:
+                                          const BoxConstraints(
+                                              minWidth: 40, minHeight: 48),
+                                      prefixIcon: const Icon(Icons.search,
+                                          color: financeOrange),
+                                      suffixIcon: VendorFinancePopup(
+                                          label: l.customersFilter,
+                                          value: m.tab,
+                                          options: {
+                                            'ALL': l.customersAll,
+                                            'RECEIVABLE': l.khataReceivable,
+                                            'PAID': l.khataSettled
+                                          },
+                                          onChanged: (v) =>
+                                              m.filter(m.query, v!)),
+                                    ),
+                                    onChanged: (v) => m.filter(v, m.tab))),
+                            second: VendorFinanceButton(
+                                inline: true,
+                                label: l.customersAdd,
+                                icon: Icons.add,
+                                onPressed: () async {
+                                  await const VendorCustomerNewRoute()
+                                      .push<void>(context);
+                                  await m.load();
+                                })),
                         if (m.accounts.isEmpty && !m.busy)
                           SbEmpty(
                               message: l.khataEmpty,
                               icon: Icons.account_balance_wallet_outlined),
                         for (final a in m.visible)
-                          Card(
-                              child: ListTile(
-                                  minVerticalPadding: 8,
-                                  title: Text(a.name),
-                                  subtitle: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      spacing: 8,
-                                      children: [
-                                        Text(a.mobile),
-                                        SbMetadata(children: [
-                                          Text(
-                                              '${l.khataDebit}: ${subscriptionMoney(l, BigInt.parse(a.totalDebitPaise))}'),
-                                          Text(
-                                              '${l.khataCredit}: ${subscriptionMoney(l, BigInt.parse(a.totalCreditPaise))}'),
-                                          Text(
-                                              '${l.khataPaid}: ${subscriptionMoney(l, BigInt.parse(a.totalPaidPaise))}'),
-                                          Text(
-                                              '${l.khataDue}: ${subscriptionMoney(l, BigInt.parse(a.duePaise))}'),
-                                        ]),
-                                        if (a.archived) Text(l.khataArchived)
-                                      ]),
-                                  onTap: () =>
-                                      context.push('/vendor/khata/${a.id}'))),
+                          VendorKhataReferenceAccount(
+                              account: a,
+                              onTap: () =>
+                                  context.push('/vendor/khata/${a.id}')),
+                        if (m.summary != null)
+                          VendorFinanceCard(
+                              child: Row(children: [
+                            const Icon(Icons.people_outline,
+                                color: financeOrange),
+                            const SizedBox(width: 8),
+                            Expanded(child: Text(l.vendorKhataTotalCustomers)),
+                            Text('${m.summary!.total}',
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w900,
+                                    color: financeOrange))
+                          ])),
                         if (m.visible.length < m.filtered.length)
                           SbButton(
                               label: l.customerSubMore,
                               onPressed: m.moreAccounts),
+                        VendorFinancePair(
+                            first: SbButton(
+                                label: l.khataRecord,
+                                onPressed: m.canPay &&
+                                        (row == null || !row.archived)
+                                    ? () => _form(m, 'PAYMENT', account: row)
+                                    : null),
+                            second: widget.paymentsOnly
+                                ? const SizedBox.shrink()
+                                : SbButton(
+                                    label: l.khataOpening,
+                                    onPressed: m.canAdjust &&
+                                            (row == null || !row.archived)
+                                        ? () =>
+                                            _form(m, 'OPENING', account: row)
+                                        : null)),
                         SbButton(
                             label: l.khataPayments,
                             onPressed: () => context.push('/vendor/payments')),
@@ -210,6 +248,14 @@ class _VendorKhataState extends ConsumerState<VendorKhataPage>
                           Text(row.mobile),
                           Text(
                               '${l.khataDue}: ${subscriptionMoney(l, BigInt.parse(row.duePaise))}'),
+                          SbMetadata(children: [
+                            Text(
+                                '${l.khataDebit}: ${subscriptionMoney(l, BigInt.parse(row.totalDebitPaise))}'),
+                            Text(
+                                '${l.khataCredit}: ${subscriptionMoney(l, BigInt.parse(row.totalCreditPaise))}'),
+                            Text(
+                                '${l.khataPaid}: ${subscriptionMoney(l, BigInt.parse(row.totalPaidPaise))}'),
+                          ]),
                           if (row.archived) Text(l.khataArchived)
                         ],
                         ..._month(context, m),
@@ -521,8 +567,11 @@ class _KhataFormState extends State<_KhataForm> {
           'REVERSE' => l.khataReverse,
           _ => l.khataRejectClaim
         };
-    return AlertDialog(
-        title: Text(title),
+    return VendorKhataFormPresentation(
+        payment: a == 'PAYMENT',
+        account: widget.account ??
+            widget.accounts.where((row) => row.id == account).firstOrNull,
+        title: title,
         content: SingleChildScrollView(
             child: Form(
                 key: form,
@@ -555,13 +604,12 @@ class _KhataFormState extends State<_KhataForm> {
                                   onChanged: (v) => setState(() => account = v),
                                   validator: (v) =>
                                       v == null ? l.subInvalid : null))
-                        else
+                        else if (a != 'PAYMENT')
                           Text(widget.account!.name,
                               style: Theme.of(context)
                                   .textTheme
                                   .titleSmall
                                   ?.copyWith(color: SbColors.primaryStrong)),
-                        if (a == 'PAYMENT') Text(l.salesExternal),
                         SbFieldLabel(
                             label: l.khataAmount,
                             controller: amount,
@@ -574,6 +622,8 @@ class _KhataFormState extends State<_KhataForm> {
                                         decimal: true),
                                 decoration: InputDecoration(
                                   counterText: SbFieldLabel.counterText(amount),
+                                  prefixIcon: const Icon(Icons.currency_rupee,
+                                      color: financeOrange),
                                 ),
                                 validator: (v) => saleRupees(v ?? '') == null ||
                                         saleRupees(v ?? '')! <= BigInt.zero
@@ -601,28 +651,23 @@ class _KhataFormState extends State<_KhataForm> {
                                 ],
                                 onChanged: (v) => setState(() => type = v!))),
                       if (a == 'PAYMENT') ...[
-                        SbFieldLabel(
+                        VendorFinanceSelect(
                             label: l.subPayment,
-                            child: DropdownButtonFormField<String>(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 4),
-                                style: SbFieldLabel.valueStyle(context),
-                                iconSize: 20,
-                                initialValue: method,
-                                isExpanded: true,
-                                decoration: const InputDecoration(),
-                                items: [
-                                  for (final code in [
-                                    'CASH',
-                                    'UPI',
-                                    'BANK',
-                                    'WALLET'
-                                  ])
-                                    DropdownMenuItem(
-                                        value: code,
-                                        child: Text(_method(l, code)))
-                                ],
-                                onChanged: (v) => setState(() => method = v!))),
+                            value: method,
+                            options: {
+                              for (final code in [
+                                'CASH',
+                                'UPI',
+                                'BANK',
+                                'WALLET'
+                              ])
+                                code: code == 'CASH'
+                                    ? l.vendorSaleCash
+                                    : code == 'UPI'
+                                        ? l.vendorSaleUpi
+                                        : _method(l, code)
+                            },
+                            onChanged: (v) => setState(() => method = v!)),
                         SbFieldLabel(
                             label: l.khataReceivedOn,
                             child: TextFormField(
@@ -672,13 +717,16 @@ class _KhataFormState extends State<_KhataForm> {
                                   : v == null || v.trim().isEmpty
                                       ? l.subInvalid
                                       : null)),
+                      if (a == 'PAYMENT') Text(l.salesExternal),
                     ]))),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context),
               child: Text(l.productsCancel)),
           FilledButton(
-              style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+              style: FilledButton.styleFrom(
+                  minimumSize: const Size(48, 48),
+                  backgroundColor: a == 'PAYMENT' ? financeOrange : null),
               onPressed: () {
                 if (!widget.canSubmit() || !form.currentState!.validate()) {
                   return;

@@ -13,6 +13,29 @@ export class ServiceAreaDto {
 export class VendorCategoryDto {
   @ApiProperty({ format: 'uuid' }) @IsUUID() categoryId!: string;
 }
+export class VendorRegistrationDto extends VendorCategoryDto {
+  @ApiProperty() @Transform(trimmed) @IsString() @Length(2,120) ownerName!: string;
+  @ApiProperty() @Transform(trimmed) @IsString() @Length(2,80) businessName!: string;
+  @ApiProperty() @Transform(trimmed) @IsString() @Length(5,200) addressLine!: string;
+  @ApiProperty() @Transform(trimmed) @IsString() @Length(1,120) city!: string;
+  @ApiProperty({ pattern: '^[1-9]\\d{5}$' }) @Matches(/^[1-9]\d{5}$/) pincode!: string;
+  @ApiProperty() @Transform(trimmed) @IsString() @Length(1,120) state!: string;
+  @ApiProperty({ type: Number }) @IsNumber() @IsLatitude() latitude!: number;
+  @ApiProperty({ type: Number }) @IsNumber() @IsLongitude() longitude!: number;
+}
+export class VendorBankProfileDto {
+  @ApiProperty() @Transform(trimmed) @IsString() @Length(2,120) holderName!: string;
+  @ApiProperty() @Transform(trimmed) @IsString() @Length(2,120) bankName!: string;
+  @ApiProperty() @Matches(/^\d{9,18}$/) accountNumber!: string;
+  @ApiProperty() @Matches(/^\d{9,18}$/) accountNumberConfirmation!: string;
+  @ApiProperty() @Matches(/^[A-Z]{4}0[A-Z0-9]{6}$/) ifsc!: string;
+}
+export class VendorOptionalProfileDto {
+  @ApiProperty({ format: 'date-time' }) @IsString() @Length(1,40) expectedUpdatedAt!: string;
+  @ApiProperty() @Transform(trimmed) @IsString() @Length(2,120) ownerName!: string;
+  @ApiProperty({ type: String, nullable: true, format: 'uuid' }) @ValidateIf((_o,v:unknown)=>v!==null) @IsUUID() shopPhotoMediaId!: string|null;
+  @ApiPropertyOptional({ type: VendorBankProfileDto }) @IsOptional() @ValidateNested() @Type(()=>VendorBankProfileDto) bank?: VendorBankProfileDto;
+}
 export class VendorBusinessDto {
   @ApiProperty() @Transform(trimmed) @IsString() @Length(2, 80) businessName!: string;
   @ApiPropertyOptional({ type: String, nullable: true }) @IsOptional() @Transform(trimmed)
@@ -70,6 +93,15 @@ export class VendorSettingsResponse {
   @ApiProperty({ type: 'integer' }) version!: number;
 }
 export class VendorProfileResponse {
+  @ApiPropertyOptional() registered?: boolean;
+  @ApiPropertyOptional() profileComplete?: boolean;
+  @ApiPropertyOptional({ type: String, nullable: true }) ownerName?: string|null;
+  @ApiPropertyOptional() mobile?: string;
+  @ApiPropertyOptional({ format: 'date-time' }) profileUpdatedAt?: string;
+  @ApiPropertyOptional({ type: String, nullable: true }) bankAccountLast4?: string|null;
+  @ApiPropertyOptional({ type: String, nullable: true, format: 'date-time' }) trialStartsAt?: string|null;
+  @ApiPropertyOptional({ type: String, nullable: true, format: 'date-time' }) trialEndsAt?: string|null;
+  @ApiPropertyOptional({ type: [String] }) lifecycleStatuses?: string[];
   @ApiProperty({ format: 'uuid' }) id!: string;
   @ApiProperty({ format: 'uuid' }) categoryId!: string;
   @ApiProperty({ type: 'integer', description: 'Next onboarding screen: 2 business, 3 KYC, 4 status. Never regresses.' }) onboardingStep!: number;

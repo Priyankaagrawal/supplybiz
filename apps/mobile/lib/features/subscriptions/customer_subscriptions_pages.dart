@@ -5,6 +5,12 @@ import 'package:supplybiz_api_client/supplybiz_api_client.dart';
 import 'package:ui_kit/ui_kit.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/router/routes.dart';
+import '../../core/widgets/customer_reference.dart';
+import 'customer_subscription_reference.dart';
+import 'customer_subscription_calendar.dart';
+import 'customer_subscription_panels.dart';
+import 'customer_subscription_action_page.dart';
+import '../../core/widgets/customer_account_reference.dart';
 import 'customer_subscriptions_controller.dart';
 import '../checkout/new_order_page.dart';
 import 'vendor_subscriptions_controller.dart'
@@ -109,10 +115,11 @@ class _CustomerSubscriptionsState
     if (month.text.isEmpty && m.businessDate != null) {
       month.text = subscriptionDate(m.businessDate!).substring(0, 7);
     }
-    return SbScaffold(
+    return CustomerAccountReferenceFrame(
         appBar: SbAppBar(
-            title: Text(
-                widget.id == null ? l.customerSubMine : l.routeSubscription)),
+            title: Text(widget.id == null
+                ? l.customerSubMine
+                : l.customerSubManageTitle)),
         body: SafeArea(
             child: RefreshIndicator(
                 onRefresh: () => m.load(id: widget.id),
@@ -151,52 +158,33 @@ class _CustomerSubscriptionsState
                       ] else if (row == null && !m.busy)
                         Text(l.networkNotFound)
                       else if (row != null) ...[
-                        Text(row.productName,
-                            style: Theme.of(context).textTheme.headlineSmall),
-                        SbMetadata(children: [
-                          Text(subscriptionStatus(l, row.status)),
-                          Text(l.subEffective(
-                              subscriptionDate(row.effectiveFrom))),
-                        ]),
-                        if ((row.items?.length ?? 0) > 1)
-                          for (final item in row.items!)
-                            Text(
-                                l.subBasketQuantity(item.productName, item.qty))
-                        else
-                          Text(l.subQuantityValue(row.qty, row.timeSlot)),
-                        Text([
-                          for (final d in row.weekdays)
-                            subscriptionDays(l)[d.toInt() - 1]
-                        ].join(', ')),
-                        Text(l.subDates(
-                            subscriptionDate(row.startDate),
-                            row.endDate == null
-                                ? l.subNoEnd
-                                : subscriptionDate(row.endDate!))),
-                        Text(l
-                            .subEffective(subscriptionDate(row.effectiveFrom))),
-                        Text(l.subDaily(subscriptionMoney(
-                            l, BigInt.parse(row.dailyAmountPaise)))),
-                        Text(l.subMonthly(
-                            subscriptionMoney(
-                                l, BigInt.parse(row.monthlyEstimatePaise)),
-                            row.estimateMonth)),
-                        Text(l.subPostpaid),
-                        Text(l.subCutoff),
+                        CustomerSubscriptionHero(row: row),
                         if (['ACTIVE', 'PAUSED'].contains(row.status)) ...[
-                          SbActionGroup(children: [
+                          CustomerSubscriptionActions(children: [
                             SbButton(
-              variant: SbButtonVariant.tertiary,
-                                label: l.customersEdit,
+                                variant: SbButtonVariant.tertiary,
+                                label: l.customerReferenceEdit,
+                                tile: true,
+                                icon: Icons.edit_calendar_outlined,
                                 onPressed: m.canWrite
                                     ? () async {
                                         await m.prepare(row.vendorId);
                                         if (context.mounted && m.canCreate) {
-                                          await Navigator.of(context)
-                                              .push<void>(MaterialPageRoute(
-                                                  builder: (_) =>
-                                                      CustomerSubscriptionEditor(
-                                                          model: m, row: row)));
+                                          await Navigator.of(context).push<void>(
+                                              MaterialPageRoute(
+                                                  builder: (_) => CustomerSubscriptionEditor(
+                                                      model: m,
+                                                      row: row,
+                                                      onSkip: (manage, quantity) =>
+                                                          _action(
+                                                              m, row, 'SKIP',
+                                                              onManage: manage,
+                                                              onQuantity:
+                                                                  quantity),
+                                                      onPause: () => _action(
+                                                          m, row, 'PAUSE'),
+                                                      onResume: () => _action(
+                                                          m, row, 'RESUME'))));
                                         }
                                       }
                                     : null),
@@ -208,15 +196,73 @@ class _CustomerSubscriptionsState
                             ])
                               SbButton(
                                   label: subscriptionAction(l, action),
-              variant: action == 'APPROVE' ? SbButtonVariant.primary
-                  : action == 'REJECT' ? SbButtonVariant.destructive
-                  : ['SKIP', 'CANCEL'].contains(action) ? SbButtonVariant.tertiary
-                  : SbButtonVariant.secondary,
+                                  tile: action != 'CANCEL',
+                                  icon: action == 'SKIP'
+                                      ? Icons.event_busy_outlined
+                                      : action == 'PAUSE'
+                                          ? Icons.pause_circle_outline
+                                          : action == 'RESUME'
+                                              ? Icons.play_circle_outline
+                                              : Icons.cancel_outlined,
+                                  variant: action == 'APPROVE'
+                                      ? SbButtonVariant.primary
+                                      : action == 'REJECT'
+                                          ? SbButtonVariant.destructive
+                                          : ['SKIP', 'CANCEL'].contains(action)
+                                              ? SbButtonVariant.tertiary
+                                              : SbButtonVariant.secondary,
                                   onPressed: m.canWrite
                                       ? () => _action(m, row, action)
                                       : null),
+                            SbButton(
+                                label: l.customerRefChangeQuantity,
+                                icon: Icons.swap_vert,
+                                tile: true,
+                                onPressed: m.canWrite
+                                    ? () async {
+                                        await m.prepare(row.vendorId);
+                                        if (context.mounted && m.canCreate) {
+                                          await Navigator.of(context)
+                                              .push<void>(MaterialPageRoute(
+                                                  builder: (_) => CustomerSubscriptionEditor(
+                                                      model: m,
+                                                      row: row,
+                                                      quantityOnly: true,
+                                                      onSkip: (manage,
+                                                              quantity) =>
+                                                          _action(m, row, 'SKIP',
+                                                              onManage: manage,
+                                                              onQuantity:
+                                                                  quantity),
+                                                      onPause: () => _action(
+                                                          m, row, 'PAUSE'),
+                                                      onResume: () => _action(
+                                                          m, row, 'RESUME'))));
+                                        }
+                                      }
+                                    : null),
                           ]),
                         ],
+                        CustomerSubscriptionSection(
+                            title: l.customerSubSummaryTitle,
+                            child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                spacing: 8,
+                                children: [
+                                  Text(l.subDates(
+                                      subscriptionDate(row.startDate),
+                                      row.endDate == null
+                                          ? l.subNoEnd
+                                          : subscriptionDate(row.endDate!))),
+                                  Text(l.subEffective(
+                                      subscriptionDate(row.effectiveFrom))),
+                                  if ((row.items?.length ?? 0) > 1)
+                                    for (final item in row.items!)
+                                      Text(l.subBasketQuantity(
+                                          item.productName, item.qty)),
+                                  Text(l.subPostpaid),
+                                  Text(l.subCutoff),
+                                ])),
                         for (final p in row.pauses)
                           Text(l.subPausedDates(
                               subscriptionDate(p.fromDate),
@@ -224,6 +270,10 @@ class _CustomerSubscriptionsState
                                   ? l.subNoEnd
                                   : subscriptionDate(p.toDate!))),
                         for (final d in row.skips) Text(l.subSkippedDate(d)),
+                        CustomerSubscriptionCalendar(
+                            row: row,
+                            month: subscriptionParseDate('${month.text}-01') ??
+                                m.businessDate!),
                         Text(l.customerSubStatement,
                             style: Theme.of(context).textTheme.titleLarge),
                         SbFieldLabel(
@@ -233,7 +283,7 @@ class _CustomerSubscriptionsState
                                 decoration: const InputDecoration(),
                                 onChanged: (_) => setState(() {}))),
                         SbButton(
-              variant: SbButtonVariant.tertiary,
+                            variant: SbButtonVariant.tertiary,
                             label: l.customerSubStatement,
                             onPressed: !m.busy &&
                                     RegExp(r'^[0-9]{4}-(0[1-9]|1[0-2])$')
@@ -290,18 +340,25 @@ class _CustomerSubscriptionsState
     ];
   }
 
-  Future<void> _action(CustomerSubscriptionsController m,
-      SubscriptionRecord row, String action) async {
+  Future<void> _action(
+      CustomerSubscriptionsController m, SubscriptionRecord row, String action,
+      {VoidCallback? onManage, VoidCallback? onQuantity}) async {
     final l = context.l10n,
         form = GlobalKey<FormState>(),
         start = TextEditingController(
             text:
                 subscriptionDate(m.businessDate!.add(const Duration(days: 1)))),
         end = TextEditingController();
+    String? navigation;
     final ok = await showDialog<bool>(
         context: context,
-        builder: (ctx) => AlertDialog(
-                title: Text(subscriptionAction(l, action)),
+        useRootNavigator: false,
+        builder: (ctx) => _SubscriptionActionControllers(
+            controllers: [start, end],
+            child: CustomerSubscriptionActionPage(
+                title: Text(action == 'SKIP'
+                    ? l.customerSubManageTitle
+                    : subscriptionAction(l, action)),
                 content: SingleChildScrollView(
                     child: Form(
                         key: form,
@@ -309,19 +366,71 @@ class _CustomerSubscriptionsState
                             spacing: 4,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(l.subCutoff),
-                              if (action == 'CANCEL') Text(l.subCancelInfo),
-                              if (action == 'PAUSE' || action == 'SKIP')
-                                SbFieldLabel(
-                                    label: l.subFrom,
-                                    child: TextFormField(
-                                        controller: start,
-                                        decoration: const InputDecoration(),
-                                        validator: (v) =>
-                                            subscriptionParseDate(v ?? '') ==
-                                                    null
-                                                ? l.subInvalid
-                                                : null)),
+                              if (action == 'SKIP') ...[
+                                CustomerSubscriptionHero(row: row),
+                                CustomerSubscriptionTabs(
+                                    quantity: false,
+                                    skip: true,
+                                    onManage: () {
+                                      navigation = 'EDIT';
+                                      Navigator.pop(ctx, false);
+                                    },
+                                    onQuantity: () {
+                                      navigation = 'QUANTITY';
+                                      Navigator.pop(ctx, false);
+                                    },
+                                    onSkip: () {},
+                                    onPause: () {
+                                      navigation = 'PAUSE';
+                                      Navigator.pop(ctx, false);
+                                    },
+                                    onResume: () {
+                                      navigation = 'RESUME';
+                                      Navigator.pop(ctx, false);
+                                    }),
+                                CustomerSubscriptionSection(
+                                    title: l.customerRefSkipDelivery,
+                                    child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        spacing: 12,
+                                        children: [
+                                          Text(l.customerRefSingleSkipHelp),
+                                          CustomerSkipCalendar(
+                                              month: subscriptionParseDate(
+                                                  start.text)!,
+                                              saved: row.skips.toSet(),
+                                              controller: start),
+                                        ])),
+                                CustomerSavedSkipSummary(row: row),
+                                CustomerSubscriptionBillingNotes(children: [
+                                  Text(l.subCutoff),
+                                  SbFieldLabel(
+                                      label: l.subFrom,
+                                      child: TextFormField(
+                                          controller: start,
+                                          decoration: const InputDecoration(),
+                                          validator: (v) =>
+                                              subscriptionParseDate(v ?? '') ==
+                                                      null
+                                                  ? l.subInvalid
+                                                  : null)),
+                                ]),
+                              ] else ...[
+                                Text(l.subCutoff),
+                                if (action == 'CANCEL') Text(l.subCancelInfo),
+                                if (action == 'PAUSE')
+                                  SbFieldLabel(
+                                      label: l.subFrom,
+                                      child: TextFormField(
+                                          controller: start,
+                                          decoration: const InputDecoration(),
+                                          validator: (v) =>
+                                              subscriptionParseDate(v ?? '') ==
+                                                      null
+                                                  ? l.subInvalid
+                                                  : null)),
+                              ],
                               if (action == 'PAUSE')
                                 SbFieldLabel(
                                     label: l.subEnd,
@@ -346,16 +455,45 @@ class _CustomerSubscriptionsState
                           Navigator.pop(ctx, true);
                         }
                       },
-                      child: Text(l.customersConfirm))
-                ]));
+                      child: Text(action == 'SKIP'
+                          ? l.customerRefSaveChanges
+                          : l.customersConfirm))
+                ])));
+    if (navigation != null &&
+        mounted &&
+        identical(m, ref.read(customerSubscriptionsProvider))) {
+      if (navigation == 'EDIT' && onManage != null) {
+        onManage();
+        return;
+      }
+      if (navigation == 'QUANTITY' && onQuantity != null) {
+        onQuantity();
+        return;
+      }
+      if (navigation == 'PAUSE' || navigation == 'RESUME') {
+        await _action(m, row, navigation!);
+        return;
+      }
+      await m.prepare(row.vendorId);
+      if (mounted && m.canCreate) {
+        await Navigator.of(context).push<void>(MaterialPageRoute(
+            builder: (_) => CustomerSubscriptionEditor(
+                model: m,
+                row: row,
+                quantityOnly: navigation == 'QUANTITY',
+                onSkip: (manage, quantity) => _action(m, row, 'SKIP',
+                    onManage: manage, onQuantity: quantity),
+                onPause: () => _action(m, row, 'PAUSE'),
+                onResume: () => _action(m, row, 'RESUME'))));
+      }
+      return;
+    }
     final body = <String, dynamic>{
       'version': row.version,
       if (action == 'SKIP') 'date': start.text,
       if (action == 'PAUSE') 'fromDate': start.text,
       if (action == 'PAUSE' && end.text.isNotEmpty) 'toDate': end.text
     };
-    start.dispose();
-    end.dispose();
     if (ok == true &&
         mounted &&
         identical(m, ref.read(customerSubscriptionsProvider)) &&
@@ -363,6 +501,31 @@ class _CustomerSubscriptionsState
       await m.submit(action, body, id: row.id);
     }
   }
+}
+
+/// Owns date fields until the dialog has left the tree, including its exit animation.
+class _SubscriptionActionControllers extends StatefulWidget {
+  const _SubscriptionActionControllers(
+      {required this.controllers, required this.child});
+  final List<TextEditingController> controllers;
+  final Widget child;
+  @override
+  State<_SubscriptionActionControllers> createState() =>
+      _SubscriptionActionControllersState();
+}
+
+class _SubscriptionActionControllersState
+    extends State<_SubscriptionActionControllers> {
+  @override
+  void dispose() {
+    for (final controller in widget.controllers) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// Compatibility entrypoint; both flows now share the canonical tabbed screen.
@@ -376,10 +539,20 @@ class CustomerSubscriptionPlansPage extends StatelessWidget {
 
 class CustomerSubscriptionEditor extends ConsumerStatefulWidget {
   const CustomerSubscriptionEditor(
-      {required this.model, this.plan, this.row, super.key});
+      {required this.model,
+      this.plan,
+      this.row,
+      this.quantityOnly = false,
+      this.onSkip,
+      this.onPause,
+      this.onResume,
+      super.key});
   final CustomerSubscriptionsController model;
   final SubscriptionPlan? plan;
   final SubscriptionRecord? row;
+  final bool quantityOnly;
+  final void Function(VoidCallback, VoidCallback)? onSkip;
+  final VoidCallback? onPause, onResume;
   @override
   ConsumerState<CustomerSubscriptionEditor> createState() => _EditorState();
 }
@@ -390,6 +563,8 @@ class _EditorState extends ConsumerState<CustomerSubscriptionEditor> {
   final itemQuantities = <String, int>{};
   String? slot, product;
   String payment = 'CASH';
+  late bool quantityMode = widget.quantityOnly;
+  bool choosingDays = false;
   Set<int> days = {1, 2, 3, 4, 5, 6, 7};
   @override
   void initState() {
@@ -450,83 +625,108 @@ class _EditorState extends ConsumerState<CustomerSubscriptionEditor> {
                 e,
                 s)
             : null;
-    return SbScaffold(
-        appBar:
-            SbAppBar(title: Text(r == null ? l.subCreate : l.customersEdit)),
+    final quantityField = SbFieldLabel(
+        label: quantityMode ? l.customerRefNewQuantity : l.subQty,
+        showLabel: quantityMode || r == null && widget.plan?.kind == 'CUSTOM',
+        child: TextFormField(
+            controller: qty,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+                suffixIcon: Row(mainAxisSize: MainAxisSize.min, children: [
+              IconButton(
+                  tooltip: l.subLess,
+                  icon:
+                      const Icon(Icons.remove, color: customerReferenceOrange),
+                  onPressed: validModel &&
+                          m.canWrite &&
+                          quantity != null &&
+                          quantity > 1
+                      ? () => setState(() => qty.text = '${quantity - 1}')
+                      : null),
+              IconButton(
+                  tooltip: l.subMore,
+                  icon: const Icon(Icons.add, color: customerReferenceOrange),
+                  onPressed: validModel &&
+                          m.canWrite &&
+                          quantity != null &&
+                          quantity >= 1 &&
+                          quantity < 2147483647
+                      ? () => setState(() => qty.text = '${quantity + 1}')
+                      : null),
+            ])),
+            onChanged: (_) => setState(() {}),
+            validator: (v) {
+              final n = int.tryParse(v ?? '');
+              return n == null || n < 1 || n > 2147483647 ? l.subInvalid : null;
+            }));
+    return CustomerAccountReferenceFrame(
+        appBar: SbAppBar(
+            title: Text(r == null ? l.subCreate : l.customerSubManageTitle)),
         body: SafeArea(
             child: SbListView(padding: SbInsets.screen, children: [
           CustomerSubscriptionFeedback(m),
+          if (r != null) CustomerSubscriptionHero(row: r),
+          if (r != null)
+            CustomerSubscriptionTabs(
+                quantity: quantityMode,
+                onManage: () => setState(() => quantityMode = false),
+                onQuantity: () => setState(() => quantityMode = true),
+                onSkip: widget.onSkip == null
+                    ? null
+                    : () => widget.onSkip!(
+                        () => setState(() => quantityMode = false),
+                        () => setState(() => quantityMode = true)),
+                onPause: widget.onPause,
+                onResume: widget.onResume),
           Form(
               key: form,
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 4,
+                  spacing: 12,
                   children: [
-                    if (r == null && widget.plan?.kind == 'CUSTOM')
-                      SbFieldLabel(
-                          label: l.subProduct,
-                          child: DropdownButtonFormField<String>(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 4),
-                              style: SbFieldLabel.valueStyle(context),
-                              iconSize: 20,
-                              initialValue: product,
-                              isExpanded: true,
-                              decoration: const InputDecoration(),
-                              items: [
-                                for (final p in m.plans!.items
-                                    .where((p) => p.kind == 'CUSTOM'))
-                                  DropdownMenuItem(
-                                      value: p.productId,
-                                      child: Text(p.productName,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis))
-                              ],
-                              onChanged: (v) => setState(() => product = v)))
-                    else
-                      Text(r?.productName ?? widget.plan!.productName),
-                    if (multi)
-                      for (final item in r!.items!)
-                        SbPanel(padding: SbSpacing.card, gap: 4, children: [
-                          Text(item.productName),
-                          SbQuantityStepper(
-                              value: itemQuantities[item.productId]!,
-                              min: itemQuantities[item.productId]! < item.moq
-                                  ? itemQuantities[item.productId]!
-                                  : item.moq,
-                              max: 2147483647,
-                              onChanged: validModel && m.canWrite
-                                  ? (value) => setState(() =>
-                                      itemQuantities[item.productId] =
-                                          value < item.moq ? item.moq : value)
-                                  : null),
-                        ])
-                    else
-                      SbFieldLabel(
-                          label: l.subQty,
-                          child: TextFormField(
-                              controller: qty,
-                              keyboardType: TextInputType.number,
-                              decoration: const InputDecoration(),
-                              onChanged: (_) => setState(() {}),
-                              validator: (v) {
-                                final n = int.tryParse(v ?? '');
-                                return n == null || n < 1 || n > 2147483647
-                                    ? l.subInvalid
-                                    : null;
-                              })),
-                    Wrap(spacing: 8, children: [
-                      for (var d = 1; d <= 7; d++)
-                        ConstrainedBox(
-                            constraints: const BoxConstraints(
-                                minWidth: 48, minHeight: 48),
-                            child: FilterChip(
-                                label: Text(subscriptionDays(l)[d - 1]),
-                                selected: days.contains(d),
-                                onSelected: (v) => setState(() {
-                                      v ? days.add(d) : days.remove(d);
-                                    })))
-                    ]),
+                    Offstage(
+                        offstage: r != null && quantityMode,
+                        child: CustomerSubscriptionSection(
+                            title: l.customerRefFrequency,
+                            child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                spacing: 10,
+                                children: [
+                                  CustomerFrequencyOptions(
+                                      daily: !choosingDays && days.length == 7,
+                                      weekly: !choosingDays && days.length == 1,
+                                      custom: choosingDays ||
+                                          days.length > 1 && days.length < 7,
+                                      onDaily: () => setState(() {
+                                            choosingDays = false;
+                                            days = {1, 2, 3, 4, 5, 6, 7};
+                                          }),
+                                      onWeekly: () => setState(() {
+                                            choosingDays = false;
+                                            days = {days.firstOrNull ?? 1};
+                                          }),
+                                      onCustom: () =>
+                                          setState(() => choosingDays = true)),
+                                  Offstage(
+                                      offstage:
+                                          !choosingDays && days.length == 7,
+                                      child: Wrap(spacing: 8, children: [
+                                        for (var d = 1; d <= 7; d++)
+                                          ConstrainedBox(
+                                              constraints: const BoxConstraints(
+                                                  minWidth: 48, minHeight: 48),
+                                              child: FilterChip(
+                                                  label: Text(subscriptionDays(
+                                                      l)[d - 1]),
+                                                  selected: days.contains(d),
+                                                  onSelected: (v) =>
+                                                      setState(() {
+                                                        v
+                                                            ? days.add(d)
+                                                            : days.remove(d);
+                                                      })))
+                                      ])),
+                                ]))),
                     if (r == null) ...[
                       SbFieldLabel(
                           label: l.subStart,
@@ -574,35 +774,220 @@ class _EditorState extends ConsumerState<CustomerSubscriptionEditor> {
                               ],
                               onChanged: (v) => setState(() => payment = v!))),
                     ],
-                    SbFieldLabel(
-                        label: l.subSlot,
-                        child: DropdownButtonFormField<String>(
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            style: SbFieldLabel.valueStyle(context),
-                            iconSize: 20,
-                            initialValue: slot,
-                            isExpanded: true,
-                            decoration: const InputDecoration(),
-                            items: [
-                              for (final value in {
-                                ...?m.plans?.timeSlots,
-                                if (r != null) r.timeSlot
-                              })
-                                DropdownMenuItem(
-                                    value: value, child: Text(value))
-                            ],
-                            onChanged: (v) => setState(() => slot = v),
-                            validator: (v) => v == null ? l.subInvalid : null)),
-                    if (estimate != null) ...[
-                      Text(l.subDaily(subscriptionMoney(l, estimate.daily))),
-                      Text(l.subMonthly(subscriptionMoney(l, estimate.monthly),
-                          subscriptionDate(s!).substring(0, 7)))
-                    ],
-                    if (days.isEmpty) Text(l.subInvalid),
-                    Text(l.subPostpaid),
-                    Text(l.subCutoff),
+                    Offstage(
+                        offstage: r != null && quantityMode,
+                        child: CustomerSubscriptionSection(
+                            title: l.customerSubTimingTitle,
+                            child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                spacing: 8,
+                                children: [
+                                  CustomerDeliveryTimeOptions(
+                                      values: {
+                                        ...?m.plans?.timeSlots,
+                                        if (r != null) r.timeSlot
+                                      }.toList(),
+                                      value: slot,
+                                      onChanged: (value) =>
+                                          setState(() => slot = value)),
+                                  Offstage(
+                                      offstage: true,
+                                      child: SbFieldLabel(
+                                          label: l.subSlot,
+                                          child: DropdownButtonFormField<
+                                                  String>(
+                                              key: ValueKey(
+                                                  'subscription-slot:$slot'),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 4),
+                                              style: SbFieldLabel.valueStyle(
+                                                  context),
+                                              iconSize: 20,
+                                              initialValue: slot,
+                                              isExpanded: true,
+                                              decoration:
+                                                  const InputDecoration(),
+                                              items: [
+                                                for (final value in {
+                                                  ...?m.plans?.timeSlots,
+                                                  if (r != null) r.timeSlot
+                                                })
+                                                  DropdownMenuItem(
+                                                      value: value,
+                                                      child: Text(value))
+                                              ],
+                                              onChanged: (v) =>
+                                                  setState(() => slot = v),
+                                              validator: (v) => v == null
+                                                  ? l.subInvalid
+                                                  : null))),
+                                ]))),
+                    CustomerSubscriptionSection(
+                        title: quantityMode
+                            ? l.customerRefChangeQuantity
+                            : l.customerSubProductQuantity,
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: 12,
+                            children: [
+                              if (r == null && widget.plan?.kind == 'CUSTOM')
+                                SbFieldLabel(
+                                    label: l.subProduct,
+                                    child: DropdownButtonFormField<String>(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 4),
+                                        style: SbFieldLabel.valueStyle(context),
+                                        iconSize: 20,
+                                        initialValue: product,
+                                        isExpanded: true,
+                                        decoration: const InputDecoration(),
+                                        items: [
+                                          for (final p in m.plans!.items
+                                              .where((p) => p.kind == 'CUSTOM'))
+                                            DropdownMenuItem(
+                                                value: p.productId,
+                                                child: Text(p.productName,
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis))
+                                        ],
+                                        onChanged: (v) =>
+                                            setState(() => product = v)))
+                              else
+                                Row(children: [
+                                  CustomerReferenceArt(
+                                      label: r?.productName ??
+                                          widget.plan!.productName,
+                                      size: quantityMode ? 58 : 46),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                      child: Text(
+                                          r?.productName ??
+                                              widget.plan!.productName,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .titleMedium)),
+                                  if (!multi && !quantityMode) ...[
+                                    const SizedBox(width: 8),
+                                    SizedBox(width: 136, child: quantityField)
+                                  ],
+                                ]),
+                              if (multi)
+                                for (final item in r!.items!)
+                                  SbPanel(
+                                      padding: SbSpacing.card,
+                                      gap: 4,
+                                      children: [
+                                        Text(item.productName),
+                                        SbQuantityStepper(
+                                            value:
+                                                itemQuantities[item.productId]!,
+                                            min: itemQuantities[
+                                                        item.productId]! <
+                                                    item.moq
+                                                ? itemQuantities[
+                                                    item.productId]!
+                                                : item.moq,
+                                            max: 2147483647,
+                                            onChanged: validModel && m.canWrite
+                                                ? (value) => setState(() =>
+                                                    itemQuantities[
+                                                            item.productId] =
+                                                        value < item.moq
+                                                            ? item.moq
+                                                            : value)
+                                                : null),
+                                      ])
+                              else
+                                quantityMode
+                                    ? Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                            Expanded(
+                                                child: Column(
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .start,
+                                                    spacing: 8,
+                                                    children: [
+                                                  Text(l.customerRefCurrentQuantity,
+                                                      style: const TextStyle(
+                                                          fontWeight:
+                                                              FontWeight.w800)),
+                                                  Container(
+                                                      padding:
+                                                          const EdgeInsets.all(
+                                                              10),
+                                                      decoration: BoxDecoration(
+                                                          color: const Color(
+                                                              0xFFEFEDF7),
+                                                          borderRadius:
+                                                              BorderRadius
+                                                                  .circular(
+                                                                      10)),
+                                                      child: Text(
+                                                          l.subQuantityValue(
+                                                              r!.qty,
+                                                              r.timeSlot)))
+                                                ])),
+                                            const Padding(
+                                                padding:
+                                                    EdgeInsets.only(top: 25),
+                                                child: Icon(Icons.arrow_forward,
+                                                    color:
+                                                        customerReferenceOrange)),
+                                            const SizedBox(width: 8),
+                                            Expanded(
+                                                flex: 2, child: quantityField)
+                                          ])
+                                    : r == null && widget.plan?.kind == 'CUSTOM'
+                                        ? quantityField
+                                        : const SizedBox.shrink(),
+                            ])),
+                    if (estimate != null)
+                      CustomerSubscriptionSection(
+                          title: l.customerSubSummaryTitle,
+                          child: CustomerSubscriptionAmountSummary(rows: [
+                            (
+                              l.customerRefPlan,
+                              days.length == 7
+                                  ? l.customerRefDaily
+                                  : [
+                                      for (final d in days.toList()..sort())
+                                        subscriptionDays(l)[d - 1]
+                                    ].join(', ')
+                            ),
+                            (
+                              l.customerRefQuantityShort,
+                              multi
+                                  ? itemQuantities.values.join(', ')
+                                  : qty.text
+                            ),
+                            (
+                              l.customerRefPerDelivery,
+                              subscriptionMoney(l, estimate.daily)
+                            ),
+                            (
+                              l.customerRefMonthlyShort,
+                              subscriptionMoney(l, estimate.monthly)
+                            ),
+                          ])),
+                    CustomerSubscriptionBillingNotes(children: [
+                      if (estimate != null)
+                        Text(
+                            '${l.customerRefMonthlyEstimate}: ${subscriptionDate(s!).substring(0, 7)}'),
+                      if (days.isEmpty) Text(l.subInvalid),
+                      Text(l.subPostpaid),
+                      Text(l.subCutoff),
+                    ]),
                     SbButton(
-                        label: r == null ? l.customerSubConfirm : l.subSave,
+                        label: r == null
+                            ? l.customerSubConfirm
+                            : l.customerSubUpdateLabel,
+                        size: SbButtonSize.large,
+                        icon: Icons.check,
                         onPressed: validModel && m.canWrite && days.isNotEmpty
                             ? () async {
                                 if (!form.currentState!.validate()) return;

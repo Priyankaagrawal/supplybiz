@@ -7,12 +7,14 @@ import 'package:qr/qr.dart';
 import 'package:supplybiz_api_client/supplybiz_api_client.dart';
 import 'package:ui_kit/ui_kit.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/widgets/customer_reference.dart';
 import '../sales/sales_controller.dart' show saleRupees, saleDecimal;
 import '../subscriptions/vendor_subscriptions_pages.dart'
     show subscriptionMoney;
 import '../subscriptions/vendor_subscriptions_controller.dart'
     show subscriptionDate, subscriptionParseDate;
 import 'customer_khata_controller.dart';
+import 'general_khata_reference.dart';
 
 class CustomerKhataPage extends ConsumerStatefulWidget {
   const CustomerKhataPage({this.scope = 'home', super.key});
@@ -63,8 +65,10 @@ class _CustomerKhataState extends ConsumerState<CustomerKhataPage>
       'AMOUNT_EXCEEDS_DUE' => l.khataClaimExceeds,
       _ => m.failure?.toMessage(l)
     };
-    return SbScaffold(
-      appBar: SbAppBar(title: Text(l.khataTitle)),
+    return CustomerReferenceFrame(
+      appBar: SbAppBar(
+          title: Text(
+              widget.scope == 'home' ? l.generalKhataTitle : l.khataTitle)),
       body: SafeArea(
           child: RefreshIndicator(
               onRefresh: m.load,
@@ -90,66 +94,91 @@ class _CustomerKhataState extends ConsumerState<CustomerKhataPage>
                           label: l.authRetry,
                           onPressed: m.busy ? null : m.load),
                     if (m.summary != null && widget.scope == 'home') ...[
-                      Text(
-                          '${l.khataReceivable}: ${money(m.summary!.totalReceivablePaise)}'),
-                      Text(
-                          '${l.customerKhataPayable}: ${money(m.summary!.totalPayablePaise)}'),
-                      Text(
-                          '${l.customerKhataNet}: ${money(m.summary!.netBalancePaise)}'),
+                      GeneralKhataSummary(summary: m.summary!),
+                      GeneralKhataTabs(
+                          label: l.customersFilter,
+                          value: m.balanceFilter,
+                          options: {
+                            'ALL': l.customersAll,
+                            'RECEIVABLE': l.generalKhataReceivable,
+                            'PAYABLE': l.generalKhataPayable
+                          },
+                          counts: m.balanceCounts,
+                          onChanged: (v) => m.selectBalance(v!)),
                       SbFieldLabel(
                           label: l.customersSearch,
                           showLabel: false,
                           child: TextField(
                               decoration: InputDecoration(
-                                hintText: l.customersSearch,
+                                hintText: l.generalKhataSearch,
+                                prefixIcon: const Icon(Icons.search),
+                                suffixIcon: PopupMenuButton<String>(
+                                  tooltip: m.tab == 'ALL'
+                                      ? l.customersFilter
+                                      : '${l.customersFilter}: ${m.tab == 'CUSTOMERS' ? l.generalKhataPersonal : l.customerKhataVendors}',
+                                  initialValue: m.tab,
+                                  icon: Icon(m.tab == 'ALL'
+                                      ? Icons.filter_alt_outlined
+                                      : Icons.filter_alt),
+                                  onSelected: (v) => m.filter(m.query, v),
+                                  itemBuilder: (_) => [
+                                    for (final v in [
+                                      'ALL',
+                                      'CUSTOMERS',
+                                      'VENDORS'
+                                    ])
+                                      CheckedPopupMenuItem(
+                                          value: v,
+                                          checked: m.tab == v,
+                                          child: Text(v == 'ALL'
+                                              ? l.customersAll
+                                              : v == 'CUSTOMERS'
+                                                  ? l.generalKhataPersonal
+                                                  : l.customerKhataVendors)),
+                                  ],
+                                ),
                               ),
                               onChanged: (q) => m.filter(q, m.tab))),
-                      SbFieldLabel(
-                          label: l.customersFilter,
-                          child: DropdownButtonFormField<String>(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 4),
-                              style: SbFieldLabel.valueStyle(context),
-                              iconSize: 20,
-                              initialValue: m.tab,
-                              isExpanded: true,
-                              decoration: const InputDecoration(),
-                              items: ['ALL', 'CUSTOMERS', 'VENDORS']
-                                  .map((v) => DropdownMenuItem(
-                                      value: v,
-                                      child: Text(v == 'ALL'
-                                          ? l.customersAll
-                                          : v == 'CUSTOMERS'
-                                              ? l.customerKhataPersonal
-                                              : l.customerKhataVendors)))
-                                  .toList(),
-                              onChanged: (v) => m.filter(m.query, v!))),
-                      SbButton(
-                          label: l.customerKhataAdd,
-                          onPressed: m.canWrite
-                              ? () => _edit(m, 'CONTACT_CREATE')
-                              : null),
                       if (m.filtered.isEmpty)
                         SbEmpty(
                             message: l.khataEmpty,
                             icon: Icons.account_balance_wallet_outlined),
                       for (final a in m.visible)
-                        Card(
-                            child: ListTile(
-                                minVerticalPadding: 8,
-                                title: Text(a.name),
-                                subtitle: Text(
-                                    '${money(a.balancePaise)} Â· ${_balance(l, a.balancePaise)}'),
-                                onTap: () async {
-                                  await context.push(a.kind.value == 'VENDOR'
-                                      ? '/customer/khata/${a.id}'
-                                      : '/customer/personal-khata/${a.id}');
-                                  await m.load();
-                                })),
+                        GeneralKhataAccountCard(
+                            account: a,
+                            balanceLabel: _balance(l, a.balancePaise),
+                            onTap: () async {
+                              await context.push(a.kind.value == 'VENDOR'
+                                  ? '/customer/khata/${a.id}'
+                                  : '/customer/personal-khata/${a.id}');
+                              await m.load();
+                            }),
                       if (m.visible.length < m.filtered.length)
                         SbButton(
                             label: l.customerSubMore,
                             onPressed: m.moreAccounts),
+                      OutlinedButton.icon(
+                          icon: const Icon(Icons.add),
+                          label: Text(l.generalKhataAdd),
+                          style: OutlinedButton.styleFrom(
+                              foregroundColor: customerReferenceOrange,
+                              backgroundColor: const Color(0xFFFFF5EB),
+                              minimumSize: const Size(0, 48),
+                              side: const BorderSide(
+                                  color: customerReferenceOrange),
+                              shape: const StadiumBorder()),
+                          onPressed: m.canWrite
+                              ? () => _edit(m, 'CONTACT_CREATE')
+                              : null),
+                      GeneralKhataHistorySection(
+                        model: m.history,
+                        onOpen: (row) async {
+                          await context.push(row.kind.value == 'VENDOR'
+                              ? '/customer/khata/${row.accountId}'
+                              : '/customer/personal-khata/${row.accountId}');
+                          await m.load();
+                        },
+                      ),
                     ],
                     if ((m.vendorId != null || m.contactId != null) &&
                         m.summary != null &&
@@ -311,7 +340,7 @@ class _CustomerKhataState extends ConsumerState<CustomerKhataPage>
                                         if (e.note.isNotEmpty) Text(e.note),
                                         SbActionGroup(children: [
                                           SbButton(
-              variant: SbButtonVariant.tertiary,
+                                              variant: SbButtonVariant.tertiary,
                                               label: l.customerKhataEditEntry,
                                               onPressed: m.canWrite
                                                   ? () => _edit(
@@ -342,7 +371,7 @@ class _CustomerKhataState extends ConsumerState<CustomerKhataPage>
                       KhataPaymentQr(uri: m.launch!['uri'] as String),
                       SbActionGroup(children: [
                         SbButton(
-              variant: SbButtonVariant.tertiary,
+                            variant: SbButtonVariant.tertiary,
                             label: l.customerKhataCopy,
                             onPressed: () async {
                               await Clipboard.setData(ClipboardData(
@@ -492,7 +521,7 @@ class _PersonalEditorState extends State<_PersonalEditor> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return AlertDialog(
+    return CustomerReferenceDialog(
         scrollable: true,
         title: Text(isContact ? l.customerKhataEdit : l.customerKhataEditEntry),
         content: Column(
@@ -670,7 +699,7 @@ class _SettlementEditorState extends State<_SettlementEditor> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n, o = widget.options;
-    return AlertDialog(
+    return CustomerReferenceDialog(
         scrollable: true,
         title: Text(l.customerKhataSettle),
         content: Column(

@@ -4,9 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ui_kit/ui_kit.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/widgets/customer_reference.dart';
 import '../../core/network/app_failure.dart';
 import '../../core/router/routes.dart';
 import '../discovery/cart_controller.dart';
+import '../discovery/discovery_controller.dart';
+import '../discovery/discovery_widgets.dart' show VendorImage;
 import '../home/ordered_vendors.dart';
 import 'checkout_controller.dart';
 import 'delivery_slots.dart';
@@ -38,7 +41,7 @@ class CheckoutPage extends ConsumerWidget {
         cart = ref.watch(cartProvider),
         l = context.l10n;
     final completed = m.result;
-    return SbScaffold(
+    return CustomerReferenceFrame(
         appBar: SbAppBar(title: Text(l.checkoutTitle)),
         body: SafeArea(
             child: SbListView(padding: SbInsets.screen, children: [
@@ -76,51 +79,54 @@ class CheckoutPage extends ConsumerWidget {
                   : l.checkoutStepReview),
             if (cart.ready && cart.lines.isEmpty)
               SbEmpty(message: l.discoveryCartEmpty),
+            if (cart.lines.isNotEmpty)
+              CustomerReferenceSection(title: l.refAddProducts),
             for (final row in cart.lines)
-              Card(
-                  child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: 8,
-                          children: [
-                            Text(row.product.name,
-                                style: Theme.of(context).textTheme.titleMedium),
-                            Text(row.vendorName),
-                            Text(l.checkoutQuantity(row.qty)),
-                            SbActionGroup(children: [
-                              Wrap(children: [
-                                SbIconButton(
-                                    icon: Icons.remove,
-                                    semanticLabel: l.checkoutLess,
-                                    onPressed: cart.canEdit &&
-                                            !m.busy &&
-                                            row.qty > row.product.moq
-                                        ? () => cart.quantity(
-                                            row.product.id, row.qty - 1)
-                                        : null),
-                                SbIconButton(
-                                    icon: Icons.add,
-                                    semanticLabel: l.checkoutMore,
-                                    onPressed: cart.canEdit &&
-                                            !m.busy &&
-                                            row.qty < row.product.quantityLimit
-                                        ? () => cart.quantity(
-                                            row.product.id, row.qty + 1)
-                                        : null),
-                              ]),
-                              SbButton(
-                                  label: l.checkoutRemove,
-                                  variant: SbButtonVariant.secondary,
-                                  onPressed: cart.canEdit && !m.busy
-                                      ? () => cart.quantity(row.product.id, 0)
-                                      : null),
-                            ]),
-                            if (m.productErrorId == row.product.id &&
-                                m.failure != null)
-                              Text(checkoutError(m.failure!, l)),
-                          ]))),
+              CustomerReferenceProductCard(
+                  title: row.product.name,
+                  description: row.vendorName,
+                  price: formatInr(row.product.sellingPricePaise),
+                  quantity: l.checkoutQuantity(row.qty),
+                  image: row.product.imageMediaId == null
+                      ? null
+                      : VendorImage(
+                          model: ref.watch(vendorProvider(row.vendorId)),
+                          mediaId: row.product.imageMediaId),
+                  controls: Wrap(children: [
+                    SbIconButton(
+                        icon: Icons.remove,
+                        semanticLabel: l.checkoutLess,
+                        onPressed: cart.canEdit &&
+                                !m.busy &&
+                                row.qty > row.product.moq
+                            ? () => cart.quantity(row.product.id, row.qty - 1)
+                            : null),
+                    Text('${row.qty}',
+                        style: const TextStyle(fontWeight: FontWeight.w900)),
+                    SbIconButton(
+                        icon: Icons.add,
+                        semanticLabel: l.checkoutMore,
+                        onPressed: cart.canEdit &&
+                                !m.busy &&
+                                row.qty < row.product.quantityLimit
+                            ? () => cart.quantity(row.product.id, row.qty + 1)
+                            : null),
+                  ]),
+                  actions: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SbButton(
+                            label: l.checkoutRemove,
+                            variant: SbButtonVariant.tertiary,
+                            onPressed: cart.canEdit && !m.busy
+                                ? () => cart.quantity(row.product.id, 0)
+                                : null),
+                        if (m.productErrorId == row.product.id &&
+                            m.failure != null)
+                          Text(checkoutError(m.failure!, l)),
+                      ])),
             if (cart.lines.isNotEmpty) ...[
+              CustomerReferenceSection(title: l.refDeliveryDetails),
               SbButton(
                   label: l.checkoutRefresh,
                   variant: SbButtonVariant.tertiary,

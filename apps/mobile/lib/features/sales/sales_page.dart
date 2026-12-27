@@ -6,6 +6,9 @@ import 'package:supplybiz_api_client/supplybiz_api_client.dart';
 import 'package:ui_kit/ui_kit.dart';
 import 'package:uuid/uuid.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/router/role_menu_drawer.dart';
+import '../../core/router/guards.dart';
+import '../../core/widgets/vendor_finance_reference.dart';
 import '../products/products_page.dart' show productTypeLabel;
 import '../subscriptions/vendor_subscriptions_pages.dart'
     show subscriptionMoney;
@@ -112,24 +115,21 @@ class _SalesState extends ConsumerState<SalesPage> with WidgetsBindingObserver {
       'CUSTOMER_NOT_FOUND' => l.salesCustomerMissing,
       _ => m.failure?.toMessage(l)
     };
-    return SbScaffold(
-        appBar: SbAppBar(title: Text(l.salesTitle)),
+    return VendorFinanceFrame(
+        drawer: const RoleMenuDrawer(role: AppRole.vendor),
         body: SafeArea(
             child: SbListView(
                 spacing: 8,
-                padding: SbInsets.screen,
+                padding: const EdgeInsets.fromLTRB(10, 0, 10, 12),
                 children: [
+              VendorFinanceHeading(
+                  title: l.salesTitle,
+                  subtitle: l.vendorSaleSubtitle,
+                  icon: Icons.shopping_cart_outlined),
               if (m.busy) const SbSkeleton(lines: 2),
               if (error != null)
                 Semantics(liveRegion: true, child: Text(error)),
               if (m.stale) Text(l.salesCached),
-              if (!m.busy)
-                SbButton(
-                    label: m.failure != null || m.stale
-                        ? l.authRetry
-                        : l.notificationsRefresh,
-                    variant: SbButtonVariant.secondary,
-                    onPressed: m.load),
               if (receipt != null) ...[
                 Text(l.salesConfirmed(receipt.saleNo)),
                 SbButton(
@@ -149,201 +149,178 @@ class _SalesState extends ConsumerState<SalesPage> with WidgetsBindingObserver {
                               paid = '0.00';
                             })),
               if (!frozen) ...[
-                SegmentedButton<bool>(
-                    segments: [
-                      ButtonSegment(value: false, label: Text(l.salesWalkin)),
-                      ButtonSegment(value: true, label: Text(l.salesCustomer))
-                    ],
-                    selected: {
-                      customerMode
-                    },
-                    onSelectionChanged: m.busy
-                        ? null
-                        : (v) => setState(() {
-                              customerMode = v.single;
-                              customerId = null;
-                            })),
-                if (customerMode) ...[
-                  SbFieldLabel(
-                      label: l.customersSearch,
-                      showLabel: false,
-                      child: TextField(
-                          decoration: InputDecoration(
-                            hintText: l.customersSearch,
-                          ),
-                          onChanged: (v) => setState(() => customerQuery = v))),
-                  SbFieldLabel(
-                      label: l.subCustomer,
-                      child: DropdownButtonFormField<String>(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          style: SbFieldLabel.valueStyle(context),
-                          iconSize: 20,
-                          key: ValueKey('$draftKey:$customerId:$customerQuery'),
-                          initialValue: customerId,
-                          isExpanded: true,
-                          decoration: const InputDecoration(),
-                          items: [
-                            for (final c in m.customers.where((c) =>
-                                c.status.value == 'ACTIVE' &&
-                                (c.id == customerId ||
-                                    '${c.name} ${c.mobile}'
-                                        .toLowerCase()
-                                        .contains(
-                                            customerQuery.toLowerCase()))))
-                              DropdownMenuItem(
-                                  value: c.id,
-                                  child: Text('${c.name} Â· ${c.mobile}',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis))
+                VendorFinanceCard(
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 8,
+                        children: [
+                      SegmentedButton<bool>(
+                          segments: [
+                            ButtonSegment(
+                                value: false, label: Text(l.salesWalkin)),
+                            ButtonSegment(
+                                value: true,
+                                icon:
+                                    const Icon(Icons.person_outline, size: 20),
+                                label: Text(l.salesCustomer))
                           ],
-                          onChanged: m.busy
+                          selected: {
+                            customerMode
+                          },
+                          onSelectionChanged: m.busy
                               ? null
-                              : (v) => setState(() => customerId = v))),
-                ],
+                              : (v) => setState(() {
+                                    customerMode = v.single;
+                                    customerId = null;
+                                  })),
+                      if (customerMode) ...[
+                        SbFieldLabel(
+                            label: l.customersSearch,
+                            showLabel: false,
+                            child: TextField(
+                                decoration: InputDecoration(
+                                  hintText: l.customersSearch,
+                                ),
+                                onChanged: (v) =>
+                                    setState(() => customerQuery = v))),
+                        SbFieldLabel(
+                            label: l.subCustomer,
+                            child: DropdownButtonFormField<String>(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 4),
+                                style: SbFieldLabel.valueStyle(context),
+                                iconSize: 20,
+                                key: ValueKey(
+                                    '$draftKey:$customerId:$customerQuery'),
+                                initialValue: customerId,
+                                isExpanded: true,
+                                decoration: const InputDecoration(),
+                                items: [
+                                  for (final c in m.customers.where((c) =>
+                                      c.status.value == 'ACTIVE' &&
+                                      (c.id == customerId ||
+                                          '${c.name} ${c.mobile}'
+                                              .toLowerCase()
+                                              .contains(customerQuery
+                                                  .toLowerCase()))))
+                                    DropdownMenuItem(
+                                        value: c.id,
+                                        child: Text('${c.name} Â· ${c.mobile}',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis))
+                                ],
+                                onChanged: m.busy
+                                    ? null
+                                    : (v) => setState(() => customerId = v))),
+                      ],
+                    ])),
                 SbFieldLabel(
                     label: l.salesSearch,
                     showLabel: false,
                     child: TextField(
                         decoration: InputDecoration(
                           hintText: l.salesSearch,
+                          prefixIcon:
+                              const Icon(Icons.search, color: financeOrange),
+                          suffixIcon: IconButton(
+                              tooltip: m.failure != null || m.stale
+                                  ? l.authRetry
+                                  : l.notificationsRefresh,
+                              icon: const Icon(Icons.refresh),
+                              onPressed: m.busy ? null : m.load),
                         ),
                         onChanged: (v) => setState(() {
                               query = v;
                               shown = 20;
                             }))),
-                SbFilterBar(filters: [
-                  SbFilterMenu<String>(
-                      key: const ValueKey('sales-product-type-filter'),
-                      label: l.filterProductType,
-                      value: type,
-                      options: [
-                        for (final t in {
-                          'ALL',
-                          type,
-                          ...m.products.map((p) => p.productType)
-                        })
-                          SbFilterOption(t, productTypeLabel(l, t))
-                      ],
-                      onChanged: (value) => setState(() {
-                            type = value;
-                            shown = 20;
-                          })),
-                ]),
+                VendorFinanceFilters(
+                    key: const ValueKey('sales-product-type-filter'),
+                    label: l.filterProductType,
+                    value: type,
+                    options: [
+                      for (final t in {
+                        'ALL',
+                        type,
+                        ...m.products.map((p) => p.productType)
+                      })
+                        SbFilterOption(t, productTypeLabel(l, t))
+                    ],
+                    onChanged: (value) => setState(() {
+                          type = value;
+                          shown = 20;
+                        })),
                 if (catalog.isEmpty) SbEmpty(message: l.discoveryNoProducts),
-                for (final p in catalog.take(shown))
-                  SbCompactCard(
-                      content: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: 8,
-                          children: [
-                            Text(p.name),
-                            Text('${p.unitValue} ${p.unitType.value}'),
-                            Text(subscriptionMoney(
-                                l, BigInt.from(p.sellingPricePaise))),
-                            Text(p.tracksStock
-                                ? l.salesAvailable(m.available(p.id))
-                                : l.stockNotTracked),
-                          ]),
-                      actions: SbActionGroup(children: [
-                        SbButton(
-                            label: l.salesAdd,
-                            onPressed: m.canCreate &&
-                                    !lines.containsKey(p.id) &&
-                                    lines.length < 100 &&
-                                    m.available(p.id) > 0
-                                ? () =>
-                                    setState(() => lines[p.id] = _SaleLine(p))
-                                : null)
-                      ])),
+                if (catalog.isNotEmpty || lines.isNotEmpty)
+                  VendorFinanceCard(
+                      child: Column(children: [
+                    for (final p in catalog.take(shown)) _saleRow(p, m),
+                    for (final line in lines.values.where((line) => !catalog
+                        .take(shown)
+                        .any((p) => p.id == line.product.id)))
+                      _saleRow(line.product, m),
+                  ])),
                 if (catalog.length > shown)
                   SbButton(
                       label: l.customerSubMore,
                       onPressed: () => setState(() => shown += 20)),
-                for (final line in lines.values) ...[
-                  Text(line.product.name,
-                      style: Theme.of(context).textTheme.titleMedium),
-                  SbFieldLabel(
-                      label: l.salesQty,
-                      child: TextFormField(
-                          key: ValueKey(
-                              '$draftKey:${line.product.id}:${line.revision}'),
-                          initialValue: line.quantity,
-                          keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(),
-                          onChanged: (v) => setState(() => line.quantity = v))),
-                  Wrap(children: [
-                    SbIconButton(
-                        icon: Icons.remove,
-                        semanticLabel: l.checkoutLess,
-                        onPressed: m.busy || line.qty == null || line.qty! <= 1
-                            ? null
-                            : () => setState(() {
-                                  line.quantity = '${line.qty! - 1}';
-                                  line.revision++;
-                                })),
-                    SbIconButton(
-                        icon: Icons.add,
-                        semanticLabel: l.checkoutMore,
-                        onPressed: m.busy ||
-                                line.qty == null ||
-                                line.qty! >= m.available(line.product.id) ||
-                                line.qty! >= 2147483647
-                            ? null
-                            : () => setState(() {
-                                  line.quantity = '${line.qty! + 1}';
-                                  line.revision++;
-                                })),
-                    SbIconButton(
-                        icon: Icons.delete_outline,
-                        semanticLabel: l.salesRemove(line.product.name),
-                        onPressed: m.busy
-                            ? null
-                            : () =>
-                                setState(() => lines.remove(line.product.id)))
-                  ]),
-                  SbFieldLabel(
-                      label: l.salesRate,
-                      child: TextFormField(
-                          key: ValueKey('$draftKey:${line.product.id}:rate'),
-                          initialValue: line.rate,
-                          keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true),
-                          decoration: const InputDecoration(),
-                          onChanged: (v) => setState(() => line.rate = v))),
-                  Text(line.amount == null
-                      ? l.salesInvalid
-                      : subscriptionMoney(l, line.amount!)),
-                ],
-                Text(l.salesItemCount(
-                    lines.values.fold<int>(0, (n, v) => n + (v.qty ?? 0)))),
-                Text(
-                    '${l.salesTotal}: ${amount == null ? l.salesInvalid : subscriptionMoney(l, amount)}'),
+                VendorFinanceCard(
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 8,
+                        children: [
+                      Row(children: [
+                        const Icon(Icons.shopping_cart_outlined,
+                            color: financeOrange),
+                        const SizedBox(width: 6),
+                        Text(l.vendorSaleSummary,
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(fontWeight: FontWeight.w900))
+                      ]),
+                      VendorFinancePair(
+                          first: Text(l.salesItemCount(lines.values
+                              .fold<int>(0, (n, v) => n + (v.qty ?? 0)))),
+                          second: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 8),
+                              decoration: BoxDecoration(
+                                  color: const Color(0xFFFFEBD8),
+                                  borderRadius: BorderRadius.circular(10)),
+                              child: Wrap(
+                                  alignment: WrapAlignment.spaceBetween,
+                                  spacing: 12,
+                                  runSpacing: 4,
+                                  children: [
+                                    Text(l.salesTotal,
+                                        style: const TextStyle(
+                                            color: financeOrange,
+                                            fontWeight: FontWeight.w900)),
+                                    Text(
+                                        amount == null
+                                            ? l.salesInvalid
+                                            : subscriptionMoney(l, amount),
+                                        style: const TextStyle(
+                                            color: financeOrange,
+                                            fontWeight: FontWeight.w900))
+                                  ]))),
+                    ])),
                 SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(l.salesFullPaid),
                     value: paidFull,
                     onChanged:
                         m.busy ? null : (v) => setState(() => paidFull = v)),
-                SbFieldLabel(
+                VendorFinanceSelect(
                     label: l.subPayment,
-                    child: DropdownButtonFormField<String>(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        style: SbFieldLabel.valueStyle(context),
-                        iconSize: 20,
-                        initialValue: method,
-                        isExpanded: true,
-                        decoration: const InputDecoration(),
-                        items: [
-                          DropdownMenuItem(
-                              value: 'CASH', child: Text(l.checkoutCash)),
-                          DropdownMenuItem(
-                              value: 'UPI', child: Text(l.checkoutUpi)),
-                          DropdownMenuItem(
-                              value: 'OTHER', child: Text(l.productsOther))
-                        ],
-                        onChanged: m.busy
-                            ? null
-                            : (v) => setState(() => method = v!))),
+                    value: method,
+                    options: {
+                      'CASH': l.vendorSaleCash,
+                      'UPI': l.vendorSaleUpi,
+                      'OTHER': l.productsOther
+                    },
+                    onChanged:
+                        m.busy ? null : (v) => setState(() => method = v!)),
                 if (!paidFull)
                   SbFieldLabel(
                       label: l.salesPaid,
@@ -354,18 +331,21 @@ class _SalesState extends ConsumerState<SalesPage> with WidgetsBindingObserver {
                               decimal: true),
                           decoration: const InputDecoration(),
                           onChanged: (v) => setState(() => paid = v))),
-                Text(
-                    '${l.salesPaid}: ${paidAmount == null ? l.salesInvalid : subscriptionMoney(l, paidAmount)}'),
-                Text(
-                    '${l.salesBalance}: ${amount == null || paidAmount == null || paidAmount > amount ? l.salesInvalid : subscriptionMoney(l, amount - paidAmount)}'),
-                if (!customerMode) Text(l.salesWalkinPaid),
-                if (!valid && lines.isNotEmpty) Text(l.salesInvalid),
-                Text(l.salesExternal),
-                SbButton(
-                    label: l.salesComplete,
+                SbMetadata(children: [
+                  Text(
+                      '${l.salesPaid}: ${paidAmount == null ? l.salesInvalid : subscriptionMoney(l, paidAmount)}'),
+                  Text(
+                      '${l.salesBalance}: ${amount == null || paidAmount == null || paidAmount > amount ? l.salesInvalid : subscriptionMoney(l, amount - paidAmount)}'),
+                ]),
+                VendorFinanceButton(
+                    label: l.vendorSaleSave,
+                    icon: Icons.shopping_cart_checkout,
                     onPressed: m.canCreate && valid
                         ? () => _complete(m, paidAmount)
                         : null),
+                if (!customerMode) Text(l.salesWalkinPaid),
+                if (!valid && lines.isNotEmpty) Text(l.salesInvalid),
+                Text(l.salesExternal),
               ],
               Text(l.salesQueue, style: Theme.of(context).textTheme.titleLarge),
               Text(l.salesQueueInfo),
@@ -410,6 +390,133 @@ class _SalesState extends ConsumerState<SalesPage> with WidgetsBindingObserver {
                         Text(subscriptionMoney(l, BigInt.parse(r.totalPaise))),
                     onTap: () => _receipt(r)),
             ])));
+  }
+
+  Widget _saleRow(ProductResponse p, SalesController m) {
+    final l = context.l10n, line = lines[p.id];
+    final information = Tooltip(
+        message: p.tracksStock
+            ? l.salesAvailable(m.available(p.id))
+            : l.stockNotTracked,
+        child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 2,
+            children: [
+              Text('${p.name} (${p.unitValue} ${p.unitType.value})',
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w900)),
+              Text(subscriptionMoney(l, BigInt.from(p.sellingPricePaise)),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: financeOrange, fontWeight: FontWeight.w900)),
+            ]));
+    final controls = Row(mainAxisSize: MainAxisSize.min, children: [
+      VendorFinanceStep(
+          icon: Icons.remove,
+          label: l.checkoutLess,
+          onPressed:
+              line == null || m.busy || line.qty == null || line.qty! <= 1
+                  ? null
+                  : () => setState(() {
+                        line.quantity = '${line.qty! - 1}';
+                        line.revision++;
+                      })),
+      SizedBox(
+          width: 48,
+          child: line == null
+              ? const Center(
+                  child:
+                      Text('0', style: TextStyle(fontWeight: FontWeight.w900)))
+              : SbFieldLabel(
+                  label: l.salesQty,
+                  showLabel: false,
+                  child: TextFormField(
+                      key: ValueKey(
+                          '$draftKey:${line.product.id}:${line.revision}'),
+                      initialValue: line.quantity,
+                      textAlign: TextAlign.center,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                          contentPadding: EdgeInsets.symmetric(vertical: 8)),
+                      onChanged: (v) => setState(() => line.quantity = v)))),
+      VendorFinanceStep(
+          icon: Icons.add,
+          label: line == null ? l.salesAdd : l.checkoutMore,
+          onPressed: line == null
+              ? (m.canCreate &&
+                      !lines.containsKey(p.id) &&
+                      lines.length < 100 &&
+                      m.available(p.id) > 0
+                  ? () => setState(() => lines[p.id] = _SaleLine(p))
+                  : null)
+              : (m.busy ||
+                      line.qty == null ||
+                      line.qty! >= m.available(line.product.id) ||
+                      line.qty! >= 2147483647
+                  ? null
+                  : () => setState(() {
+                        line.quantity = '${line.qty! + 1}';
+                        line.revision++;
+                      }))),
+    ]);
+    return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 0,
+            children: [
+              LayoutBuilder(
+                  builder: (context, box) => box.maxWidth < 300 ||
+                          MediaQuery.textScalerOf(context).scale(14) > 21
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 6,
+                          children: [information, controls])
+                      : Row(children: [
+                          Expanded(child: information),
+                          const SizedBox(width: 6),
+                          controls
+                        ])),
+              if (line != null)
+                Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                  Expanded(
+                      child: SbFieldLabel(
+                          label: l.salesRate,
+                          child: TextFormField(
+                              key:
+                                  ValueKey('$draftKey:${line.product.id}:rate'),
+                              initialValue: line.rate,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                      decimal: true),
+                              decoration: const InputDecoration(),
+                              onChanged: (v) =>
+                                  setState(() => line.rate = v)))),
+                  const SizedBox(width: 8),
+                  Flexible(
+                      child: Text(
+                          line.amount == null
+                              ? l.salesInvalid
+                              : subscriptionMoney(l, line.amount!),
+                          style: const TextStyle(fontWeight: FontWeight.w800))),
+                  IconButton(
+                      tooltip: l.salesRemove(line.product.name),
+                      icon: const Icon(Icons.delete_outline,
+                          color: financeOrange),
+                      onPressed: m.busy
+                          ? null
+                          : () =>
+                              setState(() => lines.remove(line.product.id))),
+                ]),
+              if (line != null)
+                Text(
+                    p.tracksStock
+                        ? l.salesAvailable(m.available(p.id))
+                        : l.stockNotTracked,
+                    style: Theme.of(context).textTheme.bodySmall),
+              const Divider(height: 1, color: Color(0xFFE0DEE2)),
+            ]));
   }
 
   Future<void> _complete(SalesController m, BigInt paidAmount) async {

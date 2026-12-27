@@ -94,6 +94,120 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('en')];
 
+  /// No description provided for @refAddProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Products'**
+  String get refAddProducts;
+
+  /// No description provided for @refDeliveryDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery Details'**
+  String get refDeliveryDetails;
+
+  /// No description provided for @refBusinessSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Business Settings'**
+  String get refBusinessSettings;
+
+  /// No description provided for @refBusinessSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage your business preferences'**
+  String get refBusinessSettingsSubtitle;
+
+  /// No description provided for @refReceivePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive Payment'**
+  String get refReceivePayment;
+
+  /// No description provided for @refReceivePaymentSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a customer\'s direct payment'**
+  String get refReceivePaymentSubtitle;
+
+  /// No description provided for @refIncomeExpenseEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Income & Expense Entry'**
+  String get refIncomeExpenseEntry;
+
+  /// No description provided for @vendorKhataTotalCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Total customers'**
+  String get vendorKhataTotalCustomers;
+
+  /// No description provided for @vendorSaleCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get vendorSaleCash;
+
+  /// No description provided for @vendorKhataSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name or mobile'**
+  String get vendorKhataSearchHint;
+
+  /// No description provided for @vendorSaleUpi.
+  ///
+  /// In en, this message translates to:
+  /// **'UPI'**
+  String get vendorSaleUpi;
+
+  /// No description provided for @vendorSaleSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Sale'**
+  String get vendorSaleSave;
+
+  /// No description provided for @vendorKhataHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Khata Book'**
+  String get vendorKhataHeading;
+
+  /// No description provided for @vendorKhataSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer credit & payments'**
+  String get vendorKhataSubtitle;
+
+  /// No description provided for @vendorSaleSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Products · Fast billing'**
+  String get vendorSaleSubtitle;
+
+  /// No description provided for @vendorSaleSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale summary'**
+  String get vendorSaleSummary;
+
+  /// No description provided for @vendorKhataDueBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get vendorKhataDueBadge;
+
+  /// No description provided for @vendorKhataAdvanceBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance'**
+  String get vendorKhataAdvanceBadge;
+
+  /// No description provided for @vendorKhataReceivedMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Received this month (net)'**
+  String get vendorKhataReceivedMonth;
+
   /// No description provided for @ordersFilters.
   ///
   /// In en, this message translates to:
@@ -7132,6 +7246,612 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter complete address'**
   String get vendorCustomerAddressHint;
+
+  /// No description provided for @vendorOrdersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage & track customer orders'**
+  String get vendorOrdersSubtitle;
+
+  /// No description provided for @vendorOrdersTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total orders'**
+  String get vendorOrdersTotal;
+
+  /// No description provided for @vendorProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My Profile'**
+  String get vendorProfileTitle;
+
+  /// No description provided for @vendorNewOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'New Order'**
+  String get vendorNewOrder;
+
+  /// No description provided for @vendorProfileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage your business and account details'**
+  String get vendorProfileSubtitle;
+
+  /// No description provided for @generalKhataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'General Khata'**
+  String get generalKhataTitle;
+
+  /// No description provided for @generalKhataNetReceivable.
+  ///
+  /// In en, this message translates to:
+  /// **'Net receivable'**
+  String get generalKhataNetReceivable;
+
+  /// No description provided for @generalKhataNetPayable.
+  ///
+  /// In en, this message translates to:
+  /// **'Net payable'**
+  String get generalKhataNetPayable;
+
+  /// No description provided for @generalKhataReceivable.
+  ///
+  /// In en, this message translates to:
+  /// **'Receivable'**
+  String get generalKhataReceivable;
+
+  /// No description provided for @generalKhataPayable.
+  ///
+  /// In en, this message translates to:
+  /// **'Payable'**
+  String get generalKhataPayable;
+
+  /// No description provided for @generalKhataSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'Settled'**
+  String get generalKhataSettled;
+
+  /// No description provided for @generalKhataSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name'**
+  String get generalKhataSearch;
+
+  /// No description provided for @generalKhataAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add New Khata'**
+  String get generalKhataAdd;
+
+  /// No description provided for @generalKhataPersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal'**
+  String get generalKhataPersonal;
+
+  /// No description provided for @generalKhataVendor.
+  ///
+  /// In en, this message translates to:
+  /// **'Vendor'**
+  String get generalKhataVendor;
+
+  /// No description provided for @generalKhataRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent Transactions'**
+  String get generalKhataRecent;
+
+  /// No description provided for @generalKhataViewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'View All'**
+  String get generalKhataViewAll;
+
+  /// No description provided for @generalKhataNoHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions yet'**
+  String get generalKhataNoHistory;
+
+  /// No description provided for @generalKhataHistoryOld.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing previously loaded transactions'**
+  String get generalKhataHistoryOld;
+
+  /// No description provided for @generalKhataLedgerDebit.
+  ///
+  /// In en, this message translates to:
+  /// **'Ledger debit'**
+  String get generalKhataLedgerDebit;
+
+  /// No description provided for @generalKhataLedgerCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Ledger credit'**
+  String get generalKhataLedgerCredit;
+
+  /// No description provided for @generalKhataReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount received'**
+  String get generalKhataReceived;
+
+  /// No description provided for @generalKhataGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount given'**
+  String get generalKhataGiven;
+
+  /// No description provided for @generalKhataReversal.
+  ///
+  /// In en, this message translates to:
+  /// **'Reversal'**
+  String get generalKhataReversal;
+
+  /// No description provided for @customerSubCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped delivery dates'**
+  String get customerSubCalendar;
+
+  /// No description provided for @customerSubCalendarHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlighted dates are saved skips. Other dates do not confirm delivery.'**
+  String get customerSubCalendarHelp;
+
+  /// No description provided for @customerSubSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get customerSubSkipped;
+
+  /// No description provided for @customerSubFrequencyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery days'**
+  String get customerSubFrequencyTitle;
+
+  /// No description provided for @customerSubTimingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery timing'**
+  String get customerSubTimingTitle;
+
+  /// No description provided for @customerSubProductQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Product & Quantity'**
+  String get customerSubProductQuantity;
+
+  /// No description provided for @customerSubSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription Summary'**
+  String get customerSubSummaryTitle;
+
+  /// No description provided for @customerSubManageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Subscription'**
+  String get customerSubManageTitle;
+
+  /// No description provided for @customerProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My Profile'**
+  String get customerProfileTitle;
+
+  /// No description provided for @customerReferenceEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get customerReferenceEdit;
+
+  /// No description provided for @customerSubEditLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit subscription'**
+  String get customerSubEditLabel;
+
+  /// No description provided for @customerSubUpdateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Subscription'**
+  String get customerSubUpdateLabel;
+
+  /// No description provided for @customerRefUnavailableValue.
+  ///
+  /// In en, this message translates to:
+  /// **'—'**
+  String get customerRefUnavailableValue;
+
+  /// No description provided for @customerRefOverviewUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Some profile totals are unavailable. Please retry.'**
+  String get customerRefOverviewUnavailable;
+
+  /// No description provided for @customerRefTotalOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Orders'**
+  String get customerRefTotalOrders;
+
+  /// No description provided for @customerRefKhataBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'My Khata Balance'**
+  String get customerRefKhataBalance;
+
+  /// No description provided for @customerRefTotalExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Expenses'**
+  String get customerRefTotalExpenses;
+
+  /// No description provided for @customerRefMyAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'My Account'**
+  String get customerRefMyAccount;
+
+  /// No description provided for @customerRefAccountHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile and account details'**
+  String get customerRefAccountHelp;
+
+  /// No description provided for @customerRefNotificationHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Order and delivery notifications'**
+  String get customerRefNotificationHelp;
+
+  /// No description provided for @customerRefSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription'**
+  String get customerRefSubscription;
+
+  /// No description provided for @customerRefDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get customerRefDaily;
+
+  /// No description provided for @customerRefWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get customerRefWeekly;
+
+  /// No description provided for @customerRefCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom (Select Days)'**
+  String get customerRefCustom;
+
+  /// No description provided for @customerRefFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery Frequency'**
+  String get customerRefFrequency;
+
+  /// No description provided for @customerRefPerDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Per delivery'**
+  String get customerRefPerDelivery;
+
+  /// No description provided for @customerRefMonthlyEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated monthly amount'**
+  String get customerRefMonthlyEstimate;
+
+  /// No description provided for @customerRefCurrentQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Quantity'**
+  String get customerRefCurrentQuantity;
+
+  /// No description provided for @customerRefManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Subscription'**
+  String get customerRefManage;
+
+  /// No description provided for @customerRefSkipDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip Days'**
+  String get customerRefSkipDays;
+
+  /// No description provided for @customerRefChangeQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Quantity'**
+  String get customerRefChangeQuantity;
+
+  /// No description provided for @customerRefPauseResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause / Resume'**
+  String get customerRefPauseResume;
+
+  /// No description provided for @customerRefPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get customerRefPause;
+
+  /// No description provided for @customerRefResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get customerRefResume;
+
+  /// No description provided for @customerRefBillingDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing & delivery details'**
+  String get customerRefBillingDetails;
+
+  /// No description provided for @customerRefSkipDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip Delivery (No Delivery Days)'**
+  String get customerRefSkipDelivery;
+
+  /// No description provided for @customerRefSingleSkipHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the date on which you do not want delivery.'**
+  String get customerRefSingleSkipHelp;
+
+  /// No description provided for @customerRefSelectedSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected skip date'**
+  String get customerRefSelectedSkip;
+
+  /// No description provided for @customerRefSavedSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped Days'**
+  String get customerRefSavedSkip;
+
+  /// No description provided for @customerRefCalendarDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get customerRefCalendarDate;
+
+  /// No description provided for @customerRefSaveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Changes'**
+  String get customerRefSaveChanges;
+
+  /// No description provided for @customerRefNewQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'New Quantity'**
+  String get customerRefNewQuantity;
+
+  /// No description provided for @customerRefQuantityShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get customerRefQuantityShort;
+
+  /// No description provided for @customerRefPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get customerRefPlan;
+
+  /// No description provided for @customerRefMonthlyShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly Amount (Est.)'**
+  String get customerRefMonthlyShort;
+
+  /// No description provided for @customerRefNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get customerRefNotifications;
+
+  /// No description provided for @customerRefDeliveryAddresses.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery Addresses'**
+  String get customerRefDeliveryAddresses;
+
+  /// No description provided for @customerRefHelpSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & Support'**
+  String get customerRefHelpSupport;
+
+  /// No description provided for @regBankMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Account numbers do not match.'**
+  String get regBankMismatch;
+
+  /// No description provided for @regCompleteProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your profile'**
+  String get regCompleteProfile;
+
+  /// No description provided for @regComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration complete'**
+  String get regComplete;
+
+  /// No description provided for @regBusinessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Register your business'**
+  String get regBusinessTitle;
+
+  /// No description provided for @regBusinessHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A few details to get started.'**
+  String get regBusinessHelp;
+
+  /// No description provided for @regSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Your business is registered!'**
+  String get regSuccess;
+
+  /// No description provided for @regTrialActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Your 30-day Basic trial is now active.'**
+  String get regTrialActive;
+
+  /// No description provided for @regVendorId.
+  ///
+  /// In en, this message translates to:
+  /// **'Vendor ID'**
+  String get regVendorId;
+
+  /// No description provided for @regBasicTrial.
+  ///
+  /// In en, this message translates to:
+  /// **'Basic plan · 30-day free trial'**
+  String get regBasicTrial;
+
+  /// No description provided for @regTrialUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial valid until {date} IST'**
+  String regTrialUntil(String date);
+
+  /// No description provided for @regKycNotRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'You can start using the app without KYC.'**
+  String get regKycNotRequired;
+
+  /// No description provided for @regSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip for now'**
+  String get regSkip;
+
+  /// No description provided for @regOptionalHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. You can finish this later.'**
+  String get regOptionalHelp;
+
+  /// No description provided for @regAddShopPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add shop photo'**
+  String get regAddShopPhoto;
+
+  /// No description provided for @regOwnerDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner details'**
+  String get regOwnerDetails;
+
+  /// No description provided for @regOwnerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner name *'**
+  String get regOwnerName;
+
+  /// No description provided for @regBankDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank details'**
+  String get regBankDetails;
+
+  /// No description provided for @regAddBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Add or update bank details'**
+  String get regAddBank;
+
+  /// No description provided for @regBankHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved bank details do not approve KYC or activate payouts. Use KYC to verify payout details.'**
+  String get regBankHelp;
+
+  /// No description provided for @regSaveDashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Save & go to dashboard'**
+  String get regSaveDashboard;
+
+  /// No description provided for @regLater.
+  ///
+  /// In en, this message translates to:
+  /// **'I’ll complete this later'**
+  String get regLater;
+
+  /// No description provided for @regMobileVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile verified'**
+  String get regMobileVerified;
+
+  /// No description provided for @regCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Business category *'**
+  String get regCategory;
+
+  /// No description provided for @regCity.
+  ///
+  /// In en, this message translates to:
+  /// **'City / Area *'**
+  String get regCity;
+
+  /// No description provided for @regLocationDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Review location details'**
+  String get regLocationDetails;
+
+  /// No description provided for @regCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create vendor account'**
+  String get regCreate;
+
+  /// No description provided for @regLaterHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo, bank details and KYC can be completed later.'**
+  String get regLaterHelp;
+
+  /// No description provided for @regCompletionHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your shop photo, owner and bank details.'**
+  String get regCompletionHelp;
+
+  /// No description provided for @regKycBenefits.
+  ///
+  /// In en, this message translates to:
+  /// **'KYC is optional for app access. Approval is required for online settlement, bank payout and the verified badge.'**
+  String get regKycBenefits;
 }
 
 class _AppLocalizationsDelegate

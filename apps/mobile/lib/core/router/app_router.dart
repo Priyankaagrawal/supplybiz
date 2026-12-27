@@ -1,5 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../features/onboarding/onboarding_controller.dart';
+import '../../features/onboarding/vendor_registration_page.dart';
 
 import 'deep_links.dart';
 import 'routes.dart';
@@ -59,7 +62,15 @@ GoRouter createAppRouter(RoutingController controller,
             builder: (_, __) => const VendorSettingsPage(section: 'delivery')),
         GoRoute(
             path: '/vendor/settings/kyc',
-            builder: (_, __) => const OnboardingPage(reverification: true)),
+            builder: (_, __) => Consumer(
+                builder: (context, ref, _) => OnboardingPage(
+                    reverification:
+                        ref.watch(onboardingProvider).submission != null,
+                    kycOnly: true))),
+        GoRoute(
+            path: '/vendor/registration-profile',
+            builder: (_, __) =>
+                const VendorRegistrationPage(optionalProfile: true)),
         GoRoute(
             path: '/vendor/reports',
             builder: (_, s) => ReportsPage(

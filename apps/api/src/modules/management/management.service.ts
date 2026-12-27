@@ -8,26 +8,28 @@ import { IdempotencyService } from '../idempotency/idempotency.service';
 import { auditedAssignment } from '../plans/plan-audit';
 import { CUSTOMER_LIMITS } from '../plans/plan-policy';
 import { BadgeInput, ManagementInput, ManagementQuery } from './management.dto';
+import { vendorLifecycle } from '../vendors/vendor-lifecycle';
 type Tx = Prisma.TransactionClient;
-type Vendor = Prisma.vendorsGetPayload<{ include: { user: true; category: true } }>;
+const vendorInclude={user:true,category:true,plan_assignments:{where:{superseded_at:null},include:{plan:true,audit:true},take:1}} satisfies Prisma.vendorsInclude;
+type Vendor = Prisma.vendorsGetPayload<{ include: typeof vendorInclude }>;
 const isUuid = (value: string) => /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value);
 @Injectable()
 export class ManagementService {
  constructor(private readonly db: PrismaService, private readonly auth: AdminAuthService, private readonly keys: IdempotencyService) {}
  private user(row: users) { return { id: row.id, name: row.name, mobile: row.mobile, status: row.status, updatedAt: row.updated_at.toISOString() }; }
- private vendor(row: Vendor) { return { id: row.id, businessName: row.business_name, account: this.user(row.user), category: row.category.name_en,
+ private vendor(row: Vendor) { return { ...vendorLifecycle(row,row.plan_assignments.find(p=>auditedAssignment(p)&&p.plan.status==='ACTIVE')), id: row.id, businessName: row.business_name, account: this.user(row.user), category: row.category.name_en,
   city: row.city, kycStatus: row.kyc_status, isSuspended: row.is_suspended, badges: row.badges, updatedAt: row.updated_at.toISOString() }; }
  async vendors(query: ManagementQuery) {
   const value = query.search?.trim(), text = { contains: value, mode: 'insensitive' as const };
   const where: Prisma.vendorsWhereInput = value ? { OR: [{ business_name: text }, { user: { name: text } }, { user: { mobile: { contains: value } } }, ...(isUuid(value) ? [{ id: value }] : [])] } : {};
   return this.db.$transaction(async tx => {
-   const [rows, total] = await Promise.all([tx.vendors.findMany({ where, include: { user: true, category: true }, orderBy: [{ created_at: 'desc' }, { id: 'asc' }], take: 20, skip: query.offset ?? 0 }), tx.vendors.count({ where })]);
+   const [rows, total] = await Promise.all([tx.vendors.findMany({ where, include: vendorInclude, orderBy: [{ created_at: 'desc' }, { id: 'asc' }], take: 20, skip: query.offset ?? 0 }), tx.vendors.count({ where })]);
    return { items: rows.map(row => this.vendor(row)), total };
   }, { isolationLevel: 'RepeatableRead' });
  }
  async vendorDetail(id: string) {
   return this.db.$transaction(async tx => {
-   const row = await tx.vendors.findUnique({ where: { id }, include: { user: true, category: true } });
+   const row = await tx.vendors.findUnique({ where: { id }, include: vendorInclude });
    if (!row) throw new NotFoundException({ code: 'VENDOR_NOT_FOUND' });
    const plan = await tx.vendor_plan_assignments.findFirst({ where: { vendor_id: id, superseded_at: null }, include: { plan: true, audit: true } });
    const [clock] = await tx.$queryRaw<{ now: Date }[]>`SELECT clock_timestamp() AS now`;

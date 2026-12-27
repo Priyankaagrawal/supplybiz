@@ -8,6 +8,7 @@ import 'package:supplybiz_api_client/api.dart';
 ## Properties
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
+**lifecycleStatuses** | **List&lt;String&gt;** |  | [optional]
 **id** | **String** |  |
 **businessName** | **String** |  |
 **account** | [**ManagedCustomer**](ManagedCustomer.md) |  |

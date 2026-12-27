@@ -21,6 +21,7 @@ Method | HTTP request | Description
 [**customerKhataControllerEntryDelete**](CustomerKhataApi.md#customerkhatacontrollerentrydelete) | **DELETE** /api/v1/customer/personal-entries/{id} |
 [**customerKhataControllerEntryGet**](CustomerKhataApi.md#customerkhatacontrollerentryget) | **GET** /api/v1/customer/personal-entries/{id} |
 [**customerKhataControllerEntryPatch**](CustomerKhataApi.md#customerkhatacontrollerentrypatch) | **PATCH** /api/v1/customer/personal-entries/{id} |
+[**customerKhataControllerHistory**](CustomerKhataApi.md#customerkhatacontrollerhistory) | **GET** /api/v1/customer/khata/history |
 [**customerKhataControllerOptions**](CustomerKhataApi.md#customerkhatacontrolleroptions) | **GET** /api/v1/customer/khata/vendors/{id}/settlement-options |
 [**customerKhataControllerPersonalEntries**](CustomerKhataApi.md#customerkhatacontrollerpersonalentries) | **GET** /api/v1/customer/personal-entries |
 [**customerKhataControllerSummary**](CustomerKhataApi.md#customerkhatacontrollersummary) | **GET** /api/v1/customer/khata/summary |
@@ -552,6 +553,49 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **customerKhataControllerHistory**
+> CustomerKhataHistory customerKhataControllerHistory(limit, offset)
+
+
+
+### Example
+```dart
+import 'package:supplybiz_api_client/api.dart';
+
+final api = SupplybizApiClient().getCustomerKhataApi();
+final int limit = 56; // int |
+final int offset = 56; // int |
+
+try {
+    final response = api.customerKhataControllerHistory(limit, offset);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling CustomerKhataApi->customerKhataControllerHistory: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **limit** | **int**|  | [optional] [default to 20]
+ **offset** | **int**|  | [optional] [default to 0]
+
+### Return type
+
+[**CustomerKhataHistory**](CustomerKhataHistory.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
  - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)

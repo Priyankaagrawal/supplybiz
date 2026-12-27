@@ -1,4 +1,10 @@
-import { registrationMonthEnd } from './registration-plan.service';
+import { registrationMonthEnd, registrationTrialEnd } from './registration-plan.service';
+
+describe('T-222 new registration trial',()=>{
+  it.each(['2026-01-31T05:12:01.123Z','2028-02-01T00:00:00Z','2026-12-26T10:00:00Z'])('lasts exactly 30 days from %s',(start)=>{
+    const now=new Date(start);expect(registrationTrialEnd(now).getTime()-now.getTime()).toBe(30*86400000);
+  });
+});
 
 describe('T-211 one calendar month in IST', () => {
   it.each([

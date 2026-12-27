@@ -26,6 +26,8 @@ ManagedVendor _$ManagedVendorFromJson(Map<String, dynamic> json) =>
           ],
         );
         final val = ManagedVendor(
+          lifecycleStatuses: $checkedConvert('lifecycleStatuses',
+              (v) => (v as List<dynamic>?)?.map((e) => e as String).toList()),
           id: $checkedConvert('id', (v) => v as String),
           businessName: $checkedConvert('businessName', (v) => v as String?),
           account: $checkedConvert('account',
@@ -45,6 +47,8 @@ ManagedVendor _$ManagedVendorFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$ManagedVendorToJson(ManagedVendor instance) =>
     <String, dynamic>{
+      if (instance.lifecycleStatuses case final value?)
+        'lifecycleStatuses': value,
       'id': instance.id,
       'businessName': instance.businessName,
       'account': instance.account.toJson(),

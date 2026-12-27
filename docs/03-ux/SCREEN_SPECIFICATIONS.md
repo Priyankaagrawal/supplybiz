@@ -557,3 +557,28 @@ remain intact. Handoff: T208_APPLICATION_REFERENCE_DESIGN.md.
 ### Registration and discovery update (2026-12-22)
 
 T-211 / ADR-052: Customer vendor Search/Discovery/Favorites cards show Verified or Unverified. Same-city out-of-area vendors remain visible; show the coverage warning at the bottom and disable Order/Subscription. Vendor/product details remain browsable, with cart/subscription creation disabled when not covered. All server coverage checks remain.
+
+### S-V-08/09/20 Vendor Orders and My Profile reference (T-215, 2026-12-24)
+
+Apply the supplied Vendor reference's brand header, orange section band, rounded
+white surfaces, outlined icons, contact initials and compact figures to Orders,
+order details and the existing business/settings hub (My Profile), including its
+business/delivery editors. Retain both Orders/Subscriptions tabs and independent
+state, every status/search/date filter and validation, exact counts, paging,
+refresh/cached/error/retry states, creation/approval/rejection and detail actions.
+
+The explicitly approved New Order shortcut opens existing customer selection;
+all subsequent creation guards and steps remain. Profile uses owned account and
+business data, uploaded media, actual KYC status and current-plan validity, with
+all existing account/business/settings/legal/help/logout/deletion entries kept.
+Do not invent reference sample values or add unsupported payout/camera workflows.
+Maintain current bottom-tab routes/order and Customer-role UI. Labels and 48dp
+targets remain; reflow large-text headers and use compact decorative elements to
+avoid constrained-view overflow. Manual Android verification remains required.
+
+### T-222 / ADR-053 onboarding revision
+Keep existing mobile/OTP and role selection. Replace required category/business/KYC
+sequence with one registration form, real ID/trial success, optional profile and
+Skip to Dashboard. Dashboard completion card resumes missing photo/owner/bank
+sections. KYC is a separate secure task. Trial/paid/KYC/profile badges are factual
+and independent; expiry routes to existing plan flow. See ADR-053.

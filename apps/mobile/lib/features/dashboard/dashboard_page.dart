@@ -15,6 +15,7 @@ import '../subscriptions/vendor_subscriptions_pages.dart'
 import '../subscriptions/vendor_subscriptions_controller.dart'
     show subscriptionParseDate;
 import 'dashboard_controller.dart';
+import '../onboarding/vendor_registration_page.dart';
 import '../../core/router/role_menu_drawer.dart';
 
 String dashboardLitres(String value) {
@@ -104,6 +105,7 @@ class _DashboardState extends ConsumerState<VendorDashboardPage>
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: SbInsets.screen,
                 children: [
+                  const VendorProfileCompletionCard(),
                   if (v == null ||
                       m.failure != null ||
                       m.stale ||

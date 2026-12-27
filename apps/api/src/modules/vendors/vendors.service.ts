@@ -3,12 +3,14 @@ import { Prisma } from '@prisma/client';
 import { createHash } from 'node:crypto';
 import { PrismaService } from '../../prisma/prisma.service';
 import { IdempotencyService } from '../idempotency/idempotency.service';
-import { ServiceAreaDto, VendorBusinessDto, VendorCategoryDto, VendorBusinessEditDto, VendorDeliveryDto } from './vendors.dto';
+import { ServiceAreaDto, VendorBusinessDto, VendorCategoryDto, VendorBusinessEditDto, VendorDeliveryDto, VendorRegistrationDto, VendorOptionalProfileDto } from './vendors.dto';
+import { vendorLifecycle } from './vendor-lifecycle';
+import { auditedAssignment } from '../plans/plan-audit';
 import { KycService } from '../kyc/kyc.service';
 import { RegistrationPlanService } from '../plans/registration-plan.service';
 import { cutoffForSlot, readSlotCutoffs, slotCutoffsValid } from './delivery-cutoffs';
 
-const include = { settings: true, service_pincodes: { orderBy: { pincode: 'asc' as const } } } satisfies Prisma.vendorsInclude;
+const include = { user: true, plan_assignments: {where:{superseded_at:null},include:{audit:true,plan:true},take:1}, settings: true, service_pincodes: { orderBy: { pincode: 'asc' as const } } } satisfies Prisma.vendorsInclude;
 type Profile = Prisma.vendorsGetPayload<{ include: typeof include }>;
 @Injectable()
 export class VendorsService {
@@ -27,6 +29,41 @@ export class VendorsService {
     const row = await this.prisma.vendors.findUnique({ where: { user_id: userId }, include });
     if (!row) throw new NotFoundException({ code: 'ONBOARDING_NOT_STARTED' });
     return this.present(row);
+  }
+  register(userId: string, key: string, input: VendorRegistrationDto) {
+    if ((input.latitude===undefined)!==(input.longitude===undefined)) throw new BadRequestException({code:'LOCATION_PAIR_REQUIRED'});
+    return this.mutate(userId,key,'register',input,async tx=>{
+      const category=await tx.categories.findFirst({where:{id:input.categoryId,type:'SUPPLY',status:'ENABLED'}});
+      if(!category)throw new BadRequestException({code:'CATEGORY_UNAVAILABLE'});
+      const before=await tx.vendors.findUnique({where:{user_id:userId}});
+      if(before?.business_name)throw new ConflictException({code:'ALREADY_REGISTERED'});
+      if(before?.is_suspended)throw new ForbiddenException({code:'VENDOR_SUSPENDED'});
+      if(before&&before.kyc_status!=='NOT_VERIFIED')throw new ConflictException({code:'REVERIFICATION_REQUIRED'});
+      const data={category_id:input.categoryId,business_name:input.businessName,address_line:input.addressLine,
+        city:input.city,state:input.state??null,pincode:input.pincode,latitude:input.latitude??null,longitude:input.longitude??null,onboarding_step:4};
+      const row=await tx.vendors.upsert({where:{user_id:userId},create:{user_id:userId,...data,settings:{create:{}}},update:data});
+      await tx.users.update({where:{id:userId},data:{name:input.ownerName}});
+      await this.registrationPlan.assign(tx,row.id);
+      await tx.audit_logs.create({data:{actor_type:'USER',actor_id:userId,action:'VENDOR_REGISTERED',entity:'VENDOR',entity_id:row.id,after:{registered:true}}});
+      return tx.vendors.findUniqueOrThrow({where:{id:row.id},include});
+    });
+  }
+  optionalProfile(userId:string,key:string,input:VendorOptionalProfileDto){
+    if(input.bank&&input.bank.accountNumber!==input.bank.accountNumberConfirmation)throw new BadRequestException({code:'ACCOUNT_CONFIRMATION_MISMATCH'});
+    return this.mutate(userId,key,'settings-optional-profile',input,async tx=>{
+      const before=await tx.vendors.findUniqueOrThrow({where:{user_id:userId}});
+      if(!before.business_name)throw new ConflictException({code:'BUSINESS_REQUIRED'});
+      if(before.updated_at.toISOString()!==input.expectedUpdatedAt)throw new ConflictException({code:'VERSION_CONFLICT'});
+      if(input.shopPhotoMediaId&&!await tx.media_files.findFirst({where:{id:input.shopPhotoMediaId,owner_user_id:userId,purpose:'SHOP_PHOTO',status:'READY'}}))throw new NotFoundException({code:'MEDIA_NOT_FOUND'});
+      const bank=input.bank;
+      await tx.vendors.update({where:{id:before.id},data:{shop_photo_media_id:input.shopPhotoMediaId,
+        updated_at:new Date(Math.max(Date.now(),before.updated_at.getTime()+1)),
+        ...(bank?{profile_bank_enc:this.kyc.encryptBankProfile(JSON.stringify({holderName:bank.holderName,bankName:bank.bankName,accountNumber:bank.accountNumber,ifsc:bank.ifsc}),before.id),profile_bank_last4:bank.accountNumber.slice(-4)}:{})}});
+      await tx.users.update({where:{id:userId},data:{name:input.ownerName}});
+      await tx.audit_logs.create({data:{actor_type:'USER',actor_id:userId,action:'VENDOR_OPTIONAL_PROFILE_UPDATED',entity:'VENDOR',entity_id:before.id,after:{photoChanged:before.shop_photo_media_id!==input.shopPhotoMediaId,bankChanged:!!bank}}});
+      await tx.vendor_settings.update({where:{vendor_id:before.id},data:{version:{increment:1}}});
+      return tx.vendors.findUniqueOrThrow({where:{id:before.id},include});
+    });
   }
   category(userId: string, key: string, input: VendorCategoryDto) {
     return this.mutate(userId, key, 'category', input, async tx => {
@@ -52,13 +89,13 @@ export class VendorsService {
           owner_user_id: userId, purpose: 'SHOP_PHOTO', status: 'READY' } });
         if (!media) throw new NotFoundException({ code: 'MEDIA_NOT_FOUND' });
       }
-      const row = await tx.vendors.update({ where: { id: vendor.id }, data: {
+      await tx.vendors.update({ where: { id: vendor.id }, data: {
         business_name: input.businessName, gstin: input.gstin || null, address_line: input.addressLine,
         city: input.city, state: input.state, pincode: input.pincode, latitude: input.latitude, longitude: input.longitude,
         shop_photo_media_id: input.shopPhotoMediaId, onboarding_step: Math.max(3, vendor.onboarding_step),
       }, include });
       if (vendor.business_name === null) await this.registrationPlan.assign(tx, vendor.id);
-      return row;
+      return tx.vendors.findUniqueOrThrow({where:{id:vendor.id},include});
     });
   }
   serviceArea(userId: string, key: string, input: ServiceAreaDto) {
@@ -137,7 +174,7 @@ export class VendorsService {
       throw new ForbiddenException({ code: 'VENDOR_ROLE_REQUIRED' });
     }
   }
-  private mutate(userId: string, key: string, step: string, input: VendorCategoryDto | VendorBusinessDto | ServiceAreaDto | VendorBusinessEditDto | VendorDeliveryDto,
+  private mutate(userId: string, key: string, step: string, input: VendorCategoryDto | VendorBusinessDto | ServiceAreaDto | VendorBusinessEditDto | VendorDeliveryDto | VendorRegistrationDto | VendorOptionalProfileDto,
     write: (tx: Prisma.TransactionClient) => Promise<Profile>) {
     if (!key?.trim() || key.length > 120) throw new BadRequestException({ code: 'VALIDATION_FAILED' });
     const requestKey = `vendor:${createHash('sha256').update(`${userId}:${key}`).digest('hex')}`;
@@ -173,7 +210,12 @@ export class VendorsService {
   private present(row: Profile) {
     const s = row.settings;
     if (!s) throw new ConflictException({ code: 'SETTINGS_MISSING' });
-    return { id: row.id, categoryId: row.category_id, onboardingStep: row.onboarding_step, kycStatus: row.kyc_status,
+    const plan=row.plan_assignments.find(p=>auditedAssignment(p)&&p.plan.status==='ACTIVE');
+    return { ...vendorLifecycle(row,plan), ownerName:row.user.name,mobile:row.user.mobile,
+      profileUpdatedAt:row.updated_at.toISOString(),bankAccountLast4:row.profile_bank_last4,
+      trialStartsAt:plan?.grant_source==='REGISTRATION'?plan.starts_at.toISOString():null,
+      trialEndsAt:plan?.grant_source==='REGISTRATION'?plan.ends_at.toISOString():null,
+      id: row.id, categoryId: row.category_id, onboardingStep: row.onboarding_step, kycStatus: row.kyc_status,
       businessName: row.business_name, gstin: row.gstin, addressLine: row.address_line, city: row.city, state: row.state,
       pincode: row.pincode, latitude: row.latitude, longitude: row.longitude, shopPhotoMediaId: row.shop_photo_media_id,
       settings: { serviceRadiusKm: s.service_radius_km, pincodes: row.service_pincodes.map(p => p.pincode), deliveryChargePaise: s.delivery_charge_paise,

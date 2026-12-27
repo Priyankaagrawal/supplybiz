@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ui_kit/ui_kit.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/widgets/customer_reference.dart';
 import '../../core/router/routes.dart';
 import 'discovery_controller.dart';
 import 'favorites_controller.dart';
@@ -47,7 +48,7 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
     }
     ref.listen(
         favoritesProvider.select((m) => m.revision), (_, __) => m.load());
-    return SbScaffold(
+    return CustomerReferenceFrame(
         appBar: SbAppBar(
             title: Text(widget.favorites
                 ? l.discoveryFavorites
@@ -125,96 +126,72 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
                                   ? l.discoveryNoFavorites
                                   : l.homeSearchEmpty),
                         for (final row in m.items)
-                          Card(
-                              clipBehavior: Clip.antiAlias,
-                              child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    Padding(
-                                        padding: const EdgeInsets.all(14),
-                                        child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.stretch,
-                                            spacing: 8,
-                                            children: [
-                                              Row(children: [
-                                                const ExcludeSemantics(
-                                                    child: CircleAvatar(
-                                                        radius: 20,
-                                                        backgroundColor: SbColors
-                                                            .primaryContainer,
-                                                        child: Icon(
-                                                            Icons
-                                                                .storefront_outlined,
-                                                            color: SbColors
-                                                                .primaryStrong))),
-                                                const SizedBox(width: 10),
-                                                Expanded(
-                                                    child: Semantics(
-                                                        header: true,
-                                                        child: Text(
-                                                            row.businessName,
-                                                            style: Theme.of(
-                                                                    context)
-                                                                .textTheme
-                                                                .titleMedium))),
-                                                SbIconButton(
-                                                    icon: row.favorite
-                                                        ? Icons.favorite
-                                                        : Icons.favorite_border,
-                                                    semanticLabel: row.favorite
-                                                        ? l.discoveryUnfavorite
-                                                        : l.discoveryFavorite,
-                                                    onPressed:
-                                                        fav.canEdit && !m.busy
-                                                            ? () => fav.set(
-                                                                row.id,
-                                                                !row.favorite)
-                                                            : null)
-                                              ]),
-                                              Text(
-                                                  l.homeDistance(
-                                                      (row.distanceMeters /
-                                                              1000)
-                                                          .toStringAsFixed(1)),
-                                                  style: Theme.of(context)
-                                                      .textTheme
-                                                      .bodySmall),
-                                              VendorBadges(badges: row.badges),
-                                              SbActionGroup(children: [
-                                                SbButton(
-                                                    variant: SbButtonVariant
-                                                        .tertiary,
-                                                    label:
-                                                        l.discoveryOpenVendor,
-                                                    onPressed: () =>
-                                                        CustomerVendorRoute(
-                                                                row.id)
-                                                            .push<void>(
-                                                                context)),
-                                                SbButton(
-                                                    label: widget.subscription
-                                                        ? l.flowSubscription
-                                                        : l.flowOrder,
-                                                    onPressed: row
-                                                                .serviceable ==
-                                                            false
-                                                        ? null
-                                                        : () => widget
-                                                                .subscription
-                                                            ? context.push<
-                                                                    void>(
-                                                                '/customer/vendors/${row.id}/subscription-plans')
-                                                            : CustomerNewOrderRoute(
-                                                                    row.id)
-                                                                .push<void>(
-                                                                    context)),
-                                              ]),
-                                              if (row.serviceable == false)
-                                                const VendorCoverageNotice(),
-                                            ])),
-                                  ])),
+                          CustomerReferenceVendorCard(
+                            name: row.businessName,
+                            image: ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: SizedBox.square(
+                                    dimension: 58,
+                                    child: row.shopPhotoMediaId == null
+                                        ? CustomerReferenceArt(
+                                            label: row.businessName)
+                                        : VendorImage(
+                                            model: ref
+                                                .watch(vendorProvider(row.id)),
+                                            mediaId: row.shopPhotoMediaId))),
+                            metadata: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                spacing: 5,
+                                children: [
+                                  Text(
+                                      l.homeDistance((row.distanceMeters / 1000)
+                                          .toStringAsFixed(1)),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall),
+                                  VendorBadges(badges: row.badges),
+                                ]),
+                            actions: Wrap(
+                                alignment: WrapAlignment.end,
+                                spacing: 2,
+                                runSpacing: 2,
+                                children: [
+                                  CustomerCardAction(
+                                      icon: Icons.visibility_outlined,
+                                      label: l.discoveryOpenVendor,
+                                      onPressed: () =>
+                                          CustomerVendorRoute(row.id)
+                                              .push<void>(context)),
+                                  CustomerCardAction(
+                                      primary: true,
+                                      icon: widget.subscription
+                                          ? Icons.event_repeat
+                                          : Icons.shopping_cart_outlined,
+                                      label: widget.subscription
+                                          ? l.flowSubscription
+                                          : l.flowOrder,
+                                      onPressed: row.serviceable == false
+                                          ? null
+                                          : () => widget.subscription
+                                              ? context.push<void>(
+                                                  '/customer/vendors/${row.id}/subscription-plans')
+                                              : CustomerNewOrderRoute(row.id)
+                                                  .push<void>(context)),
+                                  SbIconButton(
+                                      icon: row.favorite
+                                          ? Icons.favorite
+                                          : Icons.favorite_border,
+                                      semanticLabel: row.favorite
+                                          ? l.discoveryUnfavorite
+                                          : l.discoveryFavorite,
+                                      onPressed: fav.canEdit && !m.busy
+                                          ? () => fav.set(row.id, !row.favorite)
+                                          : null),
+                                ]),
+                            coverage: row.serviceable == false
+                                ? const VendorCoverageNotice()
+                                : null,
+                          ),
                         if (m.cursor != null)
                           SbButton(
                               label: l.homeMoreVendors,

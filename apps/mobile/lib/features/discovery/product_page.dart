@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supplybiz_api_client/supplybiz_api_client.dart';
 import 'package:ui_kit/ui_kit.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/widgets/customer_reference.dart';
 import '../../core/router/routes.dart';
 import 'cart_controller.dart';
 import 'discovery_controller.dart';
@@ -89,7 +90,7 @@ class _CustomerProductPageState extends ConsumerState<CustomerProductPage> {
     }
     final p = model.product(widget.productId);
     if (p != null) qty ??= p.moq;
-    return SbScaffold(
+    return CustomerReferenceFrame(
         appBar: SbAppBar(
             title: Text(p?.name ?? l.discoveryOpenProduct),
             actions: const [CartButton()]),

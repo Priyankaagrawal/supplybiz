@@ -8,6 +8,8 @@ import 'package:supplybiz_api_client/api.dart';
 ## Properties
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
+**customerDisplayName** | **String** | Customer name on the authenticated Vendor owned-order list. | [optional]
+**customerDisplayMobile** | **String** | Customer contact on the authenticated Vendor owned-order list. | [optional]
 **itemSummary** | **List&lt;String&gt;** |  | [optional]
 **id** | **String** |  |
 **orderNo** | **String** |  |

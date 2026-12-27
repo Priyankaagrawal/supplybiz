@@ -32,6 +32,21 @@ VendorProfileResponse _$VendorProfileResponseFromJson(
           ],
         );
         final val = VendorProfileResponse(
+          registered: $checkedConvert('registered', (v) => v as bool?),
+          profileComplete:
+              $checkedConvert('profileComplete', (v) => v as bool?),
+          ownerName: $checkedConvert('ownerName', (v) => v as String?),
+          mobile: $checkedConvert('mobile', (v) => v as String?),
+          profileUpdatedAt: $checkedConvert('profileUpdatedAt',
+              (v) => v == null ? null : DateTime.parse(v as String)),
+          bankAccountLast4:
+              $checkedConvert('bankAccountLast4', (v) => v as String?),
+          trialStartsAt: $checkedConvert('trialStartsAt',
+              (v) => v == null ? null : DateTime.parse(v as String)),
+          trialEndsAt: $checkedConvert('trialEndsAt',
+              (v) => v == null ? null : DateTime.parse(v as String)),
+          lifecycleStatuses: $checkedConvert('lifecycleStatuses',
+              (v) => (v as List<dynamic>?)?.map((e) => e as String).toList()),
           id: $checkedConvert('id', (v) => v as String),
           categoryId: $checkedConvert('categoryId', (v) => v as String),
           onboardingStep:
@@ -59,6 +74,20 @@ VendorProfileResponse _$VendorProfileResponseFromJson(
 Map<String, dynamic> _$VendorProfileResponseToJson(
         VendorProfileResponse instance) =>
     <String, dynamic>{
+      if (instance.registered case final value?) 'registered': value,
+      if (instance.profileComplete case final value?) 'profileComplete': value,
+      if (instance.ownerName case final value?) 'ownerName': value,
+      if (instance.mobile case final value?) 'mobile': value,
+      if (instance.profileUpdatedAt?.toIso8601String() case final value?)
+        'profileUpdatedAt': value,
+      if (instance.bankAccountLast4 case final value?)
+        'bankAccountLast4': value,
+      if (instance.trialStartsAt?.toIso8601String() case final value?)
+        'trialStartsAt': value,
+      if (instance.trialEndsAt?.toIso8601String() case final value?)
+        'trialEndsAt': value,
+      if (instance.lifecycleStatuses case final value?)
+        'lifecycleStatuses': value,
       'id': instance.id,
       'categoryId': instance.categoryId,
       'onboardingStep': instance.onboardingStep,

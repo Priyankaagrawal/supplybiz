@@ -325,3 +325,8 @@ ADR-051 (2026-12-22): user-approved application-wide visual redesign using suppl
 - Supersedes the no-default/manual-only portions of ADR-029 and KYC/coverage hiding of RULE-13/ADR-031. Preserve all existing Basic caps/features, server coverage enforcement, suspension/account/category locks, idempotency and audited admin grants.
 - One-time SYSTEM registration grant when the business profile first becomes complete; database clock, calendar month in IST with month-end clamping; no payment/revenue fabrication or renewal by editing/retry. No automatic backfill/overwrite of existing assignments.
 - Details: [ADR-052](ADR-052_REGISTRATION_PLAN_DISCOVERY.md).
+
+### ADR-053 Vendor registration/trial/optional profile — Accepted, 2026-12-26
+User approved implementation after the existing unchanged mobile/OTP screens.
+Atomic registration, exact 30-day Basic trial, optional resumable profile and
+independent KYC/plan/admin statuses. See [ADR-053](ADR-053_VENDOR_REGISTRATION_TRIAL_PROFILE.md).

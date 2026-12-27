@@ -217,8 +217,8 @@ export class OrdersService {
       const term = q.q?.replace(/[\\%_]/g,'\\$&');
       const where: Prisma.ordersWhereInput = {...scope,status,delivery_date:q.date?orderDate(q.date):undefined,
         ...(term?{OR:[{order_no:{contains:term,mode:'insensitive'}},{customer:{name:{contains:term,mode:'insensitive'}}}]}:{})};
-      const [rows,total] = await Promise.all([tx.orders.findMany({where,include:{items:{orderBy:{id:'asc'}}},orderBy:[{created_at:'desc'},{id:'desc'}],take:q.limit ?? 20,skip:q.offset ?? 0}),tx.orders.count({where})]);
-      return {items:rows.map(o=>({...this.present(o),itemSummary:o.items.map(i=>`${i.product_name_snapshot} × ${i.qty}`)})),total};
+      const [rows,total] = await Promise.all([tx.orders.findMany({where,include:{items:{orderBy:{id:'asc'}},customer:{select:{name:true,mobile:true}}},orderBy:[{created_at:'desc'},{id:'desc'}],take:q.limit ?? 20,skip:q.offset ?? 0}),tx.orders.count({where})]);
+      return {items:rows.map(o=>({...this.present(o),...(role==='VENDOR'?{customerDisplayName:o.customer.name,customerDisplayMobile:o.customer.mobile}:{}),itemSummary:o.items.map(i=>`${i.product_name_snapshot} × ${i.qty}`)})),total};
     },{isolationLevel:'RepeatableRead'}).catch(unavailable);
   }
   reorder(userId:string,id:string) {

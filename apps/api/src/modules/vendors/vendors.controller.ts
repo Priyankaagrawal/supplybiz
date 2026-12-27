@@ -3,7 +3,7 @@ import { ApiBearerAuth, ApiHeader, ApiResponse, ApiTags } from '@nestjs/swagger'
 import { Request } from 'express';
 import { NO_IDEMPOTENCY_CACHE } from '../../common/idempotency.constants';
 import { SessionGuard } from '../auth/sessions.controller';
-import { ServiceAreaDto, VendorBusinessDto, VendorBusinessEditDto, VendorDeliveryDto, VendorCategoryDto, VendorCategoryResponse, VendorProfileResponse } from './vendors.dto';
+import { ServiceAreaDto, VendorBusinessDto, VendorBusinessEditDto, VendorDeliveryDto, VendorCategoryDto, VendorCategoryResponse, VendorProfileResponse, VendorRegistrationDto, VendorOptionalProfileDto } from './vendors.dto';
 import { VendorsService } from './vendors.service';
 
 type VendorRequest = Request & { session: { userId: string } };
@@ -14,6 +14,10 @@ type VendorRequest = Request & { session: { userId: string } };
 @Controller('vendor')
 export class VendorsController {
   constructor(private readonly vendors: VendorsService) {}
+  @Put('onboarding/register') @Header('Cache-Control','no-store') @ApiHeader({name:'Idempotency-Key',required:true}) @ApiResponse({status:200,type:VendorProfileResponse})
+  register(@Req() req:VendorRequest,@Headers('Idempotency-Key') key:string,@Body() input:VendorRegistrationDto){return this.vendors.register(req.session.userId,key,input);}
+  @Put('onboarding/optional-profile') @Header('Cache-Control','no-store') @ApiHeader({name:'Idempotency-Key',required:true}) @ApiResponse({status:200,type:VendorProfileResponse})
+  optionalProfile(@Req() req:VendorRequest,@Headers('Idempotency-Key') key:string,@Body() input:VendorOptionalProfileDto){return this.vendors.optionalProfile(req.session.userId,key,input);}
   @Get('settings/profile') @Header('Cache-Control', 'no-store') @ApiResponse({ status: 200, type: VendorProfileResponse })
   settings(@Req() req: VendorRequest) { return this.vendors.profile(req.session.userId); }
   @Put('settings/business') @Header('Cache-Control', 'no-store') @ApiHeader({ name: 'Idempotency-Key', required: true }) @ApiResponse({ status: 200, type: VendorProfileResponse })

@@ -97,6 +97,8 @@ export class OrderQuote {
   @ApiProperty() totalPaise!: string;
 }
 export class OrderResult {
+  @ApiPropertyOptional({description:'Customer name on the authenticated Vendor owned-order list.'}) customerDisplayName?: string;
+  @ApiPropertyOptional({description:'Customer contact on the authenticated Vendor owned-order list.'}) customerDisplayMobile?: string;
   @ApiPropertyOptional({type:[String]}) itemSummary?: string[];
   @ApiProperty({ format: 'uuid' }) id!: string;
   @ApiProperty() orderNo!: string;

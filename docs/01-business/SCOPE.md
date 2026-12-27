@@ -219,3 +219,25 @@ Explicit user request extends ADR-042 with debounced Indian pincode lookup using
 Android's existing Geocoder to assist city/state and approximate-coordinate entry.
 Retain manual/GPS review, explicit saves, existing eligibility and radius/pincode
 checks. No paid Places/maps API, new provider/dependency, schema or tracking scope.
+
+### T-219 approval (2026-12-25)
+
+The user explicitly approved Customer General Khata Receivable/Payable filters
+and combined Recent Transactions across accounts. This authorizes a read-only
+owned history projection with pagination and existing account Details links.
+Preserve original Personal/Vendors filtering, individual account history and all
+existing ledger amounts, writes, validation, permissions and navigation.
+
+### T-221 Profile approval (2026-12-26)
+
+The user explicitly approved three live Customer Profile summaries and saved
+address display using existing Orders, Khata, Expenses and Addresses read APIs.
+Use authoritative totals and existing money semantics; show unavailable data
+honestly. No wallet/payment feature, write operation, backend change or new
+subscription business rule is authorized by this approval.
+
+### T-222 approved onboarding flow (2026-12-26)
+User approved post-OTP registration and optional profile design; keep current
+mobile/OTP screens. Exactly 30 days Basic from registration, dashboard without
+KYC, optional private bank/profile data, later completion and independent admin
+statuses. Paid continuation does not require completed KYC. ADR-053 records scope.

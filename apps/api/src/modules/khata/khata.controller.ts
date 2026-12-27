@@ -10,6 +10,7 @@ import { PaymentDetailsService } from './payment-details.service';
 import { VendorKhataService } from './vendor-khata.service';
 import { VendorKhataQuery,VendorKhataList,VendorCollectionList,LedgerOpeningInput,LedgerReversalInput,LedgerAdjustmentAck } from './vendor-khata.dto';
 import { CustomerSettlementOptions,PaymentPublicationAck,PaymentPublicationInput,VendorPaymentDetails,PersonalContactRecord,PersonalEntryRecord } from './khata.dto';
+import { CustomerKhataHistory } from './khata.dto';
 import { ClaimMutation,ClaimQuery,ClaimRejection,KhataMonthQuery,KhataPage,KhataSummary,KhataSummaryQuery,KhataVendorEntries,KhataVersion,PaymentClaimInput,PaymentClaimList,PersonalContactInput,PersonalContactList,PersonalContactPatch,PersonalEntryInput,PersonalEntryList,PersonalEntryPatch,PersonalEntryQuery,PersonalMutation } from './khata.dto';
 type Auth=Request & {session:{userId:string}};
 @ApiTags('customer-khata') @ApiBearerAuth() @UseGuards(SessionGuard) @SetMetadata(NO_IDEMPOTENCY_CACHE,true) @Controller('customer')
@@ -19,6 +20,8 @@ export class CustomerKhataController {
   options(@Req() r:Auth,@Param('id',ParseUUIDPipe) id:string){return this.details.customer(r.session.userId,id);}
   @Get('khata/summary') @Header('Cache-Control','no-store') @ApiResponse({status:200,type:KhataSummary})
   summary(@Req() r:Auth,@Query() q:KhataSummaryQuery){return this.reads.summary(r.session.userId,q);}
+  @Get('khata/history') @Header('Cache-Control','no-store') @ApiResponse({status:200,type:CustomerKhataHistory})
+  history(@Req() r:Auth,@Query() q:KhataPage){return this.reads.customerHistory(r.session.userId,q);}
   @Get('khata/vendors/:id/entries') @Header('Cache-Control','no-store') @ApiResponse({status:200,type:KhataVendorEntries})
   entries(@Req() r:Auth,@Param('id',ParseUUIDPipe) id:string,@Query() q:KhataMonthQuery){return this.reads.customerEntries(r.session.userId,id,q);}
   @Get('khata/vendors/:id/claims') @Header('Cache-Control','no-store') @ApiResponse({status:200,type:PaymentClaimList})

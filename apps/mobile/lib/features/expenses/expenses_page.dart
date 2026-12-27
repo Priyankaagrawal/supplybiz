@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supplybiz_api_client/supplybiz_api_client.dart';
 import 'package:ui_kit/ui_kit.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/widgets/customer_reference.dart';
 import '../../core/router/routes.dart';
 import '../sales/sales_controller.dart' show saleRupees, saleDecimal;
 import '../subscriptions/vendor_subscriptions_controller.dart'
@@ -106,12 +107,10 @@ class _ExpensesState extends ConsumerState<CustomerExpensesPage>
       displayedMonth = m.month;
     }
     String money(String value) => subscriptionMoney(l, BigInt.parse(value));
-    Widget metric(String label, String value) =>
-        SbPanel(padding: SbSpacing.card, gap: 4, children: [
-          Text(label, style: Theme.of(context).textTheme.labelMedium),
-          Text(money(value), style: Theme.of(context).textTheme.titleLarge)
-        ]);
-    return SbScaffold(
+    var metricIndex = 0;
+    Widget metric(String label, String value) => CustomerReferenceMetric(
+        label: label, value: money(value), index: metricIndex++);
+    return CustomerReferenceFrame(
         appBar: SbAppBar(title: Text(l.expensesTitle)),
         body: SafeArea(
             child: RefreshIndicator(
@@ -168,7 +167,7 @@ class _ExpensesState extends ConsumerState<CustomerExpensesPage>
                             onPressed: m.busy ? null : m.load,
                             child: Text(l.authRetry)),
                       if (m.data != null) ...[
-                        SbMetricGrid(children: [
+                        CustomerReferenceMetricRow(children: [
                           metric(l.expensesMonthlyEarnings,
                               m.data!.summary.earningPaise ?? '0'),
                           metric(l.expensesMonthlyExpenses,
@@ -237,16 +236,29 @@ class _ExpensesState extends ConsumerState<CustomerExpensesPage>
                         SbEmpty(message: l.expensesEmpty),
                       for (final row in m.rows)
                         SbPanel(padding: SbSpacing.card, gap: 4, children: [
-                          SbAdaptiveRow(
-                              content: Text(
-                                  row.source_.value == 'MANUAL'
-                                      ? row.category
-                                      : row.vendorName ?? l.homeVendor,
-                                  style:
-                                      Theme.of(context).textTheme.titleMedium),
-                              trailing: Text(money(row.amountPaise),
-                                  style:
-                                      Theme.of(context).textTheme.titleMedium)),
+                          if (row.source_.value == 'MANUAL')
+                            _ExpenseCardHeader(
+                              key: ValueKey('expense-header:${row.id}'),
+                              title: row.category,
+                              amount: money(row.amountPaise),
+                              onEdit:
+                                  m.canWrite ? () => edit(m, row: row) : null,
+                              onDelete:
+                                  m.canWrite ? () => remove(m, row) : null,
+                            )
+                          else
+                            SbAdaptiveRow(
+                                content: Text(
+                                    row.source_.value == 'MANUAL'
+                                        ? row.category
+                                        : row.vendorName ?? l.homeVendor,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium),
+                                trailing: Text(money(row.amountPaise),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium)),
                           SbMetadata(children: [
                             Chip(
                               key: ValueKey('expense-kind:${row.id}'),
@@ -274,19 +286,7 @@ class _ExpensesState extends ConsumerState<CustomerExpensesPage>
                               Text(l.homeOrder(row.orderNo!)),
                           ]),
                           if (row.note.isNotEmpty) Text(row.note),
-                          if (row.source_.value == 'MANUAL')
-                            SbActionGroup(children: [
-                              TextButton(
-                                  onPressed: m.canWrite
-                                      ? () => edit(m, row: row)
-                                      : null,
-                                  child: Text(l.expensesEdit)),
-                              TextButton(
-                                  onPressed:
-                                      m.canWrite ? () => remove(m, row) : null,
-                                  child: Text(l.expensesDelete)),
-                            ])
-                          else
+                          if (row.source_.value != 'MANUAL')
                             Align(
                                 alignment: AlignmentDirectional.centerEnd,
                                 child: TextButton(
@@ -304,6 +304,58 @@ class _ExpensesState extends ConsumerState<CustomerExpensesPage>
                                 m.busy ? null : () => m.load(more: true)),
                     ]))));
   }
+}
+
+class _ExpenseCardHeader extends StatelessWidget {
+  const _ExpenseCardHeader(
+      {required this.title,
+      required this.amount,
+      required this.onEdit,
+      required this.onDelete,
+      super.key});
+  final String title, amount;
+  final VoidCallback? onEdit, onDelete;
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        final style = Theme.of(context).textTheme.titleMedium;
+        final titleWidget = Text(title, style: style);
+        final amountWidget = SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Text(amount, style: style));
+        final large = box.maxWidth < 300 ||
+            MediaQuery.textScalerOf(context).scale(14) > 21;
+        return Row(
+            crossAxisAlignment:
+                large ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                  child: large
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 4,
+                          children: [titleWidget, amountWidget])
+                      : Row(children: [
+                          Expanded(flex: 3, child: titleWidget),
+                          const SizedBox(width: 8),
+                          Flexible(flex: 2, child: amountWidget)
+                        ])),
+              const SizedBox(width: 4),
+              IconButton(
+                  tooltip: context.l10n.expensesEdit,
+                  onPressed: onEdit,
+                  style: IconButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                      foregroundColor: customerReferenceOrange),
+                  icon: const Icon(Icons.edit_outlined, size: 22)),
+              IconButton(
+                  tooltip: context.l10n.expensesDelete,
+                  onPressed: onDelete,
+                  style: IconButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                      foregroundColor: Theme.of(context).colorScheme.error),
+                  icon: const Icon(Icons.delete_outline, size: 22)),
+            ]);
+      });
 }
 
 class ExpenseEditor extends StatefulWidget {
@@ -346,8 +398,9 @@ class _EditorState extends State<ExpenseEditor> {
       animation: widget.model,
       builder: (context, _) {
         final l = context.l10n;
-        return AlertDialog(
-            title: Text(widget.row == null ? l.expensesAdd : l.expensesEdit),
+        return CustomerReferenceDialog(
+            title: Text(
+                widget.row == null ? l.refIncomeExpenseEntry : l.expensesEdit),
             content: SizedBox(
                 width: 440,
                 child: SingleChildScrollView(
@@ -357,7 +410,6 @@ class _EditorState extends State<ExpenseEditor> {
                             mainAxisSize: MainAxisSize.min,
                             spacing: 8,
                             children: [
-                              Text(l.expensesExternalHelp),
                               Wrap(spacing: 8, runSpacing: 8, children: [
                                 for (final value in ['EXPENSE', 'EARNING'])
                                   ChoiceChip(
@@ -366,6 +418,13 @@ class _EditorState extends State<ExpenseEditor> {
                                         ? l.expensesEarning
                                         : l.expensesExpense),
                                     selected: kind == value,
+                                    showCheckmark: false,
+                                    selectedColor: customerReferenceOrange,
+                                    labelStyle: TextStyle(
+                                        fontWeight: FontWeight.w800,
+                                        color: kind == value
+                                            ? Colors.white
+                                            : customerReferenceInk),
                                     onSelected: widget.model.canWrite
                                         ? (_) => setState(() => kind = value)
                                         : null,
@@ -436,6 +495,7 @@ class _EditorState extends State<ExpenseEditor> {
                                       decoration: InputDecoration(
                                           counterText:
                                               SbFieldLabel.counterText(note)))),
+                              Text(l.expensesExternalHelp),
                             ])))),
             actions: [
               TextButton(

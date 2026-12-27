@@ -494,6 +494,9 @@ model vendors {
   location Unsupported("geography(Point,4326)")? @default(dbgenerated())
   shop_photo_media_id String? @db.Uuid
   onboarding_step Int @default(2)
+  // ADR-053: private optional bank profile, independent of KYC approval.
+  profile_bank_enc String?
+  profile_bank_last4 String? @db.VarChar(4)
   kyc_status String @default("NOT_VERIFIED") @db.VarChar(24)
   is_suspended Boolean @default(false)
   created_at DateTime @default(now()) @db.Timestamptz(6)

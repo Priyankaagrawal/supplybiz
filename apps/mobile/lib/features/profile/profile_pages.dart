@@ -10,6 +10,9 @@ import '../../core/router/routes.dart';
 import '../../core/storage/onboarding_device.dart';
 import '../auth/session_controller.dart';
 import 'profile_controller.dart';
+import 'customer_profile_reference.dart';
+import 'customer_profile_overview.dart';
+import '../../core/widgets/customer_account_reference.dart';
 
 class AccountProfilePage extends ConsumerStatefulWidget {
   const AccountProfilePage({super.key, this.section, this.customer = false});
@@ -81,15 +84,40 @@ class _ProfileState extends ConsumerState<AccountProfilePage> {
       email.text = body?['email'] as String? ?? p.email ?? '';
     }
     final disabled = m.busy || picking || m.stale || m.pending;
-    Widget row(String label, String? path) => SbMenuRow(
-        title: label,
-        icon: path?.contains('address') == true
-            ? Icons.location_on_outlined
-            : path?.contains('settings') == true
-                ? Icons.settings_outlined
-                : Icons.person_outline,
-        subtitle: path == null ? l.dashAvailableSoon : null,
-        onTap: path == null ? null : () => context.push(path));
+    final overview = widget.customer && !edit && !settings && p != null
+        ? ref.watch(customerProfileOverviewProvider)
+        : const AsyncValue<CustomerProfileOverview>.loading();
+    final address = overview.asData?.value.address;
+    final location = address == null
+        ? null
+        : [address.city, address.state]
+            .where((s) => s.trim().isNotEmpty)
+            .join(', ');
+    Widget row(String label, String? path) => widget.customer
+        ? CustomerProfileMenuRow(
+            title: label,
+            icon: path?.contains('address') == true
+                ? Icons.location_on_outlined
+                : path?.contains('expenses') == true
+                    ? Icons.currency_rupee
+                    : path?.contains('settings') == true
+                        ? Icons.settings_outlined
+                        : path?.contains('about') == true
+                            ? Icons.info_outline
+                            : path?.contains('help') == true
+                                ? Icons.help_outline
+                                : Icons.person_outline,
+            subtitle: path == null ? l.dashAvailableSoon : null,
+            onTap: path == null ? null : () => context.push(path))
+        : SbMenuRow(
+            title: label,
+            icon: path?.contains('address') == true
+                ? Icons.location_on_outlined
+                : path?.contains('settings') == true
+                    ? Icons.settings_outlined
+                    : Icons.person_outline,
+            subtitle: path == null ? l.dashAvailableSoon : null,
+            onTap: path == null ? null : () => context.push(path));
     Widget avatar() => Semantics(
         image: true,
         label: l.profilePhoto,
@@ -102,16 +130,48 @@ class _ProfileState extends ConsumerState<AccountProfilePage> {
                     fit: BoxFit.contain,
                     errorBuilder: (_, __, ___) =>
                         const Icon(Icons.person_outline, size: 64))));
-    return SbScaffold(
+    Widget frame({required SbAppBar appBar, required Widget body}) =>
+        widget.customer
+            ? CustomerAccountReferenceFrame(appBar: appBar, body: body)
+            : SbScaffold(appBar: appBar, body: body);
+    return frame(
         appBar: SbAppBar(
+            actions: widget.customer && !edit && !settings
+                ? [
+                    IconButton(
+                        tooltip: l.notificationsPreferences,
+                        onPressed: () => context.push(
+                            const CommonRoute(CommonPage.notifications)
+                                .location),
+                        icon: const Icon(Icons.notifications_outlined)),
+                    IconButton(
+                        tooltip: l.routeSettings,
+                        onPressed: () => context.push('/account/settings'),
+                        icon: const Icon(Icons.settings_outlined))
+                  ]
+                : widget.customer
+                    ? [
+                        IconButton(
+                            tooltip: l.onboardingRefresh,
+                            onPressed: m.busy || picking ? null : m.load,
+                            icon: const Icon(Icons.refresh))
+                      ]
+                    : null,
             title: Text(edit
                 ? l.profileEdit
                 : settings
                     ? l.routeSettings
-                    : l.navProfile)),
+                    : widget.customer
+                        ? l.customerProfileTitle
+                        : l.navProfile)),
         body: SafeArea(
             child: RefreshIndicator(
-                onRefresh: m.load,
+                onRefresh: () async {
+                  await m.load();
+                  if (widget.customer) {
+                    ref.invalidate(customerProfileOverviewProvider);
+                  }
+                },
                 child: SbListView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: SbInsets.screen,
@@ -125,10 +185,11 @@ class _ProfileState extends ConsumerState<AccountProfilePage> {
                       if (m.cacheUnavailable) Text(l.dashCacheUnavailable),
                       if (m.photoUnavailable) Text(l.profilePhotoUnavailable),
                       if (localError != null) Text(localError!),
-                      SbButton(
-              variant: SbButtonVariant.tertiary,
-                          label: l.onboardingRefresh,
-                          onPressed: m.busy || picking ? null : m.load),
+                      if (!widget.customer)
+                        SbButton(
+                            variant: SbButtonVariant.tertiary,
+                            label: l.onboardingRefresh,
+                            onPressed: m.busy || picking ? null : m.load),
                       if (m.pending) ...[
                         Text(l.settingsFrozen),
                         SbButton(
@@ -258,41 +319,99 @@ class _ProfileState extends ConsumerState<AccountProfilePage> {
                             label: l.authLogout,
                             onPressed: m.busy ? null : logout),
                       ] else if (p != null) ...[
-                        SbPanel(children: [
-                          Row(children: [
-                            ClipOval(
-                                child: SizedBox(
-                                    width: 64, height: 64, child: avatar())),
-                            const SizedBox(width: 14),
-                            Expanded(
-                                child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    spacing: 4,
-                                    children: [
-                                  Text(p.name ?? l.profileNameMissing,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleLarge),
-                                  SelectableText(p.mobile),
-                                  Text(p.email ?? l.profileNoEmail),
-                                ])),
-                          ])
-                        ]),
+                        if (widget.customer)
+                          CustomerProfileIdentity(
+                              avatar: avatar(),
+                              name: p.name ?? l.profileNameMissing,
+                              mobile: p.mobile,
+                              email: p.email,
+                              location: location,
+                              onEdit: () =>
+                                  context.push('/account/profile/edit'))
+                        else
+                          SbPanel(children: [
+                            Row(children: [
+                              ClipOval(
+                                  child: SizedBox(
+                                      width: 64, height: 64, child: avatar())),
+                              const SizedBox(width: 14),
+                              Expanded(
+                                  child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      spacing: 4,
+                                      children: [
+                                    Text(p.name ?? l.profileNameMissing,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleLarge),
+                                    SelectableText(p.mobile),
+                                    Text(p.email ?? l.profileNoEmail),
+                                  ])),
+                            ])
+                          ]),
                       ] else if (!m.busy)
                         Text(l.profileUnavailable),
                       if (!edit && !settings) ...[
-                        row(l.profileEdit, '/account/profile/edit'),
-                        if (widget.customer)
-                          row(l.expensesTitle,
-                              const CustomerExpensesRoute().location),
-                        if (widget.customer)
-                          row(l.profileAddresses,
-                              const CustomerAddressesRoute().location),
-                        row(l.routeSettings, '/account/settings'),
-                        row(l.profileAbout, '/account/about'),
+                        if (widget.customer) ...[
+                          CustomerProfileStats(data: overview),
+                          if (overview.hasError)
+                            Row(children: [
+                              Expanded(
+                                  child:
+                                      Text(l.customerRefOverviewUnavailable)),
+                              TextButton(
+                                  onPressed: () => ref.invalidate(
+                                      customerProfileOverviewProvider),
+                                  child: Text(l.authRetry))
+                            ]),
+                          CustomerProfileMenuGroup(children: [
+                            CustomerProfileMenuRow(
+                                title: l.customerRefMyAccount,
+                                subtitle: l.customerRefAccountHelp,
+                                icon: Icons.person_outline,
+                                onTap: () =>
+                                    context.push('/account/profile/edit')),
+                            row(l.customerRefDeliveryAddresses,
+                                const CustomerAddressesRoute().location),
+                            row(l.expensesTitle,
+                                const CustomerExpensesRoute().location),
+                            CustomerProfileMenuRow(
+                                title: l.customerRefNotifications,
+                                subtitle: l.customerRefNotificationHelp,
+                                icon: Icons.notifications_outlined,
+                                onTap: () => context.push(
+                                    const CommonRoute(CommonPage.notifications)
+                                        .location)),
+                            row(l.customerRefHelpSupport, '/account/help'),
+                            row(l.profileAbout, '/account/about'),
+                          ]),
+                          OutlinedButton.icon(
+                              onPressed: m.busy ? null : logout,
+                              icon: const Icon(Icons.logout),
+                              label: Text(l.authLogout),
+                              style: OutlinedButton.styleFrom(
+                                  foregroundColor: const Color(0xFFE22B11),
+                                  side: const BorderSide(
+                                      color: Color(0xFFE84822)),
+                                  shape: const StadiumBorder(),
+                                  minimumSize:
+                                      const Size(double.infinity, 48))),
+                        ] else ...[
+                          if (!widget.customer || p == null)
+                            row(l.profileEdit, '/account/profile/edit'),
+                          if (widget.customer)
+                            row(l.expensesTitle,
+                                const CustomerExpensesRoute().location),
+                          if (widget.customer)
+                            row(l.profileAddresses,
+                                const CustomerAddressesRoute().location),
+                          row(l.routeSettings, '/account/settings'),
+                          row(l.profileAbout, '/account/about'),
+                        ],
                       ],
-                      if (!edit && !settings) row(l.dashHelp, '/account/help'),
+                      if (!edit && !settings && !widget.customer)
+                        row(l.dashHelp, '/account/help'),
                     ]))));
   }
 }
@@ -369,13 +488,13 @@ class _LegalState extends ConsumerState<ProfileLegalPage> {
           if (widget.allowSwitch)
             SbActionGroup(children: [
               SbButton(
-              variant: SbButtonVariant.tertiary,
+                  variant: SbButtonVariant.tertiary,
                   label: l.authTerms,
                   onPressed: m.busy || type == 'TERMS'
                       ? null
                       : () => setState(() => selectedType = 'TERMS')),
               SbButton(
-              variant: SbButtonVariant.tertiary,
+                  variant: SbButtonVariant.tertiary,
                   label: l.authPrivacy,
                   onPressed: m.busy || type == 'PRIVACY'
                       ? null

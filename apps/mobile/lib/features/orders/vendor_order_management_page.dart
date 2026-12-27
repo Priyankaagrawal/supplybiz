@@ -7,6 +7,10 @@ import 'package:go_router/go_router.dart';
 import 'package:supplybiz_api_client/supplybiz_api_client.dart';
 import 'package:ui_kit/ui_kit.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/widgets/vendor_reference.dart';
+import '../../core/router/role_menu_drawer.dart';
+import '../../core/router/guards.dart';
+import '../../core/router/routes.dart';
 import '../subscriptions/vendor_subscriptions_controller.dart';
 import '../subscriptions/vendor_subscriptions_pages.dart';
 import 'orders_controller.dart';
@@ -145,8 +149,17 @@ class _ManagementState extends ConsumerState<VendorOrderManagementPage>
       if (!model.busy && model.ready) unawaited(counts.load());
     });
     final valid = counts.current;
-    return SbScaffold(
-        appBar: SbAppBar(title: Text(l.navOrders), actions: [
+    return VendorReferenceFrame(
+        drawer: const RoleMenuDrawer(role: AppRole.vendor),
+        title: l.navOrders,
+        subtitle: l.vendorOrdersSubtitle,
+        headerIcon: Icons.shopping_cart_outlined,
+        action: VendorAction(
+            label: l.vendorNewOrder,
+            icon: Icons.add,
+            outline: true,
+            onPressed: () => const VendorCustomersRoute().go(context)),
+        appBarActions: [
           SbIconButton(
               icon:
                   tabs.index == 0 ? Icons.local_shipping_outlined : Icons.tune,
@@ -154,7 +167,7 @@ class _ManagementState extends ConsumerState<VendorOrderManagementPage>
               onPressed: () => context.push(tabs.index == 0
                   ? '/vendor/deliveries'
                   : '/vendor/subscription-settings')),
-        ]),
+        ],
         body: Column(children: [
           TabBar(controller: tabs, tabs: [
             Tab(

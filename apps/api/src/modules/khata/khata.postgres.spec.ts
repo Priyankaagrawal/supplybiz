@@ -145,6 +145,38 @@ native('T-082 native customer Khata/personal/claims',()=>{
     await debit();await expect(db.vendor_customers.create({data:{vendor_id:vendorId,user_id:buyer.id,name:'Synthetic duplicate account',mobile:'+919000000000'}})).rejects.toThrow();await app.get(LedgerService).opening(owner.id,randomUUID(),customerId,{type:'CREDIT',amountPaise:2000n,note:'Synthetic account advance'});
     const response=(await get(`customer/khata/vendors/${vendorId}/entries`).expect(200)).body;expect(response.duePaise).toBe('8000');expect(response.accounts.find((r:{vendorCustomerId:string})=>r.vendorCustomerId===customerId).maxClaimPaise).toBe('8000');await claim('8001').expect(422);await claim('8000').expect(201);
   });
+  it('T-219 combined history keeps exact amounts, all dates, deterministic paging and strict owned-account scope',async()=>{
+    await debit(9007199254740993n,previousDay);
+    const c=await contact(),p=await entry(c,'500','GOT');
+    const removed=await entry(c,'300');await del(`customer/personal-entries/${removed}`,1).expect(200);
+    const removedContact=await contact();await entry(removedContact,'400');await del(`customer/personal-contacts/${removedContact}`,1).expect(200);
+    const foreign=await contact(stranger);await entry(foreign,'700','GAVE',stranger);
+    const balanceBefore=(await get('customer/khata/summary').expect(200)).body;
+    const a=(await get('customer/khata/history?limit=1').expect(200)).body;
+    expect(a.total).toBe(2);expect(a.items).toHaveLength(1);
+    expect(a.items[0]).toMatchObject({id:p,accountId:c,kind:'PERSONAL',direction:'GOT',amountPaise:'500',entryDate:day,isReversal:false});
+    const b=(await get('customer/khata/history?limit=1&offset=1').expect(200)).body;
+    expect(b.items[0]).toMatchObject({accountId:vendorId,kind:'VENDOR',direction:'DEBIT',amountPaise:'9007199254740993',entryDate:previousDay});
+    expect((await get('customer/khata/history?limit=1&offset=1').expect(200)).body).toEqual(b);
+    expect((await get('customer/khata/history?offset=10').expect(200)).body).toEqual({items:[],total:2});
+    expect((await get('customer/khata/history',stranger).expect(200)).body.items.every((r:{accountId:string})=>r.accountId===foreign)).toBe(true);
+    expect((await get('customer/khata/summary').expect(200)).body).toEqual(expect.objectContaining({totalReceivablePaise:balanceBefore.totalReceivablePaise,totalPayablePaise:balanceBefore.totalPayablePaise}));
+    await get('customer/khata/history',owner).expect(403);
+    await request(app.getHttpServer()).get('/api/v1/customer/khata/history').expect(401);
+    await get('customer/khata/history?limit=51').expect(400);await get('customer/khata/history?offset=-1').expect(400);
+    await get(`customer/khata/history?userId=${stranger.id}`).expect(400);
+  });
+  it('T-219 history excludes pending claims and retains original/reversal records after confirmation',async()=>{
+    await debit();const c=(await claim('100').expect(201)).body;
+    expect((await get('customer/khata/history').expect(200)).body.total).toBe(1);
+    await confirm(c.id).expect(201);
+    const original=await db.ledger_entries.findFirstOrThrow({where:{ref_type:'CLAIM',ref_id:c.id}});
+    await post(`vendor/ledger-entries/${original.id}/reverse`,{reason:'Synthetic correction'},owner).expect(201);
+    const feed=(await get('customer/khata/history').expect(200)).body;
+    expect(feed.total).toBe(3);expect(feed.items.filter((r:{isReversal:boolean})=>r.isReversal)).toHaveLength(1);
+    expect(feed.items.find((r:{id:string})=>r.id===original.id)).toMatchObject({direction:'CREDIT',amountPaise:'100',isReversal:false});
+    expect(feed.items.find((r:{isReversal:boolean})=>r.isReversal)).toMatchObject({direction:'DEBIT',amountPaise:'100'});
+  });
   it('TC-250/253 exact large amounts, bounds, calendar validation, whitelist, empty edits and role isolation are enforced',async()=>{
     const c=await contact();await entry(c,'9007199254740993');expect((await get('customer/khata/summary?tab=CUSTOMERS').expect(200)).body.totalReceivablePaise).toBe('9007199254740993');await post('customer/personal-entries',{contactId:c,direction:'GAVE',amountPaise:'9223372036854775808',date:day}).expect(400);await post('customer/personal-entries',{contactId:c,direction:'GAVE',amountPaise:'1',date:'2026-02-30'}).expect(400);
     await post('customer/personal-contacts',{name:'Synthetic',userId:stranger.id}).expect(400);await patch(`customer/personal-contacts/${c}`,{version:1}).expect(400);await post('customer/personal-contacts',{name:'Synthetic'},owner).expect(403);await get(`customer/khata/vendors/${vendorId}/entries?month=2026-13`).expect(400);await get('customer/khata/summary?limit=51').expect(400);

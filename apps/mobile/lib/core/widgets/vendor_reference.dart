@@ -20,15 +20,95 @@ class VendorReferenceFrame extends StatelessWidget {
       this.action,
       this.headerIcon,
       this.contentMaxWidth,
+      this.appBarActions = const [],
+      this.singleLineAction = false,
+      this.actionBesideTitle = false,
       super.key});
   final Widget body;
   final Widget? drawer, action;
   final IconData? headerIcon;
   final double? contentMaxWidth;
+  final List<Widget> appBarActions;
+  final bool singleLineAction;
+  final bool actionBesideTitle;
   final String? title, subtitle;
+  Widget _headingRow(BuildContext context, double width) {
+    final style = Theme.of(context).textTheme.headlineSmall?.copyWith(
+        fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white);
+    final showIcon =
+        width >= 360 && MediaQuery.textScalerOf(context).scale(14) <= 16;
+    final fits = _measure(context, title!, style) +
+            _actionWidth(context) +
+            (showIcon ? 32 : 0) +
+            8 <=
+        width - 32;
+    Widget heading() => Semantics(
+        header: true,
+        child: Text(title!, style: style, maxLines: 1, softWrap: false));
+    final row = Row(
+        mainAxisSize: fits ? MainAxisSize.max : MainAxisSize.min,
+        children: [
+          if (showIcon) ...[
+            if (headerIcon == null)
+              const VendorParcelMark(color: Colors.white, size: 24)
+            else
+              Icon(headerIcon, color: Colors.white, size: 24),
+            const SizedBox(width: 8),
+          ],
+          if (fits) Expanded(child: heading()) else heading(),
+          if (action != null) ...[const SizedBox(width: 8), action!],
+        ]);
+    return fits
+        ? row
+        : SingleChildScrollView(scrollDirection: Axis.horizontal, child: row);
+  }
+
+  double _measure(BuildContext context, String text, TextStyle? style) {
+    final painter = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context))
+      ..layout();
+    final result = painter.width;
+    painter.dispose();
+    return result;
+  }
+
+  double _actionWidth(BuildContext context) {
+    if (action is! VendorAction) return 0;
+    final button = action! as VendorAction;
+    return math.max(
+        48,
+        _measure(
+                context,
+                button.label,
+                Theme.of(context)
+                    .textTheme
+                    .labelLarge
+                    ?.copyWith(fontWeight: FontWeight.w700)) +
+            32 +
+            (button.icon == null ? 0 : 28));
+  }
+
+  bool _separateAction(BuildContext context, double width) {
+    if (MediaQuery.textScalerOf(context).scale(14) > 21) return true;
+    if (!singleLineAction || action is! VendorAction || title == null) {
+      return false;
+    }
+    final heading = _measure(
+        context,
+        title!,
+        Theme.of(context)
+            .textTheme
+            .headlineSmall
+            ?.copyWith(fontWeight: FontWeight.w800));
+    return heading + 46 + 10 + _actionWidth(context) > width - 32;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final largeText = MediaQuery.textScalerOf(context).scale(14) > 21;
     final pageBody = contentMaxWidth == null
         ? body
         : Align(
@@ -44,53 +124,84 @@ class VendorReferenceFrame extends StatelessWidget {
                     colors: [Color(0xFFD43C00), Color(0xFFE75A00)],
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight)),
-            child: Column(children: [
-              Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 6,
-                      children: [
-                        Row(children: [
-                          if (MediaQuery.textScalerOf(context).scale(14) <=
-                              21) ...[
-                            if (headerIcon == null)
-                              const VendorParcelMark(
-                                  color: Colors.white, size: 34)
-                            else
-                              Icon(headerIcon, color: Colors.white, size: 34),
-                            const SizedBox(width: 12)
-                          ],
-                          Expanded(
-                              child: Semantics(
-                                  header: true,
-                                  child: Text(title!,
+            child: LayoutBuilder(
+                builder: (context, box) => Column(children: [
+                      Padding(
+                          padding: EdgeInsets.fromLTRB(
+                              16,
+                              box.maxHeight < 500 ? 8 : 16,
+                              16,
+                              box.maxHeight < 500 ? 12 : 20),
+                          child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              spacing: 6,
+                              children: [
+                                if (actionBesideTitle)
+                                  _headingRow(context, box.maxWidth)
+                                else
+                                  Row(children: [
+                                    if (MediaQuery.textScalerOf(context)
+                                            .scale(14) <=
+                                        21) ...[
+                                      if (headerIcon == null)
+                                        const VendorParcelMark(
+                                            color: Colors.white, size: 34)
+                                      else
+                                        Icon(headerIcon,
+                                            color: Colors.white, size: 34),
+                                      const SizedBox(width: 12)
+                                    ],
+                                    Expanded(
+                                        child: Semantics(
+                                            header: true,
+                                            child: Text(title!,
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .headlineSmall
+                                                    ?.copyWith(
+                                                        color: Colors.white,
+                                                        fontWeight:
+                                                            FontWeight.w800)))),
+                                    if (action != null &&
+                                        !_separateAction(
+                                            context, box.maxWidth)) ...[
+                                      const SizedBox(width: 10),
+                                      if (singleLineAction)
+                                        action!
+                                      else
+                                        Flexible(child: action!)
+                                    ],
+                                  ]),
+                                if (action != null &&
+                                    !actionBesideTitle &&
+                                    _separateAction(context, box.maxWidth))
+                                  Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: singleLineAction &&
+                                              _actionWidth(context) >
+                                                  box.maxWidth - 32
+                                          ? SingleChildScrollView(
+                                              scrollDirection: Axis.horizontal,
+                                              child: action!)
+                                          : action!),
+                                if (subtitle != null &&
+                                    (!largeText || box.maxHeight >= 500) &&
+                                    MediaQuery.viewInsetsOf(context).bottom ==
+                                        0)
+                                  Text(subtitle!,
                                       style: Theme.of(context)
                                           .textTheme
-                                          .headlineSmall
-                                          ?.copyWith(
-                                              color: Colors.white,
-                                              fontWeight: FontWeight.w800)))),
-                          if (action != null) ...[
-                            const SizedBox(width: 10),
-                            Flexible(child: action!)
-                          ],
-                        ]),
-                        if (subtitle != null)
-                          Text(subtitle!,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodySmall
-                                  ?.copyWith(color: Colors.white)),
-                      ])),
-              Expanded(
-                  child: Container(
-                      decoration: const BoxDecoration(
-                          color: Colors.white,
-                          borderRadius:
-                              BorderRadius.vertical(top: Radius.circular(24))),
-                      child: pageBody)),
-            ]));
+                                          .bodySmall
+                                          ?.copyWith(color: Colors.white)),
+                              ])),
+                      Expanded(
+                          child: Container(
+                              decoration: const BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.vertical(
+                                      top: Radius.circular(24))),
+                              child: pageBody)),
+                    ])));
     return Theme(
         data: Theme.of(context).copyWith(
             scaffoldBackgroundColor: vendorPaper,
@@ -112,6 +223,7 @@ class VendorReferenceFrame extends StatelessWidget {
                     biz: l.refBiz,
                     tagline: l.refVendorPartner),
                 actions: [
+                  ...appBarActions,
                   SbIconButton(
                       icon: Icons.notifications_none_outlined,
                       semanticLabel: l.routeNotifications,
@@ -183,11 +295,12 @@ class VendorAction extends StatelessWidget {
       this.icon,
       this.outline = false,
       this.danger = false,
+      this.inline = false,
       super.key});
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
-  final bool outline, danger;
+  final bool outline, danger, inline;
   @override
   Widget build(BuildContext context) {
     final color = danger ? SbColors.error : SbColors.primaryStrong;
@@ -201,14 +314,22 @@ class VendorAction extends StatelessWidget {
             .textTheme
             .labelLarge
             ?.copyWith(fontWeight: FontWeight.w700)));
-    final content = Wrap(
-        alignment: WrapAlignment.center,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 8,
-        children: [
-          if (icon != null) Icon(icon, size: 20),
-          Text(label, textAlign: TextAlign.center)
-        ]);
+    final content = inline
+        ? Row(mainAxisSize: MainAxisSize.min, children: [
+            if (icon != null) ...[
+              Icon(icon, size: 20),
+              const SizedBox(width: 8)
+            ],
+            Text(label, softWrap: false, maxLines: 1),
+          ])
+        : Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            children: [
+                if (icon != null) Icon(icon, size: 20),
+                Text(label, textAlign: TextAlign.center)
+              ]);
     return outline
         ? OutlinedButton(
             onPressed: onPressed,
@@ -264,10 +385,33 @@ class VendorFilterTabs extends StatelessWidget {
 }
 
 class VendorSummaryGrid extends StatelessWidget {
-  const VendorSummaryGrid({required this.children, super.key});
+  const VendorSummaryGrid(
+      {required this.children, this.singleRow = false, super.key});
   final List<Widget> children;
+  final bool singleRow;
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        if (singleRow) {
+          final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+          final width =
+              (box.maxWidth - (children.length - 1) * 8) / children.length;
+          final cardWidth = scale > 1.5 ? math.max(128.0, width) : width;
+          final strip = IntrinsicHeight(
+              child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 8,
+                  children: [
+                for (final child in children)
+                  SizedBox(width: cardWidth, child: child)
+              ]));
+          return scale > 1.5
+              ? NotificationListener<ScrollNotification>(
+                  onNotification: (notice) =>
+                      notice.metrics.axis == Axis.horizontal,
+                  child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal, child: strip))
+              : strip;
+        }
         final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
         final columns =
             ((box.maxWidth + 8) / (82 * scale + 8)).floor().clamp(1, 4);
@@ -288,12 +432,14 @@ class VendorStatistic extends StatelessWidget {
       this.onTap,
       this.hint,
       this.iconColor = vendorOrange,
+      this.fitValue = false,
       super.key});
   final String label, value;
   final IconData icon;
   final VoidCallback? onTap;
   final String? hint;
   final Color iconColor;
+  final bool fitValue;
   @override
   Widget build(BuildContext context) => Semantics(
       label: '$label: $value',
@@ -302,32 +448,49 @@ class VendorStatistic extends StatelessWidget {
       onTap: onTap,
       child: ExcludeSemantics(
           child: Card(
+              margin: fitValue ? EdgeInsets.zero : null,
               child: InkWell(
                   onTap: onTap,
                   borderRadius: BorderRadius.circular(20),
                   child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 12),
+                      padding: EdgeInsets.symmetric(
+                          horizontal: fitValue ? 2 : 6, vertical: 12),
                       child: Column(spacing: 5, children: [
-                        Icon(icon, color: iconColor, size: 28),
-                        LayoutBuilder(
-                            builder: (context, box) => Text(value,
-                                textAlign: TextAlign.center,
-                                softWrap: true,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleLarge
-                                    ?.copyWith(
-                                        fontSize: math.min(
-                                            22,
-                                            math.max(
-                                                12,
-                                                box.maxWidth *
-                                                    1.5 /
-                                                    value.length))))),
+                        Icon(icon, color: iconColor, size: fitValue ? 24 : 28),
+                        if (fitValue)
+                          FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(value,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleLarge
+                                      ?.copyWith(fontSize: 22)))
+                        else
+                          LayoutBuilder(
+                              builder: (context, box) => Text(value,
+                                  textAlign: TextAlign.center,
+                                  softWrap: true,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleLarge
+                                      ?.copyWith(
+                                          fontSize: math.min(
+                                              22,
+                                              math.max(
+                                                  12,
+                                                  box.maxWidth *
+                                                      1.5 /
+                                                      value.length))))),
                         Text(label,
                             textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.bodySmall),
+                            style: fitValue
+                                ? Theme.of(context)
+                                    .textTheme
+                                    .labelSmall
+                                    ?.copyWith(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600)
+                                : Theme.of(context).textTheme.bodySmall),
                       ]))))));
 }
 

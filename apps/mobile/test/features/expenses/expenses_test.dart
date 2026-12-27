@@ -258,7 +258,7 @@ void main() {
     await reveal(tester, badge);
     expect(find.descendant(of: badge, matching: find.text('Earning')),
         findsOneWidget);
-    final edit = find.widgetWithText(TextButton, 'Edit entry');
+    final edit = find.byTooltip('Edit entry');
     await reveal(tester, edit);
     await tester.tap(edit);
     await tester.pumpAndSettle();

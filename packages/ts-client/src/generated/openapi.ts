@@ -436,6 +436,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/customer/khata/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CustomerKhataController_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/customer/khata/vendors/{id}/entries": {
         parameters: {
             query?: never;
@@ -2116,6 +2132,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/vendor/onboarding/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["VendorsController_register"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendor/onboarding/optional-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["VendorsController_optionalProfile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/vendor/settings/profile": {
         parameters: {
             query?: never;
@@ -3011,6 +3059,33 @@ export interface components {
             /** Format: date */
             businessDate: string;
         };
+        CustomerKhataTransaction: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description Vendor ID or personal contact ID for the existing account Details route.
+             */
+            accountId: string;
+            /** @enum {string} */
+            kind: "VENDOR" | "PERSONAL";
+            accountName: string;
+            /**
+             * @description Persisted ledger/personal direction; not payment-provider verification.
+             * @enum {string}
+             */
+            direction: "DEBIT" | "CREDIT" | "GAVE" | "GOT";
+            /** @description Positive integer paise, without conversion to floating point. */
+            amountPaise: string;
+            /** Format: date */
+            entryDate: string;
+            note: string;
+            isReversal: boolean;
+        };
+        CustomerKhataHistory: {
+            items: components["schemas"]["CustomerKhataTransaction"][];
+            total: number;
+        };
         KhataLedgerEntry: {
             /** Format: uuid */
             id: string;
@@ -3768,6 +3843,10 @@ export interface components {
             expectedTotalPaise: string;
         };
         OrderResult: {
+            /** @description Customer name on the authenticated Vendor owned-order list. */
+            customerDisplayName?: string;
+            /** @description Customer contact on the authenticated Vendor owned-order list. */
+            customerDisplayMobile?: string;
             itemSummary?: string[];
             /** Format: uuid */
             id: string;
@@ -3854,6 +3933,10 @@ export interface components {
             at: string;
         };
         OrderDetail: {
+            /** @description Customer name on the authenticated Vendor owned-order list. */
+            customerDisplayName?: string;
+            /** @description Customer contact on the authenticated Vendor owned-order list. */
+            customerDisplayMobile?: string;
             itemSummary?: string[];
             /** Format: uuid */
             id: string;
@@ -4181,6 +4264,7 @@ export interface components {
             updatedAt: string;
         };
         ManagedVendor: {
+            lifecycleStatuses?: string[];
             /** Format: uuid */
             id: string;
             businessName: string | null;
@@ -4198,6 +4282,7 @@ export interface components {
             total: number;
         };
         ManagedVendorDetail: {
+            lifecycleStatuses?: string[];
             /** Format: uuid */
             id: string;
             businessName: string | null;
@@ -4722,6 +4807,18 @@ export interface components {
             items: components["schemas"]["AuditRow"][];
             hasMore: boolean;
         };
+        VendorRegistrationDto: {
+            /** Format: uuid */
+            categoryId: string;
+            ownerName: string;
+            businessName: string;
+            addressLine: string;
+            city: string;
+            pincode: string;
+            state: string;
+            latitude: number;
+            longitude: number;
+        };
         VendorSettingsResponse: {
             /** @description Per-slot same-day cutoffs; legacy responses may omit this list. */
             slotCutoffs?: components["schemas"]["DeliverySlotCutoff"][];
@@ -4740,6 +4837,18 @@ export interface components {
             version: number;
         };
         VendorProfileResponse: {
+            registered?: boolean;
+            profileComplete?: boolean;
+            ownerName?: string | null;
+            mobile?: string;
+            /** Format: date-time */
+            profileUpdatedAt?: string;
+            bankAccountLast4?: string | null;
+            /** Format: date-time */
+            trialStartsAt?: string | null;
+            /** Format: date-time */
+            trialEndsAt?: string | null;
+            lifecycleStatuses?: string[];
             /** Format: uuid */
             id: string;
             /** Format: uuid */
@@ -4758,6 +4867,21 @@ export interface components {
             /** Format: uuid */
             shopPhotoMediaId: string | null;
             settings: components["schemas"]["VendorSettingsResponse"];
+        };
+        VendorBankProfileDto: {
+            holderName: string;
+            bankName: string;
+            accountNumber: string;
+            accountNumberConfirmation: string;
+            ifsc: string;
+        };
+        VendorOptionalProfileDto: {
+            /** Format: date-time */
+            expectedUpdatedAt: string;
+            ownerName: string;
+            /** Format: uuid */
+            shopPhotoMediaId: string | null;
+            bank?: components["schemas"]["VendorBankProfileDto"];
         };
         VendorBusinessEditDto: {
             businessName: string;
@@ -5915,6 +6039,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["KhataSummary"];
+                };
+            };
+        };
+    };
+    CustomerKhataController_history: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerKhataHistory"];
                 };
             };
         };
@@ -11818,6 +11964,84 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AuditPage"];
                 };
+            };
+        };
+    };
+    VendorsController_register: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorRegistrationDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorProfileResponse"];
+                };
+            };
+            /** @description Missing, expired or revoked session. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description VENDOR_ROLE_REQUIRED: requires held and active vendor role. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    VendorsController_optionalProfile: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorOptionalProfileDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorProfileResponse"];
+                };
+            };
+            /** @description Missing, expired or revoked session. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description VENDOR_ROLE_REQUIRED: requires held and active vendor role. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

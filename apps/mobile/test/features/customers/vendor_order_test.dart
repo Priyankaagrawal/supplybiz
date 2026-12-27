@@ -18,6 +18,7 @@ import 'package:supplybiz_mobile/core/router/routing_controller.dart';
 import 'package:supplybiz_mobile/features/auth/auth_pages.dart';
 import 'package:supplybiz_mobile/features/orders/orders_controller.dart';
 import 'package:supplybiz_mobile/features/orders/orders_pages.dart';
+import 'package:supplybiz_mobile/features/orders/vendor_order_reference.dart';
 import 'package:ui_kit/ui_kit.dart';
 import 'package:supplybiz_mobile/core/l10n/l10n.dart';
 import 'package:supplybiz_mobile/core/network/network_client.dart';
@@ -276,7 +277,10 @@ void main() {
     await tester.pumpAndSettle();
     unawaited(router.push<void>('/vendor/dashboard-orders?filter=PENDING'));
     await tester.pumpAndSettle();
-    tester.widget<SbOrderCard>(find.byType(SbOrderCard).first).onOpen();
+    tester
+        .widget<VendorReferenceOrderCard>(
+            find.byType(VendorReferenceOrderCard).first)
+        .onOpen();
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.byType(VendorOrderPage), findsOneWidget);

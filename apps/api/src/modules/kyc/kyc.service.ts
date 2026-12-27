@@ -26,6 +26,10 @@ export class KycService {
     const encrypted = Buffer.concat([cipher.update(value, 'utf8'), cipher.final()]);
     return `dev-v1:${Buffer.concat([iv, cipher.getAuthTag(), encrypted]).toString('base64')}`;
   }
+  /** Optional profile data uses the same guarded encryption, never KYC approval. */
+  encryptBankProfile(value: string, vendorId: string): string {
+    return this.encrypt(value, this.key(), `profile-bank:${vendorId}`);
+  }
   private async vendor(tx: Prisma.TransactionClient, userId: string) {
     const user = await tx.users.findUnique({ where: { id: userId }, include: { roles: true } });
     if (!user || user.status !== 'ACTIVE' || user.active_role !== 'VENDOR' || !user.roles.some(r => r.role === 'VENDOR')) {
