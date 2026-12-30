@@ -21,8 +21,13 @@ import 'package:supplybiz_api_client/src/model/availability_mutation.dart';
 import 'package:supplybiz_api_client/src/model/availability_patch.dart';
 import 'package:supplybiz_api_client/src/model/availability_response.dart';
 import 'package:supplybiz_api_client/src/model/badge_input.dart';
+import 'package:supplybiz_api_client/src/model/banner_crop.dart';
+import 'package:supplybiz_api_client/src/model/banner_settings_input.dart';
 import 'package:supplybiz_api_client/src/model/catalog_plan_input.dart';
 import 'package:supplybiz_api_client/src/model/catalog_price_input.dart';
+import 'package:supplybiz_api_client/src/model/category_banner.dart';
+import 'package:supplybiz_api_client/src/model/category_banner_image.dart';
+import 'package:supplybiz_api_client/src/model/category_banner_list.dart';
 import 'package:supplybiz_api_client/src/model/category_input.dart';
 import 'package:supplybiz_api_client/src/model/category_list.dart';
 import 'package:supplybiz_api_client/src/model/category_row.dart';
@@ -323,11 +328,25 @@ ReturnType deserialize<ReturnType, BaseType>(dynamic value, String targetType,
           as ReturnType;
     case 'BadgeInput':
       return BadgeInput.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'BannerCrop':
+      return BannerCrop.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'BannerSettingsInput':
+      return BannerSettingsInput.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'CatalogPlanInput':
       return CatalogPlanInput.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'CatalogPriceInput':
       return CatalogPriceInput.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'CategoryBanner':
+      return CategoryBanner.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'CategoryBannerImage':
+      return CategoryBannerImage.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'CategoryBannerList':
+      return CategoryBannerList.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'CategoryInput':
       return CategoryInput.fromJson(value as Map<String, dynamic>)

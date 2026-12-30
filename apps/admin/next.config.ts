@@ -1,5 +1,7 @@
 import type { NextConfig } from 'next';
 const config: NextConfig = {
+  // Build a new Admin version without overwriting the currently running bundle.
+  distDir: process.env.ADMIN_BUILD_DIRECTORY ?? '.next',
   poweredByHeader: false,
   async headers() { return [{ source: '/:path*', headers: [
     { key: 'Cache-Control', value: 'no-store' },

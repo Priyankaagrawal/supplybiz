@@ -128,8 +128,8 @@ void main() {
       } else {
         router.push<void>('/vendor/subscriptions');
         await tester.pumpAndSettle();
-        await revealSubscription(tester, find.text('View order'));
-        await tester.tap(find.text('View order'));
+        await revealSubscription(tester, find.byTooltip('View order'));
+        await tester.tap(find.byTooltip('View order'));
       }
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);

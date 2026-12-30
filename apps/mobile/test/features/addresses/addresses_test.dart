@@ -58,7 +58,12 @@ Future<void> reveal(WidgetTester tester, Finder finder,
   FocusManager.instance.primaryFocus?.unfocus();
   await tester.pumpAndSettle();
   await tester.scrollUntilVisible(finder, delta,
-      scrollable: find.byType(Scrollable).first);
+      scrollable: find
+          .byWidgetPredicate((w) =>
+              w is Scrollable &&
+              (w.axisDirection == AxisDirection.down ||
+                  w.axisDirection == AxisDirection.up))
+          .first);
   await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
   await tester.pumpAndSettle();
 }
@@ -235,13 +240,13 @@ void main() {
     await tester.runAsync(model.load);
     await tester.pumpWidget(addressApp(model, scale: 2));
     await tester.pumpAndSettle();
-    await reveal(tester, find.text('Delete address'));
-    await tester.tap(find.text('Delete address'));
+    await reveal(tester, find.byTooltip('Delete address'));
+    await tester.tap(find.byTooltip('Delete address'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(fixture.writes, isEmpty);
-    await tester.tap(find.text('Delete address'));
+    await tester.tap(find.byTooltip('Delete address'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Confirm'));
     await tester.pumpAndSettle();
@@ -306,8 +311,8 @@ void main() {
                 ],
                 supportedLocales: AppLocalizations.supportedLocales))));
     await tester.pumpAndSettle();
-    await reveal(tester, find.text('My addresses'));
-    await tester.tap(find.text('My addresses'));
+    await reveal(tester, find.text('Delivery Addresses'));
+    await tester.tap(find.text('Delivery Addresses'));
     await tester.pumpAndSettle();
     expect(find.byType(AddressesPage), findsOneWidget);
     const CustomerAddressNewRoute()

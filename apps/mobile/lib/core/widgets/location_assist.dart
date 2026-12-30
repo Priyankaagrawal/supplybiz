@@ -15,6 +15,7 @@ class LocationAssist extends StatefulWidget {
       this.city,
       this.state,
       this.enabled = true,
+      this.compact = false,
       this.onChanged,
       this.onBusy,
       super.key});
@@ -22,6 +23,7 @@ class LocationAssist extends StatefulWidget {
   final TextEditingController latitude, longitude;
   final TextEditingController? pincode, city, state;
   final bool enabled;
+  final bool compact;
   final VoidCallback? onChanged;
   final ValueChanged<bool>? onBusy;
   @override
@@ -126,9 +128,10 @@ class _LocationAssistState extends State<LocationAssist>
         explicitChildNodes: true,
         child: Material(
             type: MaterialType.transparency,
-            child: SbPanel(padding: 12, gap: 4, children: [
+            child: _AssistPanel(compact: widget.compact, children: [
               if (widget.pincode != null && widget.city != null)
                 PincodeAutofill(
+                    compact: widget.compact,
                     pincode: widget.pincode!,
                     city: widget.city!,
                     state: widget.state,
@@ -140,12 +143,13 @@ class _LocationAssistState extends State<LocationAssist>
                       setState(() => postalBusy = value);
                       widget.onBusy?.call(value);
                     }),
-              Text(l.locationHelp),
-              Text(l.locationPermission,
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodyMedium
-                      ?.copyWith(fontWeight: FontWeight.w600)),
+              if (!widget.compact) Text(l.locationHelp),
+              if (!widget.compact)
+                Text(l.locationPermission,
+                    style: Theme.of(context)
+                        .textTheme
+                        .bodyMedium
+                        ?.copyWith(fontWeight: FontWeight.w600)),
               if (error != null)
                 Semantics(liveRegion: true, child: Text(error!)),
               Wrap(spacing: 8, children: [
@@ -189,6 +193,33 @@ class _LocationAssistState extends State<LocationAssist>
                         variant: SbButtonVariant.tertiary,
                         onPressed: widget.enabled && !busy ? map : null);
                   }),
+              if (widget.compact)
+                Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton(
+                        onPressed: () => showDialog<void>(
+                            context: context,
+                            builder: (dialogContext) => AlertDialog(
+                                    scrollable: true,
+                                    title: Text(l.remainingLocationAssistance),
+                                    content: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        spacing: 12,
+                                        children: [
+                                          Text(l.locationHelp),
+                                          Text(l.locationPermission)
+                                        ]),
+                                    actions: [
+                                      TextButton(
+                                          onPressed: () =>
+                                              Navigator.of(dialogContext).pop(),
+                                          child: Text(l.onboardingClose))
+                                    ])),
+                        child: Text(l.uiDetails,
+                            style: const TextStyle(
+                                decoration: TextDecoration.underline)))),
             ])));
   }
 }
@@ -202,8 +233,29 @@ class _LocationAction extends StatelessWidget {
   final VoidCallback? onPressed;
   @override
   Widget build(BuildContext context) => TextButton.icon(
-      style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+      style: TextButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 3),
+          textStyle: const TextStyle(
+              fontFamily: 'Manrope',
+              package: 'ui_kit',
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              decoration: TextDecoration.underline)),
       onPressed: onPressed,
       icon: ExcludeSemantics(child: Icon(icon)),
       label: Text(label));
+}
+
+class _AssistPanel extends StatelessWidget {
+  const _AssistPanel({required this.children, required this.compact});
+  final List<Widget> children;
+  final bool compact;
+  @override
+  Widget build(BuildContext context) => compact
+      ? Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 4,
+          children: children)
+      : SbPanel(padding: 12, gap: 4, children: children);
 }

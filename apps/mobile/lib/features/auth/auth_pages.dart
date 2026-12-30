@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../../core/widgets/remaining_reference.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -176,7 +177,31 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                         ],
                       ])))));
     }
-    return SbScaffold(
+    Widget roleControls(
+            List<Widget> children) =>
+        widget.title == RouteTitle.settings ||
+                widget.title == RouteTitle.switchRole
+            ? RemainingRolePanel(
+                name: state.user?.name,
+                mobile: state.user?.mobile,
+                activeRole: state.user?.activeRole?.value,
+                children: children.where((w) => w is! SizedBox).toList())
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 12,
+                children: children);
+    Widget frame({required SbAppBar appBar, required Widget body}) =>
+        widget.title == RouteTitle.settings ||
+                widget.title == RouteTitle.switchRole
+            ? RemainingReferencePage(
+                role: RemainingRole.account,
+                title: l10n.remainingSharedCommonSettingsTitle,
+                subtitle: l10n.remainingSharedCommonSettingsSubtitle,
+                icon: Icons.manage_accounts_outlined,
+                appBar: appBar,
+                body: body)
+            : SbScaffold(appBar: appBar, body: body);
+    return frame(
       appBar: SbAppBar(
           title: Text(routeLabel(context, widget.title)),
           leading: otp && state.challenge
@@ -220,44 +245,46 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                               variant: SbButtonVariant.secondary),
                         ],
                       ] else if (state.user != null || role) ...[
-                        if (state.user != null)
+                        roleControls([
+                          if (state.user != null)
+                            SbButton(
+                                label: l10n.settingsDelete,
+                                onPressed: state.busy
+                                    ? null
+                                    : () => const AccountDeletionRoute()
+                                        .push<void>(context),
+                                variant: SbButtonVariant.tertiary),
+                          if (widget.title == RouteTitle.switchRole)
+                            SbButton(
+                                label: l10n.routeHomeAction,
+                                variant: SbButtonVariant.tertiary,
+                                onPressed: state.busy
+                                    ? null
+                                    : AppRoutingScope.of(context)
+                                        .controller
+                                        .cancelPending),
                           SbButton(
-                              label: l10n.settingsDelete,
-                              onPressed: state.busy
-                                  ? null
-                                  : () => const AccountDeletionRoute()
-                                      .push<void>(context),
-                              variant: SbButtonVariant.tertiary),
-                        if (widget.title == RouteTitle.switchRole)
+                              label: l10n.authCustomer,
+                              loading: state.busy,
+                              onPressed: () => _selectRole('CUSTOMER')),
+                          const SizedBox(height: 12),
                           SbButton(
-                              label: l10n.routeHomeAction,
-                              variant: SbButtonVariant.tertiary,
-                              onPressed: state.busy
-                                  ? null
-                                  : AppRoutingScope.of(context)
-                                      .controller
-                                      .cancelPending),
-                        SbButton(
-                            label: l10n.authCustomer,
-                            loading: state.busy,
-                            onPressed: () => _selectRole('CUSTOMER')),
-                        const SizedBox(height: 12),
-                        SbButton(
-                            label: l10n.authVendor,
-                            loading: state.busy,
-                            onPressed: () => _selectRole('VENDOR')),
-                        const SizedBox(height: 24),
-                        SbButton(
-                            label: l10n.authLogout,
-                            loading: state.busy,
-                            onPressed: controller.logout,
-                            variant: SbButtonVariant.secondary),
-                        const SizedBox(height: 12),
-                        SbButton(
-                            label: l10n.authLogoutAll,
-                            loading: state.busy,
-                            onPressed: () => controller.logout(all: true),
-                            variant: SbButtonVariant.secondary),
+                              label: l10n.authVendor,
+                              loading: state.busy,
+                              onPressed: () => _selectRole('VENDOR')),
+                          const SizedBox(height: 24),
+                          SbButton(
+                              label: l10n.authLogout,
+                              loading: state.busy,
+                              onPressed: controller.logout,
+                              variant: SbButtonVariant.secondary),
+                          const SizedBox(height: 12),
+                          SbButton(
+                              label: l10n.authLogoutAll,
+                              loading: state.busy,
+                              onPressed: () => controller.logout(all: true),
+                              variant: SbButtonVariant.secondary),
+                        ]),
                       ] else if (otp && state.challenge) ...[
                         _LoginIntroduction(
                             icon: Icons.lock_outline_rounded,

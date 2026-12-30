@@ -1,5 +1,194 @@
 openapi: 3.0.0
 paths:
+  /api/v1/admin/categories/{id}/banners:
+    get:
+      operationId: AdminCategoryBannersController_list
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryBannerList'
+      tags:
+        - category-banners
+      security:
+        - bearer: []
+  /api/v1/admin/categories/{id}/banners/{slot}:
+    put:
+      operationId: AdminCategoryBannersController_update
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: slot
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: Idempotency-Key
+          required: true
+          in: header
+          schema:
+            type: string
+        - name: X-CSRF-Token
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BannerSettingsInput'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryBannerList'
+      tags:
+        - category-banners
+      security:
+        - bearer: []
+    post:
+      operationId: AdminCategoryBannersController_upload
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: slot
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: altText
+          required: true
+          in: query
+          schema:
+            type: string
+        - name: Idempotency-Key
+          required: true
+          in: header
+          schema:
+            type: string
+        - name: X-CSRF-Token
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+                - purpose
+              properties:
+                file:
+                  type: string
+                  format: binary
+                purpose:
+                  type: string
+                  enum:
+                    - CATEGORY_BANNER
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryBannerList'
+      tags:
+        - category-banners
+      security:
+        - bearer: []
+  /api/v1/admin/categories/{id}/banners/{slot}/content:
+    get:
+      operationId: AdminCategoryBannersController_content
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: slot
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: revision
+          required: false
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+      tags:
+        - category-banners
+      security:
+        - bearer: []
+  /api/v1/vendor/dashboard/banners:
+    get:
+      operationId: VendorCategoryBannersController_list
+      parameters: []
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryBannerList'
+      tags:
+        - category-banners
+      security:
+        - bearer: []
+  /api/v1/vendor/dashboard/banners/{slot}/content:
+    get:
+      operationId: VendorCategoryBannersController_content
+      parameters:
+        - name: slot
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: revision
+          required: false
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+      tags:
+        - category-banners
+      security:
+        - bearer: []
   /api/v1/customer/expenses:
     get:
       operationId: CustomerExpensesController_list
@@ -7075,6 +7264,100 @@ components:
       bearerFormat: JWT
       type: http
   schemas:
+    BannerCrop:
+      type: object
+      properties:
+        x:
+          type: number
+        'y':
+          type: number
+        width:
+          type: number
+        height:
+          type: number
+      required:
+        - x
+        - 'y'
+        - width
+        - height
+    CategoryBannerImage:
+      type: object
+      properties:
+        source:
+          type: string
+          enum:
+            - DEFAULT
+            - UPLOAD
+        revision:
+          type: string
+        width:
+          type: number
+        height:
+          type: number
+        crop:
+          $ref: '#/components/schemas/BannerCrop'
+        altText:
+          type: string
+      required:
+        - source
+        - revision
+        - width
+        - height
+        - crop
+        - altText
+    CategoryBanner:
+      type: object
+      properties:
+        slot:
+          type: string
+          enum:
+            - WELCOME
+            - PROMOTION
+        active:
+          type: boolean
+        image:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/CategoryBannerImage'
+        hasDefault:
+          type: boolean
+      required:
+        - slot
+        - active
+        - image
+        - hasDefault
+    CategoryBannerList:
+      type: object
+      properties:
+        categoryId:
+          type: string
+          format: uuid
+        categoryCode:
+          type: string
+        categoryName:
+          type: string
+        banners:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryBanner'
+      required:
+        - categoryId
+        - categoryCode
+        - categoryName
+        - banners
+    BannerSettingsInput:
+      type: object
+      properties:
+        active:
+          type: boolean
+        useDefault:
+          type: boolean
+        altText:
+          type: string
+      required:
+        - active
+        - useDefault
+        - altText
     ExpenseSummary:
       type: object
       properties:

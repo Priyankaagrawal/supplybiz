@@ -139,8 +139,8 @@ void main() {
         labeledControl(TextFormField, 'Order cutoff for 17:00-19:00 (IST)');
     await reveal(t, evening);
     expect(t.widget<TextFormField>(evening).controller!.text, '16:00');
-    await reveal(t, find.text('Save settings'));
-    await t.tap(find.text('Save settings'));
+    await reveal(t, find.text('Save changes'));
+    await t.tap(find.text('Save changes'));
     await t.pumpAndSettle();
     final body = jsonDecode(
         f.calls.where((c) => c.method == 'PUT').single.data as String);
@@ -347,8 +347,8 @@ void main() {
             .value,
         isTrue);
 
-    await reveal(t, find.text('Save settings'));
-    await t.tap(find.text('Save settings'));
+    await reveal(t, find.text('Save changes'));
+    await t.tap(find.text('Save changes'));
     await t.pumpAndSettle();
     expect(f.calls.where((c) => c.method == 'PUT'), isEmpty);
     expect(t.takeException(), isNull);

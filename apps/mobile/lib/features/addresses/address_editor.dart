@@ -1,5 +1,6 @@
 // S-C-29 / T-207: editable addresses with pincode assistance and optional Android GPS.
 import 'package:flutter/material.dart';
+import '../../core/widgets/remaining_reference.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supplybiz_api_client/supplybiz_api_client.dart';
@@ -18,10 +19,12 @@ class AddressEditorPage extends ConsumerWidget {
     final model = ref.watch(addressesProvider), l = context.l10n;
     final row = id == null ? null : model.find(id!);
     if (!model.ready || (id != null && row == null)) {
-      return SbScaffold(
+      return RemainingReferencePage(
+          icon: Icons.edit_location_alt_outlined,
+          role: RemainingRole.customer,
           appBar: SbAppBar(title: Text(l.addressEdit)),
           body: SafeArea(
-              child: SbListView(padding: SbInsets.screen, children: [
+              child: SbListView(padding: const EdgeInsets.all(14), children: [
             AddressFeedback(model: model),
             if (model.ready) Text(l.networkNotFound),
             if (model.failure != null || model.ready)
@@ -98,13 +101,37 @@ class _AddressFormState extends ConsumerState<AddressForm> {
       'latitude': l.onboardingLatitude,
       'longitude': l.onboardingLongitude
     };
-    return SbScaffold(
+    final primaryAction = SbButton(
+        label: l.addressSave,
+        onPressed: enabled
+            ? () async {
+                if (!form.currentState!.validate()) return;
+                final saved = await model.save(
+                    AddressInput(
+                        label: text('label'),
+                        line1: text('line1'),
+                        line2: text('line2'),
+                        landmark: text('landmark'),
+                        city: text('city'),
+                        state: text('state'),
+                        pincode: text('pincode'),
+                        latitude: double.parse(text('latitude')),
+                        longitude: double.parse(text('longitude')),
+                        isDefault: isDefault),
+                    id: widget.row?.id);
+                if (saved) backToAddresses();
+              }
+            : null);
+    return RemainingReferencePage(
+        bottomNavigationBar: RemainingFooter(child: primaryAction),
+        icon: Icons.edit_location_alt_outlined,
+        role: RemainingRole.customer,
         appBar: SbAppBar(
             title: Text(widget.row == null ? l.addressAdd : l.addressEdit)),
         body: SafeArea(
             child: Form(
                 key: form,
-                child: SbListView(padding: SbInsets.screen, children: [
+                child: SbListView(padding: const EdgeInsets.all(14), children: [
                   AddressFeedback(
                       model: model,
                       onRetrySaved: () async {
@@ -116,79 +143,76 @@ class _AddressFormState extends ConsumerState<AddressForm> {
                         label: l.authRetry,
                         variant: SbButtonVariant.secondary,
                         onPressed: model.busy || locating ? null : model.load),
-                  LocationAssist(
-                      pincode: fields['pincode']!,
-                      city: fields['city']!,
-                      state: fields['state']!,
-                      query: () => [
-                            fields['line1']!.text,
-                            fields['line2']!.text,
-                            fields['city']!.text,
-                            fields['state']!.text,
-                            fields['pincode']!.text
-                          ].join(', '),
-                      latitude: fields['latitude']!,
-                      longitude: fields['longitude']!,
-                      enabled: !model.busy,
-                      onBusy: (value) => setState(() => locating = value)),
-                  for (final entry in labels.entries)
-                    Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 0),
-                        child: SbFieldLabel(
-                            label: entry.value,
-                            controller: fields[entry.key],
-                            maxLength: addressMax(entry.key),
-                            child: TextFormField(
-                                key: ValueKey('address-${entry.key}'),
-                                controller: fields[entry.key],
-                                enabled: enabled,
-                                decoration: InputDecoration(
-                                    counterText: SbFieldLabel.counterText(
-                                        fields[entry.key]),
-                                    border: const OutlineInputBorder()),
-                                autocorrect: false,
-                                minLines: 1,
-                                maxLines: 2,
-                                maxLength: addressMax(entry.key),
-                                keyboardType: {'latitude', 'longitude'}
-                                        .contains(entry.key)
-                                    ? const TextInputType.numberWithOptions(
-                                        decimal: true, signed: true)
-                                    : entry.key == 'pincode'
-                                        ? TextInputType.number
-                                        : TextInputType.text,
-                                validator: (value) =>
-                                    validAddressField(entry.key, value ?? '')
-                                        ? null
-                                        : l.customersInvalid))),
+                  RemainingSection(
+                      title: l.remainingAddressDetails,
+                      icon: Icons.home_outlined,
+                      children: [
+                        RemainingFields(fields: {
+                          for (final entry in labels.entries)
+                            entry.key: Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 0),
+                                child: SbFieldLabel(
+                                    showCounter: false,
+                                    label: entry.value,
+                                    controller: fields[entry.key],
+                                    maxLength: addressMax(entry.key),
+                                    child: TextFormField(
+                                        key: ValueKey('address-${entry.key}'),
+                                        controller: fields[entry.key],
+                                        enabled: enabled,
+                                        decoration: InputDecoration(
+                                            prefixIcon: Icon(
+                                                remainingFieldIcon(entry.key)),
+                                            counterText:
+                                                SbFieldLabel.counterText(
+                                                    fields[entry.key]),
+                                            border: const OutlineInputBorder()),
+                                        autocorrect: false,
+                                        minLines: 1,
+                                        maxLines: 2,
+                                        maxLength: addressMax(entry.key),
+                                        keyboardType: {'latitude', 'longitude'}
+                                                .contains(entry.key)
+                                            ? const TextInputType
+                                                .numberWithOptions(
+                                                decimal: true, signed: true)
+                                            : entry.key == 'pincode'
+                                                ? TextInputType.number
+                                                : TextInputType.text,
+                                        validator: (value) => validAddressField(
+                                                entry.key, value ?? '')
+                                            ? null
+                                            : l.customersInvalid)))
+                        })
+                      ]),
+                  RemainingSection(
+                      title: l.remainingLocationAssistance,
+                      icon: Icons.my_location,
+                      children: [
+                        LocationAssist(
+                            compact: true,
+                            pincode: fields['pincode']!,
+                            city: fields['city']!,
+                            state: fields['state']!,
+                            query: () => [
+                                  fields['line1']!.text,
+                                  fields['line2']!.text,
+                                  fields['city']!.text,
+                                  fields['state']!.text,
+                                  fields['pincode']!.text
+                                ].join(', '),
+                            latitude: fields['latitude']!,
+                            longitude: fields['longitude']!,
+                            enabled: !model.busy,
+                            onBusy: (value) => setState(() => locating = value))
+                      ]),
                   CheckboxListTile(
                       contentPadding: EdgeInsets.zero,
                       title: Text(l.addressMakeDefault),
                       value: isDefault,
                       onChanged: enabled && widget.row?.isDefault != true
                           ? (v) => setState(() => isDefault = v ?? false)
-                          : null),
-                  SbButton(
-                      label: l.addressSave,
-                      onPressed: enabled
-                          ? () async {
-                              if (!form.currentState!.validate()) return;
-                              final saved = await model.save(
-                                  AddressInput(
-                                      label: text('label'),
-                                      line1: text('line1'),
-                                      line2: text('line2'),
-                                      landmark: text('landmark'),
-                                      city: text('city'),
-                                      state: text('state'),
-                                      pincode: text('pincode'),
-                                      latitude: double.parse(text('latitude')),
-                                      longitude:
-                                          double.parse(text('longitude')),
-                                      isDefault: isDefault),
-                                  id: widget.row?.id);
-                              if (saved) backToAddresses();
-                            }
                           : null),
                 ]))));
   }

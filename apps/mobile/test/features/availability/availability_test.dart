@@ -345,13 +345,13 @@ void main() {
             .onPressed,
         isNotNull);
     await reveal(tester, find.text('2026-11-18'));
-    await tester
-        .ensureVisible(find.widgetWithText(SbButton, 'Delete holiday').first);
+    await tester.ensureVisible(
+        find.widgetWithIcon(IconButton, Icons.delete_outline).first);
     await tester.pumpAndSettle();
     expect(
         tester
-            .widget<SbButton>(
-                find.widgetWithText(SbButton, 'Delete holiday').first)
+            .widget<IconButton>(
+                find.widgetWithIcon(IconButton, Icons.delete_outline).first)
             .onPressed,
         isNull);
     expect(tester.takeException(), isNull);

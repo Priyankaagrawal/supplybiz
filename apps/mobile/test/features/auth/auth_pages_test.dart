@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:supplybiz_mobile/features/onboarding/vendor_registration_page.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_kit/ui_kit.dart';
@@ -216,7 +217,7 @@ void main() {
     expect(find.byType(SbBottomNav), findsOneWidget);
     await settings(tester);
     await tap(tester, 'I sell / supply');
-    expect(find.text('Set up your business'), findsOneWidget);
+    expect(find.byType(VendorRegistrationPage), findsOneWidget);
     await settings(tester);
     await tap(tester, 'I want to buy');
     await settings(tester);

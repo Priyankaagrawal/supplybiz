@@ -906,3 +906,73 @@ Manual Android/visual PASS pending. Handoff:
 build/testing-20261226-onboarding-v2034/README.md.
 
 T-223 runtime correction (2026-12-26): OTP verification returned 200, but the following vendor profile read failed with Prisma P2022. The active API database differed from the native-test database and lacked migration 202612260001_optional_vendor_profile. Applied only that reviewed additive migration to the active local development database using the existing operator credential; no business records or privileges changed. Profile reads pass for three active vendors; live GET /vendor/onboarding now returns 200. Added tools/check-development-api-schema.cjs and wired the active development launcher to fail before startup if migrations/profile columns are missing. APK 2034 remains valid; no rebuild or OTP/UI change required. READY_FOR_VERIFY; user retry confirmation pending.
+
+## 54. Vendor Reports, Help and profile reference screens
+
+| ID | Task | Layer | Refs | Deps | Done when | Status |
+|---|---|---|---|---|---|---|
+| T-224 | Match supplied Reports/Help/profile-menu references on existing Vendor screens | MOB | User 2026-12-27 references; ADR-051; S-V-17/29/33; FR-090–095/133; Q-30 | T-217/T-222 READY_FOR_VERIFY | Reference headings/waves, compact report cards, topic/FAQ/contact/legal cards and profile hub preserve actions, amounts, CSV, permissions, supported topics, unpublished contact state and navigation; Customer UI unchanged | READY_FOR_VERIFY (2026-12-27; 35 focused checks, analysis and preservation/scope checks pass; actual Flutter review: build/t224-vendor-reports-help-profile/review.html; manual Android/visual PASS pending) |
+
+T-224 requested APK follow-up (2026-12-27), READY_FOR_VERIFY: ARM64 dev/debug
+APK 2035 includes the latest Vendor Reports/Help/profile hub UI. Replaced the
+expired Cloudflare quick tunnel; existing API/worker/database retained. Actual
+runtime schema preflight passed (55 migrations, optional-profile columns present).
+Source stability, bundled UI/assets/current URL, ZIP, package/version/update
+signature and 16KB alignment pass; eight local/public readiness/auth checks and
+worker heartbeat pass. No handset/manual visual PASS claimed. Handoff:
+build/testing-20261227-vendor-ui-v2035/README.md.
+
+Requested APK refresh (2026-12-28), READY_FOR_VERIFY: ARM64 dev/debug APK 2036
+uses a verified replacement Cloudflare tunnel after the prior tunnel expired.
+All 721 app/client/UI source and asset files match APK 2035 and remained stable
+during packaging; prior T-224 checks apply. Schema readiness, package/version,
+signature/update, ZIP/assets/UI/current URL and 16KB alignment checks pass.
+Eight local/public HTTP checks and worker heartbeat pass. Existing API, database
+and worker retained; no handset/manual visual PASS claimed. Handoff:
+build/testing-20261228-v2036/README.md.
+
+## 55. Product editor Save visibility
+
+| ID | Task | Layer | Refs | Deps | Done when | Status |
+|---|---|---|---|---|---|---|
+| T-225 | Keep product editor Save visible outside the scrolling fields | MOB | User 2026-12-28; S-V-07; FR-030/032/035; ADR-051 | T-208 READY_FOR_VERIFY | Existing create/update Save stays visible on small screens and above keyboard; validators, permissions, payloads and delete/stock workflows unchanged | READY_FOR_VERIFY (2026-12-28; 17 product checks, analysis, callback preservation and packaging/runtime checks pass; APK 2037 handoff: build/testing-20261228-product-save-v2037/README.md; manual Android confirmation pending) |
+
+## 56. Enable Tiffin and Laundry categories
+
+| ID | Task | Layer | Refs | Deps | Done when | Status |
+|---|---|---|---|---|---|---|
+| T-226 | Enable Tiffin and Laundry in current category configuration | DATA/API seed | User 2026-12-28; FR-010/405; Q-12 generic product/order scope | T-153 READY_FOR_VERIFY | Enable Tiffin and add/enable Laundry as SUPPLY using existing product/order flow; preserve other categories and audit changes; align seed defaults | READY_FOR_VERIFY (2026-12-28; active local database updated atomically with two SYSTEM audit records; vendor/category and Customer Home service reads pass; repeat is a no-op; other categories unchanged; seed typecheck passes; app refresh/manual verification pending) |
+
+## 57. Category dashboard banners
+
+| ID | Task | Layer | Refs | Deps | Done when | Status |
+|---|---|---|---|---|---|---|
+| T-227 | Admin category banner uploads/defaults and Vendor dashboard display | API/ADMIN/MOB | User 2026-12-28; ADR-054; FR-405; S-A-08/S-V-05 | T-224/T-226 READY_FOR_VERIFY | Two category slots, approved defaults, permission/CSRF/idempotency/audit/storage guards, actual category selection and mobile fallback; focused checks | READY_FOR_VERIFY (2026-12-28; 32 focused checks and isolated Admin browser checks pass; analysis/typecheck/lint/build clean; additive migration and local API/Admin activated; APK 2038 package/signature/update/alignment/runtime checks pass; manual handset/visual PASS pending; docs/07-testing/T227_CATEGORY_BANNERS.md) |
+
+Requested APK refresh (2026-12-29), READY_FOR_VERIFY: ARM64 dev/debug APK 2039
+packages unchanged v2038 application sources/assets (1089 protected hashes), with
+a fresh verified Cloudflare API tunnel. Existing development API and durable
+subscription-only worker restarted; actual database schema preflight passes.
+Package/version/update signature/ZIP/16KB/assets/current URL/source-stability and
+eight local/public runtime checks plus worker heartbeat pass. The design audit
+does not implement the remaining redesigns. Manual Android PASS pending.
+Handoff: build/testing-20261229-v2039/README.md.
+
+## 58. Apply approved remaining-screen previews
+
+| ID | Task | Layer | Refs | Deps | Done when | Status |
+|---|---|---|---|---|---|---|
+| T-228 | Apply the approved 27 remaining-screen designs and subscription approval state | MOB | User approval 2026-12-29; ADR-051; existing screen IDs; build/design-previews-20261229/review.html | T-224/T-227 READY_FOR_VERIFY | Shared reference frames, compact cards/forms/actions across audited Vendor, Customer and shared routes; retain original fields, payloads, guards, navigation, confirmations and secure KYC; actual render/functional checks | READY_FOR_VERIFY (2026-12-29; 255 focused tests including 84 responsive captures; analysis, callback/operation preservation and protected-source scope checks pass; actual-screen gallery: build/t228-remaining-designs/review.html; APK 2040 package/signature/update/alignment/runtime checks pass; manual Android/visual PASS pending; docs/07-testing/T228_REMAINING_REFERENCE_SCREENS.md) |
+
+Preview fidelity follow-up (2026-12-30), READY_FOR_VERIFY for UI: cross-check
+all 27 views and approval state against the approved concepts; correct heading
+copy/subtitles, density, grouped cards, paired fields, photo/menu presentation,
+inline actions, readable filters and action footers. Preserve original operational
+methods and actions; 949 protected files, 32 controllers and eight routing files
+remain unchanged. 255 focused tests, 84 responsive renders, 28 matching-viewport
+captures, analysis and preservation/gallery checks pass. Review:
+build/t228-preview-correction/review.html. APK 2041 binary packaging checks pass,
+but its public API connection is NOT_READY: replacement Cloudflare hostnames are
+returning NXDOMAIN. No connected APK or manual Android/visual PASS is claimed.
+See docs/07-testing/T228_PREVIEW_FIDELITY_CORRECTION.md and
+build/testing-20261229-preview-correction-v2041/README.md.

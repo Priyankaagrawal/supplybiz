@@ -37,5 +37,6 @@ packages/api_client/.openapi-generator/
 
 # Next.js
 .next/
+.next-t227/
 *.tsbuildinfo
 apps/api/dist/

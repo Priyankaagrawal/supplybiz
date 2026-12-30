@@ -19,6 +19,7 @@ import 'package:supplybiz_api_client/src/api/audit_api.dart';
 import 'package:supplybiz_api_client/src/api/auth_api.dart';
 import 'package:supplybiz_api_client/src/api/catalog_api.dart';
 import 'package:supplybiz_api_client/src/api/categories_api.dart';
+import 'package:supplybiz_api_client/src/api/category_banners_api.dart';
 import 'package:supplybiz_api_client/src/api/configuration_api.dart';
 import 'package:supplybiz_api_client/src/api/content_api.dart';
 import 'package:supplybiz_api_client/src/api/customer_addresses_api.dart';
@@ -237,6 +238,12 @@ class SupplybizApiClient {
   /// by doing that all interceptors will not be executed
   CategoriesApi getCategoriesApi() {
     return CategoriesApi(dio);
+  }
+
+  /// Get CategoryBannersApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  CategoryBannersApi getCategoryBannersApi() {
+    return CategoryBannersApi(dio);
   }
 
   /// Get ConfigurationApi instance, base route and serializer can be overridden by a given but be careful,

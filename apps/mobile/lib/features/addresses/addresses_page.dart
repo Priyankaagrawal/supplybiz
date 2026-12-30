@@ -1,5 +1,6 @@
 // S-C-28 / T-047
 import 'package:flutter/material.dart';
+import '../../core/widgets/remaining_reference.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supplybiz_api_client/supplybiz_api_client.dart';
 import 'package:ui_kit/ui_kit.dart';
@@ -72,7 +73,17 @@ class AddressesPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final model = ref.watch(addressesProvider), l = context.l10n;
-    return SbScaffold(
+    return RemainingReferencePage(
+        title: l.remainingCustomerAddressesTitle,
+        bottomNavigationBar: RemainingFooter(
+            child: SbButton(
+                icon: Icons.add,
+                label: l.addressAdd,
+                onPressed: model.canEdit
+                    ? () => const CustomerAddressNewRoute().push<void>(context)
+                    : null)),
+        icon: Icons.place_outlined,
+        role: RemainingRole.customer,
         appBar: SbAppBar(title: Text(l.addressTitle)),
         body: SafeArea(
             child: RefreshIndicator(
@@ -80,7 +91,7 @@ class AddressesPage extends ConsumerWidget {
                 child: SbListView(
                     spacing: 8,
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: SbInsets.screen,
+                    padding: const EdgeInsets.all(14),
                     children: [
                       AddressFeedback(model: model),
                       if (model.failure != null)
@@ -89,12 +100,6 @@ class AddressesPage extends ConsumerWidget {
                             variant: SbButtonVariant.secondary,
                             onPressed: model.busy ? null : model.load),
                       const SizedBox(height: 12),
-                      SbButton(
-                          label: l.addressAdd,
-                          onPressed: model.canEdit
-                              ? () => const CustomerAddressNewRoute()
-                                  .push<void>(context)
-                              : null),
                       if (model.ready && model.addresses.isEmpty)
                         SbEmpty(message: l.addressEmpty),
                       for (final row in model.addresses)
@@ -117,11 +122,13 @@ class AddressCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 8,
                 children: [
-                  Semantics(
-                      header: true,
-                      child: Text(row.label,
-                          style: Theme.of(context).textTheme.titleLarge)),
-                  if (row.isDefault) Text(l.addressDefault),
+                  RemainingHeading(
+                      title: row.label,
+                      icon: Icons.home_outlined,
+                      trailing: row.isDefault
+                          ? SbStatusPill(
+                              label: l.addressDefault, status: 'ACTIVE')
+                          : null),
                   Text([
                     row.line1,
                     row.line2,
@@ -130,12 +137,16 @@ class AddressCard extends StatelessWidget {
                     row.state,
                     row.pincode
                   ].where((v) => v.isNotEmpty).join(', ')),
-                  Text(l.addressCoordinates(
-                      '${row.latitude}', '${row.longitude}')),
-                  SbActionGroup(children: [
-                    SbButton(
+                  RemainingDetails(
+                      title: l.remainingLocationDetails,
+                      children: [
+                        Text(l.addressCoordinates(
+                            '${row.latitude}', '${row.longitude}'))
+                      ]),
+                  Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                    RemainingIconAction(
                         label: l.addressEdit,
-                        variant: SbButtonVariant.tertiary,
+                        icon: Icons.edit_outlined,
                         onPressed: model.canEdit
                             ? () => CustomerAddressEditRoute(row.id)
                                 .push<void>(context)
@@ -143,13 +154,14 @@ class AddressCard extends StatelessWidget {
                     if (!row.isDefault)
                       SbButton(
                           label: l.addressMakeDefault,
-                          variant: SbButtonVariant.secondary,
+                          variant: SbButtonVariant.tertiary,
                           onPressed: model.canEdit
                               ? () => model.makeDefault(row.id)
                               : null),
-                    SbButton(
+                    RemainingIconAction(
                         label: l.addressDelete,
-                        variant: SbButtonVariant.secondary,
+                        icon: Icons.delete_outline,
+                        danger: true,
                         onPressed: model.canEdit
                             ? () async {
                                 if (await addressConfirm(
@@ -160,7 +172,7 @@ class AddressCard extends StatelessWidget {
                                   await model.remove(row.id);
                                 }
                               }
-                            : null),
+                            : null)
                   ]),
                 ])));
   }

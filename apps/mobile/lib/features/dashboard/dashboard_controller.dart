@@ -33,12 +33,20 @@ final dashboardProvider =
 class DashboardController extends ChangeNotifier {
   DashboardController(this.client, this.store, this.owner)
       : api = VendorDashboardApi(client.dio),
+        categoryBannerApi = CategoryBannersApi(client.dio),
         plans = VendorPlansApi(client.dio),
         media = MediaApi(client.dio);
   final NetworkClient client;
   final OnboardingDrafts store;
   final String owner;
   final VendorDashboardApi api;
+  final CategoryBannersApi categoryBannerApi;
+  CategoryBannerList? categoryBanners;
+  Map<String, Uint8List> categoryBannerBytes = {};
+  Uint8List? bannerBytes(CategoryBanner? banner) =>
+      banner?.active == true && banner?.image != null
+          ? categoryBannerBytes[banner!.image!.revision]
+          : null;
   final VendorPlansApi plans;
   final MediaApi media;
   final _cache = <String, VendorDashboard>{};
@@ -92,6 +100,8 @@ class DashboardController extends ChangeNotifier {
   }
 
   Future<void> _deny() async {
+    categoryBanners = null;
+    categoryBannerBytes.clear();
     metrics = null;
     plan = null;
     photo = null;
@@ -159,6 +169,7 @@ class DashboardController extends ChangeNotifier {
       } catch (_) {
         if (!_disposed) cacheUnavailable = true;
       }
+      await _loadCategoryBanners();
       final photoId = fresh.shopPhotoMediaId;
       if (_disposed || photoId == null) return;
       try {
@@ -188,4 +199,44 @@ class DashboardController extends ChangeNotifier {
   }
 
   bool get hasPhoto => photo != null && _photoId == metrics?.shopPhotoMediaId;
+
+  Future<void> _loadCategoryBanners() async {
+    try {
+      final next =
+          (await categoryBannerApi.vendorCategoryBannersControllerList()).data;
+      if (_disposed) return;
+      final bytes = <String, Uint8List>{};
+      for (final banner in next?.banners ?? <CategoryBanner>[]) {
+        final image = banner.image;
+        if (!banner.active || image == null) continue;
+        final cached =
+            bytes[image.revision] ?? categoryBannerBytes[image.revision];
+        if (cached != null) {
+          bytes[image.revision] = cached;
+          continue;
+        }
+        try {
+          final data =
+              (await categoryBannerApi.vendorCategoryBannersControllerContent(
+                      slot: banner.slot.value, revision: image.revision))
+                  .data;
+          if (_disposed) return;
+          if (data != null &&
+              data.isNotEmpty &&
+              data.length <= 5 * 1024 * 1024) {
+            bytes[image.revision] = data;
+          }
+        } on DioException {
+          /* Keep the existing local artwork when an image is unavailable. */
+        }
+      }
+      if (_disposed) return;
+      categoryBanners = next;
+      categoryBannerBytes = bytes;
+    } catch (_) {
+      if (_disposed) return;
+      categoryBanners = null;
+      categoryBannerBytes.clear();
+    }
+  }
 }

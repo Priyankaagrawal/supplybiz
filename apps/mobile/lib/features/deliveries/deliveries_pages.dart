@@ -1,6 +1,9 @@
 // S-V-16 Deliveries / S-V-34 Sync queue, T-050.
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../core/widgets/remaining_reference.dart';
+import '../../core/widgets/vendor_reference.dart' show VendorAction;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supplybiz_api_client/supplybiz_api_client.dart';
@@ -80,7 +83,22 @@ class _DeliveriesPageState extends ConsumerState<DeliveriesPage> {
         if (!widget.queueOnly) await m.load();
       });
     }
-    return SbScaffold(
+    return RemainingReferencePage(
+        title: widget.queueOnly
+            ? l.remainingVendorSyncQueueTitle
+            : l.remainingVendorDeliveriesTitle,
+        subtitle: widget.queueOnly
+            ? l.remainingVendorSyncQueueSubtitle
+            : l.remainingVendorDeliveriesSubtitle,
+        headerAction: widget.queueOnly
+            ? null
+            : VendorAction(
+                outline: true,
+                icon: Icons.sync,
+                label: '${l.deliveryQueue} (${m.queue.length})',
+                onPressed: () => context.push('/vendor/sync-queue')),
+        icon: Icons.local_shipping_outlined,
+        role: RemainingRole.vendor,
         appBar: SbAppBar(
             title: Text(widget.queueOnly ? l.deliveryQueue : l.deliveryTitle)),
         body: SafeArea(
@@ -102,61 +120,98 @@ class _DeliveriesPageState extends ConsumerState<DeliveriesPage> {
                             label: l.authRetry,
                             onPressed: m.busy ? null : m.load),
                       if (!widget.queueOnly) ...[
-                        SbButton(
-                            label: '${l.deliveryQueue} (${m.queue.length})',
-                            onPressed: () =>
-                                context.push('/vendor/sync-queue')),
-                        SbFieldLabel(
-                            label: l.ordersDate,
-                            child: TextFormField(
-                                key: ValueKey(m.date),
-                                initialValue: m.date,
-                                enabled: !m.busy,
-                                decoration: const InputDecoration(),
-                                autovalidateMode:
-                                    AutovalidateMode.onUserInteraction,
-                                validator: (s) =>
-                                    orderFilterDate(s ?? '') == null
-                                        ? l.ordersInvalidDate
-                                        : null,
-                                onFieldSubmitted: (s) {
-                                  if (orderFilterDate(s) != null) {
-                                    m.load(day: s);
-                                  }
-                                })),
-                        SbFilterBar(filters: [
-                          SbFilterMenu<String>(
-                              key: const ValueKey('deliveries-status-filter'),
-                              label: l.filterStatus,
-                              value: m.filter,
-                              options: [
-                                for (final tab in [
-                                  'ALL',
-                                  'PENDING',
-                                  'PREPARING',
-                                  'OUT_FOR_DELIVERY',
-                                  'DELIVERED',
-                                  'FAILED'
-                                ])
-                                  SbFilterOption(
-                                      tab,
-                                      '${tab == 'ALL' ? l.customersAll : tab == 'PENDING' ? l.deliveryPending : homeStatus(l, tab)} (${m.count(tab)})')
-                              ],
-                              onChanged: m.select),
-                        ]),
+                        Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: 10,
+                            children: [
+                              SizedBox(
+                                  width: 210,
+                                  child: SbFieldLabel(
+                                      label: l.ordersDate,
+                                      child: TextFormField(
+                                          key: ValueKey(m.date),
+                                          initialValue: m.date,
+                                          enabled: !m.busy,
+                                          decoration: const InputDecoration(
+                                              prefixIcon: Icon(Icons
+                                                  .calendar_today_outlined)),
+                                          autovalidateMode: AutovalidateMode
+                                              .onUserInteraction,
+                                          validator: (s) =>
+                                              orderFilterDate(s ?? '') == null
+                                                  ? l.ordersInvalidDate
+                                                  : null,
+                                          onFieldSubmitted: (s) {
+                                            if (orderFilterDate(s) != null) {
+                                              m.load(day: s);
+                                            }
+                                          }))),
+                              SbFilterBar(filters: [
+                                RemainingFilterChips<String>(
+                                    key: const ValueKey(
+                                        'deliveries-status-filter'),
+                                    label: l.filterStatus,
+                                    value: m.filter,
+                                    options: [
+                                      for (final tab in [
+                                        'ALL',
+                                        'PENDING',
+                                        'PREPARING',
+                                        'OUT_FOR_DELIVERY',
+                                        'DELIVERED',
+                                        'FAILED'
+                                      ])
+                                        SbFilterOption(
+                                            tab,
+                                            '${tab == 'ALL' ? l.customersAll : tab == 'PENDING' ? l.deliveryPending : homeStatus(l, tab)} (${m.count(tab)})')
+                                    ],
+                                    onChanged: m.select)
+                              ])
+                            ]),
                         if (m.restored && m.visible.isEmpty && !m.busy) ...[
                           SbEmpty(message: l.deliveryEmpty),
                           if (m.rows.isEmpty) Text(l.deliveryGenerationHelp),
                         ],
                         for (final row in m.visible) _card(context, m, row),
                       ] else ...[
-                        Text(l.deliveryQueueHelp),
-                        SbButton(
-                            label: l.deliveryRetry,
-                            onPressed:
-                                m.busy ? null : () => m.flush(retry: true)),
+                        RemainingNotice(l.deliveryQueueHelp, blue: true),
                         if (m.queue.isEmpty)
-                          SbEmpty(message: l.deliveryQueueEmpty),
+                          RemainingSection(children: [
+                            Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 28),
+                                child: Column(spacing: 10, children: [
+                                  const CircleAvatar(
+                                      radius: 35,
+                                      backgroundColor: Color(0xFFE7FAEC),
+                                      child: Icon(Icons.cloud_done_outlined,
+                                          color: Color(0xFF11863D), size: 35)),
+                                  Text(l.remainingAllSynced,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleLarge),
+                                  Text(l.deliveryQueueEmpty,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall),
+                                ]))
+                          ]),
+                        RemainingSection(
+                            title: l.remainingDeliverySync,
+                            icon: Icons.sync,
+                            children: [
+                              Row(children: [
+                                Expanded(
+                                    child: Text(l.remainingPendingUpdates)),
+                                Text('${m.queue.length}')
+                              ]),
+                              SbButton(
+                                  variant: SbButtonVariant.tertiary,
+                                  label: l.deliveryRetry,
+                                  onPressed: m.busy
+                                      ? null
+                                      : () => m.flush(retry: true)),
+                            ]),
                         for (final a in m.queue)
                           Card(
                               child: Padding(
@@ -216,69 +271,93 @@ class _DeliveriesPageState extends ConsumerState<DeliveriesPage> {
 
   Widget _card(BuildContext context, DeliveriesController m, OrderDetail row) {
     final l = context.l10n, status = m.status(row), can = m.canAct(row.id);
-    return Card(
-        child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 8,
-                children: [
-                  Text(row.orderNo,
-                      style: Theme.of(context).textTheme.titleMedium),
-                  Text('${row.timeSlot} Â· ${homeStatus(l, status)}'),
-                  if (m.pending(row.id))
-                    Semantics(
-                        liveRegion: true, child: Text(l.deliveryPendingSync)),
-                  Text(row.customerName),
-                  Text([
-                    row.address.line1,
-                    row.address.line2,
-                    row.address.landmark,
-                    row.address.city,
-                    row.address.state,
-                    row.address.pincode
-                  ].where((s) => s.isNotEmpty).join(', ')),
-                  for (final i in row.items)
-                    Text(
-                        '${i.name} (${i.unitValue} ${i.unitType}) Ã— ${i.qty}'),
-                  Text(formatInr(int.parse(row.totalPaise))),
-                  SbActionGroup(children: [
-                    SbButton(
-              variant: SbButtonVariant.tertiary,
-                        label: l.customersCall,
-                        onPressed: () async {
-                          final ok = await const CustomerDevice()
-                              .dial(row.customerMobile);
-                          if (!ok && context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                                content: Text(l.customersDialUnavailable)));
-                          }
-                        }),
-                    if (status == 'ACCEPTED')
-                      SbButton(
-                          label: l.ordersPacked,
-                          onPressed:
-                              can ? () => m.enqueue(row, 'PREPARING') : null),
-                    if (['ACCEPTED', 'PREPARING'].contains(status))
-                      SbButton(
-                          label: l.ordersStartDelivery,
-                          onPressed: can
-                              ? () => m.enqueue(row, 'OUT_FOR_DELIVERY')
-                              : null),
-                    if (status == 'OUT_FOR_DELIVERY') ...[
-                      SbButton(
-                          label: l.deliveryDelivered,
-                          onPressed: can
-                              ? () => _action(context, m, row, false)
-                              : null),
-                      SbButton(
-                          label: l.deliveryFailed,
-                          onPressed: can
-                              ? () => _action(context, m, row, true)
-                              : null),
-                    ],
-                  ]),
-                ])));
+    return RemainingSection(children: [
+      RemainingIdentity(
+          title: row.customerName,
+          subtitle:
+              Text(row.orderNo, style: Theme.of(context).textTheme.bodySmall),
+          trailing: SbStatusPill(label: homeStatus(l, status), status: status)),
+      Text(row.timeSlot, style: Theme.of(context).textTheme.bodySmall),
+      if (m.pending(row.id))
+        Semantics(liveRegion: true, child: Text(l.deliveryPendingSync)),
+      const Divider(height: 1, color: remainingBorder),
+      LayoutBuilder(builder: (context, constraints) {
+        final products = Column(spacing: 8, children: [
+          for (final i in row.items)
+            Row(children: [
+              RemainingProductThumb(name: i.name),
+              const SizedBox(width: 10),
+              Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 4,
+                      children: [
+                    Text(i.name, style: Theme.of(context).textTheme.titleSmall),
+                    Text('${i.unitValue} ${i.unitType} × ${i.qty}'),
+                  ])),
+            ]),
+        ]);
+        final total = Text(formatInr(int.parse(row.totalPaise)),
+            style: Theme.of(context).textTheme.titleLarge);
+        if (constraints.maxWidth < 300 ||
+            MediaQuery.textScalerOf(context).scale(14) > 21) {
+          return Column(spacing: 8, children: [
+            products,
+            Align(alignment: Alignment.centerRight, child: total),
+          ]);
+        }
+        return Row(children: [
+          Expanded(child: products),
+          const SizedBox(width: 12),
+          total,
+        ]);
+      }),
+      Row(children: [
+        Expanded(
+            child:
+                RemainingDetails(title: l.remainingAddressDetails, children: [
+          Text([
+            row.address.line1,
+            row.address.line2,
+            row.address.landmark,
+            row.address.city,
+            row.address.state,
+            row.address.pincode
+          ].where((s) => s.isNotEmpty).join(', '))
+        ])),
+        RemainingIconAction(
+            icon: Icons.call_outlined,
+            label: l.customersCall,
+            onPressed: () async {
+              final ok = await const CustomerDevice().dial(row.customerMobile);
+              if (!ok && context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(l.customersDialUnavailable)));
+              }
+            })
+      ]),
+      RemainingActions(children: [
+        if (status == 'ACCEPTED')
+          SbButton(
+              label: l.ordersPacked,
+              variant: SbButtonVariant.secondary,
+              icon: Icons.inventory_2_outlined,
+              onPressed: can ? () => m.enqueue(row, 'PREPARING') : null),
+        if (['ACCEPTED', 'PREPARING'].contains(status))
+          SbButton(
+              label: l.ordersStartDelivery,
+              icon: Icons.local_shipping_outlined,
+              onPressed: can ? () => m.enqueue(row, 'OUT_FOR_DELIVERY') : null),
+        if (status == 'OUT_FOR_DELIVERY') ...[
+          SbButton(
+              label: l.deliveryDelivered,
+              onPressed: can ? () => _action(context, m, row, false) : null),
+          SbButton(
+              label: l.deliveryFailed,
+              onPressed: can ? () => _action(context, m, row, true) : null)
+        ]
+      ]),
+    ]);
   }
 
   Future<void> _action(BuildContext context, DeliveriesController m,

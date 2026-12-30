@@ -8,6 +8,7 @@ import 'package:supplybiz_api_client/supplybiz_api_client.dart';
 import 'package:ui_kit/ui_kit.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/widgets/vendor_reference.dart';
+import '../../core/widgets/remaining_reference.dart';
 import '../../core/router/role_menu_drawer.dart';
 import '../../core/router/guards.dart';
 import '../../core/router/routes.dart';
@@ -152,11 +153,16 @@ class _ManagementState extends ConsumerState<VendorOrderManagementPage>
     return VendorReferenceFrame(
         drawer: const RoleMenuDrawer(role: AppRole.vendor),
         title: l.navOrders,
-        subtitle: l.vendorOrdersSubtitle,
+        subtitle: l.remainingVendorSubscriptionListSubtitle,
+        headerGradient: remainingGradient,
+        actionBesideTitle: true,
+        compactTitleBanner: true,
+        singleLineAction: true,
         headerIcon: Icons.shopping_cart_outlined,
         action: VendorAction(
             label: l.vendorNewOrder,
             icon: Icons.add,
+            inline: true,
             outline: true,
             onPressed: () => const VendorCustomersRoute().go(context)),
         appBarActions: [

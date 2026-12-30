@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/widgets/remaining_reference.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ui_kit/ui_kit.dart';
@@ -205,10 +206,29 @@ class _VendorCustomerOrderPageState
       'longitude': l.onboardingLongitude
     };
     String money(String amount) => subscriptionMoney(l, BigInt.parse(amount));
-    return SbScaffold(
+    final reviewAction = SbButton(
+        label: l.checkoutQuote,
+        variant: SbButtonVariant.primary,
+        onPressed: enabled && options != null
+            ? () async {
+                if (valid()) {
+                  model.edit(snapshot());
+                  await model.review(body());
+                }
+              }
+            : null);
+    return RemainingReferencePage(
+        bottomNavigationBar:
+            receipt == null && model.pending == null && model.ready
+                ? RemainingFooter(child: reviewAction)
+                : null,
+        title: l.remainingVendorCreateOrderTitle,
+        subtitle: l.remainingVendorCreateOrderSubtitle,
+        icon: Icons.shopping_cart_outlined,
+        role: RemainingRole.vendor,
         appBar: SbAppBar(title: Text(l.customersAddOrder)),
         body: SafeArea(
-            child: SbListView(padding: SbInsets.screen, children: [
+            child: SbListView(padding: const EdgeInsets.all(14), children: [
           if (model.customer != null)
             Text(model.customer!.name,
                 style: Theme.of(context).textTheme.headlineSmall),
@@ -246,7 +266,7 @@ class _VendorCustomerOrderPageState
             Text(money(receipt.totalPaise)),
             SbActionGroup(children: [
               SbButton(
-              variant: SbButtonVariant.tertiary,
+                  variant: SbButtonVariant.tertiary,
                   label: l.vendorOrderView,
                   // Re-enter the existing Orders shell; pushing it above the
                   // creation route duplicates the shell's navigator page keys.
@@ -267,96 +287,126 @@ class _VendorCustomerOrderPageState
             Text(l.vendorOrderAddressInfo),
             Form(
                 key: _addressForm,
-                child: Column(spacing: 4, children: [
-                  for (final e in labels.entries)
-                    Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: SbFieldLabel(
-                            label: e.value,
-                            child: TextFormField(
-                                controller: fields[e.key],
-                                enabled: enabled,
-                                decoration: const InputDecoration(),
-                                keyboardType:
-                                    e.key == 'latitude' || e.key == 'longitude'
-                                        ? const TextInputType.numberWithOptions(
-                                            decimal: true, signed: true)
-                                        : e.key == 'pincode'
-                                            ? TextInputType.number
-                                            : TextInputType.streetAddress,
-                                validator: (text) =>
-                                    addressError(e.key, text ?? ''),
-                                onChanged: (_) =>
-                                    changed(model, address: true))))
-                ])),
-            LocationAssist(
-                query: () => ['line1', 'line2', 'city', 'state', 'pincode']
-                    .map((key) => fields[key]!.text)
-                    .join(', '),
-                latitude: fields['latitude']!,
-                longitude: fields['longitude']!,
-                enabled: model.canEdit,
-                onBusy: (value) => setState(() => locating = value),
-                onChanged: () => changed(model, address: true)),
-            SbButton(
-                label: l.vendorOrderCheckAddress,
-                variant: SbButtonVariant.secondary,
-                onPressed: enabled
-                    ? () async {
-                        if (validAddress()) {
-                          model.edit(snapshot(), addressChanged: true);
-                          await model.checkAddress(shipping());
-                        }
-                      }
-                    : null),
+                child: RemainingSection(
+                    title: l.remainingAddressDetails,
+                    icon: Icons.place_outlined,
+                    children: [
+                      RemainingFields(fields: {
+                        for (final e in labels.entries)
+                          e.key: Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: SbFieldLabel(
+                                  label: e.value,
+                                  child: TextFormField(
+                                      controller: fields[e.key],
+                                      enabled: enabled,
+                                      decoration: InputDecoration(
+                                          prefixIcon:
+                                              Icon(remainingFieldIcon(e.key))),
+                                      keyboardType: e.key == 'latitude' ||
+                                              e.key == 'longitude'
+                                          ? const TextInputType
+                                              .numberWithOptions(
+                                              decimal: true, signed: true)
+                                          : e.key == 'pincode'
+                                              ? TextInputType.number
+                                              : TextInputType.streetAddress,
+                                      validator: (text) =>
+                                          addressError(e.key, text ?? ''),
+                                      onChanged: (_) =>
+                                          changed(model, address: true))))
+                      })
+                    ])),
+            RemainingSection(
+                title: l.remainingLocationAssistance,
+                icon: Icons.my_location,
+                children: [
+                  LocationAssist(
+                      compact: true,
+                      query: () => [
+                            'line1',
+                            'line2',
+                            'city',
+                            'state',
+                            'pincode'
+                          ].map((key) => fields[key]!.text).join(', '),
+                      latitude: fields['latitude']!,
+                      longitude: fields['longitude']!,
+                      enabled: model.canEdit,
+                      onBusy: (value) => setState(() => locating = value),
+                      onChanged: () => changed(model, address: true)),
+                  SbButton(
+                      label: l.vendorOrderCheckAddress,
+                      variant: SbButtonVariant.secondary,
+                      onPressed: enabled
+                          ? () async {
+                              if (validAddress()) {
+                                model.edit(snapshot(), addressChanged: true);
+                                await model.checkAddress(shipping());
+                              }
+                            }
+                          : null),
+                ]),
             if (options != null) ...[
               if (options.availableDates.isEmpty ||
                   deliverySlotsForDate(options, date).isEmpty)
                 Text(l.checkoutTiming),
-              SbFieldLabel(
-                  label: l.vendorOrderDate,
-                  child: DropdownButtonFormField<String>(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      style: SbFieldLabel.valueStyle(context),
-                      iconSize: 20,
-                      initialValue: date,
-                      isExpanded: true,
-                      decoration: const InputDecoration(),
-                      items: options.availableDates
-                          .map(
-                              (d) => DropdownMenuItem(value: d, child: Text(d)))
-                          .toList(),
-                      onChanged: enabled
-                          ? (v) {
-                              date = v;
-                              if (!deliverySlotsForDate(options, date)
-                                  .contains(slot)) {
-                                slot = deliverySlotsForDate(options, date)
-                                    .firstOrNull;
-                              }
-                              changed(model);
-                            }
-                          : null)),
-              SbFieldLabel(
-                  label: l.vendorOrderSlot,
-                  child: DropdownButtonFormField<String>(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      style: SbFieldLabel.valueStyle(context),
-                      iconSize: 20,
-                      key: ValueKey('delivery-slot:$date:$slot'),
-                      initialValue: slot,
-                      isExpanded: true,
-                      decoration: const InputDecoration(),
-                      items: deliverySlotsForDate(options, date)
-                          .map(
-                              (s) => DropdownMenuItem(value: s, child: Text(s)))
-                          .toList(),
-                      onChanged: enabled
-                          ? (v) {
-                              slot = v;
-                              changed(model);
-                            }
-                          : null)),
+              RemainingSection(
+                  title: l.remainingDeliveryTiming,
+                  icon: Icons.local_shipping_outlined,
+                  children: [
+                    RemainingFields(pairs: const [
+                      ['date', 'slot']
+                    ], fields: {
+                      'date': SbFieldLabel(
+                          label: l.vendorOrderDate,
+                          child: DropdownButtonFormField<String>(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 4),
+                              style: SbFieldLabel.valueStyle(context),
+                              iconSize: 20,
+                              initialValue: date,
+                              isExpanded: true,
+                              decoration: const InputDecoration(),
+                              items: options.availableDates
+                                  .map((d) => DropdownMenuItem(
+                                      value: d, child: Text(d)))
+                                  .toList(),
+                              onChanged: enabled
+                                  ? (v) {
+                                      date = v;
+                                      if (!deliverySlotsForDate(options, date)
+                                          .contains(slot)) {
+                                        slot =
+                                            deliverySlotsForDate(options, date)
+                                                .firstOrNull;
+                                      }
+                                      changed(model);
+                                    }
+                                  : null)),
+                      'slot': SbFieldLabel(
+                          label: l.vendorOrderSlot,
+                          child: DropdownButtonFormField<String>(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 4),
+                              style: SbFieldLabel.valueStyle(context),
+                              iconSize: 20,
+                              key: ValueKey('delivery-slot:$date:$slot'),
+                              initialValue: slot,
+                              isExpanded: true,
+                              decoration: const InputDecoration(),
+                              items: deliverySlotsForDate(options, date)
+                                  .map((s) => DropdownMenuItem(
+                                      value: s, child: Text(s)))
+                                  .toList(),
+                              onChanged: enabled
+                                  ? (v) {
+                                      slot = v;
+                                      changed(model);
+                                    }
+                                  : null))
+                    })
+                  ]),
               if (deliverySlotCutoff(options, slot) case final cutoff?)
                 Text(l.checkoutCutoff(cutoff)),
             ],
@@ -477,17 +527,6 @@ class _VendorCustomerOrderPageState
                           }
                         : null)),
             const SizedBox(height: 16),
-            SbButton(
-                label: l.checkoutQuote,
-                variant: SbButtonVariant.secondary,
-                onPressed: enabled && options != null
-                    ? () async {
-                        if (valid()) {
-                          model.edit(snapshot());
-                          await model.review(body());
-                        }
-                      }
-                    : null),
             if (quote != null) ...[
               for (final line in quote.items)
                 Text(

@@ -12,6 +12,7 @@ class PincodeAutofill extends StatefulWidget {
       required this.latitude,
       required this.longitude,
       this.state,
+      this.compact = false,
       required this.enabled,
       this.onChanged,
       this.onBusy,
@@ -19,6 +20,7 @@ class PincodeAutofill extends StatefulWidget {
   final TextEditingController pincode, city, latitude, longitude;
   final TextEditingController? state;
   final bool enabled;
+  final bool compact;
   final VoidCallback? onChanged;
   final ValueChanged<bool>? onBusy;
   @override
@@ -191,8 +193,9 @@ class _PincodeAutofillState extends State<PincodeAutofill> {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 4,
         children: [
-          Text(l.pincodeAutofillHelp,
-              style: Theme.of(context).textTheme.bodySmall),
+          if (!widget.compact)
+            Text(l.pincodeAutofillHelp,
+                style: Theme.of(context).textTheme.bodySmall),
           if (busy) const LinearProgressIndicator(),
           if (approximate)
             Semantics(

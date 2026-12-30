@@ -7852,6 +7852,510 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'KYC is optional for app access. Approval is required for online settlement, bank payout and the verified badge.'**
   String get regKycBenefits;
+
+  /// No description provided for @refUtilityHelpSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find answers and support information'**
+  String get refUtilityHelpSubtitle;
+
+  /// No description provided for @refUtilitySupportHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Support hours'**
+  String get refUtilitySupportHours;
+
+  /// No description provided for @refUtilityProfileDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile details'**
+  String get refUtilityProfileDetails;
+
+  /// No description provided for @refUtilitySwitchUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch user'**
+  String get refUtilitySwitchUser;
+
+  /// No description provided for @remainingAddressDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Address details'**
+  String get remainingAddressDetails;
+
+  /// No description provided for @remainingLocationAssistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Location assistance'**
+  String get remainingLocationAssistance;
+
+  /// No description provided for @remainingPersonalDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal details'**
+  String get remainingPersonalDetails;
+
+  /// No description provided for @remainingSubscriptionControls.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription controls'**
+  String get remainingSubscriptionControls;
+
+  /// No description provided for @remainingDeliveryLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery limits'**
+  String get remainingDeliveryLimits;
+
+  /// No description provided for @remainingDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification documents'**
+  String get remainingDocuments;
+
+  /// No description provided for @remainingBankDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank verification'**
+  String get remainingBankDetails;
+
+  /// No description provided for @remainingDeliverySchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery schedule'**
+  String get remainingDeliverySchedule;
+
+  /// No description provided for @remainingOrderProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Products and payment'**
+  String get remainingOrderProducts;
+
+  /// No description provided for @remainingYourAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account'**
+  String get remainingYourAccount;
+
+  /// No description provided for @remainingProductQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Product and quantity'**
+  String get remainingProductQuantity;
+
+  /// No description provided for @remainingVendorDeliveriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliveries'**
+  String get remainingVendorDeliveriesTitle;
+
+  /// No description provided for @remainingVendorDeliveriesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage today’s delivery run'**
+  String get remainingVendorDeliveriesSubtitle;
+
+  /// No description provided for @remainingVendorSyncQueueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync queue'**
+  String get remainingVendorSyncQueueTitle;
+
+  /// No description provided for @remainingVendorSyncQueueSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery updates on this device'**
+  String get remainingVendorSyncQueueSubtitle;
+
+  /// No description provided for @remainingVendorSubscriptionListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders'**
+  String get remainingVendorSubscriptionListTitle;
+
+  /// No description provided for @remainingVendorSubscriptionListSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage orders and subscriptions'**
+  String get remainingVendorSubscriptionListSubtitle;
+
+  /// No description provided for @remainingVendorSubscriptionDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription details'**
+  String get remainingVendorSubscriptionDetailTitle;
+
+  /// No description provided for @remainingVendorSubscriptionDetailSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review and manage this subscription'**
+  String get remainingVendorSubscriptionDetailSubtitle;
+
+  /// No description provided for @remainingVendorSubscriptionApprovalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review subscription'**
+  String get remainingVendorSubscriptionApprovalTitle;
+
+  /// No description provided for @remainingVendorSubscriptionApprovalSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer request awaiting approval'**
+  String get remainingVendorSubscriptionApprovalSubtitle;
+
+  /// No description provided for @remainingVendorSubscriptionEditorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create subscription'**
+  String get remainingVendorSubscriptionEditorTitle;
+
+  /// No description provided for @remainingVendorSubscriptionEditorSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer, product and delivery schedule'**
+  String get remainingVendorSubscriptionEditorSubtitle;
+
+  /// No description provided for @remainingVendorSubscriptionSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription settings'**
+  String get remainingVendorSubscriptionSettingsTitle;
+
+  /// No description provided for @remainingVendorSubscriptionSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Availability and delivery limits'**
+  String get remainingVendorSubscriptionSettingsSubtitle;
+
+  /// No description provided for @remainingVendorCreateOrderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add order'**
+  String get remainingVendorCreateOrderTitle;
+
+  /// No description provided for @remainingVendorCreateOrderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an order for your customer'**
+  String get remainingVendorCreateOrderSubtitle;
+
+  /// No description provided for @remainingVendorAvailabilityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Availability'**
+  String get remainingVendorAvailabilityTitle;
+
+  /// No description provided for @remainingVendorAvailabilitySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders, deliveries and holidays'**
+  String get remainingVendorAvailabilitySubtitle;
+
+  /// No description provided for @remainingVendorPlansTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans'**
+  String get remainingVendorPlansTitle;
+
+  /// No description provided for @remainingVendorPlansSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Current access and plan information'**
+  String get remainingVendorPlansSubtitle;
+
+  /// No description provided for @remainingVendorServiceAreaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Service area'**
+  String get remainingVendorServiceAreaTitle;
+
+  /// No description provided for @remainingVendorServiceAreaSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Business location and delivery coverage'**
+  String get remainingVendorServiceAreaSubtitle;
+
+  /// No description provided for @remainingVendorMoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get remainingVendorMoreTitle;
+
+  /// No description provided for @remainingVendorMoreSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage your business'**
+  String get remainingVendorMoreSubtitle;
+
+  /// No description provided for @remainingVendorKycTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'KYC & verification'**
+  String get remainingVendorKycTitle;
+
+  /// No description provided for @remainingVendorKycSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents for verification'**
+  String get remainingVendorKycSubtitle;
+
+  /// No description provided for @remainingVendorBusinessSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Business details'**
+  String get remainingVendorBusinessSettingsTitle;
+
+  /// No description provided for @remainingVendorBusinessSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop information and address'**
+  String get remainingVendorBusinessSettingsSubtitle;
+
+  /// No description provided for @remainingVendorDeliverySettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery settings'**
+  String get remainingVendorDeliverySettingsTitle;
+
+  /// No description provided for @remainingVendorDeliverySettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Charges, order value and timing'**
+  String get remainingVendorDeliverySettingsSubtitle;
+
+  /// No description provided for @remainingCustomerSearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search vendors'**
+  String get remainingCustomerSearchTitle;
+
+  /// No description provided for @remainingCustomerLocationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose location'**
+  String get remainingCustomerLocationTitle;
+
+  /// No description provided for @remainingCustomerAddressesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery addresses'**
+  String get remainingCustomerAddressesTitle;
+
+  /// No description provided for @remainingCustomerAddressEditorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit address'**
+  String get remainingCustomerAddressEditorTitle;
+
+  /// No description provided for @remainingCustomerHelpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & Support'**
+  String get remainingCustomerHelpTitle;
+
+  /// No description provided for @remainingSharedAccountProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My account'**
+  String get remainingSharedAccountProfileTitle;
+
+  /// No description provided for @remainingSharedAccountProfileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal account details'**
+  String get remainingSharedAccountProfileSubtitle;
+
+  /// No description provided for @remainingSharedAccountEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get remainingSharedAccountEditTitle;
+
+  /// No description provided for @remainingSharedAccountEditSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update your personal details'**
+  String get remainingSharedAccountEditSubtitle;
+
+  /// No description provided for @remainingSharedAccountSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account settings'**
+  String get remainingSharedAccountSettingsTitle;
+
+  /// No description provided for @remainingSharedAccountSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage your account'**
+  String get remainingSharedAccountSettingsSubtitle;
+
+  /// No description provided for @remainingSharedCommonSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Role & security'**
+  String get remainingSharedCommonSettingsTitle;
+
+  /// No description provided for @remainingSharedCommonSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account and active role'**
+  String get remainingSharedCommonSettingsSubtitle;
+
+  /// No description provided for @remainingSharedNotificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get remainingSharedNotificationsTitle;
+
+  /// No description provided for @remainingSharedNotificationsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get remainingSharedNotificationsSubtitle;
+
+  /// No description provided for @remainingSharedAboutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About Supply Biz'**
+  String get remainingSharedAboutTitle;
+
+  /// No description provided for @remainingSharedAboutSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App information'**
+  String get remainingSharedAboutSubtitle;
+
+  /// No description provided for @remainingSharedLegalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms & Conditions'**
+  String get remainingSharedLegalTitle;
+
+  /// No description provided for @remainingSharedLegalSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Current published document'**
+  String get remainingSharedLegalSubtitle;
+
+  /// No description provided for @remainingSharedDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get remainingSharedDeleteTitle;
+
+  /// No description provided for @remainingSharedDeleteSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review before continuing'**
+  String get remainingSharedDeleteSubtitle;
+
+  /// No description provided for @remainingEditSubscriptionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit subscription'**
+  String get remainingEditSubscriptionTitle;
+
+  /// No description provided for @remainingDeviceData.
+  ///
+  /// In en, this message translates to:
+  /// **'Device data'**
+  String get remainingDeviceData;
+
+  /// No description provided for @remainingProfilePhotoHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo'**
+  String get remainingProfilePhotoHelp;
+
+  /// No description provided for @remainingTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get remainingTotal;
+
+  /// No description provided for @remainingSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions'**
+  String get remainingSessions;
+
+  /// No description provided for @remainingLocationDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Location details'**
+  String get remainingLocationDetails;
+
+  /// No description provided for @remainingChangeCutoff.
+  ///
+  /// In en, this message translates to:
+  /// **'Change cutoff'**
+  String get remainingChangeCutoff;
+
+  /// No description provided for @remainingDeliveryTiming.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery timing'**
+  String get remainingDeliveryTiming;
+
+  /// No description provided for @remainingPerDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Per delivery'**
+  String get remainingPerDelivery;
+
+  /// No description provided for @remainingQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get remainingQuantity;
+
+  /// No description provided for @remainingStartDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get remainingStartDate;
+
+  /// No description provided for @remainingEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'End date (optional)'**
+  String get remainingEndDate;
+
+  /// No description provided for @remainingApproximateMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated month'**
+  String get remainingApproximateMonth;
+
+  /// No description provided for @remainingPendingUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending updates'**
+  String get remainingPendingUpdates;
+
+  /// No description provided for @remainingAllSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'All updates are synced'**
+  String get remainingAllSynced;
+
+  /// No description provided for @remainingDeliverySync.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery sync'**
+  String get remainingDeliverySync;
+
+  /// No description provided for @remainingYourLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Find your location'**
+  String get remainingYourLocation;
+
+  /// No description provided for @remainingSaveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get remainingSaveChanges;
 }
 
 class _AppLocalizationsDelegate

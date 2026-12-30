@@ -330,3 +330,5 @@ ADR-051 (2026-12-22): user-approved application-wide visual redesign using suppl
 User approved implementation after the existing unchanged mobile/OTP screens.
 Atomic registration, exact 30-day Basic trial, optional resumable profile and
 independent KYC/plan/admin statuses. See [ADR-053](ADR-053_VENDOR_REGISTRATION_TRIAL_PROFILE.md).
+
+ADR-054 (2026-12-28): approved Admin-managed category Vendor dashboard banners. See [ADR-054](ADR-054_CATEGORY_DASHBOARD_BANNERS.md).

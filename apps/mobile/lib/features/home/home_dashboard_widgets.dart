@@ -30,15 +30,18 @@ class SupplyBrand extends StatelessWidget {
       {required this.supply,
       required this.biz,
       required this.tagline,
+      this.reference = false,
+      this.white = false,
       super.key});
   final String supply, biz, tagline;
+  final bool reference, white;
   @override
   Widget build(BuildContext context) => Row(children: [
-        const ExcludeSemantics(
+        ExcludeSemantics(
             child: SizedBox(
                 width: 42,
                 height: 40,
-                child: CustomPaint(painter: _BagMark()))),
+                child: CustomPaint(painter: _BagMark(white: white)))),
         const SizedBox(width: 3),
         Expanded(
             child: Column(
@@ -50,23 +53,32 @@ class SupplyBrand extends StatelessWidget {
                     TextSpan(text: supply),
                     TextSpan(
                         text: biz,
-                        style: const TextStyle(color: dashboardOrange))
+                        style: TextStyle(color: white ? Colors.white : reference ? const Color(0xFFFF5A00) : dashboardOrange))
                   ]),
-                  style: dashboardType(21, weight: FontWeight.w900)
-                      .copyWith(letterSpacing: -.9)),
-              Text(tagline, style: dashboardType(10), softWrap: true),
+                  maxLines: reference ? 1 : null,
+                  overflow: reference ? TextOverflow.ellipsis : TextOverflow.clip,
+                  style: reference ? TextStyle(fontFamily: 'Manrope', package: 'ui_kit',
+                      fontSize: white ? 25 : 23, letterSpacing: -1.15, height: 1.1,
+                      fontWeight: FontWeight.w800, color: white ? Colors.white : const Color(0xFF111324))
+                      : dashboardType(21, weight: FontWeight.w900).copyWith(letterSpacing: -.9)),
+              Text(tagline, maxLines: reference ? 2 : null,
+                  overflow: reference ? TextOverflow.ellipsis : TextOverflow.clip,
+                  style: reference ? TextStyle(fontFamily: 'Manrope', package: 'ui_kit',
+                  fontSize: white ? 12 : 10, height: 1.5, fontWeight: FontWeight.w700,
+                  color: white ? Colors.white : const Color(0xFF111324)) : dashboardType(10), softWrap: true),
             ])),
       ]);
 }
 
 class _BagMark extends CustomPainter {
-  const _BagMark();
+  const _BagMark({this.white = false});
+  final bool white;
   @override
   void paint(Canvas canvas, Size size) {
     canvas.save();
     canvas.scale(size.width / 48, size.height / 48);
     final p = Paint()
-      ..color = const Color(0xFFF47513)
+      ..color = white ? Colors.white : const Color(0xFFF47513)
       ..strokeWidth = 2.6
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
@@ -93,7 +105,7 @@ class _BagMark extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _BagMark oldDelegate) => false;
+  bool shouldRepaint(covariant _BagMark oldDelegate) => white != oldDelegate.white;
 }
 
 /// One packaged atlas, cropped at paint time; no generic icon substitutions.

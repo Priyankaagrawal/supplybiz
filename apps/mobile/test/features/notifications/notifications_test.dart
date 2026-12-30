@@ -179,8 +179,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(push.prompts, 0);
     expect(find.text('Delivery'), findsNothing);
-    await tester.scrollUntilVisible(find.text('Enable push alerts'), 400);
+    await tester.scrollUntilVisible(find.text('Enable push alerts'), 400,
+        scrollable: find
+            .byWidgetPredicate(
+                (w) => w is Scrollable && w.axisDirection == AxisDirection.down)
+            .first);
     await tester.ensureVisible(find.text('Enable push alerts'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Enable push alerts'));
     await tester.pumpAndSettle();
     expect(push.prompts, 0);

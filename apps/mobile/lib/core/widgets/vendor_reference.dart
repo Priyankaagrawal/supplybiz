@@ -20,18 +20,26 @@ class VendorReferenceFrame extends StatelessWidget {
       this.action,
       this.headerIcon,
       this.contentMaxWidth,
+      this.brandTagline,
+      this.headerGradient,
+      this.leading,
       this.appBarActions = const [],
       this.singleLineAction = false,
       this.actionBesideTitle = false,
+      this.compactTitleBanner = false,
       super.key});
   final Widget body;
+  final Widget? leading;
   final Widget? drawer, action;
   final IconData? headerIcon;
   final double? contentMaxWidth;
   final List<Widget> appBarActions;
   final bool singleLineAction;
   final bool actionBesideTitle;
+  final bool compactTitleBanner;
   final String? title, subtitle;
+  final String? brandTagline;
+  final LinearGradient? headerGradient;
   Widget _headingRow(BuildContext context, double width) {
     final style = Theme.of(context).textTheme.headlineSmall?.copyWith(
         fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white);
@@ -44,7 +52,17 @@ class VendorReferenceFrame extends StatelessWidget {
         width - 32;
     Widget heading() => Semantics(
         header: true,
-        child: Text(title!, style: style, maxLines: 1, softWrap: false));
+        child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            spacing: 4,
+            children: [
+              Text(title!, style: style, maxLines: 1, softWrap: false),
+              if (compactTitleBanner && subtitle != null)
+                Text(subtitle!,
+                    style: const TextStyle(
+                        fontSize: 11, height: 1.4, color: Colors.white)),
+            ]));
     final row = Row(
         mainAxisSize: fits ? MainAxisSize.max : MainAxisSize.min,
         children: [
@@ -119,11 +137,12 @@ class VendorReferenceFrame extends StatelessWidget {
     final content = title == null
         ? pageBody
         : DecoratedBox(
-            decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                    colors: [Color(0xFFD43C00), Color(0xFFE75A00)],
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight)),
+            decoration: BoxDecoration(
+                gradient: headerGradient ??
+                    const LinearGradient(
+                        colors: [Color(0xFFD43C00), Color(0xFFE75A00)],
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight)),
             child: LayoutBuilder(
                 builder: (context, box) => Column(children: [
                       Padding(
@@ -184,7 +203,8 @@ class VendorReferenceFrame extends StatelessWidget {
                                               scrollDirection: Axis.horizontal,
                                               child: action!)
                                           : action!),
-                                if (subtitle != null &&
+                                if (!compactTitleBanner &&
+                                    subtitle != null &&
                                     (!largeText || box.maxHeight >= 500) &&
                                     MediaQuery.viewInsetsOf(context).bottom ==
                                         0)
@@ -215,13 +235,14 @@ class VendorReferenceFrame extends StatelessWidget {
         child: SbScaffold(
             drawer: drawer,
             appBar: AppBar(
+                leading: leading,
                 toolbarHeight: 72,
                 backgroundColor: Colors.white,
                 foregroundColor: vendorOrange,
                 title: SupplyBrand(
                     supply: l.refSupply,
                     biz: l.refBiz,
-                    tagline: l.refVendorPartner),
+                    tagline: brandTagline ?? l.refVendorPartner),
                 actions: [
                   ...appBarActions,
                   SbIconButton(

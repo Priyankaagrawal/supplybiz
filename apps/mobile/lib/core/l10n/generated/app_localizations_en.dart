@@ -4362,4 +4362,272 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get regKycBenefits =>
       'KYC is optional for app access. Approval is required for online settlement, bank payout and the verified badge.';
+
+  @override
+  String get refUtilityHelpSubtitle => 'Find answers and support information';
+
+  @override
+  String get refUtilitySupportHours => 'Support hours';
+
+  @override
+  String get refUtilityProfileDetails => 'Profile details';
+
+  @override
+  String get refUtilitySwitchUser => 'Switch user';
+
+  @override
+  String get remainingAddressDetails => 'Address details';
+
+  @override
+  String get remainingLocationAssistance => 'Location assistance';
+
+  @override
+  String get remainingPersonalDetails => 'Personal details';
+
+  @override
+  String get remainingSubscriptionControls => 'Subscription controls';
+
+  @override
+  String get remainingDeliveryLimits => 'Delivery limits';
+
+  @override
+  String get remainingDocuments => 'Verification documents';
+
+  @override
+  String get remainingBankDetails => 'Bank verification';
+
+  @override
+  String get remainingDeliverySchedule => 'Delivery schedule';
+
+  @override
+  String get remainingOrderProducts => 'Products and payment';
+
+  @override
+  String get remainingYourAccount => 'Your account';
+
+  @override
+  String get remainingProductQuantity => 'Product and quantity';
+
+  @override
+  String get remainingVendorDeliveriesTitle => 'Deliveries';
+
+  @override
+  String get remainingVendorDeliveriesSubtitle => 'Manage today’s delivery run';
+
+  @override
+  String get remainingVendorSyncQueueTitle => 'Sync queue';
+
+  @override
+  String get remainingVendorSyncQueueSubtitle =>
+      'Delivery updates on this device';
+
+  @override
+  String get remainingVendorSubscriptionListTitle => 'Orders';
+
+  @override
+  String get remainingVendorSubscriptionListSubtitle =>
+      'Manage orders and subscriptions';
+
+  @override
+  String get remainingVendorSubscriptionDetailTitle => 'Subscription details';
+
+  @override
+  String get remainingVendorSubscriptionDetailSubtitle =>
+      'Review and manage this subscription';
+
+  @override
+  String get remainingVendorSubscriptionApprovalTitle => 'Review subscription';
+
+  @override
+  String get remainingVendorSubscriptionApprovalSubtitle =>
+      'Customer request awaiting approval';
+
+  @override
+  String get remainingVendorSubscriptionEditorTitle => 'Create subscription';
+
+  @override
+  String get remainingVendorSubscriptionEditorSubtitle =>
+      'Customer, product and delivery schedule';
+
+  @override
+  String get remainingVendorSubscriptionSettingsTitle =>
+      'Subscription settings';
+
+  @override
+  String get remainingVendorSubscriptionSettingsSubtitle =>
+      'Availability and delivery limits';
+
+  @override
+  String get remainingVendorCreateOrderTitle => 'Add order';
+
+  @override
+  String get remainingVendorCreateOrderSubtitle =>
+      'Create an order for your customer';
+
+  @override
+  String get remainingVendorAvailabilityTitle => 'Availability';
+
+  @override
+  String get remainingVendorAvailabilitySubtitle =>
+      'Orders, deliveries and holidays';
+
+  @override
+  String get remainingVendorPlansTitle => 'Plans';
+
+  @override
+  String get remainingVendorPlansSubtitle =>
+      'Current access and plan information';
+
+  @override
+  String get remainingVendorServiceAreaTitle => 'Service area';
+
+  @override
+  String get remainingVendorServiceAreaSubtitle =>
+      'Business location and delivery coverage';
+
+  @override
+  String get remainingVendorMoreTitle => 'More';
+
+  @override
+  String get remainingVendorMoreSubtitle => 'Manage your business';
+
+  @override
+  String get remainingVendorKycTitle => 'KYC & verification';
+
+  @override
+  String get remainingVendorKycSubtitle => 'Documents for verification';
+
+  @override
+  String get remainingVendorBusinessSettingsTitle => 'Business details';
+
+  @override
+  String get remainingVendorBusinessSettingsSubtitle =>
+      'Shop information and address';
+
+  @override
+  String get remainingVendorDeliverySettingsTitle => 'Delivery settings';
+
+  @override
+  String get remainingVendorDeliverySettingsSubtitle =>
+      'Charges, order value and timing';
+
+  @override
+  String get remainingCustomerSearchTitle => 'Search vendors';
+
+  @override
+  String get remainingCustomerLocationTitle => 'Choose location';
+
+  @override
+  String get remainingCustomerAddressesTitle => 'Delivery addresses';
+
+  @override
+  String get remainingCustomerAddressEditorTitle => 'Edit address';
+
+  @override
+  String get remainingCustomerHelpTitle => 'Help & Support';
+
+  @override
+  String get remainingSharedAccountProfileTitle => 'My account';
+
+  @override
+  String get remainingSharedAccountProfileSubtitle =>
+      'Personal account details';
+
+  @override
+  String get remainingSharedAccountEditTitle => 'Edit profile';
+
+  @override
+  String get remainingSharedAccountEditSubtitle =>
+      'Update your personal details';
+
+  @override
+  String get remainingSharedAccountSettingsTitle => 'Account settings';
+
+  @override
+  String get remainingSharedAccountSettingsSubtitle => 'Manage your account';
+
+  @override
+  String get remainingSharedCommonSettingsTitle => 'Role & security';
+
+  @override
+  String get remainingSharedCommonSettingsSubtitle =>
+      'Your account and active role';
+
+  @override
+  String get remainingSharedNotificationsTitle => 'Notifications';
+
+  @override
+  String get remainingSharedNotificationsSubtitle => 'Notifications';
+
+  @override
+  String get remainingSharedAboutTitle => 'About Supply Biz';
+
+  @override
+  String get remainingSharedAboutSubtitle => 'App information';
+
+  @override
+  String get remainingSharedLegalTitle => 'Terms & Conditions';
+
+  @override
+  String get remainingSharedLegalSubtitle => 'Current published document';
+
+  @override
+  String get remainingSharedDeleteTitle => 'Delete account';
+
+  @override
+  String get remainingSharedDeleteSubtitle => 'Review before continuing';
+
+  @override
+  String get remainingEditSubscriptionTitle => 'Edit subscription';
+
+  @override
+  String get remainingDeviceData => 'Device data';
+
+  @override
+  String get remainingProfilePhotoHelp => 'Profile photo';
+
+  @override
+  String get remainingTotal => 'Total';
+
+  @override
+  String get remainingSessions => 'Sessions';
+
+  @override
+  String get remainingLocationDetails => 'Location details';
+
+  @override
+  String get remainingChangeCutoff => 'Change cutoff';
+
+  @override
+  String get remainingDeliveryTiming => 'Delivery timing';
+
+  @override
+  String get remainingPerDelivery => 'Per delivery';
+
+  @override
+  String get remainingQuantity => 'Quantity';
+
+  @override
+  String get remainingStartDate => 'Start date';
+
+  @override
+  String get remainingEndDate => 'End date (optional)';
+
+  @override
+  String get remainingApproximateMonth => 'Estimated month';
+
+  @override
+  String get remainingPendingUpdates => 'Pending updates';
+
+  @override
+  String get remainingAllSynced => 'All updates are synced';
+
+  @override
+  String get remainingDeliverySync => 'Delivery sync';
+
+  @override
+  String get remainingYourLocation => 'Find your location';
+
+  @override
+  String get remainingSaveChanges => 'Save changes';
 }

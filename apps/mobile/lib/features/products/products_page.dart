@@ -581,173 +581,222 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
             : l.refProductEditSubtitle,
         body: Form(
             key: form,
-            child: SbListView(padding: const EdgeInsets.all(12), children: [
-              if (model.busy || picking) const LinearProgressIndicator(),
-              if (model.failure != null)
-                Semantics(
-                    liveRegion: true,
-                    child: Text(productFailure(l, model.failure!))),
-              if (localError != null) Text(localError!),
-              if (model.cached) ...[
-                Text(l.productsOffline),
-                SbButton(
-                    key: const ValueKey('products-editor-refresh'),
-                    label: l.authRetry,
-                    onPressed: model.busy ? null : model.load),
-              ],
-              if (model.pending != null) ...[
-                Text(l.productsPending),
-                SbButton(
-                    label: l.productsRetryPending,
-                    onPressed: model.busy
-                        ? null
-                        : () async {
-                            await model.retryPending();
-                            if (context.mounted &&
-                                model.failure == null &&
-                                model.pending == null) {
-                              Navigator.pop(context);
-                            }
-                          })
-              ],
-              ReferencePhotoControls(
-                  photo: imageId != null
-                      ? ProductPhoto(
-                          key: ValueKey(imageId), id: imageId!, model: model)
-                      : ('${type ?? ''} ${text('name')}'
-                              .toLowerCase()
-                              .contains('water')
-                          ? ReferenceWaterArt(
-                              single: true,
-                              bottles: '${type ?? ''} ${text('name')}'
-                                  .toLowerCase()
-                                  .contains('bottle'))
-                          : const ExcludeSemantics(
-                              child: Icon(Icons.inventory_2_outlined,
-                                  size: 44, color: SbColors.primaryStrong))),
-                  controls: [
-                    Text(l.productsPhotoOnly,
-                        style: Theme.of(context).textTheme.bodySmall),
-                    SbButton(
-                        label: l.productsChoosePhoto,
-                        variant: SbButtonVariant.secondary,
-                        onPressed: enabled ? choosePhoto : null),
-                    if (imageId != null)
-                      SbButton(
-                          label: l.productsRemovePhoto,
-                          variant: SbButtonVariant.secondary,
-                          onPressed: enabled
-                              ? () => setState(() => imageId = null)
-                              : null),
-                  ]),
-              field('name', l.productsName),
-              CompactControlPair(
-                  first: choice(
-                      l.productsType,
-                      type ?? '',
-                      {
-                        for (final t in {
-                          ...model.types,
-                          if (type != null) type!
-                        })
-                          t: productTypeLabel(l, t)
-                      },
-                      (v) => type = v),
-                  second: choice(
-                      l.productsUnitType,
-                      unit,
-                      {
-                        for (final t in ['ML', 'L', 'G', 'KG', 'PCS']) t: t
-                      },
-                      (v) => unit = v)),
-              if (type == 'MILK')
-                choice(
-                    l.productsMilkType,
-                    milk,
-                    {
-                      'COW': l.productsCow,
-                      'BUFFALO': l.productsBuffalo,
-                      'TONED': l.productsToned,
-                      'DOUBLE_TONED': l.productsDoubleToned,
-                      'FULL_CREAM': l.productsFullCream,
-                      'OTHER': l.productsOther
-                    },
-                    (v) => milk = v),
-              Wrap(spacing: 8, children: [
-                for (final preset in [
-                  (l.productsUnit250, '250', 'ML'),
-                  (l.productsUnit500, '500', 'ML'),
-                  (l.productsUnitLitre, '1', 'L')
-                ])
-                  ChoiceChip(
-                      label: Text(preset.$1),
-                      selected: text('unit') == preset.$2 && unit == preset.$3,
-                      onSelected: enabled
-                          ? (_) => setState(() {
-                                fields['unit']!.text = preset.$2;
-                                unit = preset.$3;
-                              })
-                          : null),
-              ]),
-              field('unit', l.productsUnitValue, numeric: true),
-              CompactControlPair(
-                  first: field('price', l.productsSellingPrice, numeric: true),
-                  second: field('subscription', l.vendorSubscriptionPrice,
-                      numeric: true)),
-              CompactControlPair(
-                  first: field('moq', l.productsMoq, numeric: true),
-                  second: widget.product == null
-                      ? field('stock', l.productsStock, numeric: true)
-                      : SbFieldLabel(
-                          label: l.productsStock,
-                          child: InputDecorator(
-                              decoration: const InputDecoration(),
-                              child: Row(children: [
-                                Expanded(
-                                    child: Text(l.productsStockValue(
-                                        current!.stockQty))),
-                                SbIconButton(
-                                    icon: Icons.inventory_2_outlined,
-                                    semanticLabel: l.productsAdjust,
-                                    onPressed: enabled
-                                        ? () => ProductsPage._adjust(
-                                            context, model, current)
+            child: LayoutBuilder(
+                builder: (context, box) => Column(children: [
+                      Expanded(
+                          child: SbListView(
+                              padding: const EdgeInsets.all(12),
+                              children: [
+                            if (model.busy || picking)
+                              const LinearProgressIndicator(),
+                            if (model.failure != null)
+                              Semantics(
+                                  liveRegion: true,
+                                  child:
+                                      Text(productFailure(l, model.failure!))),
+                            if (localError != null) Text(localError!),
+                            if (model.cached) ...[
+                              Text(l.productsOffline),
+                              SbButton(
+                                  key:
+                                      const ValueKey('products-editor-refresh'),
+                                  label: l.authRetry,
+                                  onPressed: model.busy ? null : model.load),
+                            ],
+                            if (model.pending != null) ...[
+                              Text(l.productsPending),
+                              SbButton(
+                                  label: l.productsRetryPending,
+                                  onPressed: model.busy
+                                      ? null
+                                      : () async {
+                                          await model.retryPending();
+                                          if (context.mounted &&
+                                              model.failure == null &&
+                                              model.pending == null) {
+                                            Navigator.pop(context);
+                                          }
+                                        })
+                            ],
+                            ReferencePhotoControls(
+                                photo: imageId != null
+                                    ? ProductPhoto(
+                                        key: ValueKey(imageId),
+                                        id: imageId!,
+                                        model: model)
+                                    : ('${type ?? ''} ${text('name')}'
+                                            .toLowerCase()
+                                            .contains('water')
+                                        ? ReferenceWaterArt(
+                                            single: true,
+                                            bottles:
+                                                '${type ?? ''} ${text('name')}'
+                                                    .toLowerCase()
+                                                    .contains('bottle'))
+                                        : const ExcludeSemantics(
+                                            child: Icon(
+                                                Icons.inventory_2_outlined,
+                                                size: 44,
+                                                color:
+                                                    SbColors.primaryStrong))),
+                                controls: [
+                                  Text(l.productsPhotoOnly,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall),
+                                  SbButton(
+                                      label: l.productsChoosePhoto,
+                                      variant: SbButtonVariant.secondary,
+                                      onPressed: enabled ? choosePhoto : null),
+                                  if (imageId != null)
+                                    SbButton(
+                                        label: l.productsRemovePhoto,
+                                        variant: SbButtonVariant.secondary,
+                                        onPressed: enabled
+                                            ? () =>
+                                                setState(() => imageId = null)
+                                            : null),
+                                ]),
+                            field('name', l.productsName),
+                            CompactControlPair(
+                                first: choice(
+                                    l.productsType,
+                                    type ?? '',
+                                    {
+                                      for (final t in {
+                                        ...model.types,
+                                        if (type != null) type!
+                                      })
+                                        t: productTypeLabel(l, t)
+                                    },
+                                    (v) => type = v),
+                                second: choice(
+                                    l.productsUnitType,
+                                    unit,
+                                    {
+                                      for (final t in [
+                                        'ML',
+                                        'L',
+                                        'G',
+                                        'KG',
+                                        'PCS'
+                                      ])
+                                        t: t
+                                    },
+                                    (v) => unit = v)),
+                            if (type == 'MILK')
+                              choice(
+                                  l.productsMilkType,
+                                  milk,
+                                  {
+                                    'COW': l.productsCow,
+                                    'BUFFALO': l.productsBuffalo,
+                                    'TONED': l.productsToned,
+                                    'DOUBLE_TONED': l.productsDoubleToned,
+                                    'FULL_CREAM': l.productsFullCream,
+                                    'OTHER': l.productsOther
+                                  },
+                                  (v) => milk = v),
+                            Wrap(spacing: 8, children: [
+                              for (final preset in [
+                                (l.productsUnit250, '250', 'ML'),
+                                (l.productsUnit500, '500', 'ML'),
+                                (l.productsUnitLitre, '1', 'L')
+                              ])
+                                ChoiceChip(
+                                    label: Text(preset.$1),
+                                    selected: text('unit') == preset.$2 &&
+                                        unit == preset.$3,
+                                    onSelected: enabled
+                                        ? (_) => setState(() {
+                                              fields['unit']!.text = preset.$2;
+                                              unit = preset.$3;
+                                            })
                                         : null),
-                              ])))),
-              field('description', l.productsDescription, max: 500),
-              Card(
-                  child: SwitchListTile(
-                      title: Text(l.productsActive),
-                      value: active,
-                      onChanged:
-                          enabled ? (v) => setState(() => active = v) : null)),
-              SbActionGroup(children: [
-                if (widget.product != null)
-                  VendorAction(
-                      label: l.productsDelete,
-                      outline: true,
-                      danger: true,
-                      icon: Icons.delete_outline,
-                      onPressed: enabled
-                          ? () async {
-                              await ProductsPage._delete(
-                                  context, model, widget.product!.id);
-                              if (context.mounted &&
-                                  model.failure == null &&
-                                  model.products.every(
-                                      (p) => p.id != widget.product!.id)) {
-                                Navigator.pop(context);
-                              }
-                            }
-                          : null),
-                VendorAction(
-                    key: const ValueKey('product-save'),
-                    label: widget.product == null
-                        ? l.vendorCreateProduct
-                        : l.vendorUpdateProduct,
-                    icon: Icons.check,
-                    onPressed: enabled && valid() ? save : null),
-              ]),
-            ])));
+                            ]),
+                            field('unit', l.productsUnitValue, numeric: true),
+                            CompactControlPair(
+                                first: field('price', l.productsSellingPrice,
+                                    numeric: true),
+                                second: field(
+                                    'subscription', l.vendorSubscriptionPrice,
+                                    numeric: true)),
+                            CompactControlPair(
+                                first:
+                                    field('moq', l.productsMoq, numeric: true),
+                                second: widget.product == null
+                                    ? field('stock', l.productsStock,
+                                        numeric: true)
+                                    : SbFieldLabel(
+                                        label: l.productsStock,
+                                        child: InputDecorator(
+                                            decoration: const InputDecoration(),
+                                            child: Row(children: [
+                                              Expanded(
+                                                  child: Text(
+                                                      l.productsStockValue(
+                                                          current!.stockQty))),
+                                              SbIconButton(
+                                                  icon: Icons
+                                                      .inventory_2_outlined,
+                                                  semanticLabel:
+                                                      l.productsAdjust,
+                                                  onPressed: enabled
+                                                      ? () =>
+                                                          ProductsPage._adjust(
+                                                              context,
+                                                              model,
+                                                              current)
+                                                      : null),
+                                            ])))),
+                            field('description', l.productsDescription,
+                                max: 500),
+                            Card(
+                                child: SwitchListTile(
+                                    title: Text(l.productsActive),
+                                    value: active,
+                                    onChanged: enabled
+                                        ? (v) => setState(() => active = v)
+                                        : null)),
+                            SbActionGroup(children: [
+                              if (widget.product != null)
+                                VendorAction(
+                                    label: l.productsDelete,
+                                    outline: true,
+                                    danger: true,
+                                    icon: Icons.delete_outline,
+                                    onPressed: enabled
+                                        ? () async {
+                                            await ProductsPage._delete(context,
+                                                model, widget.product!.id);
+                                            if (context.mounted &&
+                                                model.failure == null &&
+                                                model.products.every((p) =>
+                                                    p.id !=
+                                                    widget.product!.id)) {
+                                              Navigator.pop(context);
+                                            }
+                                          }
+                                        : null),
+                            ]),
+                          ])),
+                      Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(12),
+                          decoration: const BoxDecoration(
+                              color: Colors.white,
+                              border: Border(
+                                  top: BorderSide(
+                                      color: SbColors.outline, width: .5))),
+                          child: VendorAction(
+                              key: const ValueKey('product-save'),
+                              label: box.maxHeight < 180
+                                  ? l.subSave
+                                  : widget.product == null
+                                      ? l.vendorCreateProduct
+                                      : l.vendorUpdateProduct,
+                              icon: Icons.check,
+                              onPressed: enabled && valid() ? save : null)),
+                    ]))));
   }
 }

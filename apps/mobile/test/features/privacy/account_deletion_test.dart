@@ -11,6 +11,7 @@ import 'package:supplybiz_mobile/core/network/network_client.dart';
 import 'package:supplybiz_mobile/features/privacy/account_deletion.dart';
 import 'package:ui_kit/ui_kit.dart';
 import '../onboarding/onboarding_test.dart' show TestSession;
+import '../addresses/addresses_test.dart' show reveal;
 
 class Fixture implements HttpClientAdapter {
   final calls = <RequestOptions>[];
@@ -158,24 +159,22 @@ void main() {
     await t.pumpWidget(host(m));
     await t.pumpAndSettle();
     expect(m.preview, isNotNull);
-    await t.scrollUntilVisible(find.textContaining('9007199254740993'), 300,
-        scrollable: find.byType(Scrollable).first);
+    await reveal(t, find.textContaining('9007199254740993'), delta: 300);
     expect(find.textContaining('9007199254740993'), findsOneWidget);
     expect(t.takeException(), isNull);
-    await t.scrollUntilVisible(find.byType(CheckboxListTile), 250,
-        scrollable: find.byType(Scrollable).first);
+    await reveal(t, find.byType(CheckboxListTile), delta: 250);
     await t.tap(find.byType(CheckboxListTile));
     await t.pumpAndSettle();
-    await t.scrollUntilVisible(find.text('Send deletion OTP'), 250,
-        scrollable: find.byType(Scrollable).first);
+    expect(t.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value,
+        isTrue);
+    await reveal(t, find.text('Send deletion OTP'), delta: 250);
     await t.tap(find.text('Send deletion OTP'));
     await t.pumpAndSettle();
-    await t.scrollUntilVisible(find.byType(TextField), 250,
-        scrollable: find.byType(Scrollable).first);
+    expect(m.sent, isTrue);
+    await reveal(t, find.byType(TextField), delta: 250);
     await t.enterText(find.byType(TextField), '123456');
     await t.pump();
-    await t.scrollUntilVisible(find.text('Delete my account'), 250,
-        scrollable: find.byType(Scrollable).first);
+    await reveal(t, find.text('Delete my account'), delta: 250);
     await t.tap(find.text('Delete my account'));
     await t.pumpAndSettle();
     expect(find.byType(AlertDialog), findsOneWidget);

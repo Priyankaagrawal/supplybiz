@@ -123,6 +123,12 @@ Class | Method | HTTP request | Description
 [*CategoriesApi*](doc/CategoriesApi.md) | [**categoriesControllerCreate**](doc/CategoriesApi.md#categoriescontrollercreate) | **POST** /api/v1/admin/categories |
 [*CategoriesApi*](doc/CategoriesApi.md) | [**categoriesControllerList**](doc/CategoriesApi.md#categoriescontrollerlist) | **GET** /api/v1/admin/categories |
 [*CategoriesApi*](doc/CategoriesApi.md) | [**categoriesControllerUpdate**](doc/CategoriesApi.md#categoriescontrollerupdate) | **PUT** /api/v1/admin/categories/{id} |
+[*CategoryBannersApi*](doc/CategoryBannersApi.md) | [**adminCategoryBannersControllerContent**](doc/CategoryBannersApi.md#admincategorybannerscontrollercontent) | **GET** /api/v1/admin/categories/{id}/banners/{slot}/content |
+[*CategoryBannersApi*](doc/CategoryBannersApi.md) | [**adminCategoryBannersControllerList**](doc/CategoryBannersApi.md#admincategorybannerscontrollerlist) | **GET** /api/v1/admin/categories/{id}/banners |
+[*CategoryBannersApi*](doc/CategoryBannersApi.md) | [**adminCategoryBannersControllerUpdate**](doc/CategoryBannersApi.md#admincategorybannerscontrollerupdate) | **PUT** /api/v1/admin/categories/{id}/banners/{slot} |
+[*CategoryBannersApi*](doc/CategoryBannersApi.md) | [**adminCategoryBannersControllerUpload**](doc/CategoryBannersApi.md#admincategorybannerscontrollerupload) | **POST** /api/v1/admin/categories/{id}/banners/{slot} |
+[*CategoryBannersApi*](doc/CategoryBannersApi.md) | [**vendorCategoryBannersControllerContent**](doc/CategoryBannersApi.md#vendorcategorybannerscontrollercontent) | **GET** /api/v1/vendor/dashboard/banners/{slot}/content |
+[*CategoryBannersApi*](doc/CategoryBannersApi.md) | [**vendorCategoryBannersControllerList**](doc/CategoryBannersApi.md#vendorcategorybannerscontrollerlist) | **GET** /api/v1/vendor/dashboard/banners |
 [*ConfigurationApi*](doc/ConfigurationApi.md) | [**appConfigControllerRead**](doc/ConfigurationApi.md#appconfigcontrollerread) | **GET** /api/v1/config | Get public mobile minimum version and simple flags
 [*ContentApi*](doc/ContentApi.md) | [**contentControllerFaqs**](doc/ContentApi.md#contentcontrollerfaqs) | **GET** /api/v1/content/faqs |
 [*ContentApi*](doc/ContentApi.md) | [**contentControllerLegal**](doc/ContentApi.md#contentcontrollerlegal) | **GET** /api/v1/content/legal/{type} |
@@ -300,8 +306,13 @@ Class | Method | HTTP request | Description
  - [AvailabilityPatch](doc/AvailabilityPatch.md)
  - [AvailabilityResponse](doc/AvailabilityResponse.md)
  - [BadgeInput](doc/BadgeInput.md)
+ - [BannerCrop](doc/BannerCrop.md)
+ - [BannerSettingsInput](doc/BannerSettingsInput.md)
  - [CatalogPlanInput](doc/CatalogPlanInput.md)
  - [CatalogPriceInput](doc/CatalogPriceInput.md)
+ - [CategoryBanner](doc/CategoryBanner.md)
+ - [CategoryBannerImage](doc/CategoryBannerImage.md)
+ - [CategoryBannerList](doc/CategoryBannerList.md)
  - [CategoryInput](doc/CategoryInput.md)
  - [CategoryList](doc/CategoryList.md)
  - [CategoryRow](doc/CategoryRow.md)

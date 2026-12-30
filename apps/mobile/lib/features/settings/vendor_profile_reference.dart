@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:ui_kit/ui_kit.dart';
+import '../../core/widgets/remaining_reference.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supplybiz_api_client/supplybiz_api_client.dart';
 import '../plans/plans_page.dart' show planValidity;
@@ -7,6 +9,7 @@ import '../../core/widgets/vendor_reference.dart';
 import '../../core/widgets/vendor_finance_reference.dart';
 import '../dashboard/dashboard_controller.dart';
 import '../profile/profile_controller.dart';
+import 'vendor_profile_hub_reference.dart';
 
 class VendorSettingsReferenceFrame extends StatelessWidget {
   const VendorSettingsReferenceFrame(
@@ -16,9 +19,11 @@ class VendorSettingsReferenceFrame extends StatelessWidget {
       this.title,
       this.subtitle,
       this.headerIcon,
+      this.footer,
       this.appBarActions = const [],
       super.key});
   final Widget body;
+  final Widget? footer;
   final String? section, title, subtitle;
   final double? contentMaxWidth;
   final IconData? headerIcon;
@@ -26,34 +31,34 @@ class VendorSettingsReferenceFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (section != null) {
-      return VendorReferenceFrame(
-          body: body,
-          contentMaxWidth: contentMaxWidth,
-          title: title,
-          subtitle: subtitle,
-          headerIcon: headerIcon,
-          appBarActions: appBarActions);
+      return RemainingReferencePage(
+          title: section == 'business'
+              ? context.l10n.remainingVendorBusinessSettingsTitle
+              : context.l10n.remainingVendorDeliverySettingsTitle,
+          subtitle: section == 'business'
+              ? context.l10n.remainingVendorBusinessSettingsSubtitle
+              : context.l10n.remainingVendorDeliverySettingsSubtitle,
+          icon: section == 'business'
+              ? Icons.storefront_outlined
+              : Icons.local_shipping_outlined,
+          appBar: SbAppBar(title: Text(title ?? ''), actions: appBarActions),
+          bottomNavigationBar: footer,
+          body: body);
     }
-    final l = context.l10n;
-    return VendorFinanceFrame(
-        actions: appBarActions,
-        body: Column(children: [
-          VendorFinanceHeading(
-              title: l.refBusinessSettings,
-              subtitle: l.refBusinessSettingsSubtitle,
-              icon: Icons.settings,
-              wave: true),
-          Expanded(child: body),
-        ]));
+    return VendorFinanceFrame(actions: appBarActions, body: body);
   }
 }
 
 /// Reuses existing owned account/dashboard reads and uploaded media for the hub.
 class VendorProfileIdentity extends ConsumerStatefulWidget {
   const VendorProfileIdentity(
-      {required this.business, required this.onEdit, super.key});
+      {required this.business,
+      required this.onEdit,
+      this.referenceHub = false,
+      super.key});
   final VendorProfileResponse business;
   final VoidCallback onEdit;
+  final bool referenceHub;
   @override
   ConsumerState<VendorProfileIdentity> createState() => _IdentityState();
 }
@@ -86,7 +91,7 @@ class _IdentityState extends ConsumerState<VendorProfileIdentity> {
             dashboard.hasPhoto
         ? dashboard.photo
         : account.photo;
-    return Card(
+    final details = Card(
         margin: EdgeInsets.zero,
         color: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
@@ -156,6 +161,21 @@ class _IdentityState extends ConsumerState<VendorProfileIdentity> {
                     Text(account.failure!.toMessage(l)),
                   if (account.stale && owner != null) Text(l.profileOffline),
                 ])));
+    if (!widget.referenceHub) return details;
+    return VendorProfileHubIdentity(
+        name: p.businessName ?? l.navProfile,
+        vendorId: p.id,
+        portrait: image == null
+            ? const ColoredBox(
+                color: Color(0xFFFFF1E4),
+                child: Icon(Icons.storefront_outlined,
+                    size: 40, color: vendorOrange))
+            : Image.memory(image,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) =>
+                    const Icon(Icons.storefront_outlined, color: vendorOrange)),
+        details: Column(
+            children: [details, VendorProfileBusinessFacts(business: p)]));
   }
 }
 

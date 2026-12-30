@@ -7,6 +7,7 @@ import '../../features/onboarding/vendor_registration_page.dart';
 import 'deep_links.dart';
 import 'routes.dart';
 import 'routing_controller.dart';
+import 'guards.dart';
 import '../../features/deliveries/deliveries_pages.dart';
 import '../../features/subscriptions/vendor_subscriptions_pages.dart';
 import '../../features/subscriptions/customer_subscriptions_pages.dart';
@@ -34,7 +35,10 @@ GoRouter createAppRouter(RoutingController controller,
             builder: (_, state) => VendorCustomerOrderPage(
                 state.pathParameters['id']!,
                 key: ValueKey(state.pathParameters['id']))),
-        GoRoute(path: '/account/help', builder: (_, __) => const HelpPage()),
+        GoRoute(
+            path: '/account/help',
+            builder: (_, __) => HelpPage(
+                vendor: controller.access.activeRole == AppRole.vendor)),
         GoRoute(
             path: '/account/profile',
             builder: (_, __) => const AccountProfilePage()),

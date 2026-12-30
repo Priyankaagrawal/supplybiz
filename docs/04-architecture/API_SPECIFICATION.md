@@ -1349,3 +1349,10 @@ operations under vendor onboarding. Registration grants Basic exactly once for
 30 days by database time. Profile reads expose masked bank status only; private
 bank values are encrypted, never returned or audited in plaintext. Existing
 legacy endpoints and KYC/manual review remain; contracts/openapi.yaml is canonical.
+
+### T-227 / ADR-054 category dashboard banners
+Admin categories.manage endpoints read/update two banner slots and upload validated
+PNG/JPEG files; writes require CSRF and idempotency keys with atomic audits. Vendor
+metadata/content reads resolve only the authenticated vendor's category. Content
+is private, revision-checked and no-store. See CATEGORY_DASHBOARD_BANNERS.md and the
+generated contracts/openapi.yaml for endpoint and payload details.

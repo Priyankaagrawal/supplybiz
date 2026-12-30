@@ -1,5 +1,6 @@
 // T-031 / S-V-05/S-V-19. Existing five-branch shell retains each navigation stack.
 import 'package:flutter/material.dart';
+import '../../core/widgets/remaining_reference.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -15,6 +16,7 @@ import '../subscriptions/vendor_subscriptions_pages.dart'
 import '../subscriptions/vendor_subscriptions_controller.dart'
     show subscriptionParseDate;
 import 'dashboard_controller.dart';
+import 'category_banner_artwork.dart';
 import '../onboarding/vendor_registration_page.dart';
 import '../../core/router/role_menu_drawer.dart';
 
@@ -89,6 +91,14 @@ class _DashboardState extends ConsumerState<VendorDashboardPage>
     }
     String money(String value) => subscriptionMoney(l, BigInt.parse(value));
     final water = (v?.shopName ?? '').toLowerCase().contains('water');
+    final welcomeBanner = m.categoryBanners?.banners
+        .where((b) => b.slot.value == 'WELCOME')
+        .firstOrNull;
+    final promotionBanner = m.categoryBanners?.banners
+        .where((b) => b.slot.value == 'PROMOTION')
+        .firstOrNull;
+    final welcomeImage = m.bannerBytes(welcomeBanner);
+    final promotionImage = m.bannerBytes(promotionBanner);
     final hour =
         v?.serverTime.toUtc().add(const Duration(hours: 5, minutes: 30)).hour ??
             9;
@@ -120,13 +130,14 @@ class _DashboardState extends ConsumerState<VendorDashboardPage>
                             : hour < 17
                                 ? l.vendorAfternoon
                                 : l.vendorEvening,
-                        supplier: water
-                            ? l.vendorWaterSupplier
-                            : l.vendorSupplyPartner,
+                        supplier: m.categoryBanners?.categoryName ??
+                            (water
+                                ? l.vendorWaterSupplier
+                                : l.vendorSupplyPartner),
                         verifiedLabel: v.verified ? l.onboardingVerified : '',
                         subtitle: l.refVendorWelcome,
                         onProfile: () => open(m, '/vendor/settings'),
-                        photo: m.hasPhoto
+                        photo: welcomeImage == null && m.hasPhoto
                             ? ClipRRect(
                                 borderRadius: BorderRadius.circular(18),
                                 child: Image.memory(m.photo!,
@@ -135,10 +146,16 @@ class _DashboardState extends ConsumerState<VendorDashboardPage>
                                         Icons.storefront_outlined,
                                         color: vendorOrange)))
                             : null,
-                        art: water
-                            ? const ReferenceWaterArt()
-                            : const Icon(Icons.storefront_outlined,
-                                size: 60, color: vendorOrange)),
+                        art: welcomeBanner?.active == false
+                            ? const SizedBox.shrink()
+                            : welcomeImage != null
+                                ? CategoryBannerArtwork(
+                                    image: welcomeBanner!.image!,
+                                    bytes: welcomeImage)
+                                : water
+                                    ? const ReferenceWaterArt()
+                                    : const Icon(Icons.storefront_outlined,
+                                        size: 60, color: vendorOrange)),
                     Wrap(spacing: 12, runSpacing: 4, children: [
                       Text(l.dashSelectedDate(m.selectedDate ?? ''),
                           style: Theme.of(context).textTheme.bodySmall),
@@ -170,15 +187,21 @@ class _DashboardState extends ConsumerState<VendorDashboardPage>
                     ]),
                     const SizedBox(height: 8),
                     DashboardBanners(model: m),
-                    VendorPromotion(
-                        title: water
-                            ? l.vendorWaterPromoTitle
-                            : l.vendorPromoTitle,
-                        description: l.vendorPromoDescription,
-                        art: water
-                            ? const ReferenceWaterArt()
-                            : const Icon(Icons.storefront_outlined,
-                                size: 70, color: vendorOrange)),
+                    if (promotionBanner?.active != false)
+                      if (promotionImage != null)
+                        CategoryPromotionBanner(
+                            image: promotionBanner!.image!,
+                            bytes: promotionImage)
+                      else
+                        VendorPromotion(
+                            title: water
+                                ? l.vendorWaterPromoTitle
+                                : l.vendorPromoTitle,
+                            description: l.vendorPromoDescription,
+                            art: water
+                                ? const ReferenceWaterArt()
+                                : const Icon(Icons.storefront_outlined,
+                                    size: 70, color: vendorOrange)),
                     Text(l.dashActions,
                         style: Theme.of(context).textTheme.titleLarge),
                     LayoutBuilder(builder: (context, constraints) {
@@ -427,14 +450,16 @@ class _MoreState extends ConsumerState<VendorMorePage> {
                     ? Icons.local_shipping_outlined
                     : path?.contains('settings') == true
                         ? Icons.settings_outlined
-                        : Icons.grid_view_rounded,
+                        : path?.contains('payment') == true ? Icons.account_balance_wallet_outlined : path?.contains('sale') == true ? Icons.point_of_sale_outlined : path?.contains('availability') == true ? Icons.event_available_outlined : path?.contains('service-area') == true ? Icons.near_me_outlined : path?.contains('report') == true ? Icons.bar_chart : path?.contains('plan') == true ? Icons.workspace_premium_outlined : path?.contains('help') == true ? Icons.help_outline : path?.contains('notification') == true ? Icons.notifications_none_outlined : Icons.grid_view_rounded,
         onTap: path == null
             ? null
             : () async {
                 await context.push(path);
                 await m.load();
               });
-    return SbScaffold(
+    return RemainingReferencePage(
+ title: l.remainingVendorMoreTitle, subtitle: l.remainingVendorMoreSubtitle,
+        icon: Icons.grid_view_outlined,
         appBar: SbAppBar(title: Text(l.navMore)),
         body: SafeArea(
             child: RefreshIndicator(
@@ -445,21 +470,29 @@ class _MoreState extends ConsumerState<VendorMorePage> {
                     children: [
                       DashboardFeedback(model: m),
                       DashboardBanners(model: m),
-                      row(l.khataTitle, '/vendor/khata'),
-                      row(l.khataPayments, '/vendor/payments'),
-                      row(l.salesTitle, '/vendor/sales'),
-                      row(l.dashSubscriptions, '/vendor/subscriptions'),
-                      row(l.dashDeliveries, '/vendor/deliveries'),
-                      row(l.availabilityTitle, '/vendor/availability'),
-                      row(l.areaTitle, const ServiceAreaRoute().location),
-                      row(l.dashReports, '/vendor/reports'),
-                      row(l.dashPlans, '/vendor/plans'),
-                      row(l.dashVendorSettings, '/vendor/settings'),
-                      row(l.dashHelp, '/account/help'),
-                      row(l.routeNotifications,
-                          const CommonRoute(CommonPage.notifications).location),
-                      row(l.dashAccountSettings,
-                          const CommonRoute(CommonPage.settings).location),
+                      RemainingMenu(children: [
+                        row(l.khataTitle, '/vendor/khata'),
+                        row(l.khataPayments, '/vendor/payments'),
+                        row(l.salesTitle, '/vendor/sales'),
+                      ]),
+                      RemainingMenu(children: [
+                        row(l.dashSubscriptions, '/vendor/subscriptions'),
+                        row(l.dashDeliveries, '/vendor/deliveries'),
+                        row(l.availabilityTitle, '/vendor/availability'),
+                        row(l.areaTitle, const ServiceAreaRoute().location),
+                      ]),
+                      RemainingMenu(children: [
+                        row(l.dashReports, '/vendor/reports'),
+                        row(l.dashPlans, '/vendor/plans'),
+                        row(l.dashVendorSettings, '/vendor/settings'),
+                        row(l.dashHelp, '/account/help'),
+                        row(
+                            l.routeNotifications,
+                            const CommonRoute(CommonPage.notifications)
+                                .location),
+                        row(l.dashAccountSettings,
+                            const CommonRoute(CommonPage.settings).location),
+                      ]),
                     ]))));
   }
 }

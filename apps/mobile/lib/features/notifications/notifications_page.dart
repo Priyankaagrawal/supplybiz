@@ -1,5 +1,6 @@
 // S-V-18 / S-C-26 / S-COM-09: role inbox, preferences and permission explanation.
 import 'package:flutter/material.dart';
+import '../../core/widgets/remaining_reference.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -86,7 +87,23 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
         !model.busy && !model.hasPending && user != null && model.role == role;
     final prefs = model.preferences;
     Widget preference(String name, bool value, void Function(bool) change) =>
-        SwitchListTile(
+        RemainingSwitchTile(
+            secondary: Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                    color: remainingPeach,
+                    borderRadius: BorderRadius.circular(11)),
+                child: Icon(
+                    name == _label('ORDERS')
+                        ? Icons.shopping_cart_outlined
+                        : name == _label('PAYMENTS')
+                            ? Icons.account_balance_wallet_outlined
+                            : name == _label('DELIVERY')
+                                ? Icons.local_shipping_outlined
+                                : Icons.settings_outlined,
+                    color: remainingOrange,
+                    size: 22)),
             title: Text(name),
             value: value,
             onChanged: enabled ? change : null,
@@ -101,14 +118,18 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
           system: system ?? prefs.system));
     }
 
-    return SbScaffold(
+    return RemainingReferencePage(
+      title: l10n.remainingSharedNotificationsTitle,
+      subtitle: l10n.remainingSharedNotificationsSubtitle,
+      icon: Icons.notifications_outlined,
+      role: RemainingRole.account,
       appBar: SbAppBar(title: Text(l10n.routeNotifications)),
       body: SafeArea(
           child: RefreshIndicator(
         onRefresh: () async {
           if (role != null) await model.load(role, model.category);
         },
-        child: SbListView(padding: SbInsets.screen, children: [
+        child: SbListView(padding: const EdgeInsets.all(14), children: [
           if (user == null) Text(l10n.notificationsSignIn),
           if (model.busy) const LinearProgressIndicator(),
           if (model.failure != null) ...[
@@ -124,38 +145,21 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                         ? model.retry()
                         : model.load(role ?? 'CUSTOMER', model.category)),
           ],
-          CompactSection(children: [
-            Text(l10n.notificationsUnread(model.unread),
-                style: Theme.of(context).textTheme.titleMedium),
-            SbFilterBar(filters: [
-              SbFilterMenu<String>(
-                  key: const ValueKey('notifications-category-filter'),
-                  label: l10n.filterCategory,
-                  value: model.category,
-                  options: [
-                    for (final category in [
-                      'ALL',
-                      'ORDERS',
-                      'PAYMENTS',
-                      if (role == 'VENDOR') 'DELIVERY',
-                      'SYSTEM'
-                    ])
-                      SbFilterOption(category, _label(category))
-                  ],
-                  onChanged: enabled
-                      ? (category) => model.load(role!, category)
-                      : null),
-            ]),
-            SbActionGroup(children: [
-              SbButton(
+          Row(children: [
+            Expanded(
+                child: Text(l10n.notificationsUnread(model.unread),
+                    style: Theme.of(context).textTheme.titleMedium)),
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              RemainingIconAction(
+                  icon: Icons.done_all,
                   label: l10n.notificationsReadAll,
-                  variant: SbButtonVariant.secondary,
                   onPressed: enabled && model.unread > 0
                       ? () => model.read(role!)
                       : null),
-              SbButton(
+              RemainingIconAction(
+                  icon: Icons.delete_outline,
+                  danger: true,
                   label: l10n.notificationsClear,
-                  variant: SbButtonVariant.destructive,
                   onPressed: enabled
                       ? () async {
                           if (await confirmNotificationAction(
@@ -165,8 +169,26 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                             await model.clear();
                           }
                         }
-                      : null),
-            ]),
+                      : null)
+            ])
+          ]),
+          SbFilterBar(filters: [
+            RemainingFilterChips<String>(
+                key: const ValueKey('notifications-category-filter'),
+                label: l10n.filterCategory,
+                value: model.category,
+                options: [
+                  for (final category in [
+                    'ALL',
+                    'ORDERS',
+                    'PAYMENTS',
+                    if (role == 'VENDOR') 'DELIVERY',
+                    'SYSTEM'
+                  ])
+                    SbFilterOption(category, _label(category))
+                ],
+                onChanged:
+                    enabled ? (category) => model.load(role!, category) : null)
           ]),
           if (model.ready && model.items.isEmpty)
             CompactEmpty(
@@ -201,7 +223,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                               GoRouter.of(context), item.id, item.role.value)
                           : null,
                     ))),
-          CompactSection(title: l10n.notificationsPreferences, children: [
+          RemainingSection(title: l10n.notificationsPreferences, children: [
             Text(l10n.notificationsMandatory,
                 style: Theme.of(context).textTheme.bodySmall),
             if (prefs != null) ...[
@@ -216,7 +238,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                   _label('SYSTEM'), prefs.system, (v) => save(system: v)),
             ],
           ]),
-          CompactSection(title: l10n.uiPushAlerts, details: [
+          RemainingSection(title: l10n.uiPushAlerts, details: [
             Text(l10n.notificationsPermissionBody)
           ], children: [
             if (!ref.read(pushGatewayProvider).available)
@@ -224,6 +246,8 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
             if (_permissionMessage != null) Text(_permissionMessage!),
             SbButton(
                 label: l10n.notificationsEnable,
+                variant: SbButtonVariant.secondary,
+                size: SbButtonSize.large,
                 loading: _permissionBusy,
                 onPressed: enabled && ref.read(pushGatewayProvider).available
                     ? _enable

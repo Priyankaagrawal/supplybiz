@@ -68,6 +68,8 @@ import { OrdersService } from './modules/orders/orders.service';
 import { DeliveryEffectsService } from './modules/orders/delivery-effects.service';
 import { CustomerOrdersController, VendorOrdersController, VendorDeliveriesController } from './modules/orders/orders.controller';
 import { CategoriesController } from './modules/categories/categories.controller';
+import { AdminCategoryBannersController, VendorCategoryBannersController } from './modules/categories/category-banners.controller';
+import { CategoryBannersService } from './modules/categories/category-banners.service';
 import { KycController, AdminKycController } from './modules/kyc/kyc.controller';
 import { KycService } from './modules/kyc/kyc.service';
 import { AuditController } from './modules/audit/audit.controller';
@@ -121,8 +123,8 @@ import { PostgresThrottlerStorage } from "./common/abuse/postgres-throttler.stor
     AuthModule,
   ],
   // Synthetic mutation fixtures are available only to automated tests.
-  controllers: [CustomerExpensesController,AdminPrivacyController, AccountDeletionController, AdminAccountsController, ProfileController, ContentController, AdminContentController, ReportExportsController, ReportsController, VendorDashboardController, CustomerKhataController, VendorKhataController, SalesController, AvailabilityController, SubscriptionSettingsController, VendorSubscriptionsController, CustomerSubscriptionsController, SubscriptionPlansController, PaymentsController, CustomerOrdersController, VendorOrdersController, VendorDeliveriesController, DashboardController, HomeController, DiscoveryController, AddressesController, ManagementController, AdminPlansController, VendorPlansController, CustomersController, CustomerLinksController, NotificationsController, CatalogController, CategoriesController, KycController, AdminKycController, AuditController, VendorsController, MediaController, AdminMediaController, AdminAuthController, VersionController, AppConfigController, ...(process.env.NODE_ENV === "test" ? [IdempotencyTestController] : [])],
-  providers: [ExpensesService,ExpiredRetentionService, AdminPrivacyService, PersonalErasureService, AccountDeletionService, AdminAccountsService, AdminPasswordCheck,
+  controllers: [AdminCategoryBannersController, VendorCategoryBannersController, CustomerExpensesController,AdminPrivacyController, AccountDeletionController, AdminAccountsController, ProfileController, ContentController, AdminContentController, ReportExportsController, ReportsController, VendorDashboardController, CustomerKhataController, VendorKhataController, SalesController, AvailabilityController, SubscriptionSettingsController, VendorSubscriptionsController, CustomerSubscriptionsController, SubscriptionPlansController, PaymentsController, CustomerOrdersController, VendorOrdersController, VendorDeliveriesController, DashboardController, HomeController, DiscoveryController, AddressesController, ManagementController, AdminPlansController, VendorPlansController, CustomersController, CustomerLinksController, NotificationsController, CatalogController, CategoriesController, KycController, AdminKycController, AuditController, VendorsController, MediaController, AdminMediaController, AdminAuthController, VersionController, AppConfigController, ...(process.env.NODE_ENV === "test" ? [IdempotencyTestController] : [])],
+  providers: [CategoryBannersService,ExpensesService,ExpiredRetentionService, AdminPrivacyService, PersonalErasureService, AccountDeletionService, AdminAccountsService, AdminPasswordCheck,
     ProfileService,
     ContentService,
     KhataAccess,KhataReadService,VendorKhataService,PersonalKhataService,PaymentClaimsService,PaymentDetailsService,

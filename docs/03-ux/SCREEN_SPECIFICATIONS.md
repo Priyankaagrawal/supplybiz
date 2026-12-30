@@ -184,6 +184,11 @@ Header (photo, shop name, location, Verified badge), date chip (Today ▾), 4 pr
 ### S-V-07 Add/Edit product
 Fields per FR-030. Unit chips: 250 ml / 500 ml / 1 L / Other (reveals value + unit dropdown). Price fields with ₹ prefix, numeric with 2 decimals. "Milk Type" visible only when type = Milk. Save disabled until valid. Edit mode shows Delete (RULE-17) and "Adjust stock".
 
+T-225 (2026-12-28): keep the existing create/update Save action in a persistent
+footer below the scrolling form fields and above the keyboard. Use the existing
+short Save label when the resized content area is very short. Existing validity,
+offline/busy/owner guards, payloads, Delete and stock adjustment remain unchanged.
+
 ### S-V-09 Order details
 Sections: status stepper (New → Accepted → Out for Delivery → Delivered), customer card (Call), items table (Product, Price, Qty, Total), bill summary, payment method/status, source badge. Bottom actions by status: NEW → [Reject] [Accept]; ACCEPTED → [Mark Packed] [Start Delivery]; OUT_FOR_DELIVERY → [Failed] [Mark Delivered]. Mark Delivered opens sheet: "Payment collected?" Yes (method, amount, default = total) / No (added to Khata).
 
@@ -582,3 +587,31 @@ sequence with one registration form, real ID/trial success, optional profile and
 Skip to Dashboard. Dashboard completion card resumes missing photo/owner/bank
 sections. KYC is a separate secure task. Trial/paid/KYC/profile badges are factual
 and independent; expiry routes to existing plan flow. See ADR-053.
+
+### T-224 Vendor Reports, Help and profile-menu references (2026-12-27)
+Apply supplied orange/white wave headings, compact metric cards, grouped FAQs,
+existing topic tiles, contact/legal cards and identity/menu presentation. Keep
+actual amounts/business dates, advanced tables and CSV export/recovery. Reference
+PDF/Excel, sample contacts/hours, payout activation and different bottom tabs are
+not new functionality. Q-30 contacts remain unavailable. Preserve existing role
+chooser, bank/KYC/profile/settings flows and all additional menu destinations.
+Help restyling is Vendor-only; preserve Customer presentation and all routes.
+
+### T-227 category dashboard banner management (2026-12-28)
+Admin Categories exposes Dashboard banners for each supply category. Welcome and
+Promotion cards show current previews, upload/description, enabled state and restore
+approved default actions. Vendor Home uses its registered category's images while
+keeping shop name/greeting live. Disabled promotion is hidden; failed image loading
+uses existing local presentation. Customer screens and existing navigation remain
+unchanged. See docs/04-architecture/CATEGORY_DASHBOARD_BANNERS.md.
+
+### T-228 remaining-screen reference presentation (2026-12-29)
+User approved all designs in build/design-previews-20261229/review.html after the
+27-view audit. Apply the shared orange/white style to Vendor delivery/queue,
+subscriptions/list/detail/editor/settings/approval, customer-order creation,
+availability/plans/coverage/More/KYC/business/delivery forms; Customer Home Search,
+location/addresses/editor/Help; shared profile/edit/settings/role/notifications/
+About/legal/deletion. Existing fields, data, calculations, permissions, confirmations,
+routes and workflows remain authoritative where mockup sample content differs.
+Keep mobile-number/OTP screens unchanged. Preserve secure document handling and
+all deletion safeguards. This is UI-only; no API/schema or business-rule change.

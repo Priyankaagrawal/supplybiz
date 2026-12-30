@@ -42,6 +42,8 @@ export default async function Categories({ searchParams }: { searchParams: Promi
  <h2 className="text-xl font-semibold">Create category</h2><CategoryForm token={token} />
  <h2 className="text-xl font-semibold">Existing categories</h2>
  {result.data.items.length === 0 ? <p>No categories yet.</p> : result.data.items.map(row => <details className="my-3 rounded border p-3" key={row.id}>
- <summary className="min-h-12 cursor-pointer break-words p-3">{row.name} · {row.code} · {row.status} · Order {row.sortOrder}</summary><CategoryForm row={row} token={token} />
+ <summary className="min-h-12 cursor-pointer break-words p-3">{row.name} · {row.code} · {row.status} · Order {row.sortOrder}</summary>
+ {row.type==='SUPPLY'&&<Link className="inline-flex min-h-12 items-center rounded-xl border px-4 font-bold text-brand-strong" href={`/categories/${row.id}/banners`}>Dashboard banners</Link>}
+ <CategoryForm row={row} token={token} />
  </details>)}</>;
 }

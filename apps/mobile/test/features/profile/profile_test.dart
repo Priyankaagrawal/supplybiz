@@ -360,7 +360,10 @@ void main() {
     await t.tap(find.text('Clear profile cache'));
     await t.pumpAndSettle();
     expect(
-        find.textContaining('Pending changes and offline deliveries are kept.'),
+        find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.textContaining(
+                'Pending changes and offline deliveries are kept.')),
         findsOneWidget);
     expect(t.takeException(), isNull);
     await t.pumpWidget(const SizedBox());

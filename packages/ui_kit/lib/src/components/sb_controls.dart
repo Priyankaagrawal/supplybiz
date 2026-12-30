@@ -9,6 +9,36 @@ enum SbButtonVariant { primary, secondary, tertiary, destructive }
 
 enum SbButtonSize { large, medium, small }
 
+/// Opt-in presentation; default buttons retain their original design and behavior.
+class SbButtonAppearance extends InheritedTheme {
+  const SbButtonAppearance(
+      {required super.child,
+      this.gradient,
+      this.radius,
+      this.textSize,
+      this.accent,
+      super.key});
+  final Gradient? gradient;
+  final double? radius;
+  final double? textSize;
+  final Color? accent;
+  static SbButtonAppearance? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<SbButtonAppearance>();
+  @override
+  Widget wrap(BuildContext context, Widget child) => SbButtonAppearance(
+      gradient: gradient,
+      radius: radius,
+      textSize: textSize,
+      accent: accent,
+      child: child);
+  @override
+  bool updateShouldNotify(SbButtonAppearance oldWidget) =>
+      gradient != oldWidget.gradient ||
+      radius != oldWidget.radius ||
+      textSize != oldWidget.textSize ||
+      accent != oldWidget.accent;
+}
+
 /// Scalable button with a minimum 48dp hit area and a busy state.
 class SbButton extends StatelessWidget {
   const SbButton({
@@ -70,6 +100,8 @@ class SbButton extends StatelessWidget {
                   children: [glyph, text]));
     }
     final group = _SbActionScope.maybeOf(context);
+    final appearance = SbButtonAppearance.maybeOf(context);
+    final radius = appearance?.radius ?? SbRadius.button;
     const minimum = 36.0;
     final style = ButtonStyle(
       minimumSize: WidgetStatePropertyAll(Size(48, minimum)),
@@ -78,13 +110,21 @@ class SbButton extends StatelessWidget {
       ),
       shape: WidgetStatePropertyAll(
         RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(SbRadius.button),
+          borderRadius: BorderRadius.circular(radius),
         ),
       ),
       tapTargetSize: MaterialTapTargetSize.padded,
       visualDensity: VisualDensity.standard,
-      textStyle:
-          WidgetStatePropertyAll(Theme.of(context).textTheme.labelMedium),
+      textStyle: WidgetStatePropertyAll(Theme.of(context)
+          .textTheme
+          .labelMedium
+          ?.copyWith(fontSize: appearance?.textSize)),
+      foregroundColor: appearance?.accent == null
+          ? null
+          : WidgetStateProperty.resolveWith((states) =>
+              states.contains(WidgetState.disabled)
+                  ? null
+                  : appearance!.accent),
     );
     final child = Wrap(
       alignment: WrapAlignment.center,
@@ -120,7 +160,9 @@ class SbButton extends StatelessWidget {
             textStyle: WidgetStatePropertyAll(Theme.of(context)
                 .textTheme
                 .labelMedium
-                ?.copyWith(fontWeight: FontWeight.w800)),
+                ?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    fontSize: appearance?.textSize)),
           ),
           onPressed: action,
           child: child,
@@ -140,7 +182,7 @@ class SbButton extends StatelessWidget {
             side: WidgetStateProperty.resolveWith((states) => BorderSide(
                 color: states.contains(WidgetState.disabled)
                     ? SbColors.outline
-                    : SbColors.primaryStrong)),
+                    : appearance?.accent ?? SbColors.primaryStrong)),
             backgroundColor:
                 WidgetStateProperty.resolveWith((states) => SbColors.surface),
           ),
@@ -164,8 +206,8 @@ class SbButton extends StatelessWidget {
           child: variant == SbButtonVariant.primary && action != null
               ? DecoratedBox(
                   decoration: BoxDecoration(
-                      gradient: SbColors.buttonGradient,
-                      borderRadius: BorderRadius.circular(SbRadius.button),
+                      gradient: appearance?.gradient ?? SbColors.buttonGradient,
+                      borderRadius: BorderRadius.circular(radius),
                       boxShadow: [
                         BoxShadow(
                             color: SbColors.primary.withValues(alpha: .15),

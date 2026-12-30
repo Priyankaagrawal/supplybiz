@@ -27,7 +27,7 @@ export async function prepareUploadRoot(root: string, forbidden: string[]): Prom
       if (!(typeof error === "object" && error !== null && "code" in error && error.code === "ENOENT")) throw error;
     }
   }
-  for (const directory of [root, ...["staging", "media", "kyc"].map(name => join(root, name))]) {
+  for (const directory of [root, ...["staging", "media", "kyc", "banners"].map(name => join(root, name))]) {
     const created = await mkdir(directory, { recursive: true, mode: 0o700 });
     const info = await lstat(directory);
     if (!info.isDirectory() || info.isSymbolicLink() ||

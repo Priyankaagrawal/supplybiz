@@ -1,5 +1,6 @@
 // S-C-02 / T-207: pincode-assisted draft with explicit selection and GPS/manual review.
 import 'package:flutter/material.dart';
+import '../../core/widgets/remaining_reference.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ui_kit/ui_kit.dart';
@@ -74,87 +75,163 @@ class _HomeLocationFormState extends ConsumerState<HomeLocationForm> {
       'latitude': l.onboardingLatitude,
       'longitude': l.onboardingLongitude
     };
-    return SbScaffold(
+    final primaryAction = SbButton(
+        label: l.homeUseLocation,
+        onPressed: enabled
+            ? () {
+                if (form.currentState!.validate()) {
+                  choose(HomeLocation(
+                      address: fields['address']!.text.trim(),
+                      city: fields['city']!.text.trim(),
+                      pincode: fields['pincode']!.text.trim(),
+                      latitude: double.parse(fields['latitude']!.text.trim()),
+                      longitude:
+                          double.parse(fields['longitude']!.text.trim())));
+                }
+              }
+            : null);
+    return RemainingReferencePage(
+        bottomNavigationBar: RemainingFooter(child: primaryAction),
+        icon: Icons.place_outlined,
+        role: RemainingRole.customer,
         appBar: SbAppBar(title: Text(l.homeChooseLocation)),
         body: SafeArea(
             child: Form(
                 key: form,
-                child: SbListView(padding: SbInsets.screen, children: [
-                  Text(l.homeLocationHelp),
+                child: SbListView(padding: const EdgeInsets.all(14), children: [
+                  RemainingNotice(l.homeLocationHelp),
                   if (model.busy) const SbSkeleton(),
                   if (model.failure != null)
                     Semantics(
                         liveRegion: true,
                         child: Text(model.failure!.toMessage(l))),
-                  LocationAssist(
-                      pincode: fields['pincode']!,
-                      city: fields['city']!,
-                      query: () => [
-                            fields['address']!.text,
-                            fields['city']!.text,
-                            fields['pincode']!.text
-                          ].join(', '),
-                      latitude: fields['latitude']!,
-                      longitude: fields['longitude']!,
-                      enabled: !model.busy,
-                      onBusy: (value) => setState(() => locating = value)),
-                  for (final entry in labels.entries)
-                    Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 0),
-                        child: SbFieldLabel(
-                            label: entry.value,
-                            controller: fields[entry.key],
-                            maxLength: entry.key == 'address'
-                                ? 200
-                                : entry.key == 'city'
-                                    ? 100
-                                    : entry.key == 'pincode'
-                                        ? 6
-                                        : 25,
-                            child: TextFormField(
-                                key: ValueKey('home-${entry.key}'),
-                                controller: fields[entry.key],
-                                enabled: enabled,
-                                maxLength: entry.key == 'address'
-                                    ? 200
-                                    : entry.key == 'city'
-                                        ? 100
-                                        : entry.key == 'pincode'
-                                            ? 6
-                                            : 25,
-                                decoration: InputDecoration(
-                                    counterText: SbFieldLabel.counterText(
-                                        fields[entry.key]),
-                                    border: const OutlineInputBorder()),
-                                autocorrect: false,
-                                keyboardType: {'latitude', 'longitude'}
-                                        .contains(entry.key)
-                                    ? const TextInputType.numberWithOptions(
-                                        decimal: true, signed: true)
-                                    : entry.key == 'pincode'
-                                        ? TextInputType.number
-                                        : TextInputType.text,
-                                validator: (value) => validHomeLocationField(
-                                        entry.key, value ?? '')
-                                    ? null
-                                    : l.customersInvalid))),
-                  const SizedBox(height: 12),
-                  SbButton(
-                      label: l.homeUseLocation,
-                      onPressed: enabled
-                          ? () {
-                              if (form.currentState!.validate()) {
-                                choose(HomeLocation(
-                                    address: fields['address']!.text.trim(),
-                                    city: fields['city']!.text.trim(),
-                                    pincode: fields['pincode']!.text.trim(),
-                                    latitude: double.parse(
-                                        fields['latitude']!.text.trim()),
-                                    longitude: double.parse(
-                                        fields['longitude']!.text.trim())));
-                              }
-                            }
-                          : null),
+                  RemainingSection(
+                      title: l.remainingLocationAssistance,
+                      icon: Icons.my_location,
+                      children: [
+                        Builder(builder: (context) {
+                          final entry = labels.entries
+                              .firstWhere((e) => e.key == 'pincode');
+                          return Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 0),
+                              child: SbFieldLabel(
+                                  showCounter: false,
+                                  label: entry.value,
+                                  controller: fields[entry.key],
+                                  maxLength: entry.key == 'address'
+                                      ? 200
+                                      : entry.key == 'city'
+                                          ? 100
+                                          : entry.key == 'pincode'
+                                              ? 6
+                                              : 25,
+                                  child: TextFormField(
+                                      key: ValueKey('home-${entry.key}'),
+                                      controller: fields[entry.key],
+                                      enabled: enabled,
+                                      maxLength: entry.key == 'address'
+                                          ? 200
+                                          : entry.key == 'city'
+                                              ? 100
+                                              : entry.key == 'pincode'
+                                                  ? 6
+                                                  : 25,
+                                      decoration: InputDecoration(
+                                          prefixIcon: Icon(
+                                              remainingFieldIcon(entry.key)),
+                                          counterText: SbFieldLabel.counterText(
+                                              fields[entry.key]),
+                                          border: const OutlineInputBorder()),
+                                      autocorrect: false,
+                                      keyboardType: {'latitude', 'longitude'}
+                                              .contains(entry.key)
+                                          ? const TextInputType
+                                              .numberWithOptions(
+                                              decimal: true, signed: true)
+                                          : entry.key == 'pincode'
+                                              ? TextInputType.number
+                                              : TextInputType.text,
+                                      validator: (value) =>
+                                          validHomeLocationField(
+                                                  entry.key, value ?? '')
+                                              ? null
+                                              : l.customersInvalid)));
+                        }),
+                        LocationAssist(
+                            compact: true,
+                            pincode: fields['pincode']!,
+                            city: fields['city']!,
+                            query: () => [
+                                  fields['address']!.text,
+                                  fields['city']!.text,
+                                  fields['pincode']!.text
+                                ].join(', '),
+                            latitude: fields['latitude']!,
+                            longitude: fields['longitude']!,
+                            enabled: !model.busy,
+                            onBusy: (value) =>
+                                setState(() => locating = value)),
+                      ]),
+                  RemainingSection(
+                      title: l.remainingAddressDetails,
+                      icon: Icons.place_outlined,
+                      children: [
+                        RemainingFields(fields: {
+                          for (final entry in labels.entries)
+                            if (entry.key != 'pincode')
+                              entry.key: Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 0),
+                                  child: SbFieldLabel(
+                                      showCounter: false,
+                                      label: entry.value,
+                                      controller: fields[entry.key],
+                                      maxLength: entry.key == 'address'
+                                          ? 200
+                                          : entry.key == 'city'
+                                              ? 100
+                                              : entry.key == 'pincode'
+                                                  ? 6
+                                                  : 25,
+                                      child: TextFormField(
+                                          key: ValueKey('home-${entry.key}'),
+                                          controller: fields[entry.key],
+                                          enabled: enabled,
+                                          maxLength: entry.key == 'address'
+                                              ? 200
+                                              : entry.key == 'city'
+                                                  ? 100
+                                                  : entry.key == 'pincode'
+                                                      ? 6
+                                                      : 25,
+                                          decoration: InputDecoration(
+                                              prefixIcon: Icon(
+                                                  remainingFieldIcon(
+                                                      entry.key)),
+                                              counterText:
+                                                  SbFieldLabel.counterText(
+                                                      fields[entry.key]),
+                                              border:
+                                                  const OutlineInputBorder()),
+                                          autocorrect: false,
+                                          keyboardType: {
+                                            'latitude',
+                                            'longitude'
+                                          }.contains(entry.key)
+                                              ? const TextInputType
+                                                  .numberWithOptions(
+                                                  decimal: true, signed: true)
+                                              : entry.key == 'pincode'
+                                                  ? TextInputType.number
+                                                  : TextInputType.text,
+                                          validator: (value) =>
+                                              validHomeLocationField(
+                                                      entry.key, value ?? '')
+                                                  ? null
+                                                  : l.customersInvalid)))
+                        }),
+                        const SizedBox(height: 12),
+                      ]),
                   const SizedBox(height: 20),
                   Semantics(
                       header: true,

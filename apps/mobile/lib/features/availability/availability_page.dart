@@ -1,5 +1,6 @@
 // S-V-22 / T-077. Open-ended pause follows FR-084 and the T-074 contract.
 import 'package:flutter/material.dart';
+import '../../core/widgets/remaining_reference.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:supplybiz_api_client/supplybiz_api_client.dart';
@@ -50,14 +51,18 @@ class _AvailabilityState extends ConsumerState<AvailabilityPage>
       'HOLIDAY_NOT_FUTURE' => l.availabilityFutureOnly,
       _ => m.failure?.toMessage(l)
     };
-    return SbScaffold(
+    return RemainingReferencePage(
+        title: l.remainingVendorAvailabilityTitle,
+        subtitle: l.remainingVendorAvailabilitySubtitle,
+        icon: Icons.event_available_outlined,
+        role: RemainingRole.vendor,
         appBar: SbAppBar(title: Text(l.availabilityTitle)),
         body: SafeArea(
             child: RefreshIndicator(
                 onRefresh: m.load,
                 child: SbListView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: SbInsets.screen,
+                    padding: const EdgeInsets.all(14),
                     children: [
                       if (m.busy) const SbSkeleton(lines: 2),
                       if (error != null)
@@ -80,10 +85,12 @@ class _AvailabilityState extends ConsumerState<AvailabilityPage>
                             label: l.authRetry,
                             onPressed: m.busy ? null : m.load),
                       if (s != null) ...[
-                        CompactSection(children: [
-                          Text(l.availabilityBusinessDate(
-                              subscriptionDate(s.businessDate))),
-                          SwitchListTile(
+                        RemainingSection(children: [
+                          RemainingFact(
+                              icon: Icons.calendar_today_outlined,
+                              child: Text(l.availabilityBusinessDate(
+                                  subscriptionDate(s.businessDate)))),
+                          RemainingSwitchTile(
                               contentPadding: EdgeInsets.zero,
                               title: Text(l.availabilityAccepting),
                               subtitle: Text(l.availabilityAcceptingInfo),
@@ -92,6 +99,8 @@ class _AvailabilityState extends ConsumerState<AvailabilityPage>
                                   (s.acceptingToday ? m.canReduce : m.canResume)
                                       ? (v) => _accepting(m, v)
                                       : null),
+                        ]),
+                        RemainingSection(children: [
                           CompactDetailsHeader(
                               title: s.deliveryPaused
                                   ? l.availabilityPaused
@@ -102,50 +111,64 @@ class _AvailabilityState extends ConsumerState<AvailabilityPage>
                                     'yMMMd HH:mm', 'en')
                                 .format(s.deliveryPausedUntil!.toUtc().add(
                                     const Duration(hours: 5, minutes: 30))))),
-                          SbActionGroup(children: [
+                          RemainingActions(children: [
                             SbButton(
                                 label: l.availabilityPause,
+                                variant: SbButtonVariant.secondary,
+                                icon: Icons.pause_circle_outline,
                                 onPressed: m.canReduce && !s.deliveryPaused
                                     ? () => _pause(m)
                                     : null),
                             SbButton(
                                 label: l.availabilityResume,
+                                variant: SbButtonVariant.secondary,
+                                icon: Icons.play_circle_outline,
                                 onPressed: m.canResume && s.deliveryPaused
                                     ? () => _resume(m)
-                                    : null),
+                                    : null)
                           ]),
                           if (!s.canResume) Text(l.availabilityPlanLocked),
-                          SbButton(
-                              label: l.availabilityMarkHoliday,
-                              onPressed:
-                                  m.canReduce ? () => _holiday(m) : null),
                         ]),
-                        Text(l.discoveryHolidays,
-                            style: Theme.of(context).textTheme.titleLarge),
+                        RemainingHeading(
+                            title: l.discoveryHolidays,
+                            trailing: SbButton(
+                                variant: SbButtonVariant.tertiary,
+                                label: l.availabilityMarkHoliday,
+                                onPressed:
+                                    m.canReduce ? () => _holiday(m) : null)),
                         if (m.holidays.isEmpty)
                           CompactEmpty(
                               message: l.discoveryNoHolidays,
                               icon: Icons.event_available_outlined),
                         for (final h in m.visible)
-                          Card(
-                              child: Padding(
-                                  padding: const EdgeInsets.all(10),
+                          RemainingSection(children: [
+                            Row(children: [
+                              const Icon(Icons.event_busy_outlined,
+                                  color: remainingOrange),
+                              const SizedBox(width: 10),
+                              Expanded(
                                   child: Column(
                                       crossAxisAlignment:
-                                          CrossAxisAlignment.stretch,
+                                          CrossAxisAlignment.start,
                                       spacing: 4,
                                       children: [
-                                        Text(subscriptionDate(h.date)),
-                                        Text(h.reason),
-                                        if (!m.future(h))
-                                          Text(l.availabilityFutureOnly),
-                                        SbButton(
-                                            label: l.availabilityDelete,
-                                            onPressed:
-                                                m.canResume && m.future(h)
-                                                    ? () => _delete(m, h)
-                                                    : null)
-                                      ]))),
+                                    Text(subscriptionDate(h.date),
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleSmall),
+                                    Text(h.reason),
+                                    if (!m.future(h))
+                                      Text(l.availabilityFutureOnly),
+                                  ])),
+                              RemainingIconAction(
+                                  label: l.availabilityDelete,
+                                  icon: Icons.delete_outline,
+                                  danger: true,
+                                  onPressed: m.canResume && m.future(h)
+                                      ? () => _delete(m, h)
+                                      : null),
+                            ])
+                          ]),
                         if (m.visible.length < m.holidays.length)
                           SbButton(label: l.customerSubMore, onPressed: m.more),
                       ],

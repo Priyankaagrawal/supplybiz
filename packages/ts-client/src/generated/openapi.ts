@@ -4,6 +4,86 @@
  */
 
 export interface paths {
+    "/api/v1/admin/categories/{id}/banners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminCategoryBannersController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/categories/{id}/banners/{slot}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["AdminCategoryBannersController_update"];
+        post: operations["AdminCategoryBannersController_upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/categories/{id}/banners/{slot}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminCategoryBannersController_content"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendor/dashboard/banners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["VendorCategoryBannersController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendor/dashboard/banners/{slot}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["VendorCategoryBannersController_content"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/customer/expenses": {
         parameters: {
             query?: never;
@@ -2621,6 +2701,40 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        BannerCrop: {
+            x: number;
+            y: number;
+            width: number;
+            height: number;
+        };
+        CategoryBannerImage: {
+            /** @enum {string} */
+            source: "DEFAULT" | "UPLOAD";
+            revision: string;
+            width: number;
+            height: number;
+            crop: components["schemas"]["BannerCrop"];
+            altText: string;
+        };
+        CategoryBanner: {
+            /** @enum {string} */
+            slot: "WELCOME" | "PROMOTION";
+            active: boolean;
+            image: components["schemas"]["CategoryBannerImage"] | null;
+            hasDefault: boolean;
+        };
+        CategoryBannerList: {
+            /** Format: uuid */
+            categoryId: string;
+            categoryCode: string;
+            categoryName: string;
+            banners: components["schemas"]["CategoryBanner"][];
+        };
+        BannerSettingsInput: {
+            active: boolean;
+            useDefault: boolean;
+            altText: string;
+        };
         ExpenseSummary: {
             /** @description Selected-month manual earnings, integer paise. */
             earningPaise?: string;
@@ -5032,6 +5146,158 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    AdminCategoryBannersController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryBannerList"];
+                };
+            };
+        };
+    };
+    AdminCategoryBannersController_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-CSRF-Token": string;
+            };
+            path: {
+                id: string;
+                slot: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BannerSettingsInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryBannerList"];
+                };
+            };
+        };
+    };
+    AdminCategoryBannersController_upload: {
+        parameters: {
+            query: {
+                altText: string;
+            };
+            header: {
+                "Idempotency-Key": string;
+                "X-CSRF-Token": string;
+            };
+            path: {
+                id: string;
+                slot: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                    /** @enum {string} */
+                    purpose: "CATEGORY_BANNER";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryBannerList"];
+                };
+            };
+        };
+    };
+    AdminCategoryBannersController_content: {
+        parameters: {
+            query?: {
+                revision?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+                slot: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    VendorCategoryBannersController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryBannerList"];
+                };
+            };
+        };
+    };
+    VendorCategoryBannersController_content: {
+        parameters: {
+            query?: {
+                revision?: string;
+            };
+            header?: never;
+            path: {
+                slot: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
     CustomerExpensesController_list: {
         parameters: {
             query?: {

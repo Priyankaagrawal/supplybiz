@@ -1,6 +1,7 @@
 // T-126 / S-C-27/33/36; T-197 approved Expenses access. No deferred finance/referral/payment-method navigation.
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import '../../core/widgets/remaining_reference.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ui_kit/ui_kit.dart';
@@ -115,7 +116,15 @@ class _ProfileState extends ConsumerState<AccountProfilePage> {
                 ? Icons.location_on_outlined
                 : path?.contains('settings') == true
                     ? Icons.settings_outlined
-                    : Icons.person_outline,
+                    : path?.contains('notification') == true
+                        ? Icons.notifications_none_outlined
+                        : path?.contains('switch') == true
+                            ? Icons.swap_horiz
+                            : path?.contains('about') == true
+                                ? Icons.info_outline
+                                : path?.contains('help') == true
+                                    ? Icons.help_outline
+                                    : Icons.person_outline,
             subtitle: path == null ? l.dashAvailableSoon : null,
             onTap: path == null ? null : () => context.push(path));
     Widget avatar() => Semantics(
@@ -125,16 +134,73 @@ class _ProfileState extends ConsumerState<AccountProfilePage> {
             height: 96,
             width: 96,
             child: m.photo == null
-                ? const Icon(Icons.person_outline, size: 64)
+                ? (widget.customer
+                    ? const Icon(Icons.person_outline, size: 64)
+                    : CircleAvatar(
+                        backgroundColor: remainingPeach,
+                        foregroundColor: remainingOrange,
+                        child: Text(
+                            (p?.name ?? '')
+                                .trim()
+                                .split(RegExp(r'\s+'))
+                                .where((s) => s.isNotEmpty)
+                                .take(2)
+                                .map((s) => s.characters.first)
+                                .join(),
+                            style: const TextStyle(
+                                fontSize: 26, fontWeight: FontWeight.w800))))
                 : Image.memory(m.photo!,
                     fit: BoxFit.contain,
                     errorBuilder: (_, __, ___) =>
                         const Icon(Icons.person_outline, size: 64))));
-    Widget frame({required SbAppBar appBar, required Widget body}) =>
+    final editSave = SbButton(
+        icon: Icons.check,
+        label: l.profileSave,
+        onPressed: disabled
+            ? null
+            : () {
+                if (form.currentState!.validate()) {
+                  m.save(name.text, email.text);
+                }
+              });
+    final settingsLogout = SbButton(
+        variant: SbButtonVariant.secondary,
+        label: l.authLogout,
+        onPressed: m.busy ? null : logout);
+    Widget frame(
+            {required SbAppBar appBar, required Widget body, Widget? footer}) =>
         widget.customer
-            ? CustomerAccountReferenceFrame(appBar: appBar, body: body)
-            : SbScaffold(appBar: appBar, body: body);
+            ? CustomerAccountReferenceFrame(
+                appBar: appBar,
+                body: footer == null
+                    ? body
+                    : Column(children: [Expanded(child: body), footer]))
+            : RemainingReferencePage(
+                bottomNavigationBar: footer,
+                role: RemainingRole.account,
+                title: edit
+                    ? l.remainingSharedAccountEditTitle
+                    : settings
+                        ? l.remainingSharedAccountSettingsTitle
+                        : l.remainingSharedAccountProfileTitle,
+                subtitle: edit
+                    ? l.remainingSharedAccountEditSubtitle
+                    : settings
+                        ? l.remainingSharedAccountSettingsSubtitle
+                        : l.remainingSharedAccountProfileSubtitle,
+                icon: edit
+                    ? Icons.edit_outlined
+                    : settings
+                        ? Icons.settings_outlined
+                        : Icons.person_outline,
+                appBar: appBar,
+                body: body);
     return frame(
+        footer: edit && p != null
+            ? RemainingFooter(child: editSave)
+            : settings
+                ? RemainingFooter(child: settingsLogout)
+                : null,
         appBar: SbAppBar(
             actions: widget.customer && !edit && !settings
                 ? [
@@ -156,7 +222,12 @@ class _ProfileState extends ConsumerState<AccountProfilePage> {
                             onPressed: m.busy || picking ? null : m.load,
                             icon: const Icon(Icons.refresh))
                       ]
-                    : null,
+                    : [
+                        RemainingIconAction(
+                            label: l.onboardingRefresh,
+                            icon: Icons.refresh,
+                            onPressed: m.busy || picking ? null : m.load)
+                      ],
             title: Text(edit
                 ? l.profileEdit
                 : settings
@@ -185,11 +256,7 @@ class _ProfileState extends ConsumerState<AccountProfilePage> {
                       if (m.cacheUnavailable) Text(l.dashCacheUnavailable),
                       if (m.photoUnavailable) Text(l.profilePhotoUnavailable),
                       if (localError != null) Text(localError!),
-                      if (!widget.customer)
-                        SbButton(
-                            variant: SbButtonVariant.tertiary,
-                            label: l.onboardingRefresh,
-                            onPressed: m.busy || picking ? null : m.load),
+                      if (!widget.customer) const SizedBox.shrink(),
                       if (m.pending) ...[
                         Text(l.settingsFrozen),
                         SbButton(
@@ -203,26 +270,67 @@ class _ProfileState extends ConsumerState<AccountProfilePage> {
                               onPressed: m.busy ? null : m.review)
                       ],
                       if (edit && p != null) ...[
-                        avatar(),
-                        SbActionGroup(children: [
-                          SbButton(
-                              label: l.profileChoosePhoto,
-                              onPressed: disabled ? null : () => photo(m)),
-                          SbButton(
-                              label: l.profileRemovePhoto,
-                              onPressed: disabled || m.selectedPhoto == null
-                                  ? null
-                                  : m.removePhoto)
+                        RemainingSection(children: [
+                          Stack(alignment: Alignment.topCenter, children: [
+                            Center(
+                                child: SizedBox(
+                                    width: 84,
+                                    height: 84,
+                                    child: Stack(
+                                        fit: StackFit.expand,
+                                        clipBehavior: Clip.none,
+                                        children: [
+                                          Align(alignment: Alignment.topLeft,
+                                              child: SizedBox.square(dimension: 75, child: avatar())),
+                                          Positioned(
+                                              bottom: 0,
+                                              right: 0,
+                                              child: IconButton.filled(
+                                                  tooltip: l.profileChoosePhoto,
+                                                  onPressed: disabled
+                                                      ? null
+                                                      : () => photo(m),
+                                                  style: IconButton.styleFrom(
+                                                      backgroundColor:
+                                                          remainingOrange,
+                                                      foregroundColor:
+                                                          Colors.white,
+                                                      minimumSize:
+                                                          const Size(48, 48)),
+                                                  icon: const Icon(
+                                                      Icons.camera_alt_outlined,
+                                                      size: 21))),
+                                        ]))),
+                            Align(
+                                alignment: Alignment.topRight,
+                                child: RemainingIconAction(
+                                    label: l.profileRemovePhoto,
+                                    icon: Icons.delete_outline,
+                                    onPressed:
+                                        disabled || m.selectedPhoto == null
+                                            ? null
+                                            : m.removePhoto)),
+                          ]),
+                          Center(
+                              child: Text(l.profilePhoto,
+                                  style:
+                                      Theme.of(context).textTheme.bodySmall)),
                         ]),
                         if (m.photoStaged) Text(l.profilePhotoStaged),
-                        Text(l.profileEmailNote),
                         Form(
                             key: form,
-                            child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                spacing: 4,
+                            child: RemainingSection(
+                                trailing: Tooltip(
+                                    message: l.profileEmailNote,
+                                    child: const SizedBox.square(
+                                        dimension: 48,
+                                        child: Icon(Icons.info_outline,
+                                            color: remainingOrange, size: 20))),
+                                title: l.remainingPersonalDetails,
+                                icon: Icons.person_outline,
                                 children: [
                                   SbFieldLabel(
+                                      showCounter: false,
                                       label: l.profileName,
                                       controller: name,
                                       maxLength: 120,
@@ -231,14 +339,15 @@ class _ProfileState extends ConsumerState<AccountProfilePage> {
                                           enabled: !disabled,
                                           maxLength: 120,
                                           decoration: InputDecoration(
-                                            counterText:
-                                                SbFieldLabel.counterText(name),
-                                          ),
+                                              counterText:
+                                                  SbFieldLabel.counterText(
+                                                      name)),
                                           validator: (s) =>
                                               (s ?? '').trim().isEmpty
                                                   ? l.onboardingInvalid
                                                   : null)),
                                   SbFieldLabel(
+                                      showCounter: false,
                                       label: l.profileEmail,
                                       controller: email,
                                       maxLength: 254,
@@ -250,9 +359,9 @@ class _ProfileState extends ConsumerState<AccountProfilePage> {
                                               TextInputType.emailAddress,
                                           autocorrect: false,
                                           decoration: InputDecoration(
-                                            counterText:
-                                                SbFieldLabel.counterText(email),
-                                          ),
+                                              counterText:
+                                                  SbFieldLabel.counterText(
+                                                      email)),
                                           validator: (s) {
                                             final v = (s ?? '').trim();
                                             return v.isEmpty ||
@@ -261,63 +370,76 @@ class _ProfileState extends ConsumerState<AccountProfilePage> {
                                                 ? null
                                                 : l.onboardingInvalid;
                                           })),
-                                  Text(l.profileMobile),
-                                  SelectableText(p.mobile),
-                                  Text(l.profileMobileReadOnly),
-                                  SbButton(
-                                      label: l.profileSave,
-                                      onPressed: disabled
-                                          ? null
-                                          : () {
-                                              if (form.currentState!
-                                                  .validate()) {
-                                                m.save(name.text, email.text);
-                                              }
-                                            }),
+                                  RemainingFact(
+                                      icon: Icons.phone_outlined,
+                                      child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          spacing: 4,
+                                          children: [
+                                            Text(l.profileMobile,
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .titleSmall),
+                                            SelectableText(p.mobile),
+                                            Text(l.profileMobileReadOnly,
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .bodySmall),
+                                          ]))
                                 ])),
                       ] else if (settings) ...[
-                        row(
-                            l.notificationsPreferences,
-                            const CommonRoute(CommonPage.notifications)
-                                .location),
-                        row(l.profileSwitchRole,
-                            const CommonRoute(CommonPage.switchRole).location),
-                        row(l.dashHelp, '/account/help'),
-                        row(l.profileAbout, '/account/about'),
-                        SbButton(
-                            label: l.profileClearCache,
-                            onPressed: m.busy
-                                ? null
-                                : () async {
-                                    final yes = await showDialog<bool>(
-                                        context: context,
-                                        builder: (ctx) => AlertDialog(
-                                                scrollable: true,
-                                                title:
-                                                    Text(l.profileClearCache),
-                                                content:
-                                                    Text(l.profileCacheHelp),
-                                                actions: [
-                                                  TextButton(
-                                                      onPressed: () =>
-                                                          Navigator.pop(
-                                                              ctx, false),
-                                                      child: Text(
-                                                          l.settingsCancel)),
-                                                  FilledButton(
-                                                      onPressed: () =>
-                                                          Navigator.pop(
-                                                              ctx, true),
-                                                      child: Text(
-                                                          l.profileClearCache))
-                                                ]));
-                                    if (yes == true) await m.clearCache();
-                                  }),
+                        RemainingMenu(children: [
+                          row(
+                              l.notificationsPreferences,
+                              const CommonRoute(CommonPage.notifications)
+                                  .location),
+                          row(
+                              l.profileSwitchRole,
+                              const CommonRoute(CommonPage.switchRole)
+                                  .location),
+                          row(l.dashHelp, '/account/help'),
+                          row(l.profileAbout, '/account/about'),
+                        ]),
+                        RemainingSection(
+                            title: l.remainingDeviceData,
+                            icon: Icons.storage_outlined,
+                            children: [
+                              Text(l.profileCacheHelp,
+                                  style: Theme.of(context).textTheme.bodySmall),
+                              SbButton(
+                                  variant: SbButtonVariant.tertiary,
+                                  label: l.profileClearCache,
+                                  onPressed: m.busy
+                                      ? null
+                                      : () async {
+                                          final yes = await showDialog<bool>(
+                                              context: context,
+                                              builder: (ctx) => AlertDialog(
+                                                      scrollable: true,
+                                                      title: Text(
+                                                          l.profileClearCache),
+                                                      content: Text(
+                                                          l.profileCacheHelp),
+                                                      actions: [
+                                                        TextButton(
+                                                            onPressed: () =>
+                                                                Navigator.pop(
+                                                                    ctx, false),
+                                                            child: Text(l
+                                                                .settingsCancel)),
+                                                        FilledButton(
+                                                            onPressed: () =>
+                                                                Navigator.pop(
+                                                                    ctx, true),
+                                                            child: Text(l
+                                                                .profileClearCache))
+                                                      ]));
+                                          if (yes == true) await m.clearCache();
+                                        })
+                            ]),
                         row(l.settingsDelete,
                             const AccountDeletionRoute().location),
-                        SbButton(
-                            label: l.authLogout,
-                            onPressed: m.busy ? null : logout),
                       ] else if (p != null) ...[
                         if (widget.customer)
                           CustomerProfileIdentity(
@@ -329,7 +451,7 @@ class _ProfileState extends ConsumerState<AccountProfilePage> {
                               onEdit: () =>
                                   context.push('/account/profile/edit'))
                         else
-                          SbPanel(children: [
+                          RemainingSection(children: [
                             Row(children: [
                               ClipOval(
                                   child: SizedBox(
@@ -398,20 +520,21 @@ class _ProfileState extends ConsumerState<AccountProfilePage> {
                                   minimumSize:
                                       const Size(double.infinity, 48))),
                         ] else ...[
-                          if (!widget.customer || p == null)
-                            row(l.profileEdit, '/account/profile/edit'),
-                          if (widget.customer)
-                            row(l.expensesTitle,
-                                const CustomerExpensesRoute().location),
-                          if (widget.customer)
-                            row(l.profileAddresses,
-                                const CustomerAddressesRoute().location),
-                          row(l.routeSettings, '/account/settings'),
-                          row(l.profileAbout, '/account/about'),
+                          RemainingMenu(children: [
+                            if (!widget.customer || p == null)
+                              row(l.profileEdit, '/account/profile/edit'),
+                            if (widget.customer)
+                              row(l.expensesTitle,
+                                  const CustomerExpensesRoute().location),
+                            if (widget.customer)
+                              row(l.profileAddresses,
+                                  const CustomerAddressesRoute().location),
+                            row(l.routeSettings, '/account/settings'),
+                            row(l.profileAbout, '/account/about'),
+                            row(l.dashHelp, '/account/help'),
+                          ]),
                         ],
                       ],
-                      if (!edit && !settings && !widget.customer)
-                        row(l.dashHelp, '/account/help'),
                     ]))));
   }
 }
@@ -425,26 +548,45 @@ class ProfileAboutPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n,
         version = ref.watch(profileVersionProvider).asData?.value;
-    return SbScaffold(
+    return RemainingReferencePage(
+        role: RemainingRole.account,
+        title: l.remainingSharedAboutTitle,
+        subtitle: l.remainingSharedAboutSubtitle,
+        icon: Icons.info_outline,
         appBar: SbAppBar(title: Text(l.profileAbout)),
         body: SafeArea(
             child: SbListView(padding: SbInsets.screen, children: [
-          Text(l.appName, style: Theme.of(context).textTheme.headlineSmall),
-          Text(l.profileVersion(version ?? l.profileUnknownVersion)),
-          SbButton(
-              label: l.profileLicenses,
-              onPressed: () => showLicensePage(
-                  context: context,
-                  applicationName: l.appName,
-                  applicationVersion: version)),
-          SbButton(
-              variant: SbButtonVariant.tertiary,
-              label: l.authTerms,
-              onPressed: () => context.push('/account/legal/TERMS')),
-          SbButton(
-              variant: SbButtonVariant.tertiary,
-              label: l.authPrivacy,
-              onPressed: () => context.push('/account/legal/PRIVACY')),
+          RemainingSection(tint: true, children: [
+            Center(
+                child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 6,
+                    children: [
+                  const Icon(Icons.shopping_bag_outlined,
+                      color: remainingOrange, size: 30),
+                  Text(l.appName,
+                      style: Theme.of(context).textTheme.titleMedium),
+                  Text(l.profileVersion(version ?? l.profileUnknownVersion),
+                      style: Theme.of(context).textTheme.bodySmall)
+                ]))
+          ]),
+          RemainingMenu(children: [
+            SbMenuRow(
+                title: l.profileLicenses,
+                icon: Icons.code_outlined,
+                onTap: () => showLicensePage(
+                    context: context,
+                    applicationName: l.appName,
+                    applicationVersion: version)),
+            SbMenuRow(
+                title: l.authTerms,
+                icon: Icons.description_outlined,
+                onTap: () => context.push('/account/legal/TERMS')),
+            SbMenuRow(
+                title: l.authPrivacy,
+                icon: Icons.shield_outlined,
+                onTap: () => context.push('/account/legal/PRIVACY')),
+          ]),
         ])));
   }
 }
@@ -480,9 +622,19 @@ class _LegalState extends ConsumerState<ProfileLegalPage> {
       initialized = m;
       if (m.value == null || m.stale) Future.microtask(m.load);
     }
-    return SbScaffold(
-        appBar: SbAppBar(
-            title: Text(type == 'TERMS' ? l.authTerms : l.authPrivacy)),
+    return RemainingReferencePage(
+        role: RemainingRole.account,
+        title: type == 'TERMS' ? l.remainingSharedLegalTitle : l.authPrivacy,
+        subtitle: l.remainingSharedLegalSubtitle,
+        icon: Icons.description_outlined,
+        appBar: SbAppBar(actions: [
+          RemainingIconAction(
+              label: m.failure != null || m.stale
+                  ? l.authRetry
+                  : l.notificationsRefresh,
+              icon: Icons.refresh,
+              onPressed: m.load)
+        ], title: Text(type == 'TERMS' ? l.authTerms : l.authPrivacy)),
         body: SafeArea(
             child: SbListView(padding: SbInsets.screen, children: [
           if (widget.allowSwitch)
@@ -506,18 +658,13 @@ class _LegalState extends ConsumerState<ProfileLegalPage> {
                 ? l.legalPendingContent
                 : l.profileLegalUnavailable),
           if (m.stale && v != null) Text(l.profileLegalStale),
-          if (!m.busy)
-            SbButton(
-                label: m.failure != null || m.stale
-                    ? l.authRetry
-                    : l.notificationsRefresh,
-                variant: SbButtonVariant.secondary,
-                onPressed: m.load),
-          if (v != null) ...[
-            Text(v.title, style: Theme.of(context).textTheme.titleLarge),
-            Text(l.profileLegalVersion(v.version)),
-            SelectableText(v.text)
-          ],
+          if (!m.busy) const SizedBox.shrink(),
+          if (v != null)
+            RemainingSection(icon: Icons.description_outlined, children: [
+              Text(v.title, style: Theme.of(context).textTheme.titleLarge),
+              Text(l.profileLegalVersion(v.version)),
+              SelectableText(v.text)
+            ]),
         ])));
   }
 }

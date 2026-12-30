@@ -2,6 +2,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import '../../core/widgets/remaining_reference.dart';
 import 'package:ui_kit/ui_kit.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -88,6 +89,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                   secure &&
                   !locating,
               decoration: InputDecoration(
+                  prefixIcon: Icon(remainingFieldIcon(key)),
                   counterText: SbFieldLabel.counterText(controller(key, model)),
                   border: const OutlineInputBorder()),
               obscureText: secret,
@@ -196,41 +198,36 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
 
   Widget attachment(OnboardingController model, String key, String label) =>
       Container(
-          padding: const EdgeInsets.all(18),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(
-              color: SbColors.primaryContainer,
-              border: Border.all(
-                  color: SbColors.primary.withValues(alpha: .45), width: 1.5),
-              borderRadius: BorderRadius.circular(18)),
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const ExcludeSemantics(
-                child: Icon(Icons.cloud_upload_outlined,
-                    size: 36, color: SbColors.primaryStrong)),
-            const SizedBox(height: 8),
-            Wrap(
-                spacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  OutlinedButton.icon(
-                      onPressed: model.busy ||
-                              model.revisionPending ||
-                              picking ||
-                              !secure
-                          ? null
-                          : () => _pick(model, key, label),
-                      icon: const Icon(Icons.upload_file),
-                      label: Text(pending.containsKey(key)
-                          ? context.l10n.onboardingRetryUpload(label)
-                          : context.l10n.onboardingUpload(label))),
-                  if (model.values[key]?.isNotEmpty == true)
-                    TextButton.icon(
-                        onPressed: model.busy || picking
-                            ? null
-                            : () => _preview(model, key, label),
-                        icon: const Icon(Icons.visibility_outlined),
-                        label: Text(context.l10n.onboardingView(label))),
-                ]),
+              color: const Color(0xFFFFF9F3),
+              borderRadius: BorderRadius.circular(13),
+              border: Border.all(color: const Color(0xFFFFBA8A))),
+          child: Row(children: [
+            const Icon(Icons.upload_file_outlined,
+                color: remainingOrange, size: 25),
+            const SizedBox(width: 9),
+            Expanded(
+                child:
+                    Text(label, style: Theme.of(context).textTheme.titleSmall)),
+            RemainingIconAction(
+                label: Text(pending.containsKey(key)
+                            ? context.l10n.onboardingRetryUpload(label)
+                            : context.l10n.onboardingUpload(label))
+                        .data ??
+                    label,
+                icon: Icons.add,
+                onPressed:
+                    model.busy || model.revisionPending || picking || !secure
+                        ? null
+                        : () => _pick(model, key, label)),
+            if (model.values[key]?.isNotEmpty == true)
+              RemainingIconAction(
+                  label: context.l10n.onboardingView(label),
+                  icon: Icons.visibility_outlined,
+                  onPressed: model.busy || picking
+                      ? null
+                      : () => _preview(model, key, label)),
           ]));
   Future<void> _save(OnboardingController model, int step) async {
     if (widget.reverification && step == 3) {
@@ -290,7 +287,25 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     final l = context.l10n;
     final step = editing ?? model.step;
     final disabled = model.busy || picking || !secure || locating;
-    return SbScaffold(
+    final primaryAction = FilledButton(
+        onPressed: disabled ||
+                (step == 1 &&
+                    category == null &&
+                    model.values['categoryId'] == null)
+            ? null
+            : () {
+                category ??= model.values['categoryId'];
+                _save(model, step);
+              },
+        child: Text(step == 3 ? l.onboardingSubmit : l.onboardingContinue));
+    return RemainingReferencePage(
+        title: l.remainingVendorKycTitle,
+        subtitle: l.remainingVendorKycSubtitle,
+        bottomNavigationBar: step < 4 && secure && model.ready
+            ? RemainingFooter(child: primaryAction)
+            : null,
+        icon: Icons.verified_user_outlined,
+        role: RemainingRole.vendor,
         appBar: SbAppBar(title: Text(l.routeOnboarding), actions: [
           IconButton(
               tooltip: l.routeSettings,
@@ -317,17 +332,16 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                                     child: Text(l.authRetry))
                               ]))
                     : SingleChildScrollView(
-                        padding: const EdgeInsets.all(24),
+                        padding: const EdgeInsets.all(14),
                         child: Form(
                             key: form,
                             child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 spacing: 8,
                                 children: [
-                                  Text(l.onboardingStep(step),
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleLarge),
+                                  Semantics(
+                                      label: l.onboardingStep(step),
+                                      child: const SizedBox.shrink()),
                                   const SizedBox(height: 16),
                                   if (model.failure != null)
                                     Semantics(
@@ -378,6 +392,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                                   ],
                                   if (step == 2) ...[
                                     LocationAssist(
+                                        compact: true,
                                         pincode: controller('pincode', model),
                                         city: controller('city', model),
                                         state: controller('state', model),
@@ -450,42 +465,61 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                                             child:
                                                 Text(l.settingsReviewConflict)),
                                     ],
-                                    Text(l.onboardingSecurityNote),
-                                    Text(l.onboardingMaskGuide),
-                                    attachment(model, 'aadhaarFrontMediaId',
-                                        l.onboardingAadhaarFront),
-                                    attachment(model, 'aadhaarBackMediaId',
-                                        l.onboardingAadhaarBack),
-                                    attachment(model, 'panMediaId',
-                                        l.onboardingPanPhoto),
-                                    field(model, 'pan', l.onboardingPan,
-                                        max: 10,
-                                        pattern: r'^[A-Z]{5}\d{4}[A-Z]$'),
-                                    field(
-                                        model, 'holderName', l.onboardingHolder,
-                                        min: 2),
-                                    field(model, 'bankName', l.onboardingBank,
-                                        min: 2),
-                                    field(model, 'accountNumber',
-                                        l.onboardingAccount,
-                                        max: 18,
-                                        numeric: true,
-                                        secret: true,
-                                        pattern: r'^\d{9,18}$'),
-                                    field(model, 'accountNumberConfirmation',
-                                        l.onboardingConfirmAccount,
-                                        max: 18,
-                                        numeric: true,
-                                        secret: true,
-                                        pattern: r'^\d{9,18}$'),
-                                    field(model, 'ifsc', l.onboardingIfsc,
-                                        max: 11,
-                                        pattern: r'^[A-Z]{4}0[A-Z0-9]{6}$'),
-                                    field(model, 'upiId', l.onboardingUpi,
-                                        max: 321,
-                                        optional: true,
-                                        pattern:
-                                            r'^[\w.\-]{2,256}@[a-zA-Z]{2,64}$'),
+                                    RemainingNotice(l.onboardingSecurityNote,
+                                        blue: true),
+                                    RemainingNotice(l.onboardingMaskGuide),
+                                    RemainingSection(
+                                        title: l.remainingDocuments,
+                                        icon: Icons.badge_outlined,
+                                        children: [
+                                          attachment(
+                                              model,
+                                              'aadhaarFrontMediaId',
+                                              l.onboardingAadhaarFront),
+                                          attachment(
+                                              model,
+                                              'aadhaarBackMediaId',
+                                              l.onboardingAadhaarBack),
+                                          attachment(model, 'panMediaId',
+                                              l.onboardingPanPhoto),
+                                          field(model, 'pan', l.onboardingPan,
+                                              max: 10,
+                                              pattern: r'^[A-Z]{5}\d{4}[A-Z]$'),
+                                        ]),
+                                    RemainingSection(
+                                        title: l.remainingBankDetails,
+                                        icon: Icons.account_balance_outlined,
+                                        children: [
+                                          field(model, 'holderName',
+                                              l.onboardingHolder,
+                                              min: 2),
+                                          field(model, 'bankName',
+                                              l.onboardingBank,
+                                              min: 2),
+                                          field(model, 'accountNumber',
+                                              l.onboardingAccount,
+                                              max: 18,
+                                              numeric: true,
+                                              secret: true,
+                                              pattern: r'^\d{9,18}$'),
+                                          field(
+                                              model,
+                                              'accountNumberConfirmation',
+                                              l.onboardingConfirmAccount,
+                                              max: 18,
+                                              numeric: true,
+                                              secret: true,
+                                              pattern: r'^\d{9,18}$'),
+                                          field(model, 'ifsc', l.onboardingIfsc,
+                                              max: 11,
+                                              pattern:
+                                                  r'^[A-Z]{4}0[A-Z0-9]{6}$'),
+                                          field(model, 'upiId', l.onboardingUpi,
+                                              max: 321,
+                                              optional: true,
+                                              pattern:
+                                                  r'^[\w.\-]{2,256}@[a-zA-Z]{2,64}$'),
+                                        ]),
                                   ],
                                   if (step < 4) ...[
                                     if (step == 3 && !widget.reverification)
@@ -497,22 +531,6 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                                           child:
                                               Text(l.onboardingEditBusiness)),
                                     const SizedBox(height: 16),
-                                    FilledButton(
-                                        onPressed: disabled ||
-                                                (step == 1 &&
-                                                    category == null &&
-                                                    model.values[
-                                                            'categoryId'] ==
-                                                        null)
-                                            ? null
-                                            : () {
-                                                category ??=
-                                                    model.values['categoryId'];
-                                                _save(model, step);
-                                              },
-                                        child: Text(step == 3
-                                            ? l.onboardingSubmit
-                                            : l.onboardingContinue)),
                                   ],
                                   if (step >= 4) ...[
                                     VerificationStatus(model: model),

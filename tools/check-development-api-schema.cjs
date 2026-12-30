@@ -22,10 +22,12 @@ async function checkDevelopmentSchema() {
     const columns = await db.$queryRaw`SELECT column_name FROM information_schema.columns WHERE table_schema='public' AND table_name='vendors' AND column_name IN ('profile_bank_enc','profile_bank_last4')`;
     const present = new Set(columns.map(row => row.column_name));
     const missingColumns = ['profile_bank_enc', 'profile_bank_last4'].filter(name => !present.has(name));
+    const bannerColumns = await db.$queryRaw`SELECT column_name FROM information_schema.columns WHERE table_schema='public' AND table_name='categories' AND column_name='dashboard_banners'`;
+    if (!bannerColumns.length) missingColumns.push('categories.dashboard_banners');
     if (pendingMigrations.length || missingColumns.length) {
       throw Object.assign(new Error('Active database schema is not ready for this API build'), { code: 'RUNTIME_SCHEMA_MISMATCH', pendingMigrations, missingColumns });
     }
-    return { ready: true, configuredRuntimeDatabaseChecked: true, appliedMigrationCount: expected.length, requiredProfileColumns: columns.length };
+    return { ready: true, configuredRuntimeDatabaseChecked: true, appliedMigrationCount: expected.length, requiredProfileColumns: columns.length, requiredBannerColumns: bannerColumns.length };
   } finally {
     await db.$disconnect();
   }

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ui_kit/ui_kit.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/widgets/compact_sections.dart';
+import '../../core/widgets/vendor_utility_reference.dart';
 import '../dashboard/dashboard_page.dart'
     show dashboardLitres, dashboardUpdated;
 import '../subscriptions/vendor_subscriptions_pages.dart'
@@ -48,23 +49,36 @@ class _ReportsState extends ConsumerState<ReportsPage> {
     }
     final disabled = m.busy || m.exporting;
     String money(String value) => subscriptionMoney(l, BigInt.parse(value));
-    Widget metric(String label, String value) => SbPanel(
-            padding: SbSpacing.card,
-            gap: 4,
-            key: ValueKey('reports-metric-$label'),
-            color: SbColors.metricTints[0],
-            children: [
-              Text(label, style: Theme.of(context).textTheme.bodyMedium),
-              SelectableText(value,
-                  style: Theme.of(context).textTheme.headlineSmall)
-            ]);
+    IconData metricIcon(String label) => label == l.reportsSales
+        ? Icons.toll_outlined
+        : label == l.reportsOrders
+            ? Icons.shopping_cart_outlined
+            : label == l.reportsDelivered
+                ? Icons.task_alt
+                : label == l.reportsCancelled
+                    ? Icons.cancel_presentation_outlined
+                    : label == l.reportsMilk
+                        ? Icons.water_drop_outlined
+                        : label == l.reportsEarnings
+                            ? Icons.trending_up
+                            : label == l.reportsPending
+                                ? Icons.account_balance_wallet_outlined
+                                : label == l.reportsActive
+                                    ? Icons.people_outline
+                                    : Icons.receipt_long_outlined;
+    Widget metric(String label, String value) => VendorUtilityMetric(
+        key: ValueKey('reports-metric-$label'),
+        label: label,
+        value: value,
+        icon: metricIcon(label),
+        highlight: label == l.reportsPending);
     Widget metrics(List<(String, String)> values) =>
         LayoutBuilder(builder: (context, box) {
           final columns = MediaQuery.textScalerOf(context).scale(14) > 21
               ? 1
               : box.maxWidth >= 600
                   ? 3
-                  : box.maxWidth >= 320
+                  : box.maxWidth >= 260
                       ? 2
                       : 1;
           final width = (box.maxWidth - (columns - 1) * 8) / columns;
@@ -84,8 +98,27 @@ class _ReportsState extends ConsumerState<ReportsPage> {
       m.load(from: subscriptionDate(start), to: subscriptionDate(day));
     }
 
-    return SbScaffold(
-        appBar: SbAppBar(title: Text(l.dashReports)),
+    final exportCard = CompactSection(title: l.uiExport, details: [
+      Text(l.reportsCsvHelp)
+    ], children: [
+      if (m.hasPending)
+        Text(l.reportsPendingExport(m.pendingFrom!, m.pendingTo!)),
+      if (m.exportFailure != null)
+        Semantics(liveRegion: true, child: Text(m.exportFailure!.toMessage(l))),
+      if (m.exportExpired) Text(l.reportsExportExpired),
+      if (m.chooserOpened) Text(l.reportsChooserOpened),
+      SbButton(
+          label: m.hasPending ? l.reportsRetryCsv : l.reportsShareCsv,
+          onPressed:
+              disabled || m.stale || m.locked || s == null || m.exportExpired
+                  ? null
+                  : m.exportCsv),
+      if (m.canResetExport)
+        SbButton(
+            label: l.reportsNewCsv, onPressed: disabled ? null : m.resetExport),
+    ]);
+    return VendorUtilityFrame(
+        title: l.dashReports,
         body: SafeArea(
             child: RefreshIndicator(
                 onRefresh: m.load,
@@ -108,7 +141,7 @@ class _ReportsState extends ConsumerState<ReportsPage> {
                       CompactSection(title: l.uiPeriod, details: [
                         Text(l.reportsRangeHelp)
                       ], children: [
-                        SbActionGroup(children: [
+                        VendorUtilityActions(children: [
                           SbButton(
                               label: l.dashToday,
                               onPressed:
@@ -132,16 +165,21 @@ class _ReportsState extends ConsumerState<ReportsPage> {
                                 child: TextField(
                                     controller: from,
                                     enabled: !disabled,
-                                    decoration: const InputDecoration())),
+                                    decoration: const InputDecoration(
+                                        prefixIcon: Icon(
+                                            Icons.calendar_today_outlined)))),
                             second: SbFieldLabel(
                                 label: l.reportsTo,
                                 child: TextField(
                                     controller: to,
                                     enabled: !disabled,
                                     decoration: InputDecoration(
+                                        prefixIcon: const Icon(
+                                            Icons.calendar_today_outlined),
                                         errorText: validation)))),
                         SbButton(
                             label: l.dashApplyDate,
+                            icon: Icons.filter_alt_outlined,
                             onPressed: disabled
                                 ? null
                                 : () {
@@ -154,25 +192,26 @@ class _ReportsState extends ConsumerState<ReportsPage> {
                                     }
                                   }),
                       ]),
+                      if (s == null) exportCard,
                       if (s != null) ...[
                         Text(l.reportsSelected(m.from!, m.to!)),
                         Text(l.dashUpdated(dashboardUpdated(s.serverTime))),
-                        Text(l.reportsBasis,
-                            style: Theme.of(context).textTheme.bodySmall),
+                        VendorUtilityNotice(
+                            child: Text(l.reportsBasis,
+                                style: Theme.of(context).textTheme.bodySmall)),
                         metrics([
                           (l.reportsSales, money(s.totalSalesPaise)),
                           (l.reportsOrders, '${s.totalOrders}'),
                           (l.reportsDelivered, '${s.deliveredOrders}'),
                           (l.reportsCancelled, '${s.cancelledOrders}'),
                           (l.reportsMilk, dashboardLitres(s.milkSoldLitres)),
+                          (l.reportsEarnings, money(s.totalEarningsPaise)),
                         ]),
                         if (s.milkSoldUnmeasuredLines > 0)
                           Text(l.reportsUnknownMilk(s.milkSoldUnmeasuredLines)),
-                        metrics([
-                          (l.reportsEarnings, money(s.totalEarningsPaise)),
-                          (l.reportsPending, money(s.pendingPaymentsPaise)),
-                          (l.reportsActive, '${s.activeCustomers}'),
-                        ]),
+                        metric(l.reportsPending, money(s.pendingPaymentsPaise)),
+                        exportCard,
+                        metrics([(l.reportsActive, '${s.activeCustomers}')]),
                         Text(l.reportsCurrent),
                         metrics([
                           (l.reportsProductTotal, money(s.productSalesPaise)),
@@ -265,34 +304,6 @@ class _ReportsState extends ConsumerState<ReportsPage> {
                                   : () => m.page(m.offset + 20)),
                         ]),
                       ],
-                      CompactSection(title: l.uiExport, details: [
-                        Text(l.reportsCsvHelp)
-                      ], children: [
-                        if (m.hasPending)
-                          Text(l.reportsPendingExport(
-                              m.pendingFrom!, m.pendingTo!)),
-                        if (m.exportFailure != null)
-                          Semantics(
-                              liveRegion: true,
-                              child: Text(m.exportFailure!.toMessage(l))),
-                        if (m.exportExpired) Text(l.reportsExportExpired),
-                        if (m.chooserOpened) Text(l.reportsChooserOpened),
-                        SbButton(
-                            label: m.hasPending
-                                ? l.reportsRetryCsv
-                                : l.reportsShareCsv,
-                            onPressed: disabled ||
-                                    m.stale ||
-                                    m.locked ||
-                                    s == null ||
-                                    m.exportExpired
-                                ? null
-                                : m.exportCsv),
-                        if (m.canResetExport)
-                          SbButton(
-                              label: l.reportsNewCsv,
-                              onPressed: disabled ? null : m.resetExport),
-                      ]),
                     ]))));
   }
 }

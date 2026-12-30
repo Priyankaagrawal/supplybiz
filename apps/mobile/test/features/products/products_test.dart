@@ -49,6 +49,77 @@ Widget productApp(ProductsController model,
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  for (final spec in [
+    (390.0, 700.0, 1.0),
+    (320.0, 640.0, 2.0),
+    (1280.0, 800.0, 1.0)
+  ]) {
+    testWidgets(
+        'T-225 edit Save is visible before scrolling and above keyboard ${spec.$1}',
+        (tester) async {
+      tester.view.physicalSize = Size(spec.$1, spec.$2);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetViewInsets);
+      final api = CatalogFixture(), model = productModel(api, MemoryDrafts());
+      await tester.runAsync(model.load);
+      await tester.pumpWidget(productApp(model, scale: spec.$3));
+      unawaited(tester.state<NavigatorState>(find.byType(Navigator)).push<void>(
+          MaterialPageRoute(
+              builder: (_) => ProductEditor(
+                  owner: model.owner, product: model.products.single))));
+      await tester.pumpAndSettle();
+      final save = find.byKey(const ValueKey('product-save'));
+      expect(save.hitTestable(), findsOneWidget);
+      expect(tester.widget<VendorAction>(save).onPressed, isNotNull);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 260);
+      await tester.pumpAndSettle();
+      expect(save.hitTestable(), findsOneWidget);
+      expect(tester.getBottomRight(save).dy, lessThanOrEqualTo(spec.$2 - 260));
+      expect(tester.takeException(), isNull);
+      await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('product-price')), 180,
+          scrollable: find.byType(Scrollable).first);
+      await tester.enterText(
+          find.byKey(const ValueKey('product-price')), '61.25');
+      await tester.pumpAndSettle();
+      expect(save.hitTestable(), findsOneWidget);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(api.entries.single['sellingPricePaise'], 6125);
+      expect(api.entries.single['stockQty'], 12);
+      expect(find.byType(ProductEditor), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+  testWidgets('T-225 persistent Save retains invalid and offline edit guards',
+      (tester) async {
+    final api = CatalogFixture(), store = MemoryDrafts();
+    final model = productModel(api, store);
+    await tester.runAsync(model.load);
+    await tester.pumpWidget(
+        productApp(model, child: ProductEditor(owner: model.owner)));
+    await tester.pumpAndSettle();
+    final save = find.byKey(const ValueKey('product-save'));
+    expect(save.hitTestable(), findsOneWidget);
+    expect(tester.widget<VendorAction>(save).onPressed, isNull);
+    expect(api.writes, isEmpty);
+    await tester.pumpWidget(const SizedBox());
+    api.offline = true;
+    final offline = productModel(api, store);
+    await tester.runAsync(offline.load);
+    await tester.pumpWidget(productApp(offline,
+        child: ProductEditor(
+            owner: offline.owner, product: offline.products.single)));
+    await tester.pumpAndSettle();
+    expect(save.hitTestable(), findsOneWidget);
+    expect(tester.widget<VendorAction>(save).onPressed, isNull);
+    expect(api.writes, isEmpty);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
   test('TC-035/036 prices parse as exact integer paise with bounded input', () {
     expect(parseProductPaise('60.10'), 6010);
     expect(parseProductPaise('0.01'), 1);

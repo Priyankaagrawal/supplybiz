@@ -11,6 +11,7 @@ class SbFieldLabel extends StatelessWidget {
       this.controller,
       this.maxLength,
       this.showLabel = true,
+      this.showCounter = true,
       Key? key})
       : super(
             key: key ?? (child.key == null ? null : ValueKey<Key>(child.key!)));
@@ -19,6 +20,7 @@ class SbFieldLabel extends StatelessWidget {
   final TextEditingController? controller;
   final int? maxLength;
   final bool showLabel;
+  final bool showCounter;
 
   /// Let uncontrolled fields keep Flutter's original counter; controlled fields
   /// can display the same count beside their label without a separate row.
@@ -58,6 +60,7 @@ class SbFieldLabel extends StatelessWidget {
           Semantics(label: showLabel ? label : null, child: child),
         ]));
     if (showLabel &&
+        showCounter &&
         controller != null &&
         maxLength != null &&
         maxLength! >= 0) {

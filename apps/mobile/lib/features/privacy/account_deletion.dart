@@ -2,6 +2,7 @@
 import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import '../../core/widgets/remaining_reference.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supplybiz_api_client/supplybiz_api_client.dart';
 import 'package:uuid/uuid.dart';
@@ -143,32 +144,40 @@ class _DeletionPageState extends ConsumerState<AccountDeletionPage> {
       acknowledged = false;
       Future.microtask(m.load);
     }
-    return SbScaffold(
+    return RemainingReferencePage(
+        title: l.remainingSharedDeleteTitle,
+        subtitle: l.remainingSharedDeleteSubtitle,
+        icon: Icons.person_remove_outlined,
+        role: RemainingRole.account,
         appBar: SbAppBar(title: Text(l.settingsDelete)),
         body: SafeArea(
-            child: SbListView(padding: SbInsets.screen, children: [
-          Text(l.deletionExplanation),
-          const SizedBox(height: 12),
-          Text(l.deletionRetention),
+            child: SbListView(padding: const EdgeInsets.all(14), children: [
+          RemainingNotice(l.deletionExplanation, danger: true),
+          RemainingSection(
+              title: l.uiDetails,
+              icon: Icons.info_outline,
+              children: [Text(l.deletionRetention)]),
           if (m.busy) const SbSkeleton(lines: 2),
           if (m.failure != null)
             Semantics(liveRegion: true, child: Text(m.failure!.toMessage(l))),
           if (m.preview == null)
             SbButton(label: l.authRetry, onPressed: m.busy ? null : m.load),
           if (m.preview != null) ...[
-            if (BigInt.parse(m.preview!.outstandingReceivablesPaise) >
-                BigInt.zero)
-              Semantics(
-                  liveRegion: true,
-                  child: Text(l.deletionReceivables(
-                      m.preview!.outstandingReceivablesPaise))),
-            CheckboxListTile(
-                value: acknowledged,
-                controlAffinity: ListTileControlAffinity.leading,
-                title: Text(l.deletionAcknowledge),
-                onChanged: m.busy || m.uncertain
-                    ? null
-                    : (v) => setState(() => acknowledged = v ?? false)),
+            RemainingSection(children: [
+              if (BigInt.parse(m.preview!.outstandingReceivablesPaise) >
+                  BigInt.zero)
+                Semantics(
+                    liveRegion: true,
+                    child: Text(l.deletionReceivables(
+                        m.preview!.outstandingReceivablesPaise))),
+              CheckboxListTile(
+                  value: acknowledged,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  title: Text(l.deletionAcknowledge),
+                  onChanged: m.busy || m.uncertain
+                      ? null
+                      : (v) => setState(() => acknowledged = v ?? false)),
+            ]),
             SbButton(
                 label: m.sent ? l.deletionResend : l.deletionSend,
                 onPressed: m.canSend
@@ -178,22 +187,28 @@ class _DeletionPageState extends ConsumerState<AccountDeletionPage> {
                       }
                     : null),
             if (m.sent) ...[
-              Text(l.deletionOtpNotice),
-              SbFieldLabel(
-                  label: l.deletionOtp,
-                  controller: code,
-                  maxLength: 6,
-                  child: TextField(
-                      controller: code,
-                      enabled: !m.busy && !m.uncertain,
-                      maxLength: 6,
-                      keyboardType: TextInputType.number,
-                      autofillHints: const [],
-                      onChanged: (_) => setState(() => invalidCode = false),
-                      decoration: InputDecoration(
-                          counterText: SbFieldLabel.counterText(code),
-                          errorText:
-                              invalidCode ? l.networkValidation : null))),
+              RemainingSection(
+                  title: l.deletionOtp,
+                  icon: Icons.lock_outline,
+                  children: [
+                    Text(l.deletionOtpNotice),
+                    SbFieldLabel(
+                        label: l.deletionOtp,
+                        controller: code,
+                        maxLength: 6,
+                        child: TextField(
+                            controller: code,
+                            enabled: !m.busy && !m.uncertain,
+                            maxLength: 6,
+                            keyboardType: TextInputType.number,
+                            autofillHints: const [],
+                            onChanged: (_) =>
+                                setState(() => invalidCode = false),
+                            decoration: InputDecoration(
+                                counterText: SbFieldLabel.counterText(code),
+                                errorText:
+                                    invalidCode ? l.networkValidation : null))),
+                  ]),
               if (m.uncertain) Text(l.deletionUncertain),
               SbButton(
                   label: m.uncertain ? l.deletionRetry : l.deletionConfirm,

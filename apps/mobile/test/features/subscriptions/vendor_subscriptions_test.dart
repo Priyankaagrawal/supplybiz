@@ -52,7 +52,11 @@ Future<void> revealSubscription(WidgetTester tester, Finder finder) async {
   FocusManager.instance.primaryFocus?.unfocus();
   await tester.pumpAndSettle();
   await tester.scrollUntilVisible(finder, 250,
-      scrollable: find.byType(Scrollable).first);
+      scrollable: find
+          .byWidgetPredicate((widget) =>
+              widget is Scrollable &&
+              widget.axisDirection == AxisDirection.down)
+          .first);
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
 }
@@ -295,8 +299,9 @@ void main() {
     await tester.pumpWidget(subscriptionApp(model,
         child: VendorSubscriptionEditor(model: model), scale: 2));
     await tester.pumpAndSettle();
-    await revealSubscription(tester, find.widgetWithText(SbButton, 'Save'));
-    await tester.tap(find.widgetWithText(SbButton, 'Save'));
+    await revealSubscription(
+        tester, find.widgetWithText(SbButton, 'Create subscription'));
+    await tester.tap(find.widgetWithText(SbButton, 'Create subscription'));
     await tester.pumpAndSettle();
     expect(f.writes, isEmpty);
     tester
